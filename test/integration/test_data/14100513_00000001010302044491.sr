@@ -1,0 +1,62 @@
+{
+    "FormatVersion": 1.0,
+    "DataVersion": 1.0,
+    "ManagementTopology": {
+        "Anchor": {
+            "Buses": [
+                "I2c_1",
+                "I2c_3"
+            ]
+        },
+        "I2c_3": {
+            "Chips": [
+                "Eeprom_PsuChip1"
+            ]
+        }
+    },
+    "Objects": {
+        "Connector_PowerSupply": {
+            "Bom": "14191046",
+            "Slot": 1,
+            "Position": 9,
+            "Presence": 1,
+            "Id": "PSU",
+            "AuxId": "0",
+            "Buses": [
+                "I2c_2"
+            ],
+            "SystemId": 1,
+            "SilkText": "psu1",
+            "IdentifyMode": 2,
+            "Type": "Psu"
+        },
+        "PsuSlot_1": {
+            "SlotNumber": 1,
+            "Presence": 1,
+            "SlotI2cAddr" : 184,
+            "PsuChip": "#/Eeprom_PsuChip1",
+            "OutputState": 1
+        },
+        "Eeprom_PsuChip1": {
+            "Name": "PsuChip",
+            "Address": 184,
+            "AddrWidth": 1,
+            "OffsetWidth": 1,
+            "WriteDivTime": 30,
+            "ReadTmout": 30,
+            "WriteTmout": 30,
+            "RwBlockSize": 1024,
+            "EepStatus": 0
+        },
+        "DftPowerSupply": {
+            "Type": 1,
+            "Id": 8,
+            "Slot": 0,
+            "DeviceNum": 0,
+            "ItemName": "Power Supply test",
+            "PrompteReady": "",
+            "PrompteFinish": "",
+            "ProcessPeriod": 65535
+        }
+    }
+}

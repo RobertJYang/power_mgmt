@@ -1,0 +1,75 @@
+{
+    "FormatVersion": 1.0,
+    "DataVersion": 1.0,
+    "ManagementTopology": {
+        "Anchor": {
+            "Buses": [
+                "I2c_1",
+                "I2c_3"
+            ]
+        },
+        "I2c_3": {
+            "Chips": [
+                "Eeprom_PsuChip2"
+            ]
+        }
+    },
+    "Objects": {
+        "Connector_PowerSupply": {
+            "Bom": "14191046",
+            "Slot": 2,
+            "Position": 9,
+            "Presence": 1,
+            "Id": "PSU",
+            "AuxId": "0",
+            "Buses": [
+                "I2c_2"
+            ],
+            "SystemId": 1,
+            "SilkText": "psu1",
+            "IdentifyMode": 2,
+            "Type": "Psu"
+        },
+        "PsuSlot_2": {
+            "SlotNumber": 2,
+            "Presence": 1,
+            "SlotI2cAddr" : 186,
+            "PsuChip": "#/Eeprom_PsuChip2",
+            "OutputState": 1
+        },
+        "Eeprom_PsuChip2": {
+            "Name": "PsuChip",
+            "Address": 186,
+            "AddrWidth": 1,
+            "OffsetWidth": 1,
+            "WriteDivTime": 30,
+            "ReadTmout": 30,
+            "WriteTmout": 30,
+            "RwBlockSize": 1024,
+            "EepStatus": 0
+        },
+        "Connector_Bmctime": {
+            "Bom": "14100513",
+            "Slot": 27,
+            "Position": 1,
+            "Presence": 1,
+            "Id": "Bmctime",
+            "AuxId": "01",
+            "Buses": [
+                "I2c_1"
+            ],
+            "SystemId": 1,
+            "IdentifyMode": 2
+        },
+        "Chassis_1": {
+            "Name": "1",
+            "IntrusionACOn": 0,
+            "IntrusionACOff": 0,
+            "CoverStatus": 0,
+            "IntrusionClear": 0,
+            "IntrusionFlag": 0,
+            "UidButtonAccessor": 0,
+            "UidButtonScanner": 0
+        }
+    }
+}

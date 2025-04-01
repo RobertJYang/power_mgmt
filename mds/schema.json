@@ -1,0 +1,1565 @@
+{
+    "defs": {
+        "OnePower": {
+            "properties": {
+                "SlotNumber": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U32"
+                        },
+                        {
+                            "description": "\u69fd\u4f4d\u53f7"
+                        }
+                    ]
+                },
+                "Manufacturer": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u5382\u5546"
+                        }
+                    ]
+                },
+                "Model": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u7535\u6e90\u578b\u53f7"
+                        }
+                    ]
+                },
+                "PowerSupplyType": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U32"
+                        },
+                        {
+                            "description": "\u7535\u6e90\u6a21\u5757\u7684\u4f9b\u7535\u7c7b\u578b\uff0c0:DC; 1:AC; 2: ACorDC; 3: Unknown"
+                        }
+                    ]
+                },
+                "Presence": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u5728\u4f4d\u72b6\u6001"
+                        }
+                    ]
+                },
+                "SerialNumber": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u5e8f\u5217\u53f7"
+                        }
+                    ]
+                },
+                "PartNumber": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u90e8\u4ef6\u7f16\u7801"
+                        }
+                    ]
+                },
+                "FirmwareVersion": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u7535\u6e90\u56fa\u4ef6\u7248\u672c"
+                        }
+                    ]
+                },
+                "Protocol": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": ""
+                        }
+                    ]
+                },
+                "DeviceLocator": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u7269\u7406\u4f4d\u7f6e"
+                        }
+                    ]
+                },
+                "ProductionDate": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u751f\u4ea7\u65e5\u671f"
+                        }
+                    ]
+                },
+                "Position": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u5bb9\u5668\u4fe1\u606f"
+                        }
+                    ]
+                },
+                "DMTFPowerSupplyType": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "enum": [
+                                1,
+                                2,
+                                3,
+                                4,
+                                5,
+                                6,
+                                7,
+                                8
+                            ],
+                            "description": "DMTF\u7535\u6e90\u7c7b\u578b: 1 Other;2 Unknown;3 Linear; 4 Switching; 5 Battery; 6 UPS; 7 Converter; 8 Regulator"
+                        }
+                    ]
+                },
+                "SourceType": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u529f\u7387\u8bfb\u6570\u6765\u6e90\uff0c0\uff1achip\uff08\u529f\u7387\u4f20\u611f\u5668\u82af\u7247\uff0c\u5982INA220\uff09; 1\uff1aPSU\uff08\u7535\u6e90MCU\uff09"
+                        }
+                    ]
+                },
+                "IsPartOfSysPower": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Boolean"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "\u662f\u5426\u53c2\u4e0e\u6574\u673a\u529f\u8017\u8ba1\u7b97,true:\u529f\u8017\u7eb3\u5165\u6574\u673a\u529f\u8017\u8ba1\u7b97,false:\u529f\u8017\u4e0d\u7eb3\u5165\u6574\u673a\u529f\u8017\u8ba1\u7b97"
+                        }
+                    ]
+                },
+                "OutputPowerWatts": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u5355\u7535\u6e90\u8f93\u51fa\u529f\u7387"
+                        }
+                    ]
+                },
+                "InputPowerWatts": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u5355\u7535\u6e90\u8f93\u5165\u529f\u7387"
+                        }
+                    ]
+                },
+                "InputVoltage": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u8f93\u5165\u7535\u538b"
+                        }
+                    ]
+                },
+                "OutputVoltage": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u8f93\u51fa\u7535\u538b"
+                        }
+                    ]
+                },
+                "InputCurrentAmps": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u8f93\u5165\u7535\u6d41"
+                        }
+                    ]
+                },
+                "OutputCurrentAmps": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u8f93\u51fa\u7535\u6d41"
+                        }
+                    ]
+                },
+                "Rate": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U16"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u989d\u5b9a\u529f\u7387"
+                        }
+                    ]
+                },
+                "EnvTemperatureCelsius": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u5355\u4e2a\u7535\u6e90\u7684\u73af\u5883\u6e29\u5ea6"
+                        }
+                    ]
+                },
+                "PrimaryChipTemperatureCelsius": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u7535\u6e90\u5185\u90e8\u5668\u4ef6\u6e29\u5ea6\uff08\u539f\u8fb9\uff09"
+                        }
+                    ]
+                },
+                "SecondaryChipTemperatureCelsius": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u7535\u6e90\u5185\u90e8\u5668\u4ef6\u6e29\u5ea6\uff08\u526f\u8fb9\uff09"
+                        }
+                    ]
+                },
+                "OutputState": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u7535\u6e90\u7535\u538b\u8f93\u51fa\u72b6\u6001\uff080\u4e3a\u5f02\u5e38\uff09"
+                        }
+                    ]
+                },
+                "Failure": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u7535\u6e90\u6545\u969c 0:\u65e0\u6545\u969c; 1:\u6709\u6545\u969c"
+                        }
+                    ]
+                },
+                "Fan1Fault": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u98ce\u62471\u6545\u969c 0:\u65e0\u6545\u969c; 1:\u6709\u6545\u969c(pmbus \u53ea\u6709\u4e00\u4e2a\u98ce\u6247\u72b6\u6001\uff0cpmbus8100 \u533a\u5206Fan1/2)"
+                        }
+                    ]
+                },
+                "Fan2Fault": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u98ce\u62472\u6545\u969c 0:\u65e0\u6545\u969c; 1:\u6709\u6545\u969c"
+                        }
+                    ]
+                },
+                "FanFault": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u98ce\u6247\u72b6\u6001\uff08bit7:Fan1_Fault, bit5:Fan1_Warning, bit3:Fan1_Speed_Override\uff09"
+                        }
+                    ]
+                },
+                "InputVoltageFault": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U16"
+                        },
+                        {
+                            "description": "\u7535\u538b\u8f93\u5165\u72b6\u6001\uff08bit7:Vin_Ov_Fault, bit6:Vin_Ov_Warning, bit5:Vin_Uv_Warning, bit4:Vin_Uv_Fault\uff09\uff0c\u65e0\u6548\u503c32768\uff0cEVENT\u4e0d\u5904\u7406"
+                        }
+                    ]
+                },
+                "LossOfInput": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u8f93\u5165\u6545\u969c 0:\u65e0\u6545\u969c; 1:\u6709\u6545\u969c"
+                        }
+                    ]
+                },
+                "OutputCurrentFault": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u7535\u6d41\u8f93\u51fa\u72b6\u6001\uff08bit7:Iout_Oc_Fault, bit5:Iout_Oc_Warning\uff09"
+                        }
+                    ]
+                },
+                "OutputVoltageFault": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u7535\u538b\u8f93\u51fa\u72b6\u6001\uff08bit7:Vout_Ov_Fault, bit6:Vout_Ov_Warning, bit5:Vout_Uv_Warning, bit4:Vout_Uv_Fault\uff09"
+                        }
+                    ]
+                },
+                "OverTemperature": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u8fc7\u6e29\u6545\u969c 0:\u65e0\u6545\u969c; 1:\u6709\u6545\u969c"
+                        }
+                    ]
+                },
+                "SleepMode": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u7535\u6e90\u4f11\u7720\u6a21\u5f0f(Normal,DeepSleep)"
+                        }
+                    ]
+                },
+                "DeepSleepEnabled": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u7535\u6e90\u6df1\u5ea6\u4f11\u7720\u4f7f\u80fd(\u4f9b\u544a\u8b66\u4f7f\u7528) 0:\u672a\u4f7f\u80fd, 1:\u4f7f\u80fd"
+                        }
+                    ]
+                },
+                "InputVoltageStatus": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "enum": [
+                                0,
+                                1,
+                                2,
+                                3
+                            ],
+                            "description": "\u8f93\u5165\u7535\u538b\u8fc7\u6b20\u538b\u3001\u6389\u7535\u72b6\u6001\uff0c0x00\uff1a\u8868\u793a\u6b63\u5e38(\u9ed8\u8ba4)\uff1b0x01\uff1a\u8868\u793a\u8fc7\u538b\uff1b0x02\uff1a\u8868\u793a\u6b20\u538b\uff1b0x03\uff1a\u8868\u793a\u6389\u7535\uff1b"
+                        }
+                    ]
+                },
+                "ScanStatus": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u7535\u6e90\u4fe1\u606f\u91c7\u96c6\u4efb\u52a1\u6267\u884c\u60c5\u51b5\uff08bit0\uff1a\u7535\u6e90\u529f\u7387\u8f6e\u8be2\uff0cbit1\uff1a\u7535\u6e90\u8f93\u5165/\u8f93\u51fa \u7535\u6d41/\u7535\u538b\u67e5\u8be2\uff0cbit2\uff1a\u7535\u6e90\u6a21\u5f0f\u67e5\u8be2\uff090\u8868\u793a\u8be5\u5c5e\u6027\u672a\u83b7\u53d6\u8fc7\uff0c1\u8868\u793a\u83b7\u53d6\u8fc7"
+                        }
+                    ]
+                },
+                "PhysicalInterface": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        }
+                    ]
+                },
+                "RefFrudata": {
+                    "refInterface": "bmc.kepler.FrudataService.Frudata",
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8[]"
+                        }
+                    ]
+                },
+                "UnsupportedProperties": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String[]"
+                        }
+                    ]
+                },
+                "RefSMCChip": {
+                    "refInterface": "bmc.kepler.Chip.BlockIO",
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8[]"
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {
+                "bmc.kepler.Systems.PowerMgmt.OnePower": [
+                    "SlotNumber",
+                    "Manufacturer",
+                    "Model",
+                    "PowerSupplyType",
+                    "Presence",
+                    "PowerSupplyChannel",
+                    "SerialNumber",
+                    "PartNumber",
+                    "FirmwareVersion",
+                    "Protocol",
+                    "DeviceLocator",
+                    "ProductionDate",
+                    "Position",
+                    "DMTFPowerSupplyType",
+                    "SourceType",
+                    "IsPartOfSysPower",
+                    "WorkMode",
+                    "TotalRunningHours",
+                    "RedundancyGroupId",
+                    "InputVoltageType"
+                ],
+                "bmc.kepler.Systems.PowerMgmt.OnePower.Metrics": [
+                    "OutputPowerWatts",
+                    "InputPowerWatts",
+                    "InputVoltage",
+                    "OutputVoltage",
+                    "InputCurrentAmps",
+                    "OutputCurrentAmps",
+                    "Rate",
+                    "RatedCurrentAmps",
+                    "InputFrequencyHz"
+                ],
+                "bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures": [
+                    "EnvTemperatureCelsius",
+                    "PrimaryChipTemperatureCelsius",
+                    "SecondaryChipTemperatureCelsius",
+                    "InletTemperatureCelsius",
+                    "InnerTemperatureCelsius"
+                ],
+                "bmc.kepler.Systems.PowerMgmt.OnePower.Status": [
+                    "OutputState",
+                    "CommunicationStatus",
+                    "Failure",
+                    "Fan1Fault",
+                    "Fan2Fault",
+                    "FanFault",
+                    "InputVoltageFault",
+                    "LossOfInput",
+                    "OutputCurrentFault",
+                    "OutputVoltageFault",
+                    "OverTemperature",
+                    "SleepMode",
+                    "DeepSleepEnabled",
+                    "InputVoltageStatus",
+                    "ScanStatus",
+                    "Health",
+                    "IsUpgrading",
+                    "NormalAndRedundancySupported"
+                ],
+                "bmc.kepler.Metric": [],
+                "bmc.kepler.Debug.BlackBox": [],
+                "bmc.kepler.Object.Properties": []
+            },
+            "path": "/bmc/kepler/Systems/${SystemId}/PowerMgmt/${ID}",
+            "additionalProperties": false
+        },
+        "PowerConverter": {
+            "properties": {
+                "SlotNumber": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U32"
+                        },
+                        {
+                            "description": "\u69fd\u4f4d\u53f7"
+                        }
+                    ]
+                },
+                "Manufacturer": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u5382\u5546"
+                        }
+                    ]
+                },
+                "Model": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u7535\u6e90\u578b\u53f7"
+                        }
+                    ]
+                },
+                "PowerSupplyType": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U32"
+                        },
+                        {
+                            "description": "\u7535\u6e90\u6a21\u5757\u7684\u4f9b\u7535\u7c7b\u578b\uff0c0:DC; 1:AC; 2: ACorDC; 3: Unknown"
+                        }
+                    ]
+                },
+                "Presence": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u5728\u4f4d\u72b6\u6001"
+                        }
+                    ]
+                },
+                "SerialNumber": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u5e8f\u5217\u53f7"
+                        }
+                    ]
+                },
+                "PartNumber": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u90e8\u4ef6\u7f16\u7801"
+                        }
+                    ]
+                },
+                "FirmwareVersion": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u7535\u6e90\u56fa\u4ef6\u7248\u672c"
+                        }
+                    ]
+                },
+                "Protocol": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": ""
+                        }
+                    ]
+                },
+                "DeviceLocator": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u7269\u7406\u4f4d\u7f6e"
+                        }
+                    ]
+                },
+                "ProductionDate": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u751f\u4ea7\u65e5\u671f"
+                        }
+                    ]
+                },
+                "Position": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u5bb9\u5668\u4fe1\u606f"
+                        }
+                    ]
+                },
+                "OutputPowerWatts": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u5355\u7535\u6e90\u8f93\u51fa\u529f\u7387"
+                        }
+                    ]
+                },
+                "InputPowerWatts": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u5355\u7535\u6e90\u8f93\u5165\u529f\u7387"
+                        }
+                    ]
+                },
+                "InputVoltage": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u8f93\u5165\u7535\u538b"
+                        }
+                    ]
+                },
+                "OutputVoltage": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u8f93\u51fa\u7535\u538b"
+                        }
+                    ]
+                },
+                "InputCurrentAmps": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u8f93\u5165\u7535\u6d41"
+                        }
+                    ]
+                },
+                "OutputCurrentAmps": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u8f93\u51fa\u7535\u6d41"
+                        }
+                    ]
+                },
+                "Rate": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U16"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u989d\u5b9a\u529f\u7387"
+                        }
+                    ]
+                },
+                "EnvTemperatureCelsius": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u5355\u4e2a\u7535\u6e90\u7684\u73af\u5883\u6e29\u5ea6"
+                        }
+                    ]
+                },
+                "PrimaryChipTemperatureCelsius": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u7535\u6e90\u5185\u90e8\u5668\u4ef6\u6e29\u5ea6\uff08\u539f\u8fb9\uff09"
+                        }
+                    ]
+                },
+                "SecondaryChipTemperatureCelsius": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Double"
+                        },
+                        {
+                            "options": {
+                                "volatile": true,
+                                "emitsChangedSignal": "true"
+                            },
+                            "description": "\u7535\u6e90\u5185\u90e8\u5668\u4ef6\u6e29\u5ea6\uff08\u526f\u8fb9\uff09"
+                        }
+                    ]
+                },
+                "OutputState": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u7535\u6e90\u7535\u538b\u8f93\u51fa\u72b6\u6001\uff080\u4e3a\u5f02\u5e38\uff09"
+                        }
+                    ]
+                },
+                "Failure": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u7535\u6e90\u6545\u969c 0:\u65e0\u6545\u969c; 1:\u6709\u6545\u969c"
+                        }
+                    ]
+                },
+                "Fan1Fault": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u98ce\u62471\u6545\u969c 0:\u65e0\u6545\u969c; 1:\u6709\u6545\u969c(pmbus \u53ea\u6709\u4e00\u4e2a\u98ce\u6247\u72b6\u6001\uff0cpmbus8100 \u533a\u5206Fan1/2)"
+                        }
+                    ]
+                },
+                "Fan2Fault": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u98ce\u62472\u6545\u969c 0:\u65e0\u6545\u969c; 1:\u6709\u6545\u969c"
+                        }
+                    ]
+                },
+                "FanFault": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u98ce\u6247\u72b6\u6001\uff08bit7:Fan1_Fault, bit5:Fan1_Warning, bit3:Fan1_Speed_Override\uff09"
+                        }
+                    ]
+                },
+                "InputVoltageFault": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U16"
+                        },
+                        {
+                            "description": "\u7535\u538b\u8f93\u5165\u72b6\u6001\uff08bit7:Vin_Ov_Fault, bit6:Vin_Ov_Warning, bit5:Vin_Uv_Warning, bit4:Vin_Uv_Fault\uff09\uff0c\u65e0\u6548\u503c32768\uff0cEVENT\u4e0d\u5904\u7406"
+                        }
+                    ]
+                },
+                "LossOfInput": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u8f93\u5165\u6545\u969c 0:\u65e0\u6545\u969c; 1:\u6709\u6545\u969c"
+                        }
+                    ]
+                },
+                "OutputCurrentFault": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u7535\u6d41\u8f93\u51fa\u72b6\u6001\uff08bit7:Iout_Oc_Fault, bit5:Iout_Oc_Warning\uff09"
+                        }
+                    ]
+                },
+                "OutputVoltageFault": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u7535\u538b\u8f93\u51fa\u72b6\u6001\uff08bit7:Vout_Ov_Fault, bit6:Vout_Ov_Warning, bit5:Vout_Uv_Warning, bit4:Vout_Uv_Fault\uff09"
+                        }
+                    ]
+                },
+                "OverTemperature": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u8fc7\u6e29\u6545\u969c 0:\u65e0\u6545\u969c; 1:\u6709\u6545\u969c"
+                        }
+                    ]
+                },
+                "SleepMode": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u7535\u6e90\u4f11\u7720\u6a21\u5f0f(Normal,DeepSleep)"
+                        }
+                    ]
+                },
+                "DeepSleepEnabled": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u7535\u6e90\u6df1\u5ea6\u4f11\u7720\u4f7f\u80fd(\u4f9b\u544a\u8b66\u4f7f\u7528) 0:\u672a\u4f7f\u80fd, 1:\u4f7f\u80fd"
+                        }
+                    ]
+                },
+                "InputVoltageStatus": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "enum": [
+                                0,
+                                1,
+                                2,
+                                3
+                            ],
+                            "description": "\u8f93\u5165\u7535\u538b\u8fc7\u6b20\u538b\u3001\u6389\u7535\u72b6\u6001\uff0c0x00\uff1a\u8868\u793a\u6b63\u5e38(\u9ed8\u8ba4)\uff1b0x01\uff1a\u8868\u793a\u8fc7\u538b\uff1b0x02\uff1a\u8868\u793a\u6b20\u538b\uff1b0x03\uff1a\u8868\u793a\u6389\u7535\uff1b"
+                        }
+                    ]
+                },
+                "ScanStatus": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u7535\u6e90\u4fe1\u606f\u91c7\u96c6\u4efb\u52a1\u6267\u884c\u60c5\u51b5\uff08bit0\uff1a\u7535\u6e90\u529f\u7387\u8f6e\u8be2\uff0cbit1\uff1a\u7535\u6e90\u8f93\u5165/\u8f93\u51fa \u7535\u6d41/\u7535\u538b\u67e5\u8be2\uff0cbit2\uff1a\u7535\u6e90\u6a21\u5f0f\u67e5\u8be2\uff090\u8868\u793a\u8be5\u5c5e\u6027\u672a\u83b7\u53d6\u8fc7\uff0c1\u8868\u793a\u83b7\u53d6\u8fc7"
+                        }
+                    ]
+                },
+                "PhysicalInterface": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        }
+                    ]
+                },
+                "RefFrudata": {
+                    "refInterface": "bmc.kepler.FrudataService.Frudata",
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8[]"
+                        }
+                    ]
+                },
+                "UnsupportedProperties": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String[]"
+                        }
+                    ]
+                },
+                "RefSMCChip": {
+                    "refInterface": "bmc.kepler.Chip.BlockIO",
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8[]"
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {
+                "bmc.kepler.Systems.PowerMgmt.OnePower": [
+                    "SlotNumber",
+                    "Manufacturer",
+                    "Model",
+                    "PowerSupplyType",
+                    "Presence",
+                    "PowerSupplyChannel",
+                    "SerialNumber",
+                    "PartNumber",
+                    "FirmwareVersion",
+                    "Protocol",
+                    "DeviceLocator",
+                    "ProductionDate",
+                    "Position",
+                    "WorkMode",
+                    "TotalRunningHours",
+                    "RedundancyGroupId",
+                    "InputVoltageType",
+                    "DMTFPowerSupplyType",
+                    "SourceType",
+                    "IsPartOfSysPower"
+                ],
+                "bmc.kepler.Systems.PowerMgmt.OnePower.Metrics": [
+                    "OutputPowerWatts",
+                    "InputPowerWatts",
+                    "InputVoltage",
+                    "OutputVoltage",
+                    "InputCurrentAmps",
+                    "OutputCurrentAmps",
+                    "Rate",
+                    "RatedCurrentAmps",
+                    "InputFrequencyHz"
+                ],
+                "bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures": [
+                    "EnvTemperatureCelsius",
+                    "PrimaryChipTemperatureCelsius",
+                    "SecondaryChipTemperatureCelsius",
+                    "InletTemperatureCelsius",
+                    "InnerTemperatureCelsius"
+                ],
+                "bmc.kepler.Systems.PowerMgmt.OnePower.Status": [
+                    "OutputState",
+                    "CommunicationStatus",
+                    "Failure",
+                    "Fan1Fault",
+                    "Fan2Fault",
+                    "FanFault",
+                    "InputVoltageFault",
+                    "LossOfInput",
+                    "OutputCurrentFault",
+                    "OutputVoltageFault",
+                    "OverTemperature",
+                    "SleepMode",
+                    "DeepSleepEnabled",
+                    "InputVoltageStatus",
+                    "ScanStatus",
+                    "Health",
+                    "IsUpgrading",
+                    "NormalAndRedundancySupported"
+                ],
+                "bmc.kepler.Metric": [],
+                "bmc.kepler.Debug.BlackBox": [],
+                "bmc.kepler.Object.Properties": []
+            },
+            "path": "/bmc/kepler/Systems/${SystemId}/PowerConverter/${ID}",
+            "additionalProperties": false
+        },
+        "PsuSlot": {
+            "properties": {
+                "SlotNumber": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "SlotI2cAddr": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "FruI2cAddr": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "Presence": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "I2cChip": {
+                    "refInterface": "bmc.kepler.Chip.BlockIO",
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8[]"
+                        }
+                    ]
+                },
+                "PsuChip": {
+                    "refInterface": "bmc.kepler.Chip.BlockIO",
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8[]"
+                        }
+                    ]
+                },
+                "FruChip": {
+                    "refInterface": "bmc.kepler.Chip.BlockIO",
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8[]"
+                        }
+                    ]
+                },
+                "OutputState": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "FruSource": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "enum": [
+                                0,
+                                1,
+                                2
+                            ]
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {},
+            "additionalProperties": false
+        },
+        "DftPowerSupply": {
+            "properties": {
+                "Type": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "\u88c5\u5907\u6d4b\u8bd5\u9879\u7c7b\u578b\uff0c1\u4eba\u5de5\u81ea\u68c0\uff0c2\u9700\u8981\u4eba\u5de5\u51c6\u5907\u524d\u7f6e\u6761\u4ef6\uff0c3\u62f7\u673a\u6d4b\u8bd5\uff0c4\u4eba\u5de5\u68c0\u67e5\u7ed3\u679c\uff0c5\u4eba\u5de5\u64cd\u4f5c\u6d4b\u8bd5\uff0c6\u4e0e\u88c5\u5907\u4ea4\u4e92\u6d4b\u8bd5"
+                        }
+                    ]
+                },
+                "Id": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "\u88c5\u5907\u6d4b\u8bd5\u9879id"
+                        }
+                    ]
+                },
+                "Slot": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U32"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "\u69fd\u4f4d\u53f7"
+                        }
+                    ]
+                },
+                "DeviceNum": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "\u8bbe\u5907id"
+                        }
+                    ]
+                },
+                "ItemName": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "\u8bbe\u5907\u540d\u79f0"
+                        }
+                    ]
+                },
+                "PrompteReady": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "\u6d4b\u8bd5\u524d\u4ea4\u4e92\u63d0\u793a"
+                        }
+                    ]
+                },
+                "PrompteFinish": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "\u6d4b\u8bd5\u5b8c\u6210\u4ea4\u4e92\u63d0\u793a"
+                        }
+                    ]
+                },
+                "ProcessPeriod": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U16"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "\u6d4b\u8bd5\u6240\u9700\u65f6\u95f4"
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {
+                "bmc.kepler.Manufacture": [
+                    "Type",
+                    "Id",
+                    "Slot",
+                    "Param",
+                    "DeviceNum",
+                    "ItemName",
+                    "PrompteReady",
+                    "PrompteFinish",
+                    "ProcessPeriod",
+                    "Status"
+                ],
+                "bmc.kepler.Object.Properties": []
+            },
+            "path": "/bmc/kepler/Manufacture/SelfTest/DftPowerSupply/${Id}",
+            "additionalProperties": false
+        },
+        "PowerConfiguration": {
+            "properties": {
+                "SinglePsuSupport": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "description": "\u662f\u5426\u652f\u6301\u5355\u4e2a\u7535\u6e90\u5347\u7ea7\u6807\u8bb0, 1:\u652f\u6301,0:\u4e0d\u652f\u6301"
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {},
+            "additionalProperties": false
+        },
+        "DftCanChannel": {
+            "properties": {
+                "Type": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "\u88c5\u5907\u6d4b\u8bd5\u9879\u7c7b\u578b\uff0c1\u4eba\u5de5\u81ea\u68c0\uff0c2\u9700\u8981\u4eba\u5de5\u51c6\u5907\u524d\u7f6e\u6761\u4ef6\uff0c3\u62f7\u673a\u6d4b\u8bd5\uff0c4\u4eba\u5de5\u68c0\u67e5\u7ed3\u679c\uff0c5\u4eba\u5de5\u64cd\u4f5c\u6d4b\u8bd5\uff0c6\u4e0e\u88c5\u5907\u4ea4\u4e92\u6d4b\u8bd5"
+                        }
+                    ]
+                },
+                "Id": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "\u88c5\u5907\u6d4b\u8bd5\u9879id"
+                        }
+                    ]
+                },
+                "Slot": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U32"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "\u69fd\u4f4d\u53f7"
+                        }
+                    ]
+                },
+                "DeviceNum": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "\u8bbe\u5907id"
+                        }
+                    ]
+                },
+                "ItemName": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "\u8bbe\u5907\u540d\u79f0"
+                        }
+                    ]
+                },
+                "PrompteReady": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "\u6d4b\u8bd5\u524d\u4ea4\u4e92\u63d0\u793a"
+                        }
+                    ]
+                },
+                "PrompteFinish": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "\u6d4b\u8bd5\u5b8c\u6210\u4ea4\u4e92\u63d0\u793a"
+                        }
+                    ]
+                },
+                "ProcessPeriod": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U16"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            },
+                            "description": "\u6d4b\u8bd5\u6240\u9700\u65f6\u95f4"
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {
+                "bmc.kepler.Manufacture": [
+                    "Type",
+                    "Id",
+                    "Slot",
+                    "Param",
+                    "DeviceNum",
+                    "ItemName",
+                    "PrompteReady",
+                    "PrompteFinish",
+                    "ProcessPeriod",
+                    "Status"
+                ],
+                "bmc.kepler.Object.Properties": []
+            },
+            "path": "/bmc/kepler/Manufacture/InteractTest/DftCanChannel/${Id}",
+            "additionalProperties": false
+        }
+    },
+    "id": "bmc",
+    "type": "object",
+    "patternProperties": {
+        "^OnePower_": {
+            "$ref": "#/defs/OnePower"
+        },
+        "^PowerConverter_": {
+            "$ref": "#/defs/PowerConverter"
+        },
+        "^PsuSlot_": {
+            "$ref": "#/defs/PsuSlot"
+        },
+        "^DftPowerSupply_": {
+            "$ref": "#/defs/DftPowerSupply"
+        },
+        "^PowerConfiguration_": {
+            "$ref": "#/defs/PowerConfiguration"
+        },
+        "^DftCanChannel_": {
+            "$ref": "#/defs/DftCanChannel"
+        }
+    },
+    "$schema": "https://json-schema.org/draft/2019-09/schema#",
+    "structs": {
+        "StructIdentifier": {
+            "type": "object",
+            "properties": {
+                "SystemId": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "readOnly": true
+                        }
+                    ]
+                },
+                "ManagerId": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "readOnly": true
+                        }
+                    ]
+                },
+                "ChassisId": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "readOnly": true
+                        }
+                    ]
+                },
+                "Position": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "readOnly": true
+                        }
+                    ]
+                }
+            }
+        },
+        "Options": {
+            "type": "object",
+            "properties": {
+                "volatile": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Boolean"
+                        }
+                    ]
+                },
+                "deprecated": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Boolean"
+                        }
+                    ]
+                },
+                "explicit": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Boolean"
+                        }
+                    ]
+                },
+                "emitsChangedSignal": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        }
+                    ]
+                }
+            }
+        },
+        "DataCollectionItem": {
+            "type": "object",
+            "properties": {
+                "MetricName": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u91c7\u96c6\u9879\u540d\u79f0"
+                        }
+                    ]
+                },
+                "Data": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String[]"
+                        },
+                        {
+                            "description": "\u91c7\u96c6\u9879\u6570\u636e\u70b9"
+                        }
+                    ]
+                }
+            }
+        },
+        "TagProp": {
+            "type": "object",
+            "properties": {
+                "PropName": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u91c7\u96c6\u4e3b\u4f53\u5c5e\u6027\u540d"
+                        }
+                    ]
+                },
+                "PropVal": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "description": "\u91c7\u96c6\u4e3b\u4f53\u5c5e\u6027\u503c"
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}

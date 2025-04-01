@@ -1,0 +1,159 @@
+{
+    "name": "power_mgmt",
+    "type": "application",
+    "deployConfig": "hardware.service",
+    "version": "1.70.19",
+    "author": "Huawei",
+    "license": "Mulan PSL v2",
+    "codegen_policy": {
+        "version": "8"
+    },
+    "options": {
+        "chipv2_enable": {
+            "description": "使能chipv2芯片特性",
+            "option": [true, false],
+            "default": false
+        }
+    },
+    "description": "power management component",
+    "dependencies": {
+        "test": [
+            {
+                "conan": "hwdiscovery/[>=1.26.0]"
+            },
+            {
+                "conan": "hwproxy/[>=1.26.0]"
+            },
+            {
+                "conan": "firmware_mgmt/[>=1.26.0]"
+            },
+            {
+                "conan": "runtime_accessor/[>=1.26.0]"
+            },
+            {
+                "conan": "libsoc_adapter/[>=1.26.0]"
+            },
+            {
+                "conan": "bmc_network/[>=1.26.0]"
+            },
+            {
+                "conan": "bmc_time/[>=1.26.0]"
+            },
+            {
+                "conan": "ipmi_core/[>=1.60.3]"
+            },
+            {
+                "conan": "mdb_interface/[>=1.60.57]"
+            },
+            {
+                "conan": "persistence/[>=1.0.0]"
+            },
+            {
+                "conan": "dtframeforlua/[>=0.0.1]"
+            },
+            {
+                "conan": "key_mgmt/[>=1.26.0]"
+            },
+            {
+                "conan": "maca/[>=1.20.0]"
+            },
+            {
+                "conan": "event/[>=1.26.0]"
+            },
+            {
+                "conan": "chassis/[>=1.60.1]"
+            }
+        ],
+        "build": [
+            {
+                "conan": "libmc4lua/[>=1.26.0]"
+            }
+        ]
+    },
+    "required": [
+        {
+            "path": "/bmc/kepler/UpdateService",
+            "interface": "bmc.kepler.UpdateService",
+            "properties": {}
+        },
+        {
+            "path": "/bmc/kepler/UpdateService/FirmwareInventory",
+            "interface": "bmc.kepler.UpdateService.FirmwareInventory",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.UpdateService.FirmwareInfo",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Managers.Time",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Chip.BlockIO",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Systems.Component",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.FrudataService.Frudata",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Systems.FruCtrl",
+            "properties": {
+                "PowerState": ["subscribe"]
+            }
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Systems.Events",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.TaskService.Task",
+            "properties": {}
+        },
+        {
+            "path": "/bmc/kepler/Chassis/${ChassisId}",
+            "interface": "bmc.kepler.Chassis",
+            "properties": {}
+        },
+        {
+            "path": "/bmc/kepler/Systems/:SystemId/Events",
+            "interface": "bmc.kepler.Systems.Events",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Managers.SerialManagement",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Managers.Uart",
+            "properties": {}
+        },
+        {
+            "path": "/bmc/kepler/Managers/${Id}/Security/File",
+            "interface": "bmc.kepler.Managers.Security.File",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Debug.Performance",
+            "properties": {
+                "PerformanceSamplingIntervalMinutes": ["subscribe"]
+            }
+        }
+    ]
+}

@@ -1,0 +1,206 @@
+{
+    "package": "PowerMgmtIpmiCmds",
+    "cmds": {
+        "GetPowerSupplyInfo":{
+            "netfn": "0x30",
+            "cmd": "0x93",
+            "priority": "OEM",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x1e"},
+                {"data": "PsSelector", "baseType": "U8", "len": "1B"},
+                {"data": "PsParameter", "baseType": "U8", "len": "1B"},
+                {"data": "ReadOffset", "baseType": "U8", "len": "1B"},
+                {"data": "Length", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "EndOfList", "baseType": "U8", "len": "1B"},
+                {"data": "Data", "baseType": "String", "len": "*"}
+            ]
+        },
+        "SetPowerStatus":{
+            "netfn": "0x30",
+            "cmd": "0x93",
+            "priority": "OEM",
+            "role": "Operator",
+            "privilege": ["PowerMgmt"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x2D"},
+                {"data": "PsSelector", "baseType": "U8", "len": "1B"},
+                {"data": "PsParameter", "baseType": "U8", "len": "1B"},
+                {"data": "Flag", "baseType": "U8", "len": "1B"},
+                {"data": "Offset", "baseType": "U8", "len": "1B"},
+                {"data": "Length", "baseType": "U8", "len": "1B"},
+                {"data": "Data", "baseType": "String", "len": "*"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "GetThresholdSensorReadingVoltageInput":{
+            "netfn": "0x30",
+            "cmd": "0x93",
+            "priority": "Default",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x31"},
+                {"data": "SensorType", "baseType": "U8", "len": "1B", "value": "0x02"},
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x01"},
+                {"data": "DeviceId", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "Reading", "baseType": "U32", "len": "4B"},
+                {"data": "Unit", "baseType": "U8", "len": "1B", "value":"0x68"}                
+            ]
+        },
+        "GetThresholdSensorReadingVoltageOutput":{
+            "netfn": "0x30",
+            "cmd": "0x93",
+            "priority": "Default",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x31"},
+                {"data": "SensorType", "baseType": "U8", "len": "1B", "value": "0x02"},
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x02"},
+                {"data": "DeviceId", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "Reading", "baseType": "U32", "len": "4B"},
+                {"data": "Unit", "baseType": "U8", "len": "1B", "value":"0x68"}                
+            ]
+        },
+        "GetThresholdSensorReadingCurrentInput":{
+            "netfn": "0x30",
+            "cmd": "0x93",
+            "priority": "Default",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x31"},
+                {"data": "SensorType", "baseType": "U8", "len": "1B", "value": "0x03"},
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x01"},
+                {"data": "DeviceId", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "Reading", "baseType": "U32", "len": "4B"},
+                {"data": "Unit", "baseType": "U8", "len": "1B", "value": "0x69"}                
+            ]
+        },
+        "GetThresholdSensorReadingCurrentOutput":{
+            "netfn": "0x30",
+            "cmd": "0x93",
+            "priority": "Default",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x31"},
+                {"data": "SensorType", "baseType": "U8", "len": "1B", "value": "0x03"},
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x02"},
+                {"data": "DeviceId", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "Reading", "baseType": "U32", "len": "4B"},
+                {"data": "Unit", "baseType": "U8", "len": "1B", "value": "0x69"}                
+            ]
+        },
+        "GetThresholdSensorReadingPowerInput":{
+            "netfn": "0x30",
+            "cmd": "0x93",
+            "priority": "Default",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x31"},
+                {"data": "SensorType", "baseType": "U8", "len": "1B", "value": "0x08"},
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x01"},
+                {"data": "DeviceId", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "Reading", "baseType": "U32", "len": "4B"},
+                {"data": "Unit", "baseType": "U8", "len": "1B", "value": "0x06"}                
+            ]
+        },
+        "GetThresholdSensorReadingPowerOutput":{
+            "netfn": "0x30",
+            "cmd": "0x93",
+            "priority": "Default",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x31"},
+                {"data": "SensorType", "baseType": "U8", "len": "1B", "value": "0x08"},
+                {"data": "ParameterSelector", "baseType": "U8", "len": "1B", "value": "0x02"},
+                {"data": "DeviceId", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "Reading", "baseType": "U32", "len": "4B"},
+                {"data": "Unit", "baseType": "U8", "len": "1B", "value": "0x06"}                
+            ]
+        },
+        "SetPsuFruConfig":{
+            "netfn": "0x30",
+            "cmd": "0x93",
+            "priority": "Default",
+            "role": "Operator",
+            "privilege": ["PowerMgmt"],
+            "sysLockedPolicy": "Forbidden",
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x5a"},
+                {"data": "Selector", "baseType": "U16", "len": "2B", "value": "0x001d"},
+                {"data": "ParamLen", "baseType": "U16", "len": "2B", "value": "0x0002" },
+                {"data": "ConfigItem", "baseType": "U8", "len": "1B", "value": "0x00"},
+                {"data": "ConfigValue", "baseType": "U8", "len": "1B"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"}
+            ]
+        },
+        "GetPsuFruConfig":{
+            "netfn": "0x30",
+            "cmd": "0x93",
+            "priority": "Default",
+            "role": "User",
+            "privilege": ["ReadOnly"],
+            "req": [
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "SubCmd", "baseType": "U8", "len": "1B", "value": "0x5b"},
+                {"data": "Selector", "baseType": "U16", "len": "2B", "value": "0x001d"},
+                {"data": "ParamLen", "baseType": "U16", "len": "2B", "value": "0x0001" },
+                {"data": "ConfigItem", "baseType": "U8", "len": "1B", "value": "0x00"}
+            ],
+            "rsp": [
+                {"data": "CompletionCode", "baseType": "U8", "len": "1B"},
+                {"data": "ManufactureId", "baseType": "U32", "len": "3B", "customizedRule": "Manufacturer"},
+                {"data": "ConfigValue", "baseType": "U8", "len": "1B"}
+            ]
+        }
+    }
+}

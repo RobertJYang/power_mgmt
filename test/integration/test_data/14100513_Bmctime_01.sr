@@ -1,0 +1,18 @@
+{
+    "FormatVersion": 1.0,
+    "DataVersion": 1.0,
+    "ManagementTopology": {
+        "Anchor": {
+            "Buses": [
+                "I2c_1"
+            ]
+        }
+    },
+    "Objects": {
+        "Time_Bmc": {
+            "Id": 1,
+            "TimeSrc": "BoardRtc",
+            "IsValid": true
+        }
+    }
+}

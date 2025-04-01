@@ -1,0 +1,856 @@
+{
+    "PowerSupplies": {
+        "path": "/bmc/kepler/Chassis/:ChassisId/PowerSubsystem/PowerSupplies",
+        "interfaces": {
+            "bmc.kepler.Chassis.PowerSubsystem.PowerSupplies": {
+                "methods": {
+                    "SetPsusFanMinPWM": {
+                        "privilege": [
+                            "PowerMgmt"
+                        ],
+                        "req": {
+                            "FanMinPWM": {
+                                "baseType": "U8"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "OnePower": {
+        "path": "/bmc/kepler/Systems/:SystemId/PowerMgmt/:ID",
+        "privilege": ["ReadOnly"],
+        "tableName": "t_onepower",
+        "interfaces": {
+            "bmc.kepler.Systems.PowerMgmt.OnePower": {
+                "properties": {
+                    "SlotNumber": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "primaryKey": true
+                    },
+                    "Manufacturer": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "Model": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "PowerSupplyType": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "Presence": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "PowerSupplyChannel": {
+                        "usage": []
+                    },
+                    "SerialNumber": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "PartNumber": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "FirmwareVersion": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "Protocol": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "DeviceLocator": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "ProductionDate": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "Position": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "DMTFPowerSupplyType": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8",
+                        "default": 4
+                    },
+                    "SourceType": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8",
+                        "default": 1
+                    },
+                    "IsPartOfSysPower": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "Boolean",
+                        "default": true,
+                        "description": "是否参与整机功耗计算,true:功耗纳入整机功耗计算,false:功耗不纳入整机功耗计算"
+                    }
+                },
+                "methods": {
+                    "SetPowerWorkMode": {
+                        "privilege": [
+                            "PowerMgmt"
+                        ],
+                        "req": {
+                            "PowerWorkMode": {
+                                "baseType": "U8"
+                            }
+                        },
+                        "rsp": {
+                            "CmdResult": {
+                                "baseType": "U8"
+                            }
+                        }
+                    }
+                }
+            },
+            "bmc.kepler.Systems.PowerMgmt.OnePower.Metrics": {
+                "properties": {
+                    "OutputPowerWatts": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "InputPowerWatts": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "InputVoltage": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "OutputVoltage": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "InputCurrentAmps": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "OutputCurrentAmps": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "Rate": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    }
+                }
+            },
+            "bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures": {
+                "properties": {
+                    "EnvTemperatureCelsius": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "PrimaryChipTemperatureCelsius": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "SecondaryChipTemperatureCelsius": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    }
+                }
+            },
+            "bmc.kepler.Systems.PowerMgmt.OnePower.Status": {
+                "properties": {
+                    "OutputState": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "CommunicationStatus": {
+                        "usage": ["SHM"],
+                        "baseType": "U8"
+                    },
+                    "Failure": {
+                        "usage": [
+                            "CSR", "SHM"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "Fan1Fault": {
+                        "usage": [
+                            "CSR", "SHM"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "Fan2Fault": {
+                        "usage": [
+                            "CSR", "SHM"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "FanFault": {
+                        "usage": [
+                            "CSR", "SHM"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "InputVoltageFault": {
+                        "usage": [
+                            "CSR", "SHM"
+                        ],
+                        "baseType": "U16",
+                        "default": 32768
+                    },
+                    "LossOfInput": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "OutputCurrentFault": {
+                        "usage": [
+                            "CSR", "SHM"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "OutputVoltageFault": {
+                        "usage": [
+                            "CSR", "SHM"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "OverTemperature": {
+                        "usage": [
+                            "CSR", "SHM"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "SleepMode": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "String"
+                    },
+                    "DeepSleepEnabled": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "InputVoltageStatus": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "ScanStatus": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    }
+                },
+                "methods": {
+                    "SetSleepMode": {
+                        "privilege": [
+                            "PowerMgmt"
+                        ],
+                        "req": {
+                            "SleepMode": {
+                                "baseType": "String"
+                            }
+                        },
+                        "rsp": {
+                            "CmdResult": {
+                                "baseType": "U8"
+                            }
+                        }
+                    }
+                }
+            },
+            "bmc.kepler.Metric": {},
+            "bmc.kepler.Debug.BlackBox": {
+                "methods": {
+                    "DumpPsuBlackbox": {
+                        "privilege": [
+                            "ReadOnly"
+                        ]
+                    }
+                }
+            }
+        },
+        "properties": {
+            "PhysicalInterface": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "String"
+            },
+            "RefFrudata": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8[]",
+                "refInterface": "bmc.kepler.FrudataService.Frudata"
+            },
+            "UnsupportedProperties": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "String[]"
+            },
+            "AlarmStatus": {
+                "usage": [],
+                "baseType": "U32"
+            },
+            "PreAlarmStatus": {
+                "usage": [],
+                "baseType": "U32"
+            },
+            "RefSMCChip": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8[]",
+                "refInterface": "bmc.kepler.Chip.BlockIO"
+            }
+        }
+    },
+    "PowerConverter": {
+        "path": "/bmc/kepler/Systems/:SystemId/PowerConverter/:ID",
+        "privilege": ["ReadOnly"],
+        "interfaces": {
+            "bmc.kepler.Systems.PowerMgmt.OnePower": {
+                "properties": {
+                    "SlotNumber": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "Manufacturer": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "Model": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "PowerSupplyType": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "Presence": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "PowerSupplyChannel": {
+                        "usage": []
+                    },
+                    "SerialNumber": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "PartNumber": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "FirmwareVersion": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "Protocol": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "DeviceLocator": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "ProductionDate": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "Position": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    }
+                },
+                "methods": {
+                    "SetPowerWorkMode": {
+                        "privilege": [
+                            "PowerMgmt"
+                        ],
+                        "req": {
+                            "PowerWorkMode": {
+                                "baseType": "U8"
+                            }
+                        },
+                        "rsp": {
+                            "CmdResult": {
+                                "baseType": "U8"
+                            }
+                        }
+                    }
+                }
+            },
+            "bmc.kepler.Systems.PowerMgmt.OnePower.Metrics": {
+                "properties": {
+                    "OutputPowerWatts": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "InputPowerWatts": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "InputVoltage": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "OutputVoltage": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "InputCurrentAmps": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "OutputCurrentAmps": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "Rate": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    }
+                }
+            },
+            "bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures": {
+                "properties": {
+                    "EnvTemperatureCelsius": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "PrimaryChipTemperatureCelsius": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "SecondaryChipTemperatureCelsius": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    }
+                }
+            },
+            "bmc.kepler.Systems.PowerMgmt.OnePower.Status": {
+                "properties": {
+                    "OutputState": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "CommunicationStatus": {
+                        "usage": [],
+                        "baseType": "U8"
+                    },
+                    "Failure": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "Fan1Fault": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "Fan2Fault": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "FanFault": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "InputVoltageFault": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "LossOfInput": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "OutputCurrentFault": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "OutputVoltageFault": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "OverTemperature": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "SleepMode": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "String"
+                    },
+                    "DeepSleepEnabled": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "InputVoltageStatus": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    },
+                    "ScanStatus": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U8"
+                    }
+                },
+                "methods": {
+                    "SetSleepMode": {
+                        "privilege": [
+                            "PowerMgmt"
+                        ],
+                        "req": {
+                            "SleepMode": {
+                                "baseType": "String"
+                            }
+                        },
+                        "rsp": {
+                            "CmdResult": {
+                                "baseType": "U8"
+                            }
+                        }
+                    }
+                }
+            },
+            "bmc.kepler.Metric": {},
+            "bmc.kepler.Debug.BlackBox": {
+                "methods": {
+                    "DumpPsuBlackbox": {
+                        "privilege": [
+                            "ReadOnly"
+                        ]
+                    }
+                }
+            }
+        },
+        "properties": {
+            "PhysicalInterface": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "String"
+            },
+            "RefFrudata": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8[]",
+                "refInterface": "bmc.kepler.FrudataService.Frudata"
+            },
+            "UnsupportedProperties": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "String[]"
+            },
+            "AlarmStatus": {
+                "usage": [],
+                "baseType": "U32"
+            },
+            "PreAlarmStatus": {
+                "usage": [],
+                "baseType": "U32"
+            },
+            "RefSMCChip": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8[]",
+                "refInterface": "bmc.kepler.Chip.BlockIO"
+            }
+        }
+    },
+    "PsuSlot": {
+        "tableName": "t_psu_slot",
+        "properties": {
+            "SlotNumber": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8",
+                "primaryKey": true
+            },
+            "SlotI2cAddr": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8"
+            },
+            "FruI2cAddr": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8"
+            },
+            "Presence": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8",
+                "default": 255
+            },
+            "I2cChip": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8[]",
+                "refInterface": "bmc.kepler.Chip.BlockIO"
+            },
+            "PsuChip": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8[]",
+                "refInterface": "bmc.kepler.Chip.BlockIO"
+            },
+            "FruChip": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8[]",
+                "refInterface": "bmc.kepler.Chip.BlockIO"
+            },
+            "OutputState": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8"
+            },
+            "FruSource": {
+                "usage": [
+                    "CSR"
+                ],
+                "enum":[
+                    0,
+                    1,
+                    2
+                ],
+                "baseType": "U8"
+            }
+        }
+    },
+    "AclostRecordTable": {
+        "tableName": "t_aclost_record",
+        "properties": {
+            "Id": {
+                "primaryKey": true,
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "baseType": "String"
+            },
+            "CurTime": {
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "baseType": "U32"
+            },
+            "Flag": {
+                "usage": [
+                    "PoweroffPer"
+                ],
+                "baseType": "U32"
+            },
+            "ResetFlag": {
+                "usage": ["ResetPer"],
+                "baseType": "U8",
+                "default": 0
+            }
+        }
+    },
+    "DftPowerSupply": {
+        "path": "/bmc/kepler/Manufacture/SelfTest/DftPowerSupply/${Id}",
+        "privilege": ["ReadOnly"],
+        "interfaces": {
+            "bmc.kepler.Manufacture": {
+                "properties": {
+                    "Type": {
+                        "usage": ["CSR"]
+                    },
+                    "Id": {
+                        "usage": ["CSR"]
+                    },
+                    "Slot": {
+                        "usage": ["CSR"]
+                    },
+                    "Param": {},
+                    "DeviceNum": {
+                        "usage": ["CSR"]
+                    },
+                    "ItemName": {
+                        "usage": ["CSR"]
+                    },
+                    "PrompteReady": {
+                        "usage": ["CSR"]
+                    },
+                    "PrompteFinish": {
+                        "usage": ["CSR"]
+                    },
+                    "ProcessPeriod": {
+                        "usage": ["CSR"]
+                    },
+                    "Status": {}
+                }
+            }
+        }
+    },
+    "PowerConfiguration": {
+        "tableName": "t_power_configuration",
+        "properties": {
+            "SinglePsuSupport": {
+                "usage": ["CSR"],
+                "baseType": "U8",
+                "description": "是否支持单个电源升级标记, 1:支持,0:不支持",
+                "default": 0
+            },
+            "Id": {
+                "usage": ["CSR"],
+                "baseType": "U8",
+                "primaryKey": true,
+                "default": 1
+            }
+        }
+    },
+    "SystemPower": {
+        "tableName": "t_syspower_cfg",
+        "tableLocation": "Local",
+        "tableType": "PoweroffPer",
+        "properties": {
+            "Id": {
+                "primaryKey": true,
+                "baseType": "String",
+                "default": "SystemPower"
+            },
+            "PsuFruConfig": {
+                "baseType": "U32",
+                "description": "电源Fru信息定制化配置",
+                "default": 0
+            }
+        }
+    },
+    "DftCanChannel": {
+        "path": "/bmc/kepler/Manufacture/InteractTest/DftCanChannel/${Id}",
+        "privilege": ["ReadOnly"],
+        "interfaces": {
+            "bmc.kepler.Manufacture": {
+                "properties": {
+                    "Type": {
+                        "usage": ["CSR"]
+                    },
+                    "Id": {
+                        "usage": ["CSR"]
+                    },
+                    "Slot": {
+                        "usage": ["CSR"]
+                    },
+                    "Param": {},
+                    "DeviceNum": {
+                        "usage": ["CSR"]
+                    },
+                    "ItemName": {
+                        "usage": ["CSR"]
+                    },
+                    "PrompteReady": {
+                        "usage": ["CSR"]
+                    },
+                    "PrompteFinish": {
+                        "usage": ["CSR"]
+                    },
+                    "ProcessPeriod": {
+                        "usage": ["CSR"]
+                    },
+                    "Status": {}
+                }
+            }
+        }
+    }
+}

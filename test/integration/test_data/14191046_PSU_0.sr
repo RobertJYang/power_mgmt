@@ -1,0 +1,47 @@
+{
+    "FormatVersion": "3.00",
+    "DataVersion": "3.00",
+    "Unit": {
+        "Type": "PSU",
+        "Name": "OnePower_0"
+    },
+    "ManagementTopology": {
+        "Anchor": {
+            "Buses": [
+                "I2c_2"
+            ]
+        },
+        "I2c_2": {
+            "Chips": [
+                "Smc_ExpBoardSMC"
+            ]
+        }
+    },
+    "Objects": {
+        "OnePower_0": {
+            "SlotNumber": "${Slot}",
+            "Presence": 1,
+            "Protocol": "pmbus",
+            "PhysicalInterface": "pmbus",
+            "OutputState": 1,
+            "DeviceLocator": "PSU${Slot}",
+            "SourceType": 0
+        },
+        "Fru_Ps": {
+            "PcbId": 254,
+            "FruId": 1,
+            "FruName": "PSU${Slot}",
+            "ConnectorGroupId": "${GroupId}",
+            "BoardId": 65535,
+            "PowerState": 1,
+            "Health": 0,
+            "EepStatus": 1,
+            "Type": 3,
+            "FruDataId": "#/FruData_Ps"
+        },
+        "FruData_Ps": {
+            "FruId": 1,
+            "StorageType": "Power"
+        }
+    }
+}

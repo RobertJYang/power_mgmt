@@ -1,0 +1,52 @@
+{
+    "FormatVersion": 1.0,
+    "DataVersion": 1.0,
+    "ManagementTopology": {
+        "Anchor": {
+            "Buses": [
+                "I2c_1",
+                "I2c_3"
+            ]
+        },
+        "I2c_3": {
+            "Chips": [
+                "Eeprom_PsuChip3"
+            ]
+        }
+    },
+    "Objects": {
+        "Connector_PowerSupply": {
+            "Bom": "14191046",
+            "Slot": 3,
+            "Position": 9,
+            "Presence": 1,
+            "Id": "PSU",
+            "AuxId": "0",
+            "Buses": [
+                "I2c_2"
+            ],
+            "SystemId": 1,
+            "SilkText": "psu1",
+            "IdentifyMode": 2,
+            "Type": "Psu"
+        },
+        "PsuSlot_3": {
+            "SlotNumber": 3,
+            "Presence": 1,
+            "SlotI2cAddr" : 184,
+            "PsuChip": "#/Eeprom_PsuChip3",
+            "OutputState": 1
+        },
+        "Eeprom_PsuChip3": {
+            "Name": "PsuChip",
+            "Address": 184,
+            "AddrWidth": 1,
+            "OffsetWidth": 1,
+            "WriteDivTime": 30,
+            "ReadTmout": 30,
+            "WriteTmout": 30,
+            "RwBlockSize": 1024,
+            "EepStatus": 0
+        }
+    }
+}

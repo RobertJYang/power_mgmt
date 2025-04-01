@@ -1,0 +1,62 @@
+{
+    "FormatVersion": "3.00",
+    "DataVersion": "3.00",
+    "Unit": {
+        "Type": "PSU",
+        "Name": "OnePower_0"
+    },
+    "ManagementTopology": {
+        "Anchor": {
+            "Buses": [
+                "I2c_2"
+            ]
+        },
+        "I2c_2": {
+            "Chips": [
+                "Smc_ExpBoardSMC"
+            ]
+        }
+    },
+    "Objects": {
+        "OnePower_0": {
+            "SlotNumber": "${Slot}",
+            "Presence": 1,
+            "Protocol": "canbus",
+            "PhysicalInterface": "canbus",
+            "DeviceLocator": "PSU${Slot}",
+            "Position": "EXU",
+            "EnvTemperatureCelsius": 0,
+            "SerialNumber": "",
+            "OutputState": 1,
+            "DeepSleepEnabled": 0,
+            "OutputPowerWatts": 0,
+            "InputVoltageFault": 32768,
+            "OutputVoltageFault": 0,
+            "OutputCurrentFault": 0,
+            "FanFault": 0,
+            "Fan1Fault": 0,
+            "Fan2Fault": 0,
+            "Failure": 0,
+            "OverTemperature": 0,
+            "LossOfInput": 255,
+            "RefFrudata": "#/FruData_Ps",
+            "PartNumber": ""
+        },
+        "Fru_Ps": {
+            "PcbId": 254,
+            "FruId": 1,
+            "FruName": "PSU${Slot}",
+            "ConnectorGroupId": "${GroupId}",
+            "BoardId": 65535,
+            "PowerState": 1,
+            "Health": 0,
+            "EepStatus": 1,
+            "Type": 3,
+            "FruDataId": "#/FruData_Ps"
+        },
+        "FruData_Ps": {
+            "FruId": 1,
+            "StorageType": "Power"
+        }
+    }
+}
