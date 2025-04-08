@@ -13,6 +13,7 @@
 loadfile(os.getenv('CONFIG_FILE'), 't', {package = package, os = os})()
 
 local utils = require 'utils.core'
+local mc_utils = require 'mc.utils'
 local logging = require 'mc.logging'
 local current_file_dir = debug.getinfo(1).source:match('@?(.*)/')
 utils.chdir(current_file_dir)
@@ -20,6 +21,10 @@ logging:setPrint(nil)
 logging:setLevel(logging.INFO)
 
 local lu = require('luaunit')
+
+-- 增加mock文件路径
+local test_dir = mc_utils.realpath('.')
+package.path = test_dir .. '/mock/?.lua;' .. package.path 
 
 require 'test_pmbus'
 require 'test_pmbus_qb900'
