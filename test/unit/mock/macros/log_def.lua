@@ -8,7 +8,7 @@
 -- MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 -- See the Mulan PSL v2 for more details.
 
-return{
+return {
     RESET_TYPE = {
         power_up    = 0,
         EXT_WDT_KEY = 1,
