@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.21] - 2025-4-15
+电源输出电压增加防抖
+
 ## [1.70.20] - 2025-4-8
 ut适配
 
