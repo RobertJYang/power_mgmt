@@ -19,6 +19,7 @@ local org_freedesktop_dbus = require 'sd_bus.org_freedesktop_dbus'
 local protocol = require 'device_tree.adapters.power_mgmt.protocol'
 local match_rule = org_freedesktop_dbus.MatchRule
 local fw_def = require 'device_tree.adapters.power_mgmt.protocol.upgrade.fw_def'
+local debounce = require 'mc.debounce.debounce'
 
 local REMOTE_POWER_MONITOR_SIG_PATH<const> = '/bmc/kepler/power_mgmt/psu'
 local is_utf8 = utils_core.utf8_validate
@@ -75,6 +76,7 @@ function psu_slot:ctor()
     self.monitor = false
     self.init_ok = false
     self.monitor_tasks = {}
+    self.output_vol_deb = debounce['MidAvg'].new(4, 11)
 end
 
 function psu_slot:init()
@@ -187,6 +189,9 @@ function psu_slot:get_dynamic_data(prop, retry_times)
     for _ = 1, retry_times do
         ok, resp = pcall(self.protocol['get_' .. prop], self.protocol)
         if ok then
+            if prop == 'output_voltage' then
+                resp = self.output_vol_deb:get_debounced_val(resp)
+            end
             self:dal_refresh_property(prop, resp)
             return E_OK, resp
         end
