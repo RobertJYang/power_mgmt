@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.22] - 2025-4-16
+电源转化器型号显示修改
+
 ## [1.70.21] - 2025-4-15
 电源输出电压增加防抖
 
