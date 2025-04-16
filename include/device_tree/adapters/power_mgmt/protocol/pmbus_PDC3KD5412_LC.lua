@@ -10,7 +10,7 @@ local class = require 'mc.class'
 local log = require 'mc.logging'
 local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'
 local psu_pmbus = class(pmbus)
-local IT22PEEA <const> = 'IT22PEEA    '
+local IT22PEEA <const> = 'IT22PEEA'
 local MAX_MDU_NUM <const> = 2
 
 local psu_model = ""
@@ -18,9 +18,10 @@ local psu_dc_version = 0
 
 -- get_model 电源型号
 function psu_pmbus:get_model()
-    local model = self:get_dynamic_block(self.cmd.MFR_MODEL)
-    psu_model = model
-    return model
+    local raw_model = self:get_dynamic_block(self.cmd.MFR_MODEL)
+    local trimmed_model = raw_model:gsub("%s+$", "")
+    psu_model = trimmed_model
+    return trimmed_model
 end
 
 -- get_firmware_version 电源版本
