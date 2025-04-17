@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.24] - 2025-4-17
+电源信息获取优化
+
 ## [1.70.23] - 2025-4-16
 新建issue模板
 
