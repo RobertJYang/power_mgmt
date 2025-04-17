@@ -327,58 +327,62 @@ end
     模块预告警信息
 --]]
 
-local batch_query_map = {
-    [1] = 'TotalRunningHours',
-    [2] = {'PowerSupplyType', function (data)
-        local input_type = string.unpack('B', data:sub(CAN_SET_BYTE, CAN_SET_BYTE + CAN_OFFSET_BYTE))
-        local power_supply_type = PROPERTY_ACDC_MODE_UNKNOWN
-        if input_type == ALTERNATING_CURRENT then
-            power_supply_type = PROPERTY_AC_MODE
-        elseif input_type == HIGH_VOLT_DIRECT_CURRENT or input_type == LOW_VOLT_DIRECT_CURRENT then
-            power_supply_type = PROPERTY_DC_MODE
-        end
-        return power_supply_type
-    end},
-    [3] = 'InputPowerWatts',
-    [4] = 'InputFrequencyHz',
-    [5] = 'InputCurrentAmps',
-    [6] = 'OutputPowerWatts',
-    [7] = 'OutputVoltage',
-    [8] = 'InputVoltage',
-    [9] = 'InnerTemperatureCelsius',
-    [10] = 'OutputCurrentAmps',
-    [11] = 'AlarmStatus',
-    [12] = 'PreAlarmStatus'
+local ps_property_info = {
+    [0x010E] = {'TotalRunningHours',       'int',    1   },
+    [0x012F] = {'PowerSupplyType',         'char',   255 },
+    [0x0170] = {'InputPowerWatts',         'int',    1024},
+    [0x0171] = {'InputFrequencyHz',        'double', 1024},
+    [0x0172] = {'InputCurrentAmps',        'double', 1024},
+    [0x0173] = {'OutputPowerWatts',        'double', 1024},
+    [0x0175] = {'OutputVoltage',           'int',    1024},
+    [0x0178] = {'InputVoltage',            'int',    1024},
+    [0x017F] = {'InnerTemperatureCelsius', 'double', 1024},
+    [0x0182] = {'OutputCurrentAmps',       'double', 1024},
+    [0x0183] = {'AlarmStatus',             'int',    1   },
+    [0x0184] = {'PreAlarmStatus',          'int',    1   }
 }
+
+local function update_ps_property_info_by_canbus(ps_property_data, data)
+    local switch = {
+        ['double'] = function()
+            return canbus:can_data_swap_32(string.unpack('I',
+                data:sub(CAN_SET_UINT32_VALUE_INDEX, CAN_SET_UINT32_VALUE_INDEX + CAN_OFFSET_UINT32))) / ps_property_data[3]
+        end,
+        ['int'] = function()
+            return canbus:can_data_swap_32(string.unpack('I',
+                data:sub(CAN_SET_UINT32_VALUE_INDEX, CAN_SET_UINT32_VALUE_INDEX + CAN_OFFSET_UINT32))) // ps_property_data[3]
+        end,
+        ['char'] = function()
+            local input_type = string.unpack('B', data:sub(CAN_SET_BYTE, CAN_SET_BYTE + CAN_OFFSET_BYTE))
+            local power_supply_type = PROPERTY_ACDC_MODE_UNKNOWN
+            if input_type == ALTERNATING_CURRENT then
+                power_supply_type = PROPERTY_AC_MODE
+            elseif input_type == HIGH_VOLT_DIRECT_CURRENT or input_type == LOW_VOLT_DIRECT_CURRENT then
+                power_supply_type = PROPERTY_DC_MODE
+            end
+            return power_supply_type
+        end
+    }
+
+    if switch[ps_property_data[2]] then
+        return switch[ps_property_data[2]]()
+    end
+end
+
 function canbus:refresh_batch_query_info()
+    local sigid
     log:info('refresh_canbus_batch_query_info start, psid %d', self.ps_id)
     local batch_query_data = self:get_batch_query_data()
     if not batch_query_data then
         log:info('refresh_canbus_batch_query_info failed, psid %d', self.ps_id)
         error('refresh_canbus_batch_query_info failed')
     end
-    for index, value in pairs(batch_query_map) do
-        if type(value) == 'string' then
-            self.canbusinfo[value] = self:can_data_swap_32(
-                string.unpack('I', batch_query_data[index].data:sub(
-                        CAN_SET_UINT32_VALUE_INDEX,
-                        CAN_SET_UINT32_VALUE_INDEX + CAN_OFFSET_UINT32
-                    )
-                )
-            )
-        elseif type(value) == 'table' then
-            self.canbusinfo[value[1]] = value[2](batch_query_data[index].data)
+    for i = 1, CAN_BATCH_QUERY_SIZE do
+        sigid = ((batch_query_data[i].sigid_and_error) & 0x0fff)
+        if ps_property_info[sigid] then
+            self.canbusinfo[ps_property_info[sigid][1]] = update_ps_property_info_by_canbus(ps_property_info[sigid], batch_query_data[i].data)
         end
     end
-
-    self.canbusinfo['InputPowerWatts'] = self.canbusinfo['InputPowerWatts'] // 1024
-    self.canbusinfo['InputFrequencyHz'] = self.canbusinfo['InputFrequencyHz'] / 1024
-    self.canbusinfo['InputCurrentAmps'] = self.canbusinfo['InputCurrentAmps'] / 1024
-    self.canbusinfo['OutputPowerWatts'] = self.canbusinfo['OutputPowerWatts'] / 1024
-    self.canbusinfo['OutputVoltage'] = self.canbusinfo['OutputVoltage'] // 1024
-    self.canbusinfo['InputVoltage'] = self.canbusinfo['InputVoltage']  // 1024
-    self.canbusinfo['InnerTemperatureCelsius'] = self.canbusinfo['InnerTemperatureCelsius'] / 1024
-    self.canbusinfo['OutputCurrentAmps'] = self.canbusinfo['OutputCurrentAmps'] / 1024
 
     log:info('refresh canbus info, psid %d, TotalRunningHours %s PowerSupplyType %s InputPowerWatts %s ' ..
         'InputFrequencyHz %s InputCurrentAmps %s OutputPowerWatts %s OutputVoltage %s InputVoltage %s ' ..
