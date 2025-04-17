@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.23] - 2025-4-16
+新建issue模板
+
 ## [1.70.22] - 2025-4-16
 电源转化器型号显示修改
 
