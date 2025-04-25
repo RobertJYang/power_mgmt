@@ -54,8 +54,9 @@ local PS_STANDARD_READ = {
 
 local pmbus_upgrade = class()
 
-function pmbus_upgrade:ctor(call_back, is_single_upgrade)
+function pmbus_upgrade:ctor(call_back, para_tab, is_single_upgrade)
     self.call_back = call_back
+    self.para_tab = para_tab
     self.is_single_upgrade = is_single_upgrade
 end
 
@@ -333,7 +334,7 @@ function pmbus_upgrade:standard_load_app(soft_info, soft_info_from_bin, soft_inf
     end
     log:notice("finish to  write each block num")
 
-    self.call_back:set_comp_percent(cur_percent + pro_percent)
+    self.call_back:set_comp_percent(cur_percent + pro_percent, self.para_tab)
     res = self:restart_app_check(soft_info)
     if res ~= E_OK then
         return res
@@ -428,7 +429,7 @@ function pmbus_upgrade:standard_load_power_supply_app(soft_load_info, upgrade_pa
             get_power_state(self.bus) ~= 'OFF' then
             ret = fw_def.SUPPLY_2
             log:error("single psu, os is powerd on, forbid upgrade qb(soft_id: %#x) firmware", soft_id)
-            self.call_back:set_comp_percent(cur_percent + app_percent)
+            self.call_back:set_comp_percent(cur_percent + app_percent, self.para_tab)
             goto continue
         end
         -- 从软件包中获取soft id和power type
@@ -437,14 +438,14 @@ function pmbus_upgrade:standard_load_power_supply_app(soft_load_info, upgrade_pa
 
         if err ~= E_OK then
             ret = fw_def.SUPPLY_1
-            self.call_back:set_comp_percent(cur_percent + app_percent)
+            self.call_back:set_comp_percent(cur_percent + app_percent, self.para_tab)
             log:error("Get soft load info from file failed")
             goto continue
         end
 
         if standard_check_soft_load_info(soft_load_info, check_data, i) ~= E_OK then
             ret = fw_def.SUPPLY_6
-            self.call_back:set_comp_percent(cur_percent + app_percent)
+            self.call_back:set_comp_percent(cur_percent + app_percent, self.para_tab)
             log:error("Check app firmware 0x%x failed", soft_load_info.soft_info[i].soft_id)
             goto continue
         end
@@ -459,7 +460,7 @@ function pmbus_upgrade:standard_load_power_supply_app(soft_load_info, upgrade_pa
         end
         ::continue::
     end
-    self.call_back:set_comp_percent(self.call_back:get_step_progress())
+    self.call_back:set_comp_percent(self.call_back:get_step_progress(), self.para_tab)
     return ret
 end
 

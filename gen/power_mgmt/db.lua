@@ -94,6 +94,7 @@ local Properties = require 'power_mgmt.json_types.Properties'
 
 ---@class PowerConfigurationTable: Table
 ---@field SinglePsuSupport FieldBase
+---@field Id FieldBase
 
 ---@class Power_mgmtDBDatabase
 ---@field db DataBase
@@ -191,9 +192,10 @@ function Power_mgmtDBDatabase.new(path, datas)
         Flag = Col.IntegerField():cid(3):persistence_key('protect_power_off'):null():max_length(32),
         ResetFlag = Col.IntegerField():cid(4):persistence_key('protect_reset'):null():max_length(8):default(0)
     }):create_if_not_exist(datas and datas['t_aclost_record'])
-    obj.PowerConfiguration = db:Table('t_power_configuration',
-        {SinglePsuSupport = Col.IntegerField():cid(1):null():max_length(8):default(0)}):create_if_not_exist(datas and
-                                                                                                                datas['t_power_configuration'])
+    obj.PowerConfiguration = db:Table('t_power_configuration', {
+        SinglePsuSupport = Col.IntegerField():cid(1):null():max_length(8):default(0),
+        Id = Col.IntegerField():cid(2):primary_key():max_length(8):default(1)
+    }):create_if_not_exist(datas and datas['t_power_configuration'])
 
     obj.tables = db.tables
     return setmetatable(obj, Power_mgmtDBDatabase)

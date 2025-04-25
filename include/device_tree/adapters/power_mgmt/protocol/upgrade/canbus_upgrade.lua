@@ -35,8 +35,9 @@ local canbus_upgrade_bin_name = {
 
 local canbus_upgrade = class()
 
-function canbus_upgrade:ctor(call_back)
+function canbus_upgrade:ctor(call_back, para_tab)
     self.call_back = call_back
+    self.para_tab = para_tab
 end
 
 -- 从bin包获取固件信息
@@ -117,9 +118,9 @@ function canbus_upgrade:process(upgrade_path)
             log:notice('upgrade_by_canbus failed')
             break
         end
-        self.call_back:set_comp_percent(cur_percent + app_percent)
+        self.call_back:set_comp_percent(cur_percent + app_percent, self.para_tab)
     end
-    self.call_back:set_comp_percent(self.call_back:get_step_progress())
+    self.call_back:set_comp_percent(self.call_back:get_step_progress(), self.para_tab)
     if ret ~= E_OK then
         error(fw_def.SUPPLY_1)
     end

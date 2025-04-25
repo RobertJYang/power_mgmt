@@ -38,24 +38,6 @@ PowerMgmtIpmiCmds.GetPowerSupplyInfo = {
     sysLockedPolicy = 'Allowed'
 }
 
-PowerMgmtIpmiCmds.GetPowerSupplyVersion = {
-    name = 'GetPowerSupplyVersion',
-    prio = types.Priority.OEM,
-    netfn = 0x30,
-    cmd = 0x90,
-    role = types.Role.User,
-    privilege = privilege.ReadOnly,
-    sensitive = false,
-    restricted_channels = {},
-    filters = [=[*,*,*,70,01,09]=],
-    decode = [=[<<ManufactureId:3/unit:8, 0x70:1/unit:8, 0x01:1/un]=] .. [=[it:8, 0x09:1/unit:8, Reserved:1/unit:8>>]=],
-    encode = [=[<<CompletionCode:1/unit:8, ManufactureId:3/unit:8,]=] .. [=[ Data/string>>]=],
-    req = msg.GetPowerSupplyVersionReq,
-    rsp = msg.GetPowerSupplyVersionRsp,
-    manufacturer = {0, 1},
-    sysLockedPolicy = 'Allowed'
-}
-
 PowerMgmtIpmiCmds.SetPowerStatus = {
     name = 'SetPowerStatus',
     prio = types.Priority.OEM,

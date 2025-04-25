@@ -722,6 +722,52 @@ end
 
 FruCtrl.RestartCauseRecords = TRestartCauseRecords
 
+---@class FruCtrl.CurrentRestartType
+---@field CurrentRestartType integer
+local TCurrentRestartType = {}
+TCurrentRestartType.__index = TCurrentRestartType
+TCurrentRestartType.group = {}
+
+local function TCurrentRestartType_from_obj(obj)
+    return setmetatable(obj, TCurrentRestartType)
+end
+
+function TCurrentRestartType.new(CurrentRestartType)
+    return TCurrentRestartType_from_obj({CurrentRestartType = CurrentRestartType})
+end
+---@param obj FruCtrl.CurrentRestartType
+function TCurrentRestartType:init_from_obj(obj)
+    self.CurrentRestartType = obj.CurrentRestartType
+end
+
+function TCurrentRestartType:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TCurrentRestartType.group)
+end
+
+TCurrentRestartType.from_obj = TCurrentRestartType_from_obj
+
+TCurrentRestartType.proto_property = {'CurrentRestartType'}
+
+TCurrentRestartType.default = {0}
+
+TCurrentRestartType.struct = {{name = 'CurrentRestartType', is_array = false, struct = nil}}
+
+function TCurrentRestartType:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'CurrentRestartType', self.CurrentRestartType, 'uint8', true, errs, need_convert)
+
+    TCurrentRestartType:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TCurrentRestartType.proto_property, errs, need_convert)
+    return self
+end
+
+function TCurrentRestartType:unpack(_)
+    return self.CurrentRestartType
+end
+
+FruCtrl.CurrentRestartType = TCurrentRestartType
+
 ---@class FruCtrl.CurrentRestartCauseId
 ---@field CurrentRestartCauseId integer
 local TCurrentRestartCauseId = {}
@@ -1407,6 +1453,7 @@ FruCtrl.interface = mdb.register_interface('bmc.kepler.Systems.FruCtrl', {
     FruType = {'s', nil, true, nil, false},
     CurrentRestartCause = {'s', nil, true, nil, false},
     CurrentRestartCauseId = {'y', {}, true, nil, false},
+    CurrentRestartType = {'y', nil, true, nil, false},
     RestartCauseRecords = {'as', {}, true, nil, false},
     RestartCount = {'y', {}, true, nil, false},
     PowerOnStrategy = {'s', nil, false, nil, false},

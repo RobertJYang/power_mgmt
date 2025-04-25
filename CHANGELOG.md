@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.25] - 2025-4-24
+power_mgmt组件固件升级接口参数扩展
+
 ## [1.70.24] - 2025-4-17
 电源信息获取优化
 

@@ -1276,6 +1276,13 @@
                             "description": "\u662f\u5426\u652f\u6301\u5355\u4e2a\u7535\u6e90\u5347\u7ea7\u6807\u8bb0, 1:\u652f\u6301,0:\u4e0d\u652f\u6301"
                         }
                     ]
+                },
+                "Id": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
                 }
             },
             "type": "object",

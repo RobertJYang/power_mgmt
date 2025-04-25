@@ -734,8 +734,8 @@ function pmbus:get_event_log()
     return BLACK_BOX_MAX_LEN_PMBUS, table.concat(black_box_data_table)
 end
 
-function pmbus:upgrade(upgrade_path, upgrade_process)
-    local obj = upgrade(self).new(upgrade_process)
+function pmbus:upgrade(upgrade_path, upgrade_process, para_tab)
+    local obj = upgrade(self).new(upgrade_process, para_tab)
     local upgrade_ret = obj:process(upgrade_path)
 
     if upgrade_ret ~= fw_def.SUPPLY_0 then
