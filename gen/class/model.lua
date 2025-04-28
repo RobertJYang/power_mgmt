@@ -66,6 +66,35 @@ local PowerSupplies = {
                 },
                 ['rsp'] = {}
             }
+        },
+        ['bmc.kepler.Object.Properties'] = {
+            ['GetOptions'] = {
+                ['req'] = {
+                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'},
+                    {['baseType'] = 'String', ['description'] = '属性名', ['param'] = 'Property'}
+                },
+                ['rsp'] = {
+                    {
+                        ['baseType'] = 'Struct',
+                        ['$ref'] = '#/defs/Options',
+                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
+                        ['param'] = 'Options'
+                    }
+                },
+                ['description'] = '按接口名和属性名查询属性的能力选项'
+            },
+            ['GetPropertiesByOptions'] = {
+                ['req'] = {
+                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'}, {
+                        ['baseType'] = 'Struct',
+                        ['$ref'] = '#/defs/Options',
+                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
+                        ['param'] = 'Options'
+                    }
+                },
+                ['rsp'] = {{['baseType'] = 'String[]', ['description'] = '属性名列表', ['param'] = 'Properties'}},
+                ['description'] = '按接口名和能力选项查询符合条件的所有属性'
+            }
         }
     },
     ['mdb_classes'] = mdb.get_class_obj('/bmc/kepler/Chassis/:ChassisId/PowerSubsystem/PowerSupplies'),
@@ -622,6 +651,35 @@ local OnePower = {
                 ['description'] = '收集电源黑匣子日志，异步则通过TaskId返回结果',
                 ['rsp'] = {{['baseType'] = 'U32', ['description'] = '任务Id', ['param'] = 'TaskId'}},
                 ['privilege'] = {'ReadOnly'}
+            }
+        },
+        ['bmc.kepler.Object.Properties'] = {
+            ['GetOptions'] = {
+                ['req'] = {
+                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'},
+                    {['baseType'] = 'String', ['description'] = '属性名', ['param'] = 'Property'}
+                },
+                ['rsp'] = {
+                    {
+                        ['baseType'] = 'Struct',
+                        ['$ref'] = '#/defs/Options',
+                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
+                        ['param'] = 'Options'
+                    }
+                },
+                ['description'] = '按接口名和属性名查询属性的能力选项'
+            },
+            ['GetPropertiesByOptions'] = {
+                ['req'] = {
+                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'}, {
+                        ['baseType'] = 'Struct',
+                        ['$ref'] = '#/defs/Options',
+                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
+                        ['param'] = 'Options'
+                    }
+                },
+                ['rsp'] = {{['baseType'] = 'String[]', ['description'] = '属性名列表', ['param'] = 'Properties'}},
+                ['description'] = '按接口名和能力选项查询符合条件的所有属性'
             }
         }
     },
@@ -1265,6 +1323,35 @@ local PowerConverter = {
                 ['rsp'] = {{['baseType'] = 'U32', ['description'] = '任务Id', ['param'] = 'TaskId'}},
                 ['privilege'] = {'ReadOnly'}
             }
+        },
+        ['bmc.kepler.Object.Properties'] = {
+            ['GetOptions'] = {
+                ['req'] = {
+                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'},
+                    {['baseType'] = 'String', ['description'] = '属性名', ['param'] = 'Property'}
+                },
+                ['rsp'] = {
+                    {
+                        ['baseType'] = 'Struct',
+                        ['$ref'] = '#/defs/Options',
+                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
+                        ['param'] = 'Options'
+                    }
+                },
+                ['description'] = '按接口名和属性名查询属性的能力选项'
+            },
+            ['GetPropertiesByOptions'] = {
+                ['req'] = {
+                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'}, {
+                        ['baseType'] = 'Struct',
+                        ['$ref'] = '#/defs/Options',
+                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
+                        ['param'] = 'Options'
+                    }
+                },
+                ['rsp'] = {{['baseType'] = 'String[]', ['description'] = '属性名列表', ['param'] = 'Properties'}},
+                ['description'] = '按接口名和能力选项查询符合条件的所有属性'
+            }
         }
     },
     ['mdb_signal_configs'] = {
@@ -1586,6 +1673,35 @@ local DftPowerSupply = {
                 },
                 ['description'] = '获取装备测试项结果'
             }
+        },
+        ['bmc.kepler.Object.Properties'] = {
+            ['GetOptions'] = {
+                ['req'] = {
+                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'},
+                    {['baseType'] = 'String', ['description'] = '属性名', ['param'] = 'Property'}
+                },
+                ['rsp'] = {
+                    {
+                        ['baseType'] = 'Struct',
+                        ['$ref'] = '#/defs/Options',
+                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
+                        ['param'] = 'Options'
+                    }
+                },
+                ['description'] = '按接口名和属性名查询属性的能力选项'
+            },
+            ['GetPropertiesByOptions'] = {
+                ['req'] = {
+                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'}, {
+                        ['baseType'] = 'Struct',
+                        ['$ref'] = '#/defs/Options',
+                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
+                        ['param'] = 'Options'
+                    }
+                },
+                ['rsp'] = {{['baseType'] = 'String[]', ['description'] = '属性名列表', ['param'] = 'Properties'}},
+                ['description'] = '按接口名和能力选项查询符合条件的所有属性'
+            }
         }
     },
     ['mdb_classes'] = mdb.get_class_obj('/bmc/kepler/Manufacture/SelfTest/DftPowerSupply/:Id'),
@@ -1627,9 +1743,16 @@ local PowerConfiguration = {
             ['description'] = '是否支持单个电源升级标记, 1:支持,0:不支持',
             ['default'] = 0,
             ['validator'] = power_configuration_class_types.SinglePsuSupport
+        },
+        ['Id'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'U8',
+            ['primaryKey'] = true,
+            ['default'] = 1,
+            ['validator'] = power_configuration_class_types.Id
         }
     },
-    ['default_props'] = {['SinglePsuSupport'] = 0}
+    ['default_props'] = {['SinglePsuSupport'] = 0, ['Id'] = 1}
 }
 
 local SystemPower = {
@@ -1773,6 +1896,35 @@ local DftCanChannel = {
                 },
                 ['description'] = '获取装备测试项结果'
             }
+        },
+        ['bmc.kepler.Object.Properties'] = {
+            ['GetOptions'] = {
+                ['req'] = {
+                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'},
+                    {['baseType'] = 'String', ['description'] = '属性名', ['param'] = 'Property'}
+                },
+                ['rsp'] = {
+                    {
+                        ['baseType'] = 'Struct',
+                        ['$ref'] = '#/defs/Options',
+                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
+                        ['param'] = 'Options'
+                    }
+                },
+                ['description'] = '按接口名和属性名查询属性的能力选项'
+            },
+            ['GetPropertiesByOptions'] = {
+                ['req'] = {
+                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'}, {
+                        ['baseType'] = 'Struct',
+                        ['$ref'] = '#/defs/Options',
+                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
+                        ['param'] = 'Options'
+                    }
+                },
+                ['rsp'] = {{['baseType'] = 'String[]', ['description'] = '属性名列表', ['param'] = 'Properties'}},
+                ['description'] = '按接口名和能力选项查询符合条件的所有属性'
+            }
         }
     },
     ['mdb_classes'] = mdb.get_class_obj('/bmc/kepler/Manufacture/InteractTest/DftCanChannel/:Id'),
@@ -1824,6 +1976,24 @@ function M.ImplPowerSuppliesPowerSuppliesSetPsusFanMinPWM(cb)
     class('PowerSupplies')['bmc.kepler.Chassis.PowerSubsystem.PowerSupplies'].SetPsusFanMinPWM = function(obj, ctx, ...)
         local req = power_supplies_intf_types.SetPsusFanMinPWMReq.new(...):validate(nil, nil, true)
         local rsp = power_supplies_intf_types.SetPsusFanMinPWMRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplPowerSuppliesPropertiesGetOptions(cb)
+    class('PowerSupplies')['bmc.kepler.Object.Properties'].GetOptions = function(obj, ctx, ...)
+        local req = properties_intf_types.GetOptionsReq.new(...):validate(nil, nil, true)
+        local rsp = properties_intf_types.GetOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplPowerSuppliesPropertiesGetPropertiesByOptions(cb)
+    class('PowerSupplies')['bmc.kepler.Object.Properties'].GetPropertiesByOptions = function(obj, ctx, ...)
+        local req = properties_intf_types.GetPropertiesByOptionsReq.new(...):validate(nil, nil, true)
+        local rsp = properties_intf_types.GetPropertiesByOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
         return rsp:unpack(true)
     end
 end
@@ -1883,6 +2053,24 @@ function M.ImplOnePowerBlackBoxDumpPsuBlackbox(cb)
 end
 
 -- The callback needs to be registered during app initialization
+function M.ImplOnePowerPropertiesGetOptions(cb)
+    class('OnePower')['bmc.kepler.Object.Properties'].GetOptions = function(obj, ctx, ...)
+        local req = properties_intf_types.GetOptionsReq.new(...):validate(nil, nil, true)
+        local rsp = properties_intf_types.GetOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplOnePowerPropertiesGetPropertiesByOptions(cb)
+    class('OnePower')['bmc.kepler.Object.Properties'].GetPropertiesByOptions = function(obj, ctx, ...)
+        local req = properties_intf_types.GetPropertiesByOptionsReq.new(...):validate(nil, nil, true)
+        local rsp = properties_intf_types.GetPropertiesByOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
 function M.ImplPowerConverterOnePowerSetPowerWorkMode(cb)
     class('PowerConverter')['bmc.kepler.Systems.PowerMgmt.OnePower'].SetPowerWorkMode = function(obj, ctx, ...)
         local req = one_power_intf_types.SetPowerWorkModeReq.new(...):validate(nil, nil, true)
@@ -1937,6 +2125,24 @@ function M.ImplPowerConverterBlackBoxDumpPsuBlackbox(cb)
 end
 
 -- The callback needs to be registered during app initialization
+function M.ImplPowerConverterPropertiesGetOptions(cb)
+    class('PowerConverter')['bmc.kepler.Object.Properties'].GetOptions = function(obj, ctx, ...)
+        local req = properties_intf_types.GetOptionsReq.new(...):validate(nil, nil, true)
+        local rsp = properties_intf_types.GetOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplPowerConverterPropertiesGetPropertiesByOptions(cb)
+    class('PowerConverter')['bmc.kepler.Object.Properties'].GetPropertiesByOptions = function(obj, ctx, ...)
+        local req = properties_intf_types.GetPropertiesByOptionsReq.new(...):validate(nil, nil, true)
+        local rsp = properties_intf_types.GetPropertiesByOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
 function M.ImplDftPowerSupplyManufactureStart(cb)
     class('DftPowerSupply')['bmc.kepler.Manufacture'].Start = function(obj, ctx, ...)
         local req = manufacture_intf_types.StartReq.new(...):validate(nil, nil, true)
@@ -1964,6 +2170,24 @@ function M.ImplDftPowerSupplyManufactureGetResult(cb)
 end
 
 -- The callback needs to be registered during app initialization
+function M.ImplDftPowerSupplyPropertiesGetOptions(cb)
+    class('DftPowerSupply')['bmc.kepler.Object.Properties'].GetOptions = function(obj, ctx, ...)
+        local req = properties_intf_types.GetOptionsReq.new(...):validate(nil, nil, true)
+        local rsp = properties_intf_types.GetOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplDftPowerSupplyPropertiesGetPropertiesByOptions(cb)
+    class('DftPowerSupply')['bmc.kepler.Object.Properties'].GetPropertiesByOptions = function(obj, ctx, ...)
+        local req = properties_intf_types.GetPropertiesByOptionsReq.new(...):validate(nil, nil, true)
+        local rsp = properties_intf_types.GetPropertiesByOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
 function M.ImplDftCanChannelManufactureStart(cb)
     class('DftCanChannel')['bmc.kepler.Manufacture'].Start = function(obj, ctx, ...)
         local req = manufacture_intf_types.StartReq.new(...):validate(nil, nil, true)
@@ -1986,6 +2210,24 @@ function M.ImplDftCanChannelManufactureGetResult(cb)
     class('DftCanChannel')['bmc.kepler.Manufacture'].GetResult = function(obj, ctx, ...)
         local req = manufacture_intf_types.GetResultReq.new(...):validate(nil, nil, true)
         local rsp = manufacture_intf_types.GetResultRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplDftCanChannelPropertiesGetOptions(cb)
+    class('DftCanChannel')['bmc.kepler.Object.Properties'].GetOptions = function(obj, ctx, ...)
+        local req = properties_intf_types.GetOptionsReq.new(...):validate(nil, nil, true)
+        local rsp = properties_intf_types.GetOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplDftCanChannelPropertiesGetPropertiesByOptions(cb)
+    class('DftCanChannel')['bmc.kepler.Object.Properties'].GetPropertiesByOptions = function(obj, ctx, ...)
+        local req = properties_intf_types.GetPropertiesByOptionsReq.new(...):validate(nil, nil, true)
+        local rsp = properties_intf_types.GetPropertiesByOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
         return rsp:unpack(true)
     end
 end

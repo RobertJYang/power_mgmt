@@ -144,9 +144,9 @@ function psu_manager:is_healthy()
     return self.Health == psu_def.IS_HEALTH and self.OutputState ~= 0 and self.AlarmStatus & INPUT_ERROR_BIT == 0
 end
 
-function psu_manager:power_upgrade(upgrade_path, upgrade_process)
+function psu_manager:power_upgrade(upgrade_path, upgrade_process, para_tab)
     local ok, resp = pcall(function()
-        return self.Upgrade.methods.Upgrade(upgrade_path, upgrade_process)
+        return self.Upgrade.methods.Upgrade(upgrade_path, upgrade_process, para_tab)
     end)
     self:next_tick(function()
         self:update_firmware_info()

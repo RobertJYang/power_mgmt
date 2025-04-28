@@ -21,6 +21,7 @@ local power_mgmt_utils = class(utils)
 
 function power_mgmt_utils:ctor()
     self.last_time_map = {}
+    self.is_uppgrading = false
 end
 
 function power_mgmt_utils.operation_log(ctx, fmt, ...)
@@ -98,6 +99,14 @@ function cfgs:get_component_idex()
         ::continue::
     end
     return 0  -- 默认按照pmbus电源处理
+end
+
+function power_mgmt_utils:set_upgrade_flag(value)
+    self.is_uppgrading = value
+end
+
+function power_mgmt_utils:get_upgrade_flag()
+    return self.is_uppgrading
 end
 
 power_mgmt_utils.cfgs = cfgs

@@ -130,7 +130,7 @@ function psu_slot:psm_monitor_stop()
     end
 end
 
-function psu_slot:power_upgrade(upgrade_path, upgrade_process)
+function psu_slot:power_upgrade(upgrade_path, upgrade_process, para_tab)
     return fw_def.SUPPLY_1
 end
 

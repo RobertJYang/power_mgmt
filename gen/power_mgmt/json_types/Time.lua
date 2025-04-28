@@ -66,6 +66,52 @@ end
 
 Time.KeyValueTable = TKeyValueTable
 
+---@class Time.DSTEnabled
+---@field DSTEnabled boolean
+local TDSTEnabled = {}
+TDSTEnabled.__index = TDSTEnabled
+TDSTEnabled.group = {}
+
+local function TDSTEnabled_from_obj(obj)
+    return setmetatable(obj, TDSTEnabled)
+end
+
+function TDSTEnabled.new(DSTEnabled)
+    return TDSTEnabled_from_obj({DSTEnabled = DSTEnabled == nil and true or DSTEnabled})
+end
+---@param obj Time.DSTEnabled
+function TDSTEnabled:init_from_obj(obj)
+    self.DSTEnabled = obj.DSTEnabled == nil and true or obj.DSTEnabled
+end
+
+function TDSTEnabled:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TDSTEnabled.group)
+end
+
+TDSTEnabled.from_obj = TDSTEnabled_from_obj
+
+TDSTEnabled.proto_property = {'DSTEnabled'}
+
+TDSTEnabled.default = {false}
+
+TDSTEnabled.struct = {{name = 'DSTEnabled', is_array = false, struct = nil}}
+
+function TDSTEnabled:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'DSTEnabled', self.DSTEnabled, 'bool', true, errs, need_convert)
+
+    TDSTEnabled:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TDSTEnabled.proto_property, errs, need_convert)
+    return self
+end
+
+function TDSTEnabled:unpack(_)
+    return self.DSTEnabled
+end
+
+Time.DSTEnabled = TDSTEnabled
+
 ---@class Time.SyncStatus
 ---@field SyncStatus boolean
 local TSyncStatus = {}
@@ -391,7 +437,8 @@ Time.interface = mdb.register_interface('bmc.kepler.Managers.Time', {
     TimeZoneConfigurable = {'b', nil, true, true, false},
     DateTimeLocalOffset = {'s', nil, true, '+00:00', false},
     TimeZoneName = {'s', nil, false, 'UTC', false},
-    SyncStatus = {'b', {}, true, false, false}
+    SyncStatus = {'b', {}, true, false, false},
+    DSTEnabled = {'b', {}, true, true, false}
 }, {SetDateTime = {'a{ss}a{ss}', '', TSetDateTimeReq, TSetDateTimeRsp}}, {})
 
 return Time

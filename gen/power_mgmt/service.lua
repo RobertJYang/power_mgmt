@@ -122,6 +122,14 @@ function power_mgmt_service:ImplPowerSuppliesPowerSuppliesSetPsusFanMinPWM(cb)
     model.ImplPowerSuppliesPowerSuppliesSetPsusFanMinPWM(cb)
 end
 
+function power_mgmt_service:ImplPowerSuppliesPropertiesGetOptions(cb)
+    model.ImplPowerSuppliesPropertiesGetOptions(cb)
+end
+
+function power_mgmt_service:ImplPowerSuppliesPropertiesGetPropertiesByOptions(cb)
+    model.ImplPowerSuppliesPropertiesGetPropertiesByOptions(cb)
+end
+
 function power_mgmt_service:ImplOnePowerOnePowerSetPowerWorkMode(cb)
     model.ImplOnePowerOnePowerSetPowerWorkMode(cb)
 end
@@ -144,6 +152,14 @@ end
 
 function power_mgmt_service:ImplOnePowerBlackBoxDumpPsuBlackbox(cb)
     model.ImplOnePowerBlackBoxDumpPsuBlackbox(cb)
+end
+
+function power_mgmt_service:ImplOnePowerPropertiesGetOptions(cb)
+    model.ImplOnePowerPropertiesGetOptions(cb)
+end
+
+function power_mgmt_service:ImplOnePowerPropertiesGetPropertiesByOptions(cb)
+    model.ImplOnePowerPropertiesGetPropertiesByOptions(cb)
 end
 
 function power_mgmt_service:ImplPowerConverterOnePowerSetPowerWorkMode(cb)
@@ -170,6 +186,14 @@ function power_mgmt_service:ImplPowerConverterBlackBoxDumpPsuBlackbox(cb)
     model.ImplPowerConverterBlackBoxDumpPsuBlackbox(cb)
 end
 
+function power_mgmt_service:ImplPowerConverterPropertiesGetOptions(cb)
+    model.ImplPowerConverterPropertiesGetOptions(cb)
+end
+
+function power_mgmt_service:ImplPowerConverterPropertiesGetPropertiesByOptions(cb)
+    model.ImplPowerConverterPropertiesGetPropertiesByOptions(cb)
+end
+
 function power_mgmt_service:ImplDftPowerSupplyManufactureStart(cb)
     model.ImplDftPowerSupplyManufactureStart(cb)
 end
@@ -182,6 +206,14 @@ function power_mgmt_service:ImplDftPowerSupplyManufactureGetResult(cb)
     model.ImplDftPowerSupplyManufactureGetResult(cb)
 end
 
+function power_mgmt_service:ImplDftPowerSupplyPropertiesGetOptions(cb)
+    model.ImplDftPowerSupplyPropertiesGetOptions(cb)
+end
+
+function power_mgmt_service:ImplDftPowerSupplyPropertiesGetPropertiesByOptions(cb)
+    model.ImplDftPowerSupplyPropertiesGetPropertiesByOptions(cb)
+end
+
 function power_mgmt_service:ImplDftCanChannelManufactureStart(cb)
     model.ImplDftCanChannelManufactureStart(cb)
 end
@@ -192,6 +224,14 @@ end
 
 function power_mgmt_service:ImplDftCanChannelManufactureGetResult(cb)
     model.ImplDftCanChannelManufactureGetResult(cb)
+end
+
+function power_mgmt_service:ImplDftCanChannelPropertiesGetOptions(cb)
+    model.ImplDftCanChannelPropertiesGetOptions(cb)
+end
+
+function power_mgmt_service:ImplDftCanChannelPropertiesGetPropertiesByOptions(cb)
+    model.ImplDftCanChannelPropertiesGetPropertiesByOptions(cb)
 end
 
 ---@param mdb_object object

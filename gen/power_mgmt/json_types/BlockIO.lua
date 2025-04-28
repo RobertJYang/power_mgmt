@@ -13,6 +13,59 @@ local mdb = require 'mc.mdb'
 
 local BlockIO = {}
 
+---@class BlockIO.PluginControlParams
+---@field key string
+---@field value string
+local TPluginControlParams = {}
+TPluginControlParams.__index = TPluginControlParams
+TPluginControlParams.group = {}
+
+local function TPluginControlParams_from_obj(obj)
+    return setmetatable(obj, TPluginControlParams)
+end
+
+function TPluginControlParams.new(dict)
+    return TPluginControlParams_from_obj(dict)
+end
+
+---@param obj BlockIO.PluginControlParams
+function TPluginControlParams:init_from_obj(obj)
+    self = obj
+end
+
+function TPluginControlParams:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TPluginControlParams.group)
+end
+
+TPluginControlParams.from_obj = TPluginControlParams_from_obj
+
+TPluginControlParams.proto_property = {}
+
+TPluginControlParams.default = {}
+
+TPluginControlParams.struct = {}
+
+function TPluginControlParams:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    for k, v in pairs(self) do
+
+        validate.Optional(prefix .. 'key', k, 'string', false, errs, need_convert)
+
+        validate.Optional(prefix .. 'value', v, 'string', false, errs, need_convert)
+
+    end
+
+    TPluginControlParams:remove_error_props(errs, self)
+    return self
+end
+
+function TPluginControlParams:unpack(_)
+    return self
+end
+
+BlockIO.PluginControlParams = TPluginControlParams
+
 ---@class BlockIO.SingleWriteData
 ---@field Offset integer
 ---@field InData integer[]
@@ -63,6 +116,218 @@ function TSingleWriteData:unpack(_)
 end
 
 BlockIO.SingleWriteData = TSingleWriteData
+
+---@class BlockIO.WriteReadByProtocolRsp
+---@field OutData integer[]
+local TWriteReadByProtocolRsp = {}
+TWriteReadByProtocolRsp.__index = TWriteReadByProtocolRsp
+TWriteReadByProtocolRsp.group = {}
+
+local function TWriteReadByProtocolRsp_from_obj(obj)
+    return setmetatable(obj, TWriteReadByProtocolRsp)
+end
+
+function TWriteReadByProtocolRsp.new(OutData)
+    return TWriteReadByProtocolRsp_from_obj({OutData = OutData})
+end
+---@param obj BlockIO.WriteReadByProtocolRsp
+function TWriteReadByProtocolRsp:init_from_obj(obj)
+    self.OutData = obj.OutData
+end
+
+function TWriteReadByProtocolRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TWriteReadByProtocolRsp.group)
+end
+
+TWriteReadByProtocolRsp.from_obj = TWriteReadByProtocolRsp_from_obj
+
+TWriteReadByProtocolRsp.proto_property = {'OutData'}
+
+TWriteReadByProtocolRsp.default = {{}}
+
+TWriteReadByProtocolRsp.struct = {{name = 'OutData', is_array = true, struct = nil}}
+
+function TWriteReadByProtocolRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.OptionalArray(prefix .. 'OutData', self.OutData, 'uint8', false, errs, need_convert)
+
+    TWriteReadByProtocolRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TWriteReadByProtocolRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TWriteReadByProtocolRsp:unpack(_)
+    return self.OutData
+end
+
+BlockIO.WriteReadByProtocolRsp = TWriteReadByProtocolRsp
+
+---@class BlockIO.WriteReadByProtocolReq
+---@field InData integer[]
+---@field ReadLength integer
+---@field Protocol integer
+local TWriteReadByProtocolReq = {}
+TWriteReadByProtocolReq.__index = TWriteReadByProtocolReq
+TWriteReadByProtocolReq.group = {}
+
+local function TWriteReadByProtocolReq_from_obj(obj)
+    return setmetatable(obj, TWriteReadByProtocolReq)
+end
+
+function TWriteReadByProtocolReq.new(InData, ReadLength, Protocol)
+    return TWriteReadByProtocolReq_from_obj({InData = InData, ReadLength = ReadLength, Protocol = Protocol})
+end
+---@param obj BlockIO.WriteReadByProtocolReq
+function TWriteReadByProtocolReq:init_from_obj(obj)
+    self.InData = obj.InData
+    self.ReadLength = obj.ReadLength
+    self.Protocol = obj.Protocol
+end
+
+function TWriteReadByProtocolReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TWriteReadByProtocolReq.group)
+end
+
+TWriteReadByProtocolReq.from_obj = TWriteReadByProtocolReq_from_obj
+
+TWriteReadByProtocolReq.proto_property = {'InData', 'ReadLength', 'Protocol'}
+
+TWriteReadByProtocolReq.default = {{}, 0, 0}
+
+TWriteReadByProtocolReq.struct = {
+    {name = 'InData', is_array = true, struct = nil}, {name = 'ReadLength', is_array = false, struct = nil},
+    {name = 'Protocol', is_array = false, struct = nil}
+}
+
+function TWriteReadByProtocolReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.OptionalArray(prefix .. 'InData', self.InData, 'uint8', false, errs, need_convert)
+    validate.Optional(prefix .. 'ReadLength', self.ReadLength, 'uint32', false, errs, need_convert)
+    validate.Optional(prefix .. 'Protocol', self.Protocol, 'uint8', false, errs, need_convert)
+
+    TWriteReadByProtocolReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TWriteReadByProtocolReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TWriteReadByProtocolReq:unpack(_)
+    return self.InData, self.ReadLength, self.Protocol
+end
+
+BlockIO.WriteReadByProtocolReq = TWriteReadByProtocolReq
+
+---@class BlockIO.PluginRequestExRsp
+---@field OutData integer[]
+local TPluginRequestExRsp = {}
+TPluginRequestExRsp.__index = TPluginRequestExRsp
+TPluginRequestExRsp.group = {}
+
+local function TPluginRequestExRsp_from_obj(obj)
+    return setmetatable(obj, TPluginRequestExRsp)
+end
+
+function TPluginRequestExRsp.new(OutData)
+    return TPluginRequestExRsp_from_obj({OutData = OutData})
+end
+---@param obj BlockIO.PluginRequestExRsp
+function TPluginRequestExRsp:init_from_obj(obj)
+    self.OutData = obj.OutData
+end
+
+function TPluginRequestExRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TPluginRequestExRsp.group)
+end
+
+TPluginRequestExRsp.from_obj = TPluginRequestExRsp_from_obj
+
+TPluginRequestExRsp.proto_property = {'OutData'}
+
+TPluginRequestExRsp.default = {{}}
+
+TPluginRequestExRsp.struct = {{name = 'OutData', is_array = true, struct = nil}}
+
+function TPluginRequestExRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.OptionalArray(prefix .. 'OutData', self.OutData, 'uint8', false, errs, need_convert)
+
+    TPluginRequestExRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TPluginRequestExRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TPluginRequestExRsp:unpack(_)
+    return self.OutData
+end
+
+BlockIO.PluginRequestExRsp = TPluginRequestExRsp
+
+---@class BlockIO.PluginRequestExReq
+---@field PluginName string
+---@field Cmd string
+---@field Params integer[]
+---@field ControlParams BlockIO.PluginControlParams
+local TPluginRequestExReq = {}
+TPluginRequestExReq.__index = TPluginRequestExReq
+TPluginRequestExReq.group = {}
+
+local function TPluginRequestExReq_from_obj(obj)
+    return setmetatable(obj, TPluginRequestExReq)
+end
+
+function TPluginRequestExReq.new(PluginName, Cmd, Params, ControlParams)
+    return TPluginRequestExReq_from_obj({
+        PluginName = PluginName,
+        Cmd = Cmd,
+        Params = Params,
+        ControlParams = ControlParams
+    })
+end
+---@param obj BlockIO.PluginRequestExReq
+function TPluginRequestExReq:init_from_obj(obj)
+    self.PluginName = obj.PluginName
+    self.Cmd = obj.Cmd
+    self.Params = obj.Params
+    self.ControlParams = obj.ControlParams
+end
+
+function TPluginRequestExReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TPluginRequestExReq.group)
+end
+
+TPluginRequestExReq.from_obj = TPluginRequestExReq_from_obj
+
+TPluginRequestExReq.proto_property = {'PluginName', 'Cmd', 'Params', 'ControlParams'}
+
+TPluginRequestExReq.default = {'', '', {}, BlockIO.PluginControlParams.default}
+
+TPluginRequestExReq.struct = {
+    {name = 'PluginName', is_array = false, struct = nil}, {name = 'Cmd', is_array = false, struct = nil},
+    {name = 'Params', is_array = true, struct = nil},
+    {name = 'ControlParams', is_array = false, struct = BlockIO.PluginControlParams.struct}
+}
+
+function TPluginRequestExReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    BlockIO.PluginControlParams.new(self.ControlParams):validate(prefix, errs, need_convert)
+
+    validate.Optional(prefix .. 'PluginName', self.PluginName, 'string', false, errs, need_convert)
+    validate.Optional(prefix .. 'Cmd', self.Cmd, 'string', false, errs, need_convert)
+    validate.OptionalArray(prefix .. 'Params', self.Params, 'uint8', false, errs, need_convert)
+
+    TPluginRequestExReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TPluginRequestExReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TPluginRequestExReq:unpack(_)
+    return self.PluginName, self.Cmd, self.Params, self.ControlParams
+end
+
+BlockIO.PluginRequestExReq = TPluginRequestExReq
 
 ---@class BlockIO.PluginRequestRsp
 ---@field OutData integer[]
@@ -654,7 +919,9 @@ BlockIO.interface = mdb.register_interface('bmc.kepler.Chip.BlockIO', {}, {
     WriteRead = {'a{ss}ayu', 'ay', TWriteReadReq, TWriteReadRsp},
     ComboWriteRead = {'a{ss}uayuu', 'ay', TComboWriteReadReq, TComboWriteReadRsp},
     BatchWrite = {'a{ss}a(uay)', '', TBatchWriteReq, TBatchWriteRsp},
-    PluginRequest = {'a{ss}ssay', 'ay', TPluginRequestReq, TPluginRequestRsp}
+    PluginRequest = {'a{ss}ssay', 'ay', TPluginRequestReq, TPluginRequestRsp},
+    PluginRequestEx = {'a{ss}ssaya{ss}', 'ay', TPluginRequestExReq, TPluginRequestExRsp},
+    WriteReadByProtocol = {'a{ss}ayuy', 'ay', TWriteReadByProtocolReq, TWriteReadByProtocolRsp}
 }, {})
 
 return BlockIO

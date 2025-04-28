@@ -122,11 +122,11 @@ function psu_slot:psm_monitor_stop()
     self:stop_remote_power_monitor()
 end
 
-function psu_slot:power_upgrade(upgrade_path, upgrade_process)
+function psu_slot:power_upgrade(upgrade_path, upgrade_process, para_tab)
     self:psm_monitor_stop()
     self:dal_refresh_property('Health', IS_NOT_HEALTH)
     local ok, resp = pcall(function()
-        return self.protocol:upgrade(upgrade_path, upgrade_process)
+        return self.protocol:upgrade(upgrade_path, upgrade_process, para_tab)
     end)
     self:sleep_ms(self.read_interval * 10)
     self:get_power_supply_info('firmware_version')

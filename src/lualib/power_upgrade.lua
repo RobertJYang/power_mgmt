@@ -25,6 +25,7 @@ local context = require 'mc.context'
 local utils = require 'power_mgmt_utils'
 
 local RET_ERR<const> = -1
+local RET_UPGRADE_EXIST<const> = 36
 
 local UPGRADE_PERCENT_INIT<const> = 8
 local UPGRADE_PERCENT_AFTER_LOAD <const> = 98 -- 电源升级完成的总进度设置为98%,防止在100%时长时间等待
@@ -46,7 +47,7 @@ local upgrade_process = {
     get_comp_percent = function(self)
         return self.cur_progress
     end,
-    set_comp_percent = function(self, progress)
+    set_comp_percent = function(self, progress, para_tab)
         progress = math.floor(progress)
         if progress > 100 then
             progress = 100
@@ -55,7 +56,7 @@ local upgrade_process = {
             return
         end
         self.cur_progress = progress
-        fw_mgmt:UpdateServiceUpdateServiceUpdateUpgradeStatus(ctx.new(), 1, 'Power', 0, progress, 'Upgrading')
+        fw_mgmt:UpdateServiceUpdateServiceUpdateUpgradeStatus(ctx.new(), 1, 'Power', 0, progress, 'Upgrading', para_tab)
     end,
     set_step_progress = function(self, progress)
         -- 升级进度不超过100
@@ -102,7 +103,7 @@ local function is_support_upgrade(psu_obj)
 end
 
 -- 依次升级每个psu
-local function upgrade_each_psu(file_path, psu_objs, pro_percent)
+local function upgrade_each_psu(file_path, psu_objs, pro_percent, para_tab)
     local upgrade_result = fw_def.ERROR_CODE.CommonFinish
     local upgrade_path = extract_package(file_path)
     if not upgrade_path then
@@ -118,7 +119,7 @@ local function upgrade_each_psu(file_path, psu_objs, pro_percent)
             upgrade_result = fw_def.ERROR_CODE.InsufficientPowerSupply
             break
         end
-        local ret = psu_obj:power_upgrade(upgrade_path, upgrade_process)
+        local ret = psu_obj:power_upgrade(upgrade_path, upgrade_process, para_tab)
         if ret ~= fw_def.SUPPLY_0 then
             upgrade_result = fw_def.ERROR_CODE.FirmwareUpgradeError
             if ret ~= fw_def.SUPPLY_3 and ret ~= fw_def.SUPPLY_6 then
@@ -133,7 +134,7 @@ local function upgrade_each_psu(file_path, psu_objs, pro_percent)
     return upgrade_result
 end
 
-local function upgrade_power_process(system_id, firmware_type, file_path, component_idex)
+local function upgrade_power_process(system_id, firmware_type, file_path, component_idex, para_tab)
     -- 计算电源升级进度
     local psu_objs = c_psu_object.collection:fetch(function (object)
         -- 获取协议和升级包匹配的电源
@@ -168,7 +169,7 @@ local function upgrade_power_process(system_id, firmware_type, file_path, compon
             return not obj1:is_healthy() and obj2:is_healthy()
         end
     )
-    upgrade_result = upgrade_each_psu(file_path, psu_objs, pro_percent)
+    upgrade_result = upgrade_each_psu(file_path, psu_objs, pro_percent, para_tab)
     psu_service.get_instance().upgrade_flag = 0
     for _, psu_obj in pairs(psu_objs) do
         psu_obj.IsUpgrading = false
@@ -176,29 +177,35 @@ local function upgrade_power_process(system_id, firmware_type, file_path, compon
     return upgrade_result
 end
 
-local function prepare_upgrade(system_id, firmware_type, file_path)
+local function prepare_upgrade(system_id, firmware_type, cfg_path, file_path, para_tab)
     if firmware_type ~= COMP_POWER_TYPE then
         return
     end
-    local ok, rsp = client:PFileFileChown(context.new(), nil, file_path, 104, 104)  --设置配置文件属主为secbox
+    local ok, rsp = client:PFileFileChown(context.new(), nil, cfg_path, 104, 104)  --设置配置文件属主为secbox
     if not ok then
         log:error('[power_mgmt] chown cfg file failed, error %s', rsp)
-        client:UpdateServiceUpdateServicePrepareReply(context.new(), system_id, firmware_type, '', RET_ERR)
+        client:UpdateServiceUpdateServicePrepareReply(context.new(), system_id, firmware_type, '', RET_ERR, para_tab)
         return
     end
 
     -- 检查ex_id
-    utils.cfgs:get_cfgs(file_path)
+    utils.cfgs:get_cfgs(cfg_path)
     if utils.cfgs:check_idex(0x7D) then
         return
     end
+    if utils.get_instance():get_upgrade_flag() then
+        log:error('[power_mgmt] power is in upgrading process')
+        client:UpdateServiceUpdateServicePrepareReply(context.new(), system_id, firmware_type, '',
+            RET_UPGRADE_EXIST, para_tab)
+    end
+    utils.get_instance():set_upgrade_flag(true)
     log:notice('power upgrade prepare')
     -- prepare阶段升级进度为8%
     upgrade_process:init(UPGRADE_PERCENT_INIT)
-    fw_mgmt:UpdateServiceUpdateServicePrepareReply(ctx.new(), system_id, firmware_type, '', 0)
+    fw_mgmt:UpdateServiceUpdateServicePrepareReply(ctx.new(), system_id, firmware_type, '', 0, para_tab)
 end
 
-local function process_upgrade(db, system_id, firmware_type, file_path)
+local function process_upgrade(db, system_id, firmware_type, file_path, para_tab)
     if firmware_type ~= COMP_POWER_TYPE then
         return
     end
@@ -209,24 +216,26 @@ local function process_upgrade(db, system_id, firmware_type, file_path)
     local ok, rsp = client:PFileFileChown(context.new(), nil, file_path, 104, 104)  --设置配置文件属主为secbox
     if not ok then
         log:error('[power_mgmt] chown file failed, error %s', rsp)
-        client:PUpdateServiceUpdateServiceProcessReply(context.new(), system_id, firmware_type, RET_ERR)
+        utils.get_instance():set_upgrade_flag(false)
+        client:PUpdateServiceUpdateServiceProcessReply(context.new(), system_id, firmware_type, RET_ERR, para_tab)
         return
     end
     log:notice('power upgrade process')
-    local ret = upgrade_power_process(system_id, firmware_type, file_path, component_idex)
-    fw_mgmt:UpdateServiceUpdateServiceProcessReply(ctx.new(), system_id, firmware_type, ret)
+    local ret = upgrade_power_process(system_id, firmware_type, file_path, component_idex, para_tab)
+    fw_mgmt:UpdateServiceUpdateServiceProcessReply(ctx.new(), system_id, firmware_type, ret, para_tab)
 end
 
-local function finish_upgrade(system_id, firmware_type)
+local function finish_upgrade(system_id, firmware_type, para_tab)
     if firmware_type ~= COMP_POWER_TYPE then
         return
     end
     if utils.cfgs:check_idex(0x7D) then
         return
     end
+    utils.get_instance():set_upgrade_flag(false)
     log:notice('power upgrade finish')
     -- power升级当前没有需要特殊处理的Finish动作，直接返回
-    fw_mgmt:UpdateServiceUpdateServiceFinishReply(ctx.new(), system_id, firmware_type, 0)
+    fw_mgmt:UpdateServiceUpdateServiceFinishReply(ctx.new(), system_id, firmware_type, 0, para_tab)
 end
 
 local power_upgrade = class()

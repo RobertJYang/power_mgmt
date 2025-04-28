@@ -36,26 +36,26 @@ function signal.init()
     signal.create_fructrl_listenning()
 end
 
-function signal.upgrade_prepare_callback(ctx, system_id, firmware_type, file_path)
+function signal.upgrade_prepare_callback(ctx, system_id, firmware_type, cfg_path, file_path, para_tab)
     if signal.call_back['upgrade_prepare_callback'] then
         for _, cb in pairs(signal.call_back['upgrade_prepare_callback']) do
-            c_tasks.get_instance():next_tick(cb, system_id, firmware_type, file_path)
+            c_tasks.get_instance():next_tick(cb, system_id, firmware_type, cfg_path, file_path, para_tab)
         end
     end
 end
 
-function signal.upgrade_process_callback(ctx, system_id, firmware_type, file_path)
+function signal.upgrade_process_callback(ctx, system_id, firmware_type, file_path, para_tab)
     if signal.call_back['upgrade_process_callback'] then
         for _, cb in pairs(signal.call_back['upgrade_process_callback']) do
-            c_tasks.get_instance():next_tick(cb, signal.db, system_id, firmware_type, file_path)
+            c_tasks.get_instance():next_tick(cb, signal.db, system_id, firmware_type, file_path, para_tab)
         end
     end
 end
 
-function signal.upgrade_finish_callback(ctx, system_id, firmware_type)
+function signal.upgrade_finish_callback(ctx, system_id, firmware_type, para_tab)
     if signal.call_back['upgrade_finish_callback'] then
         for _, cb in pairs(signal.call_back['upgrade_finish_callback']) do
-            c_tasks.get_instance():next_tick(cb, system_id, firmware_type)
+            c_tasks.get_instance():next_tick(cb, system_id, firmware_type, para_tab)
         end
     end
 end

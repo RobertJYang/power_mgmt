@@ -33,22 +33,24 @@ client.UpdateServiceUpdateServiceProcessReply = function () end
 client.UpdateServiceUpdateServiceFinishReply = function () end
 
 function TestPowerUpgrade:test_prepare()
-    pcall(function ()
-        power_upgrade.prepare_upgrade(1, 'Power', '/root/test_upgrade')
+    local ok = pcall(function ()
+        power_upgrade.prepare_upgrade(1, 'Power', '/root/test_upgrade', '', {})
     end)
+    lu.assertTrue(ok)
 end
 
 function TestPowerUpgrade:test_procesee()
     local ok = pcall(function ()
-        power_upgrade.process_upgrade(nil, 1, 'Power', '/root/test_upgrade')
+        power_upgrade.process_upgrade(nil, 1, 'Power', '/root/test_upgrade', {})
     end)
     lu.assertTrue(ok)
 end
 
 function TestPowerUpgrade:test_finish()
-    pcall(function ()
-        power_upgrade.finish_upgrade(1, 'Power')
+    local ok = pcall(function ()
+        power_upgrade.finish_upgrade(1, 'Power', {})
     end)
+    lu.assertTrue(ok)
 end
 
 function TestPowerUpgrade:test_upgrade_check()
