@@ -289,4 +289,57 @@ end
 
 MOnePower.PhysicalInterface = TPhysicalInterface
 
+---@class MOnePower.EfficiencyCurveObject
+---@field key integer
+---@field value number
+local TEfficiencyCurveObject = {}
+TEfficiencyCurveObject.__index = TEfficiencyCurveObject
+TEfficiencyCurveObject.group = {}
+
+local function TEfficiencyCurveObject_from_obj(obj)
+    return setmetatable(obj, TEfficiencyCurveObject)
+end
+
+function TEfficiencyCurveObject.new(dict)
+    return TEfficiencyCurveObject_from_obj(dict)
+end
+
+---@param obj MOnePower.EfficiencyCurveObject
+function TEfficiencyCurveObject:init_from_obj(obj)
+    self = obj
+end
+
+function TEfficiencyCurveObject:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TEfficiencyCurveObject.group)
+end
+
+TEfficiencyCurveObject.from_obj = TEfficiencyCurveObject_from_obj
+
+TEfficiencyCurveObject.proto_property = {}
+
+TEfficiencyCurveObject.default = {}
+
+TEfficiencyCurveObject.struct = {}
+
+function TEfficiencyCurveObject:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    for k, v in pairs(self) do
+
+        validate.Optional(prefix .. 'key', k, 'uint8', false, errs, need_convert)
+
+        validate.Optional(prefix .. 'value', v, 'double', false, errs, need_convert)
+
+    end
+
+    TEfficiencyCurveObject:remove_error_props(errs, self)
+    return self
+end
+
+function TEfficiencyCurveObject:unpack(_)
+    return self
+end
+
+MOnePower.EfficiencyCurveObject = TEfficiencyCurveObject
+
 return MOnePower

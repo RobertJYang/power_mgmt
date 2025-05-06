@@ -298,6 +298,19 @@
                     }
                 }
             },
+            "bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve": {
+                "properties": {
+                    "EfficiencyCurve": {
+                        "baseType": "Dictionary",
+                        "ReadOnly": true,
+                        "description": "电源转换效率曲线，键值表示电源负载，值表示对应负载下的转换效率",
+                        "options": {
+                            "emitsChangeSignal": "const"
+                        },
+                        "$ref": "#/defs/EfficiencyCurveObject"
+                    }
+                }
+            },
             "bmc.kepler.Metric": {},
             "bmc.kepler.Debug.BlackBox": {
                 "methods": {
@@ -306,6 +319,16 @@
                             "ReadOnly"
                         ]
                     }
+                }
+            }
+        },
+        "defs": {
+            "EfficiencyCurveObject": {
+                "key": {
+                    "baseType": "U8"
+                },
+                "value": {
+                    "baseType": "Double"
                 }
             }
         },
@@ -850,6 +873,44 @@
                     },
                     "Status": {}
                 }
+            }
+        }
+    },
+    "PowerOutputEfficiencyCurve": {
+        "tableName": "t_power_efficiency_curve",
+        "properties": {
+            "Position": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "String",
+                "primaryKey": true
+            },
+            "PartNumber": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "String",
+                "primaryKey": true
+            },
+            "InputVoltage": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U16",
+                "primaryKey": true
+            },
+            "LoadPercentRange": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8[]"
+            },
+            "EfficiencyCurve": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "Double[]"
             }
         }
     }

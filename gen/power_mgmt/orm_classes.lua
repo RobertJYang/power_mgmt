@@ -16,6 +16,7 @@ function orm_classes.init(db)
     orm_classes.PsuSlot = c_object('PsuSlot')
     orm_classes.AclostRecordTable = c_object('AclostRecordTable')
     orm_classes.PowerConfiguration = c_object('PowerConfiguration')
+    orm_classes.PowerOutputEfficiencyCurve = c_object('PowerOutputEfficiencyCurve')
 end
 
 return orm_classes
