@@ -28,6 +28,7 @@ local OnePowerTypes = require 'power_mgmt.json_types.OnePower'
 local MetricsTypes = require 'power_mgmt.json_types.Metrics'
 local TemperaturesTypes = require 'power_mgmt.json_types.Temperatures'
 local StatusTypes = require 'power_mgmt.json_types.Status'
+local EfficiencyCurveTypes = require 'power_mgmt.json_types.EfficiencyCurve'
 local MetricTypes = require 'power_mgmt.json_types.Metric'
 local BlackBoxTypes = require 'power_mgmt.json_types.BlackBox'
 local ManufactureTypes = require 'power_mgmt.json_types.Manufacture'
@@ -46,6 +47,7 @@ local OnePower = mdb.register_object('/bmc/kepler/Systems/:SystemId/PowerMgmt/:I
     {name = 'bmc.kepler.Systems.PowerMgmt.OnePower.Metrics', interface = MetricsTypes.interface},
     {name = 'bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures', interface = TemperaturesTypes.interface},
     {name = 'bmc.kepler.Systems.PowerMgmt.OnePower.Status', interface = StatusTypes.interface},
+    {name = 'bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve', interface = EfficiencyCurveTypes.interface},
     {name = 'bmc.kepler.Metric', interface = MetricTypes.interface},
     {name = 'bmc.kepler.Debug.BlackBox', interface = BlackBoxTypes.interface},
     {name = 'bmc.kepler.Object.Properties', interface = PropertiesTypes.interface}
@@ -284,8 +286,12 @@ end
 
 function power_mgmt_service:pre_init()
     power_mgmt_service.super.pre_init(self)
-    self.persist = persist_client.new(self.bus, self.db, self,
-        {['t_onepower'] = true, ['t_psu_slot'] = true, ['t_power_configuration'] = true})
+    self.persist = persist_client.new(self.bus, self.db, self, {
+        ['t_onepower'] = true,
+        ['t_psu_slot'] = true,
+        ['t_power_configuration'] = true,
+        ['t_power_efficiency_curve'] = true
+    })
     object_manage.set_persist_client(self.persist)
 end
 

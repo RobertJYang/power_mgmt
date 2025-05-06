@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.26] - 2025-5-6
+添电源效率转换曲线
+
 ## [1.70.25] - 2025-4-24
 power_mgmt组件固件升级接口参数扩展
 

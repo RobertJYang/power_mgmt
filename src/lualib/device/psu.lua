@@ -7,7 +7,7 @@
 -- EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 -- MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 -- See the Mulan PSL v2 for more details.
-
+local skynet = require 'skynet'
 local c_object = require 'mc.orm.object'
 local c_object_manage = require 'mc.orm.object_manage'
 local log = require 'mc.logging'
@@ -16,6 +16,7 @@ local client = require 'power_mgmt.client'
 local psu_def = require 'macros.psu_def'
 local utils = require 'power_mgmt_utils'
 local c_psu_slot_object = require 'device.psu_slot'
+local c_efficiency_curve_object = require 'efficiency_curve'
 local system_power = require 'system_power'
 local mdb = require 'mc.mdb'
 local FWINVENTORY_PATH = '/bmc/kepler/UpdateService/FirmwareInventory/'
@@ -185,6 +186,36 @@ function psu_manager:psm_monitor_start()
     return E_OK
 end
 
+function psu_manager:update_efficiency_curve()
+    local curve = false
+    -- 读取10次，每次间隔十秒，如果100秒内读取不到电源信息，就退出
+    for _ = 1, 10, 1 do
+        if not self.position or not self.PartNumber or not self.InputVoltage or self.InputVoltage == 0 then
+            goto continue
+        end
+        curve = c_efficiency_curve_object.collection:find(function(obj)
+            return obj.Position == self.position and obj.PartNumber == self.PartNumber and
+                math.abs(obj.InputVoltage - self.InputVoltage) < 10 
+        end)
+        if curve then
+            break
+        end
+        ::continue::
+        skynet.sleep(1000)
+    end
+    if not curve or not curve.LoadPercentRange or not curve.EfficiencyCurve then
+        log:error('Load power[%s] efficiency curve failed', self.position)
+        return
+    end
+    if #curve.LoadPercentRange ~= #curve.EfficiencyCurve then
+        log:error('Power[%s] efficiency is configured incorrectly', self.PartNumber)
+        return
+    end
+    for i = 1, #curve.LoadPercentRange do
+        self.EfficiencyCurve[curve.LoadPercentRange[i]] = curve.EfficiencyCurve[i]
+    end
+end
+
 function psu_manager.create_mdb_object()
 end
 
@@ -198,6 +229,10 @@ function psu_manager:init()
         self:next_tick(function()
             local config_value = self.system_power_instance:get_psu_fru_config()
             self.Power.methods.GetFruData(config_value)
+        end)
+        -- 添加电源转换效率曲线
+        self:next_tick(function()
+            self:update_efficiency_curve()
         end)
     end)
     psu_manager.super.init(self)

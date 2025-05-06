@@ -17,12 +17,14 @@ local psu_slot_class_types = require 'class.types.PsuSlot'
 local aclost_record_table_class_types = require 'class.types.AclostRecordTable'
 local power_configuration_class_types = require 'class.types.PowerConfiguration'
 local system_power_class_types = require 'class.types.SystemPower'
+local power_output_efficiency_curve_class_types = require 'class.types.PowerOutputEfficiencyCurve'
 local power_supplies_intf_types = require 'power_mgmt.json_types.PowerSupplies'
 local properties_intf_types = require 'power_mgmt.json_types.Properties'
 local one_power_intf_types = require 'power_mgmt.json_types.OnePower'
 local metrics_intf_types = require 'power_mgmt.json_types.Metrics'
 local temperatures_intf_types = require 'power_mgmt.json_types.Temperatures'
 local status_intf_types = require 'power_mgmt.json_types.Status'
+local efficiency_curve_intf_types = require 'power_mgmt.json_types.EfficiencyCurve'
 local metric_intf_types = require 'power_mgmt.json_types.Metric'
 local black_box_intf_types = require 'power_mgmt.json_types.BlackBox'
 local manufacture_intf_types = require 'power_mgmt.json_types.Manufacture'
@@ -545,6 +547,16 @@ local OnePower = {
                 ['validator'] = status_intf_types.NormalAndRedundancySupported
             }
         },
+        ['bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve'] = {
+            ['EfficiencyCurve'] = {
+                ['baseType'] = 'Dictionary',
+                ['readOnly'] = true,
+                ['description'] = '电源转换效率曲线，键值表示电源负载百分比，值表示对应负载下的转换效率',
+                ['options'] = {['emitsChangedSignal'] = 'const'},
+                ['$ref'] = '#/defs/EfficiencyCurveObject',
+                ['validator'] = efficiency_curve_intf_types.EfficiencyCurve
+            }
+        },
         ['bmc.kepler.Metric'] = {},
         ['bmc.kepler.Debug.BlackBox'] = {},
         ['bmc.kepler.Object.Properties'] = {
@@ -767,6 +779,11 @@ local OnePower = {
             },
             ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] = {['SetSleepMode'] = privilege.PowerMgmt}},
             ['interface_types'] = status_intf_types
+        },
+        ['bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve'] = {
+            ['property_defaults'] = {['EfficiencyCurve'] = efficiency_curve_intf_types.EfficiencyCurve.default[1]},
+            ['privileges'] = {['path'] = privilege.ReadOnly},
+            ['interface_types'] = efficiency_curve_intf_types
         },
         ['bmc.kepler.Metric'] = {
             ['property_defaults'] = {},
@@ -1957,6 +1974,47 @@ local DftCanChannel = {
     })
 }
 
+local PowerOutputEfficiencyCurve = {
+    ['table_name'] = 't_power_efficiency_curve',
+    ['prop_configs'] = {
+        ['Position'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'String',
+            ['primaryKey'] = true,
+            ['validator'] = power_output_efficiency_curve_class_types.Position
+        },
+        ['PartNumber'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'String',
+            ['primaryKey'] = true,
+            ['validator'] = power_output_efficiency_curve_class_types.PartNumber
+        },
+        ['InputVoltage'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'U16',
+            ['primaryKey'] = true,
+            ['validator'] = power_output_efficiency_curve_class_types.InputVoltage
+        },
+        ['LoadPercentRange'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'U8[]',
+            ['validator'] = power_output_efficiency_curve_class_types.LoadPercentRange
+        },
+        ['EfficiencyCurve'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'Double[]',
+            ['validator'] = power_output_efficiency_curve_class_types.EfficiencyCurve
+        }
+    },
+    ['default_props'] = {
+        ['Position'] = power_output_efficiency_curve_class_types.Position.default[1],
+        ['PartNumber'] = power_output_efficiency_curve_class_types.PartNumber.default[1],
+        ['InputVoltage'] = power_output_efficiency_curve_class_types.InputVoltage.default[1],
+        ['LoadPercentRange'] = power_output_efficiency_curve_class_types.LoadPercentRange.default[1],
+        ['EfficiencyCurve'] = power_output_efficiency_curve_class_types.EfficiencyCurve.default[1]
+    }
+}
+
 local M = {}
 
 function M.init(bus)
@@ -1969,6 +2027,7 @@ function M.init(bus)
     class('PowerConfiguration', PowerConfiguration):set_bus(bus)
     class('SystemPower', SystemPower):set_bus(bus)
     class('DftCanChannel', DftCanChannel):set_bus(bus)
+    class('PowerOutputEfficiencyCurve', PowerOutputEfficiencyCurve):set_bus(bus)
 end
 
 -- The callback needs to be registered during app initialization
