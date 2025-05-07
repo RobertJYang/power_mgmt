@@ -14,8 +14,8 @@ local mdb = require 'mc.mdb'
 local EfficiencyCurve = {}
 
 ---@class EfficiencyCurve.EfficiencyCurveObject
----@field key integer
----@field value number
+---@field LoadPercent integer
+---@field EfficiencyValue number
 local TEfficiencyCurveObject = {}
 TEfficiencyCurveObject.__index = TEfficiencyCurveObject
 TEfficiencyCurveObject.group = {}
@@ -24,13 +24,13 @@ local function TEfficiencyCurveObject_from_obj(obj)
     return setmetatable(obj, TEfficiencyCurveObject)
 end
 
-function TEfficiencyCurveObject.new(dict)
-    return TEfficiencyCurveObject_from_obj(dict)
+function TEfficiencyCurveObject.new(LoadPercent, EfficiencyValue)
+    return TEfficiencyCurveObject_from_obj({LoadPercent = LoadPercent, EfficiencyValue = EfficiencyValue})
 end
-
 ---@param obj EfficiencyCurve.EfficiencyCurveObject
 function TEfficiencyCurveObject:init_from_obj(obj)
-    self = obj
+    self.LoadPercent = obj.LoadPercent
+    self.EfficiencyValue = obj.EfficiencyValue
 end
 
 function TEfficiencyCurveObject:remove_error_props(errs, obj)
@@ -39,40 +39,39 @@ end
 
 TEfficiencyCurveObject.from_obj = TEfficiencyCurveObject_from_obj
 
-TEfficiencyCurveObject.proto_property = {}
+TEfficiencyCurveObject.proto_property = {'LoadPercent', 'EfficiencyValue'}
 
-TEfficiencyCurveObject.default = {}
+TEfficiencyCurveObject.default = {0, 0}
 
-TEfficiencyCurveObject.struct = {}
+TEfficiencyCurveObject.struct = {
+    {name = 'LoadPercent', is_array = false, struct = nil}, {name = 'EfficiencyValue', is_array = false, struct = nil}
+}
 
 function TEfficiencyCurveObject:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    for k, v in pairs(self) do
-
-        validate.Optional(prefix .. 'key', k, 'uint8', false, errs, need_convert)
-
-        validate.Optional(prefix .. 'value', v, 'double', false, errs, need_convert)
-
-    end
+    validate.Optional(prefix .. 'LoadPercent', self.LoadPercent, 'uint8', true, errs, need_convert)
+    validate.Optional(prefix .. 'EfficiencyValue', self.EfficiencyValue, 'double', true, errs, need_convert)
 
     TEfficiencyCurveObject:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TEfficiencyCurveObject.proto_property, errs, need_convert)
     return self
 end
 
 function TEfficiencyCurveObject:unpack(_)
-    return self
+    return self.LoadPercent, self.EfficiencyValue
 end
 
 EfficiencyCurve.EfficiencyCurveObject = TEfficiencyCurveObject
 
 ---@class EfficiencyCurve.EfficiencyCurve
----@field EfficiencyCurve EfficiencyCurve.EfficiencyCurveObject
+---@field EfficiencyCurve EfficiencyCurve.EfficiencyCurveObject[]
 local TEfficiencyCurve = {}
 TEfficiencyCurve.__index = TEfficiencyCurve
 TEfficiencyCurve.group = {}
 
 local function TEfficiencyCurve_from_obj(obj)
+    obj.EfficiencyCurve = utils.from_obj(EfficiencyCurve.EfficiencyCurveObject, obj.EfficiencyCurve, true)
     return setmetatable(obj, TEfficiencyCurve)
 end
 
@@ -92,29 +91,31 @@ TEfficiencyCurve.from_obj = TEfficiencyCurve_from_obj
 
 TEfficiencyCurve.proto_property = {'EfficiencyCurve'}
 
-TEfficiencyCurve.default = {EfficiencyCurve.EfficiencyCurveObject.default}
+TEfficiencyCurve.default = {{}}
 
 TEfficiencyCurve.struct = {
-    {name = 'EfficiencyCurve', is_array = false, struct = EfficiencyCurve.EfficiencyCurveObject.struct}
+    {name = 'EfficiencyCurve', is_array = true, struct = EfficiencyCurve.EfficiencyCurveObject.struct}
 }
 
 function TEfficiencyCurve:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    EfficiencyCurve.EfficiencyCurveObject.new(self.EfficiencyCurve):validate(prefix, errs, need_convert)
+    for _, v in pairs(self.EfficiencyCurve) do
+        EfficiencyCurve.EfficiencyCurveObject.new(v.LoadPercent, v.EfficiencyValue):validate(prefix, errs, need_convert)
+    end
 
     TEfficiencyCurve:remove_error_props(errs, self)
     validate.CheckUnknowProperty(self, TEfficiencyCurve.proto_property, errs, need_convert)
     return self
 end
 
-function TEfficiencyCurve:unpack(_)
-    return self.EfficiencyCurve
+function TEfficiencyCurve:unpack(raw)
+    return utils.unpack(raw, self.EfficiencyCurve, true)
 end
 
 EfficiencyCurve.EfficiencyCurve = TEfficiencyCurve
 
 EfficiencyCurve.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve',
-    {EfficiencyCurve = {'a{yd}', {'CONST'}, true, nil, false}}, {}, {})
+    {EfficiencyCurve = {'a(yd)', {'CONST'}, true, nil, false}}, {}, {})
 
 return EfficiencyCurve

@@ -10,8 +10,8 @@
 local Databases = require 'database'
 local Col = require 'database.column'
 
-local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 local Properties = require 'power_mgmt.json_types.Properties'
+local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 
 ---@class OnePowerTable: Table
 ---@field SlotNumber FieldBase
