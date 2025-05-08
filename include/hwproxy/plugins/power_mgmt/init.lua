@@ -20,6 +20,9 @@ local skynet_queue = require 'skynet.queue'
 local bs = require 'mc.bitstring'
 local debounce = require 'mc.debounce.debounce'
 local mc_context = require 'mc.context'
+local c_timer = skynet.timer
+local new_timer = c_timer.new
+local stop_timer = c_timer.stop
 
 local context = mc_context.new()
 local g_bus = nil
@@ -44,6 +47,10 @@ local POWER_CONVERTER_READ_FRAME_DATA <const> = 0xEB
 local RETRY_TIMES <const> = 3
 -- 输入功耗变化阈值
 local INPUT_POWER_WATTS_THRESHOLD <const> = 3
+-- 输入功耗初始值，需要保证功耗刷新为0或以上功耗时，变化阈值大于3w
+local INPUT_POWER_WATTS_DEFAULT <const> = -4
+-- 电源通讯异常初始值
+local COMMUNICATION_STATUS_DEFAULT <const> = -1
 
 local function is_g_bus_not_empty()
     return g_bus and g_bus.bus and g_bus.bus.conn
@@ -103,8 +110,28 @@ local function chip_read(chip, cmd, len)
     return chip:read(input)
 end
 
+-- 封装crc8校验，与read_data比较
+local function check_data(check_sum, data)
+    local crc = crc8(data)
+    if crc ~= check_sum then
+        log:error('check crc failed, get crc: %d, real crc: %d', check_sum, crc)
+        return false
+    end
+    return true
+end
+
 local function ctrl_cmd_read(chip, cmd)
-    return string.unpack('H', chip_read(chip, cmd, 3):sub(1, 2))
+    local value = chip_read(chip, cmd, 3)
+    local slot_i2c_addr = chip.driver.address
+    local check_buf = string.format('%s%s%s%s',
+        string.char(slot_i2c_addr),
+        string.char(cmd),
+        string.char(slot_i2c_addr | 0x01),
+        value:sub(1, #value - 1))
+    if value and check_data(value:sub(#value, #value):byte(), check_buf) then
+        return string.unpack('H', value:sub(1, 2))
+    end
+    error(string.format('[plugins][power_mgmt]read commad(0x%x) failed, data:[%s]', cmd, utils.to_hex(value)))
 end
 
 function cmds.load_soft_bin_data_by_plugins(chip, addr, frame_len, block_num, wait_time, soft_info_from_bin)
@@ -133,21 +160,24 @@ function cmds.load_soft_bin_data_by_plugins(chip, addr, frame_len, block_num, wa
 end
 
 local function update_input_power_watts_by_pmbus(chip, psu_obj, need_update_values)
-    local value = 0
+    local value, debounced_val = 0, 0
     local ok, raw_word = pcall(function()
         return ctrl_cmd_read(chip, READ_PIN)
     end)
     if not ok then
         -- 1代表通讯失败
-        if psu_obj.communication_status ~= psu_obj.cont_bin:get_debounced_val(1) then
-            need_update_values.communication_status = psu_obj.cont_bin:get_debounced_val(1)
+        debounced_val = psu_obj.cont_bin:get_debounced_val(1)
+        if psu_obj.communication_status ~= debounced_val then
+            need_update_values.communication_status = debounced_val
             psu_obj.communication_status = need_update_values.communication_status
+            psu_obj.input_power_watts = INPUT_POWER_WATTS_DEFAULT
         end
         return
     end
     -- 0代表通讯成功
-    if psu_obj.communication_status ~= psu_obj.cont_bin:get_debounced_val(0) then
-        need_update_values.communication_status = psu_obj.cont_bin:get_debounced_val(0)
+    debounced_val = psu_obj.cont_bin:get_debounced_val(0)
+    if psu_obj.communication_status ~= debounced_val then
+        need_update_values.communication_status = debounced_val
         psu_obj.communication_status = need_update_values.communication_status
     end
     local val = raw_word & 0x7FF
@@ -167,21 +197,24 @@ local function update_input_power_watts_by_pmbus(chip, psu_obj, need_update_valu
 end
 
 local function update_powerconverter_power_watts_by_pmbus(chip, psu_obj, need_update_values)
-    local value = 0
+    local value, debounced_val = 0, 0
     local ok, raw_word = pcall(function()
         return ctrl_cmd_read(chip, READ_POUT)
     end)
     if not ok then
         -- 1代表通讯失败
-        if psu_obj.communication_status ~= psu_obj.cont_bin:get_debounced_val(1) then
-            need_update_values.communication_status = psu_obj.cont_bin:get_debounced_val(1)
+        debounced_val = psu_obj.cont_bin:get_debounced_val(1)
+        if psu_obj.communication_status ~= debounced_val then
+            need_update_values.communication_status = debounced_val
             psu_obj.communication_status = need_update_values.communication_status
+            psu_obj.input_power_watts = INPUT_POWER_WATTS_DEFAULT
         end
         return
     end
     -- 0代表通讯成功
-    if psu_obj.communication_status ~= psu_obj.cont_bin:get_debounced_val(0) then
-        need_update_values.communication_status = psu_obj.cont_bin:get_debounced_val(0)
+    debounced_val = psu_obj.cont_bin:get_debounced_val(0)
+    if psu_obj.communication_status ~= debounced_val then
+        need_update_values.communication_status = debounced_val
         psu_obj.communication_status = need_update_values.communication_status
     end
     -- 电源功率计算，变量bit代表raw_word高5bit，是指数位；变量val代表raw_word低11bit，是数据位
@@ -206,24 +239,28 @@ end
 
 local function wait_and_timeout(fetch)
     local co = coroutine.running()
-
-    -- 2 秒超時
-    local timer = skynet_timer.new(2000, function()
-        if co then
-            skynet.wakeup(co)
+    -- 2秒超时
+    local timer = new_timer(2000, function()
+        if fetch.result ~= nil then
+            return
         end
+        skynet.wakeup(co)
     end)
 
     fetch.cb = function()
-        if co then
-            skynet.wakeup(co)
+        if not timer then
+            return
         end
+        stop_timer(timer)
+        skynet.wakeup(co)
     end
 
-    skynet.wait()
-    co = nil
+    skynet.wait() --等待当前协程被唤醒
 
-    skynet_timer.stop(timer)
+    if fetch.result == nil then
+        fetch.timeout = true
+        error('request_timeout')
+    end
 end
  
 local function wait_hw_access(fetch)
@@ -231,12 +268,15 @@ local function wait_hw_access(fetch)
         wait_and_timeout(fetch)
     end
 
+    if fetch.result == false then
+        local msg = fetch.error
+        object_pool.recycle('fetch', fetch)
+        error(msg)
+    end
+
     local result = fetch.result
     object_pool.recycle('fetch', fetch)
-    if not fetch.result then
-        return RET_ERR, nil
-    end
-    return RET_OK, result
+    return result
 end
 
 local g_psm_tasks = {}
@@ -249,20 +289,32 @@ function cmds.start_power_monitor(chip, ps_id, path, interval)
         end
     end
     local psu_obj = {
-        ['input_power_watts'] = 0,
-        ['communication_status'] = 0,
-         -- 读数失败防抖, 连续40次读取失败, 产生告警, 连续5次成功, 解除告警
-         cont_bin = debounce[debounce.DEBOUNCED_CONT_BIN].new(40, 5, 0)
+        ['input_power_watts'] = INPUT_POWER_WATTS_DEFAULT,
+        ['communication_status'] = COMMUNICATION_STATUS_DEFAULT,
+         -- 读数失败防抖, 连续40次读取失败, 产生告警, 连续40次成功, 解除告警
+         cont_bin = debounce[debounce.DEBOUNCED_CONT].new(40, COMMUNICATION_STATUS_DEFAULT)
     }
     local need_update_values = {}
     local task_id = #g_psm_tasks + 1
+    local ok, debounced_val
     local task = tasks.get_instance():new_task('power_monitor_task' .. task_id):loop(function()
-        local fetch = {}
-        chip:plugin_request(fetch, function()
-            update_input_power_watts_by_pmbus(chip, psu_obj, need_update_values)
-        end)
+        ok = pcall(function ()
+            local fetch = {}
+            chip:plugin_request(fetch, function()
+                update_input_power_watts_by_pmbus(chip, psu_obj, need_update_values)
+                return true
+            end)
 
-        wait_hw_access(fetch)
+            wait_hw_access(fetch)
+        end)
+        if not ok then
+            debounced_val = psu_obj.cont_bin:get_debounced_val(1)
+            if psu_obj.communication_status ~= debounced_val then
+                need_update_values.communication_status = debounced_val
+                psu_obj.communication_status = need_update_values.communication_status
+                psu_obj.input_power_watts = INPUT_POWER_WATTS_DEFAULT
+            end
+        end
 
         if next(need_update_values) then
             get_bus():signal(path, 'bmc.kepler.power_mgmt', 'UpdateProps', 'a{ss}a{sd}', context, need_update_values)
@@ -290,20 +342,32 @@ function cmds.start_powerconverter_power_monitor(chip, ps_id, path, interval)
         end
     end
     local psu_obj = {
-        ['input_power_watts'] = 0,
-        ['communication_status'] = 0,
+        ['input_power_watts'] = INPUT_POWER_WATTS_DEFAULT,
+        ['communication_status'] = COMMUNICATION_STATUS_DEFAULT,
          -- 读数失败防抖, 连续40次读取失败, 产生告警, 连续5次成功, 解除告警
-         cont_bin = debounce[debounce.DEBOUNCED_CONT_BIN].new(40, 5, 0)
+         cont_bin = debounce[debounce.DEBOUNCED_CONT].new(40, COMMUNICATION_STATUS_DEFAULT)
     }
     local need_update_values = {}
     local task_id = #g_powerconverter_tasks + 1
+    local ok, debounced_val
     local task = tasks.get_instance():new_task('powerconverter_power_monitor_task' .. task_id):loop(function()
-        local fetch = {}
-        chip:plugin_request(fetch, function()
-            update_powerconverter_power_watts_by_pmbus(chip, psu_obj, need_update_values)
+        ok = pcall(function ()
+            local fetch = {}
+            chip:plugin_request(fetch, function()
+                update_powerconverter_power_watts_by_pmbus(chip, psu_obj, need_update_values)
+                return true
+            end)
+
+            wait_hw_access(fetch)
         end)
-        
-        wait_hw_access(fetch)
+        if not ok then
+            debounced_val = psu_obj.cont_bin:get_debounced_val(1)
+            if psu_obj.communication_status ~= debounced_val then
+                need_update_values.communication_status = debounced_val
+                psu_obj.communication_status = need_update_values.communication_status
+                psu_obj.input_power_watts = INPUT_POWER_WATTS_DEFAULT
+            end
+        end
 
         if next(need_update_values) then
             get_bus():signal(path, 'bmc.kepler.power_mgmt', 'UpdateProps', 'a{ss}a{sd}', context, need_update_values)
@@ -428,16 +492,6 @@ function cmds.canbus_load_firmware_by_frame(chip, block_id, frame_num, block_dat
     return E_OK
 end
 
--- 封装crc8校验，与read_data比较
-local function check_data(check_sum, data)
-    local crc = crc8(data)
-    if crc ~= check_sum then
-        log:error('check crc failed, get crc: %d, real crc: %d', check_sum, crc)
-        return E_FAILED
-    end
-    return E_OK
-end
-
 -- chip_read 读取指定长的数据
 local function pmbus_chip_read(chip, cmd, len, slot_i2c_addr)
     local err_str = ''
@@ -450,7 +504,7 @@ local function pmbus_chip_read(chip, cmd, len, slot_i2c_addr)
             string.char(cmd),
             string.char(slot_i2c_addr | 0x01),
             value:sub(1, #value - 1))
-        if value and check_data(value:sub(#value, #value):byte(), check_buf) == E_OK then
+        if value and check_data(value:sub(#value, #value):byte(), check_buf) then
             return value
         end
         err_str = string.format('[power_mgmt][pmbus]read commad(0x%02x) failed', cmd)

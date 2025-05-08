@@ -197,7 +197,7 @@ function psu_slot:get_protocol(physical_interface)
     end
 end
 
-local PS_TRY_CNT = 30 -- 重试次数
+local PS_TRY_CNT = 3 -- 重试次数
 local PS_TRY_DELAY = 100 -- 重试时间间隔 ms
 function psu_slot:get_dynamic_data(prop, retry_times)
     if not self.protocol or not self.protocol['get_' .. prop] then

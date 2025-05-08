@@ -287,6 +287,11 @@ function pmbus:get_output_voltage()
     return self:get_linear_16(self.cmd.READ_12VOUT)
 end
 
+-- get_input_power_watts 单电源输入功率
+function pmbus:get_input_power_watts()
+    return self:get_linear_11(self.cmd.READ_PIN)
+end
+
 -- get_output_power_watts 单电源输出功率
 function pmbus:get_output_power_watts()
     return self:get_linear_11(self.cmd.READ_POUT)

@@ -54,6 +54,11 @@ local IS_NOT_HEALTH<const> = 0xff
 local READ_FAIL_DEBOUNCE_COUNT <const> = 3
 local E_OK = nil -- 函数执行成功返回nil
 local E_FAILED = '' -- 空错误信息
+local HEALTH_UPDATE_FAIL <const> = 0
+local POWER_WATTS_UPDATE_FAIL <const> = 1
+local PLUGIN_DEBOUNCE <const> = 2
+-- 电源通讯异常初始值
+local COMMUNICATION_STATUS_DEFAULT <const> = -1
 
 local function get_pbit(val)
     return 1 << val
@@ -77,6 +82,11 @@ function psu_slot:ctor()
     self.init_ok = false
     self.monitor_tasks = {}
     self.output_vol_deb = debounce['MidAvg'].new(4, 11)
+    self.comm_status = {
+        [HEALTH_UPDATE_FAIL] = COMMUNICATION_STATUS_DEFAULT,
+        [POWER_WATTS_UPDATE_FAIL] = COMMUNICATION_STATUS_DEFAULT,
+        [PLUGIN_DEBOUNCE] = debounce[debounce.DEBOUNCED_CONT_BIN].new(3, 1, 0)
+    }
 end
 
 function psu_slot:init()
@@ -178,7 +188,7 @@ function psu_slot:get_protocol(physical_interface)
     end
 end
 
-local PS_TRY_CNT = 30 -- 重试次数
+local PS_TRY_CNT = 3 -- 重试次数
 local PS_TRY_DELAY = 100 -- 重试时间间隔 ms
 function psu_slot:get_dynamic_data(prop, retry_times)
     if not self.protocol or not self.protocol['get_' .. prop] then
