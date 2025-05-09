@@ -213,7 +213,7 @@ function psu_manager:update_efficiency_curve()
         return
     end
     for i = 1, #curve.LoadPercentRange do
-        self.EfficiencyCurve[curve.LoadPercentRange[i]] = curve.EfficiencyCurve[i]
+        table.insert(self.EfficiencyCurve, {curve.LoadPercentRange[i], curve.EfficiencyCurve[i]})
     end
 end
 

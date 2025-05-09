@@ -290,8 +290,8 @@ end
 MOnePower.PhysicalInterface = TPhysicalInterface
 
 ---@class MOnePower.EfficiencyCurveObject
----@field key integer
----@field value number
+---@field LoadPercent integer
+---@field EfficiencyValue number
 local TEfficiencyCurveObject = {}
 TEfficiencyCurveObject.__index = TEfficiencyCurveObject
 TEfficiencyCurveObject.group = {}
@@ -300,13 +300,13 @@ local function TEfficiencyCurveObject_from_obj(obj)
     return setmetatable(obj, TEfficiencyCurveObject)
 end
 
-function TEfficiencyCurveObject.new(dict)
-    return TEfficiencyCurveObject_from_obj(dict)
+function TEfficiencyCurveObject.new(LoadPercent, EfficiencyValue)
+    return TEfficiencyCurveObject_from_obj({LoadPercent = LoadPercent, EfficiencyValue = EfficiencyValue})
 end
-
 ---@param obj MOnePower.EfficiencyCurveObject
 function TEfficiencyCurveObject:init_from_obj(obj)
-    self = obj
+    self.LoadPercent = obj.LoadPercent
+    self.EfficiencyValue = obj.EfficiencyValue
 end
 
 function TEfficiencyCurveObject:remove_error_props(errs, obj)
@@ -315,29 +315,27 @@ end
 
 TEfficiencyCurveObject.from_obj = TEfficiencyCurveObject_from_obj
 
-TEfficiencyCurveObject.proto_property = {}
+TEfficiencyCurveObject.proto_property = {'LoadPercent', 'EfficiencyValue'}
 
-TEfficiencyCurveObject.default = {}
+TEfficiencyCurveObject.default = {0, 0}
 
-TEfficiencyCurveObject.struct = {}
+TEfficiencyCurveObject.struct = {
+    {name = 'LoadPercent', is_array = false, struct = nil}, {name = 'EfficiencyValue', is_array = false, struct = nil}
+}
 
 function TEfficiencyCurveObject:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    for k, v in pairs(self) do
-
-        validate.Optional(prefix .. 'key', k, 'uint8', false, errs, need_convert)
-
-        validate.Optional(prefix .. 'value', v, 'double', false, errs, need_convert)
-
-    end
+    validate.Optional(prefix .. 'LoadPercent', self.LoadPercent, 'uint8', true, errs, need_convert)
+    validate.Optional(prefix .. 'EfficiencyValue', self.EfficiencyValue, 'double', true, errs, need_convert)
 
     TEfficiencyCurveObject:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TEfficiencyCurveObject.proto_property, errs, need_convert)
     return self
 end
 
 function TEfficiencyCurveObject:unpack(_)
-    return self
+    return self.LoadPercent, self.EfficiencyValue
 end
 
 MOnePower.EfficiencyCurveObject = TEfficiencyCurveObject

@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.28] - 2025-5-9
+bmc.kepler.Systems.PowerMgmt.OnePower接口下EfficiencyCurve属性修改为Array
+
 ## [1.70.27] - 2025-5-8
 电源ScanStatus属性质量加固
 

@@ -1569,17 +1569,25 @@
         "EfficiencyCurveObject": {
             "type": "object",
             "properties": {
-                "key": {
+                "LoadPercent": {
                     "allOf": [
                         {
                             "$ref": "base.json#/U8"
+                        },
+                        {
+                            "readOnly": true,
+                            "description": "\u7535\u6e90\u8d1f\u8f7d\u767e\u5206\u6bd4"
                         }
                     ]
                 },
-                "value": {
+                "EfficiencyValue": {
                     "allOf": [
                         {
                             "$ref": "base.json#/Double"
+                        },
+                        {
+                            "readOnly": true,
+                            "description": "\u7535\u6e90\u8f6c\u6362\u6548\u7387"
                         }
                     ]
                 }

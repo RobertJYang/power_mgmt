@@ -549,11 +549,11 @@ local OnePower = {
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve'] = {
             ['EfficiencyCurve'] = {
-                ['baseType'] = 'Dictionary',
+                ['baseType'] = 'Array',
+                ['items'] = {['$ref'] = '#/defs/EfficiencyCurveObject'},
                 ['readOnly'] = true,
                 ['description'] = '电源转换效率曲线，键值表示电源负载百分比，值表示对应负载下的转换效率',
                 ['options'] = {['emitsChangedSignal'] = 'const'},
-                ['$ref'] = '#/defs/EfficiencyCurveObject',
                 ['validator'] = efficiency_curve_intf_types.EfficiencyCurve
             }
         },
