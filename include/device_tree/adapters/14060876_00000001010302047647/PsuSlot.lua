@@ -155,7 +155,7 @@ function psu_slot:get_protocol(...)
     end
 end
 
-local PS_TRY_CNT = 30 -- 重试次数
+local PS_TRY_CNT = 3 -- 重试次数
 local PS_TRY_DELAY = 100 -- 重试时间间隔 ms
 function psu_slot:get_dynamic_data(prop, retry_times)
     if not self.protocol or not self.protocol['get_' .. prop] then
@@ -228,11 +228,15 @@ function psu_slot:update_health_event()
             self.read_fail_count = self.read_fail_count + 1
         else
             self:dal_refresh_property('communication_status', 1)
+            self.scan_status = self.scan_status & ~get_pbit(0)
+            self:dal_refresh_property('scan_status', self.scan_status)
         end
     else
         self.read_fail_count = 0
         self:dal_refresh_property('communication_status', 0)
         self:dal_refresh_property('health', health_event.event)
+        self.scan_status = self.scan_status | get_pbit(0)
+        self:dal_refresh_property('scan_status', self.scan_status)
     end
 
     self:dal_refresh_property('health_event', health_event)
@@ -252,36 +256,55 @@ end
 function psu_slot:psm_task_power()
     while true do
         self:power_monitor()
-        self.scan_status = self.scan_status | get_pbit(0)
-        self:dal_refresh_property('scan_status', self.scan_status)
         self:sleep_ms(15000)
     end
 end
 
 -- 查询电源输入/输出 电流/电压 等信息
 function psu_slot:psm_task_v_i()
+    local ret, rsp, _
+    local read_fail_count = 0
     while true do
-        self:get_dynamic_data('output_power_watts')
+        rsp, _ = self:get_dynamic_data('output_power_watts')
+        ret = ret or rsp
         self:sleep_ms(500)
-        self:get_dynamic_data('input_current_amps')
+        rsp, _ = self:get_dynamic_data('input_current_amps')
+        ret = ret or rsp
         self:sleep_ms(500)
-        self:get_dynamic_data('output_current_amps')
+        rsp, _ = self:get_dynamic_data('output_current_amps')
+        ret = ret or rsp
         self:sleep_ms(500)
 
-        self:get_dynamic_data('input_voltage')
+        rsp, _ = self:get_dynamic_data('input_voltage')
+        ret = ret or rsp
         self:sleep_ms(500)
-        self:get_dynamic_data('output_voltage')
+        rsp, _ = self:get_dynamic_data('output_voltage')
+        ret = ret or rsp
         self:sleep_ms(500)
-        self:get_dynamic_data('power_supply_type')
+        rsp, _ = self:get_dynamic_data('power_supply_type')
+        ret = ret or rsp
         self:sleep_ms(500)
-        self:get_dynamic_data('env_temperature_celsius')
+        rsp, _ = self:get_dynamic_data('env_temperature_celsius')
+        ret = ret or rsp
         self:sleep_ms(500)
-        self:get_dynamic_data('primary_chip_temperature_celsius')
+        rsp, _ = self:get_dynamic_data('primary_chip_temperature_celsius')
+        ret = ret or rsp
         self:sleep_ms(500)
-        self:get_dynamic_data('secondary_chip_temperature_celsius')
+        rsp, _ = self:get_dynamic_data('secondary_chip_temperature_celsius')
+        ret = ret or rsp
 
-        self.scan_status = self.scan_status | get_pbit(2)
+        if ret ~= E_OK then
+            if read_fail_count < READ_FAIL_DEBOUNCE_COUNT then
+                read_fail_count = read_fail_count + 1
+            else
+                self.scan_status = self.scan_status & ~get_pbit(2)
+            end
+        else
+            read_fail_count = 0
+            self.scan_status = self.scan_status | get_pbit(2)
+        end
         self:dal_refresh_property('scan_status', self.scan_status)
+        ret = nil
         self:sleep_ms(15000)
     end
 end

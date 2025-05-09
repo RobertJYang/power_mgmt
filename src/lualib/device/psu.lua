@@ -34,6 +34,7 @@ function psu_manager:ctor()
     self.psu_slot = c_psu_slot_object.collection:find({SlotNumber = self.SlotNumber})
     self.firmware_id = ''
     self.system_power_instance = system_power.get_instance()
+    self.last_comm_status = 0
 end
 
 function psu_manager:dtor()
@@ -219,11 +220,27 @@ end
 function psu_manager.create_mdb_object()
 end
 
+function psu_manager:prop_listening_register()
+    self:listen('CommunicationStatus', function ()
+        log:notice('The commuinication status of PSU%s changes from %s to %s', self.ps_id,
+            self.last_comm_status, self.CommunicationStatus)
+        if self.last_comm_status == 1 and self.CommunicationStatus == 0 then
+            self.Power.methods.UpdatePowerSupplyInfo()
+            self:update_firmware_info()
+            local config_value = self.system_power_instance:get_psu_fru_config()
+            self.Power.methods.GetFruData(config_value)
+        end
+        self.last_comm_status = self.CommunicationStatus
+    end)
+end
+
 function psu_manager:init()
     self.ps_id = self.SlotNumber
+    self.last_comm_status = self.CommunicationStatus
     self:connect_signal(self.on_add_object_complete, function()
         self:next_tick(function()
             self:register_fw_info()
+            self:prop_listening_register()
         end)
         -- 检测到OnePower对象分发时要刷新一次电子标签
         self:next_tick(function()

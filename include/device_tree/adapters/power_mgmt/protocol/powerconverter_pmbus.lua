@@ -254,6 +254,12 @@ function pmbus:get_input_voltage()
     return self:get_linear_11(self.cmd.READ_VIN)
 end
 
+-- get_input_power_watts 单电源输入功率
+function pmbus:get_input_power_watts()
+    -- 电源转换器不支持获取输入功耗，这里采用输出功耗
+    return self:get_linear_11(self.cmd.READ_POUT)
+end
+
 -- get_output_power_watts 单电源输出功率
 function pmbus:get_output_power_watts()
     return self:get_linear_11(self.cmd.READ_POUT)

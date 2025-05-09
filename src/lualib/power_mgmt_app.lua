@@ -88,6 +88,22 @@ function cpower_mgmt:ctor()
     self.metric_collect = metric_collect.new(self.bus)
     self.power_mgmt_bus = power_mgmt_bus.new(self.bus)
     self.object_manage = c_object_manage.new(self.db, self.bus, true)
+    self.object_manage:start()
+    -- 注册对象响应回调函数
+    -- 添加对象回调
+    object_manage.on_add_object(self.bus, function(class_name, object, position)
+        self:on_add_object(class_name, object, position)
+    end)
+    -- 删除对象回调
+    object_manage.on_delete_object(self.bus, function(class_name, object, position)
+    end)
+    -- 添加对象完成回调
+    object_manage.on_add_object_complete(self.bus, function(position)
+        log:notice('[power_mgmt] add object complete, position: %s', position)
+    end)
+    -- 删除对象完成回调
+    object_manage.on_delete_object_complete(self.bus, function(position)
+    end)
     self.power_upgrade = power_upgrade.new()
     self.external_interface = external_interface.get_instance(self.bus)
 end
@@ -107,24 +123,8 @@ function cpower_mgmt:init()
     self.log_service:init()
     self:register_reboot_methods()
     self:register_rpc_methods()
-    self.object_manage:start()
     power_ipmi.register(function(ipmi_req, local_func)
         self:register_ipmi_cmd(ipmi_req, local_func)
-    end)
-    -- 注册对象响应回调函数
-    -- 添加对象回调
-    object_manage.on_add_object(self.bus, function(class_name, object, position)
-        self:on_add_object(class_name, object, position)
-    end)
-    -- 删除对象回调
-    object_manage.on_delete_object(self.bus, function(class_name, object, position)
-    end)
-    -- 添加对象完成回调
-    object_manage.on_add_object_complete(self.bus, function(position)
-        log:notice('[power_mgmt] add object complete, position: %s', position)
-    end)
-    -- 删除对象完成回调
-    object_manage.on_delete_object_complete(self.bus, function(position)
     end)
     intf_debug.on_dump(function (...)
         self.log_service:dump_log(...)

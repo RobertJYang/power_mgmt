@@ -19,9 +19,15 @@ local log = require 'mc.logging'
 local org_freedesktop_dbus = require 'sd_bus.org_freedesktop_dbus'
 local protocol = require 'device_tree.adapters.power_mgmt.protocol'
 local match_rule = org_freedesktop_dbus.MatchRule
+local debounce = require 'mc.debounce.debounce'
 
 local REMOTE_POWER_MONITOR_SIG_PATH<const> = '/bmc/kepler/power_mgmt/psu'
 local is_utf8 = utils_core.utf8_validate
+local HEALTH_UPDATE_FAIL <const> = 0
+local POWER_WATTS_UPDATE_FAIL <const> = 1
+local PLUGIN_DEBOUNCE <const> = 2
+-- 电源通讯异常初始值
+local COMMUNICATION_STATUS_DEFAULT <const> = -1
 
 local psu_slot = device_object('PsuSlot')
 
@@ -74,6 +80,11 @@ function psu_slot:ctor()
     self.monitor = false
     self.init_ok = false
     self.monitor_tasks = {}
+    self.comm_status = {
+        [HEALTH_UPDATE_FAIL] = COMMUNICATION_STATUS_DEFAULT,
+        [POWER_WATTS_UPDATE_FAIL] = COMMUNICATION_STATUS_DEFAULT,
+        [PLUGIN_DEBOUNCE] = debounce[debounce.DEBOUNCED_CONT_BIN].new(3, 1, 0)
+    }
 end
 
 function psu_slot:init()
@@ -165,7 +176,7 @@ function psu_slot:get_protocol(...)
     end
 end
 
-local PS_TRY_CNT = 30 -- 重试次数
+local PS_TRY_CNT = 3 -- 重试次数
 local PS_TRY_DELAY = 100 -- 重试时间间隔 ms
 function psu_slot:get_dynamic_data(prop, retry_times)
     if not self.protocol or not self.protocol['get_' .. prop] then
@@ -227,14 +238,24 @@ end
 
 function psu_slot:remote_power_monitor()
     if self.remote_power_monitor_task and self.read_interval == self.last_read_interval then
-       return true
+        return true
     end
     local chip = self.PsuChip
-    local args = skynet.packstring(self.ps_id, REMOTE_POWER_MONITOR_SIG_PATH .. self.ps_id, self.read_interval)
-    local task = skynet.unpack(chip:PluginRequest(ctx.new(), 'power_mgmt', "start_power_monitor", args))
-    log:notice('start psu power monitor remote task, ps_id=%s, task_id=%s', self.ps_id, task)
+    local ok, resp = pcall(function ()
+        local args = skynet.packstring(self.ps_id, REMOTE_POWER_MONITOR_SIG_PATH .. self.ps_id, self.read_interval)
+        return skynet.unpack(chip:PluginRequest(ctx.new(), 'power_mgmt', "start_power_monitor", args))
+    end)
+    if not ok then
+        local debounced_val = self.comm_status[PLUGIN_DEBOUNCE]:get_debounced_val(1)
+        if debounced_val == 1 then
+            self:process_communication_status(POWER_WATTS_UPDATE_FAIL, 1)
+        end
+        return
+    end
+    self.comm_status[PLUGIN_DEBOUNCE]:get_debounced_val(0)
+    log:notice('start psu power monitor remote task, ps_id=%s, task_id=%s', self.ps_id, resp)
     self.last_read_interval = self.read_interval
-    self.remote_power_monitor_task = task
+    self.remote_power_monitor_task = resp
 end
 
 function psu_slot:start_to_receive_remote_power()
@@ -242,10 +263,14 @@ function psu_slot:start_to_receive_remote_power()
     self.remote_powe_signal = self.bus:match(sig, function(message)
         local _, need_update_vlaue = message:read('a{ss}a{sv}')
         for prop, val in pairs(need_update_vlaue) do
-            log:debug("update  %s  to  %s", prop, val)
-            self:dal_refresh_property(prop, val)
-            self.scan_status = self.scan_status | get_pbit(1)
-            self:dal_refresh_property('scan_status', self.scan_status)
+            if prop == 'communication_status' then
+                self:process_communication_status(POWER_WATTS_UPDATE_FAIL, val)
+            else
+                log:debug("update %s to %s", prop, val)
+                self:dal_refresh_property(prop, val)
+                self.scan_status = self.scan_status | get_pbit(1)
+                self:dal_refresh_property('scan_status', self.scan_status)
+            end
         end
     end)
 end
@@ -257,6 +282,29 @@ function psu_slot:stop_remote_power_monitor()
     self.PsuChip:PluginRequest(ctx.new(), 'power_mgmt', "stop_power_monitor", args)
 
     self.remote_power_monitor_task = false
+end
+
+function psu_slot:process_communication_status(err_type, flag)
+    self.comm_status[err_type] = flag
+    if err_type == POWER_WATTS_UPDATE_FAIL and flag == 1 then
+        -- 电源通讯丢失，设置电源输入功耗扫描状态位为0
+        self.scan_status = self.scan_status & ~get_pbit(1)
+        self:dal_refresh_property('scan_status', self.scan_status)
+        self:dal_refresh_property('input_power_watts', 0)
+    end
+    if self.comm_status[HEALTH_UPDATE_FAIL] == COMMUNICATION_STATUS_DEFAULT or
+        self.comm_status[POWER_WATTS_UPDATE_FAIL] == COMMUNICATION_STATUS_DEFAULT then
+        return
+    end
+
+    if self:is_present() and self.comm_status[HEALTH_UPDATE_FAIL] == 1 and
+        self.comm_status[POWER_WATTS_UPDATE_FAIL] == 1 then
+        log:debug('update communication_status to 1')
+        self:dal_refresh_property('communication_status', 1)
+    else
+        log:debug('update communication_status to 0')
+        self:dal_refresh_property('communication_status', 0)
+    end
 end
 
 function psu_slot:update_health_event()
@@ -271,12 +319,16 @@ function psu_slot:update_health_event()
         if self.read_fail_count < READ_FAIL_DEBOUNCE_COUNT then
             self.read_fail_count = self.read_fail_count + 1
         else
-            self:dal_refresh_property('communication_status', 1)
+            self:process_communication_status(HEALTH_UPDATE_FAIL, 1)
+            self.scan_status = self.scan_status & ~get_pbit(0)
+            self:dal_refresh_property('scan_status', self.scan_status)
         end
     else
         self.read_fail_count = 0
-        self:dal_refresh_property('communication_status', 0)
+        self:process_communication_status(HEALTH_UPDATE_FAIL, 0)
         self:dal_refresh_property('health', health_event.event)
+        self.scan_status = self.scan_status | get_pbit(0)
+        self:dal_refresh_property('scan_status', self.scan_status)
     end
 
     self:dal_refresh_property('health_event', health_event)
@@ -297,39 +349,64 @@ function psu_slot:power_monitor()
 end
 
 function psu_slot:psm_task_power()
+    local ret, _ = self:get_dynamic_data('input_power_watts')
+    if ret == E_OK then
+        self.scan_status = self.scan_status | get_pbit(1)
+        self:dal_refresh_property('scan_status', self.scan_status)
+    end
     while true do
         self:power_monitor()
-        self.scan_status = self.scan_status | get_pbit(0)
-        self:dal_refresh_property('scan_status', self.scan_status)
         self:sleep_ms(15000)
     end
 end
 
 -- 查询电源输入/输出 电流/电压 等信息
 function psu_slot:psm_task_v_i()
+    local ret, rsp, _
+    local read_fail_count = 0
     while true do
-        self:get_dynamic_data('rate')
-        self:get_dynamic_data('output_power_watts')
+        rsp, _ = self:get_dynamic_data('rate')
+        ret = ret or rsp
+        rsp, _ = self:get_dynamic_data('output_power_watts')
+        ret = ret or rsp
         self:sleep_ms(500)
-        self:get_dynamic_data('input_current_amps')
+        rsp, _ = self:get_dynamic_data('input_current_amps')
+        ret = ret or rsp
         self:sleep_ms(500)
-        self:get_dynamic_data('output_current_amps')
+        rsp, _ = self:get_dynamic_data('output_current_amps')
+        ret = ret or rsp
         self:sleep_ms(500)
 
-        self:get_dynamic_data('input_voltage')
+        rsp, _ = self:get_dynamic_data('input_voltage')
+        ret = ret or rsp
         self:sleep_ms(500)
-        self:get_dynamic_data('output_voltage')
+        rsp, _ = self:get_dynamic_data('output_voltage')
+        ret = ret or rsp
         self:sleep_ms(500)
-        self:get_dynamic_data('power_supply_type')
+        rsp, _ = self:get_dynamic_data('power_supply_type')
+        ret = ret or rsp
         self:sleep_ms(500)
-        self:get_dynamic_data('env_temperature_celsius')
+        rsp, _ = self:get_dynamic_data('env_temperature_celsius')
+        ret = ret or rsp
         self:sleep_ms(500)
-        self:get_dynamic_data('primary_chip_temperature_celsius')
+        rsp, _ = self:get_dynamic_data('primary_chip_temperature_celsius')
+        ret = ret or rsp
         self:sleep_ms(500)
-        self:get_dynamic_data('secondary_chip_temperature_celsius')
+        rsp, _ = self:get_dynamic_data('secondary_chip_temperature_celsius')
+        ret = ret or rsp
 
-        self.scan_status = self.scan_status | get_pbit(2)
+        if ret ~= E_OK then
+            if read_fail_count < READ_FAIL_DEBOUNCE_COUNT then
+                read_fail_count = read_fail_count + 1
+            else
+                self.scan_status = self.scan_status & ~get_pbit(2)
+            end
+        else
+            read_fail_count = 0
+            self.scan_status = self.scan_status | get_pbit(2)
+        end
         self:dal_refresh_property('scan_status', self.scan_status)
+        ret = nil
         self:sleep_ms(15000)
     end
 end

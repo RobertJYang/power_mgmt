@@ -150,6 +150,9 @@ function psu:register_methods()
     self:declare_method('Power', 'bmc.dev.psu', 'PowerAccessControl', function (...)
         return self:ps_access_control(...)
     end)
+    self:declare_method('Power', 'bmc.dev.psu', 'UpdatePowerSupplyInfo', function (...)
+        return self:update_power_supply_info(...)
+    end)
 end
 
 function psu:init()
@@ -170,6 +173,10 @@ function psu:init()
     else
         run_probe()
     end
+end
+
+function psu:update_power_supply_info()
+    self.psu_slot:fetch_power_supply_info(self['PhysicalInterface'])
 end
 
 function psu:ps_access_control(start_flag)
@@ -245,11 +252,18 @@ end
 -- 刷新电子标签
 function psu:update_fru_data(value)
     local ok, ret
-    while not ok do
+    -- 获取fru信息失败时最多重试3次
+    for _ = 1, 3 do
         ok, ret = pcall(function()
             return self.psu_slot:get_fru_data(value)
         end)
+        if ok then
+            break
+        end
         self:sleep_ms(1000)
+    end
+    if not ok then
+        return
     end
     self.frudata = ret
 
@@ -279,10 +293,6 @@ function psu:handle_health_event(health_event)
     self.Failure = failure
 
     local input_loss = self.debounce.input_loss:get_debounced_val(health_event.event & get_pbit(4) > 0 and 1 or 0)
-    if input_loss == 1 then
-        -- 在停止功率扫描时，将bit0 置为0，通知能效功率扫描停止
-        self.ScanStatus = self.ScanStatus & ~get_pbit(0)
-    end
     self.LossOfInput = input_loss
 
     if health_event.fan_fault ~= nil then

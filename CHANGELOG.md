@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.27] - 2025-5-8
+电源ScanStatus属性质量加固
+
 ## [1.70.26] - 2025-5-6
 添电源效率转换曲线
 

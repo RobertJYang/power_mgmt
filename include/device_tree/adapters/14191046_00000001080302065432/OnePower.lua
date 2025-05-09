@@ -48,6 +48,8 @@ function psu:init()
     end)
     self:declare_method('Power', 'bmc.dev.psu', 'PowerAccessControl', function (...)
     end)
+    self:declare_method('Power', 'bmc.dev.psu', 'UpdatePowerSupplyInfo', function (...)
+    end)
 end
 
 function psu:is_present()
