@@ -212,6 +212,8 @@ function psu_manager:update_efficiency_curve()
         log:error('Power[%s] efficiency is configured incorrectly', self.PartNumber)
         return
     end
+    -- 插入数据前先清空资源树，保证数据干净
+    self.EfficiencyCurve = {}
     for i = 1, #curve.LoadPercentRange do
         table.insert(self.EfficiencyCurve, {curve.LoadPercentRange[i], curve.EfficiencyCurve[i]})
     end
