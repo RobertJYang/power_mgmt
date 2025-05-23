@@ -25,6 +25,8 @@ function power_mgmt_utils:ctor()
     self.power_upgrade_slot_numbers = {}
     self.is_perform_upgrade = true -- 默认值为true，即每次升级时默认升级所有电源
     self.power_upgrade_success = false
+    self.update_cfg_firmware_version = 'null' -- 默认值为null，即升级包中的update.cfg文件中不存在固件版本号
+    self.upgrade_psu_objs = nil
 end
 
 function power_mgmt_utils.operation_log(ctx, fmt, ...)
@@ -62,6 +64,21 @@ function cfgs:get_cfgs(file_path)
         self.version = version
         self.cfgs = cfg
     end
+end
+
+function cfgs:get_version()
+    if not self.cfgs then
+        return nil
+    end
+    if self.cfgs['Firmware1'] and self.cfgs['Firmware1'].version then
+        if self.cfgs['Firmware1'].version == 'null' then
+            log:notice('The firm version does not exist')
+        else
+            log:notice('The firm version in file is %s', self.cfgs['Firmware1'].version)
+        end
+        return self.cfgs['Firmware1'].version
+    end
+    return nil
 end
 
 function cfgs:check_idex(idex)
@@ -182,6 +199,22 @@ end
 
 function power_mgmt_utils:set_power_upgrade_success_flag(value)
     self.power_upgrade_success = value
+end
+
+function power_mgmt_utils:set_update_cfg_firmware_version(version)
+    self.update_cfg_firmware_version = version
+end
+
+function power_mgmt_utils:get_update_cfg_firmware_version()
+    return self.update_cfg_firmware_version
+end
+
+function power_mgmt_utils:set_upgrade_psu_objs(psu_objs)
+    self.upgrade_psu_objs = psu_objs
+end
+
+function power_mgmt_utils:get_upgrade_psu_objs()
+    return self.upgrade_psu_objs
 end
 
 power_mgmt_utils.cfgs = cfgs

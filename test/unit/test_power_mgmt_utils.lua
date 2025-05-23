@@ -13,6 +13,41 @@ local utils = require 'power_mgmt_utils'
 
 TestPowerMgmtUtils = {}
 
+function TestPowerMgmtUtils:test_get_version()
+    local tmp = {}
+    local version = utils.cfgs.get_version(tmp)
+    lu.assertEquals(version, nil)
+
+    tmp = {
+        cfgs = {
+            Firmware1 = {
+                version = 'null'
+            }
+        }
+    }
+    version = utils.cfgs.get_version(tmp)
+    lu.assertEquals(version, 'null')
+
+    tmp = {
+        cfgs = {
+            Firmware1 = {
+                version = 'DC:104 PFC:104'
+            }
+        }
+    }
+    version = utils.cfgs.get_version(tmp)
+    lu.assertEquals(version, 'DC:104 PFC:104')
+    tmp = {
+        cfgs = {
+            Firmware1 = {
+                version = ''
+            }
+        }
+    }
+    version = utils.cfgs.get_version(tmp)
+    lu.assertEquals(version, '')
+end
+
 function TestPowerMgmtUtils:test_get_power_upgrade_flag_and_slot_number()
     local tmp = {
         power_upgrade_slot_numbers = {},

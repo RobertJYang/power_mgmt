@@ -47,6 +47,16 @@ function TestPowerUpgrade:test_procesee()
 end
 
 function TestPowerUpgrade:test_finish()
+    utils.get_instance().get_update_cfg_firmware_version = function ()
+        return 1
+    end
+    utils.get_instance().get_upgrade_psu_objs = function ()
+        local psu_objs = {
+            {ps_id = 1, FirmwareVersion = 1},
+            {ps_id = 2, FirmwareVersion = 2}
+        }
+        return psu_objs
+    end
     local ok = pcall(function ()
         power_upgrade.finish_upgrade(1, 'Power', {})
     end)
