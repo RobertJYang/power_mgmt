@@ -102,36 +102,77 @@ local function is_support_upgrade(psu_obj)
     return is_singal_psu_support() or psu_service.get_instance():check_ps_num_exclude_ps({[psu_obj.ps_id] = 1})
 end
 
+local function upgrade_one_psu(upgrade_path, psu_obj, pro_percent, para_tab)
+    local upgrade_result = fw_def.ERROR_CODE.CommonFinish
+    upgrade_process:set_step_progress(upgrade_process:get_step_progress() + pro_percent)
+    log:notice('[power_mgmt] upgrade ps%d', psu_obj.ps_id)
+
+    if not is_support_upgrade(psu_obj) then
+        log:error('[power_mgmt] power supply is less than required and not support single power supply')
+        upgrade_result = fw_def.ERROR_CODE.InsufficientPowerSupply
+        return false, upgrade_result
+    end
+    local ret = psu_obj:power_upgrade(upgrade_path, upgrade_process, para_tab)
+    if ret ~= fw_def.SUPPLY_0 then
+        upgrade_result = fw_def.ERROR_CODE.FirmwareUpgradeError
+        if ret ~= fw_def.SUPPLY_3 and ret ~= fw_def.SUPPLY_6 then
+            log:error('[power_mgmt] upgrade ps%d failed, ret = %s', psu_obj.ps_id, ret)
+            return false, upgrade_result
+        end
+        log:warn('[power_mgmt] ps%d upgrading unsupported, ret = %s', psu_obj.ps_id, ret)
+    else
+        log:notice('[power_mgmt] ps%d upgrade successfully', psu_obj.ps_id)
+    end
+    return true, upgrade_result
+end
+
 -- 依次升级每个psu
 local function upgrade_each_psu(file_path, psu_objs, pro_percent, para_tab)
     local upgrade_result = fw_def.ERROR_CODE.CommonFinish
     local upgrade_path = extract_package(file_path)
     if not upgrade_path then
+        utils.get_instance():set_upgrade_flag(false)
         upgrade_result = fw_def.ERROR_CODE.InvalidFirmwarePackage
         return upgrade_result
     end
+    local res
     for _, psu_obj in ipairs(psu_objs) do
-        upgrade_process:set_step_progress(upgrade_process:get_step_progress() + pro_percent)
-        log:notice('[power_mgmt] upgrade ps%d', psu_obj.ps_id)
-
-        if not is_support_upgrade(psu_obj) then
-            log:error('[power_mgmt] power supply is less than required and not support single power supply')
-            upgrade_result = fw_def.ERROR_CODE.InsufficientPowerSupply
+        res, upgrade_result = upgrade_one_psu(upgrade_path, psu_obj, pro_percent, para_tab)
+        if res == false then
+            utils.get_instance():set_upgrade_flag(false)
+            utils.operation_log(nil, 'Upgrade psu(%s) failed', psu_obj.ps_id)
             break
-        end
-        local ret = psu_obj:power_upgrade(upgrade_path, upgrade_process, para_tab)
-        if ret ~= fw_def.SUPPLY_0 then
-            upgrade_result = fw_def.ERROR_CODE.FirmwareUpgradeError
-            if ret ~= fw_def.SUPPLY_3 and ret ~= fw_def.SUPPLY_6 then
-                log:error('[power_mgmt] upgrade ps%d failed, ret = %s', psu_obj.ps_id, ret)
-                break
-            end
-            log:warn('[power_mgmt] ps%d upgrading unsupported, ret = %s', psu_obj.ps_id, ret)
-        else
-            log:notice('[power_mgmt] ps%d upgrade successfully', psu_obj.ps_id)
         end
     end
     return upgrade_result
+end
+
+local function get_upgrade_psu(psu_objs)
+    local psu_ids = utils.get_instance():get_power_upgrade_slot_number()
+    if not next(psu_ids) then
+        return psu_objs
+    end
+    local psu_id_map = {}
+    for _, psu_obj in pairs(psu_objs) do
+        psu_id_map[psu_obj.ps_id] = psu_obj
+    end
+    local res = {}
+    local nonexistent_ps_ids = {}
+    for _, id in pairs(psu_ids) do
+        if not psu_id_map[id] then
+            table.insert(nonexistent_ps_ids, id)
+        else
+            table.insert(res, psu_id_map[id])
+        end    
+    end
+    if next(nonexistent_ps_ids) then
+        log:error('The specified power slot [%s] does not exist, please check the input parameters',
+            table.concat(nonexistent_ps_ids, ' '))
+        utils.operation_log(nil, 'Upgrade (Power) failed, psu(%s) does not exist',
+            table.concat(nonexistent_ps_ids, ' '))
+        return {}
+    end
+    return res
 end
 
 local function upgrade_power_process(system_id, firmware_type, file_path, component_idex, para_tab)
@@ -146,7 +187,16 @@ local function upgrade_power_process(system_id, firmware_type, file_path, compon
     local upgrade_result
     if count == 0 then
         log:error('no psu need upgrade')
+        utils.get_instance():set_upgrade_flag(false)
         upgrade_result = fw_def.ERROR_CODE.FirmwareUpgradeError
+        return upgrade_result
+    end
+    if utils.get_instance():get_perform_upgrade_flag() == false then
+        log:error('The input parameter is wrong. It must be in the following format. Single power supply: slot.' ..
+            'Multi-power supply: slot,slot,slot. And slot must be unique and a natural number.')
+        upgrade_result = fw_def.ERROR_CODE.FirmwareUpgradeError
+        utils.get_instance():set_upgrade_flag(false)
+        utils.operation_log(nil, 'Upgrade (Power) failed, please check the input format of slot number')
         return upgrade_result
     end
     local pro_percent = (UPGRADE_PERCENT_AFTER_LOAD - upgrade_process:get_comp_percent()) // count
@@ -156,7 +206,13 @@ local function upgrade_power_process(system_id, firmware_type, file_path, compon
         -- 升级切换到主用，防止掉电；升级结束，能效会切主备
         obj:set_work_mode(0)
     end)
-    for _, psu_obj in pairs(psu_objs) do
+    local upgrade_psu_objs = get_upgrade_psu(psu_objs)
+    if not next(upgrade_psu_objs) then
+        utils.get_instance():set_upgrade_flag(false)
+        upgrade_result = fw_def.ERROR_CODE.FirmwareUpgradeError
+        return upgrade_result
+    end
+    for _, psu_obj in pairs(upgrade_psu_objs) do
         psu_obj.IsUpgrading = true
     end
 
@@ -164,14 +220,14 @@ local function upgrade_power_process(system_id, firmware_type, file_path, compon
 
     -- 优先升级不健康的电源，保证供电
     table.sort(
-        psu_objs,
+        upgrade_psu_objs,
         function (obj1, obj2)
             return not obj1:is_healthy() and obj2:is_healthy()
         end
     )
-    upgrade_result = upgrade_each_psu(file_path, psu_objs, pro_percent, para_tab)
+    upgrade_result = upgrade_each_psu(file_path, upgrade_psu_objs, pro_percent, para_tab)
     psu_service.get_instance().upgrade_flag = 0
-    for _, psu_obj in pairs(psu_objs) do
+    for _, psu_obj in pairs(upgrade_psu_objs) do
         psu_obj.IsUpgrading = false
     end
     return upgrade_result
@@ -202,6 +258,14 @@ local function prepare_upgrade(system_id, firmware_type, cfg_path, file_path, pa
     log:notice('power upgrade prepare')
     -- prepare阶段升级进度为8%
     upgrade_process:init(UPGRADE_PERCENT_INIT)
+    -- 在prepare阶段初始化指定电源升级标志为true，表示升级所有电源
+    utils.get_instance():set_perform_upgrade_flag(true)
+    -- 在prepare阶段初始化指定电源的升级槽位号，即清除上一次指定电源的升级槽位
+    utils.get_instance():init_power_upgrade_slot_number()
+    if para_tab.SlotNumber then
+        -- 在prepare阶段根据传入的SlotNumber确认是否可以执行指定电源升级
+        utils.get_instance():get_power_upgrade_flag_and_slot_number(para_tab.SlotNumber)
+    end
     fw_mgmt:UpdateServiceUpdateServicePrepareReply(ctx.new(), system_id, firmware_type, '', 0, para_tab)
 end
 
@@ -222,6 +286,11 @@ local function process_upgrade(db, system_id, firmware_type, file_path, para_tab
     end
     log:notice('power upgrade process')
     local ret = upgrade_power_process(system_id, firmware_type, file_path, component_idex, para_tab)
+    if ret == fw_def.ERROR_CODE.CommonFinish then
+        utils.get_instance():set_power_upgrade_success_flag(true)
+    else
+        utils.get_instance():set_power_upgrade_success_flag(false)
+    end
     fw_mgmt:UpdateServiceUpdateServiceProcessReply(ctx.new(), system_id, firmware_type, ret, para_tab)
 end
 
@@ -234,6 +303,10 @@ local function finish_upgrade(system_id, firmware_type, para_tab)
     end
     utils.get_instance():set_upgrade_flag(false)
     log:notice('power upgrade finish')
+    if utils.get_instance():get_power_upgrade_success_flag() then
+        local psu_ids = utils.get_instance():get_power_upgrade_slot_number()
+        utils.operation_log(nil, 'Upgrade psu(%s) successfully',  next(psu_ids) and table.concat(psu_ids, ' ') or 'all')
+    end
     -- power升级当前没有需要特殊处理的Finish动作，直接返回
     fw_mgmt:UpdateServiceUpdateServiceFinishReply(ctx.new(), system_id, firmware_type, 0, para_tab)
 end

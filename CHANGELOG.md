@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.30] - 2025-5-23
+支持升级指定电源原子能力
+
 ## [1.70.29] - 2025-5-15
 修复电源转换效率曲线重复加载问题
 

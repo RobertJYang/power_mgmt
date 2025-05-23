@@ -32,5 +32,6 @@ require 'test_power_upgrade'
 require 'test_export_import'
 require 'test_psu'
 require 'test_log_serivce'
+require 'test_power_mgmt_utils'
 
 os.exit(lu.LuaUnit.run())

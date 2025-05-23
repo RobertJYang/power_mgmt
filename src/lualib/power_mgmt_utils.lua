@@ -21,7 +21,10 @@ local power_mgmt_utils = class(utils)
 
 function power_mgmt_utils:ctor()
     self.last_time_map = {}
-    self.is_uppgrading = false
+    self.is_upgrading = false
+    self.power_upgrade_slot_numbers = {}
+    self.is_perform_upgrade = true -- 默认值为true，即每次升级时默认升级所有电源
+    self.power_upgrade_success = false
 end
 
 function power_mgmt_utils.operation_log(ctx, fmt, ...)
@@ -102,11 +105,83 @@ function cfgs:get_component_idex()
 end
 
 function power_mgmt_utils:set_upgrade_flag(value)
-    self.is_uppgrading = value
+    self.is_upgrading = value
 end
 
 function power_mgmt_utils:get_upgrade_flag()
-    return self.is_uppgrading
+    return self.is_upgrading
+end
+
+local function validate_unique_natural_sequence(input_str)
+    -- 不能存在空格，小数和字符
+    if input_str:find(' ') or input_str:find('.', 1, true) or input_str:find('%a') then
+        return false
+    end
+    -- 验证基本格式，不重复的自然数序列
+    if not string.match(input_str, '^%d+') and
+        not string.match(input_str, '^%d+(,%d+)*') then
+        return false
+    end
+    -- 检查前导零和逗号格式
+    -- 包括：前导0，含前导0的数字，连续逗号，起始逗号，尾随逗号
+    if string.match(input_str, '^0%d') or
+        string.match(input_str, ',0%d') or
+        string.match(input_str, ',,') or
+        string.match(input_str, '^,') or
+        string.match(input_str, ',$') then
+        return false
+    end
+    -- 获取所有槽位号，若有重复则失败
+    local numbers = {}
+    for num in string.gmatch(input_str, '%d+') do
+        if numbers[num] then
+            return false
+        end
+        numbers[num] = true
+    end
+    return true
+end
+
+function power_mgmt_utils:get_power_upgrade_flag_and_slot_number(slot_number)
+    if string.len(slot_number) == 0 then
+        self.is_perform_upgrade = true
+        self.power_upgrade_slot_numbers = {}
+        return
+    end
+    self.power_upgrade_slot_numbers = {}
+    if validate_unique_natural_sequence(slot_number) == false then
+        self.is_perform_upgrade = false
+        self.power_upgrade_slot_numbers = {}
+        return
+    end
+    for num in slot_number:gmatch('%d+') do
+        table.insert(self.power_upgrade_slot_numbers, tonumber(num))
+    end
+    self.is_perform_upgrade = true
+end
+
+function power_mgmt_utils:init_power_upgrade_slot_number()
+    self.power_upgrade_slot_numbers = {}
+end
+
+function power_mgmt_utils:get_power_upgrade_slot_number()
+    return self.power_upgrade_slot_numbers
+end
+
+function power_mgmt_utils:get_perform_upgrade_flag()
+    return self.is_perform_upgrade
+end
+
+function power_mgmt_utils:set_perform_upgrade_flag(value)
+    self.is_perform_upgrade = value
+end
+
+function power_mgmt_utils:get_power_upgrade_success_flag()
+    return self.power_upgrade_success
+end
+
+function power_mgmt_utils:set_power_upgrade_success_flag(value)
+    self.power_upgrade_success = value
 end
 
 power_mgmt_utils.cfgs = cfgs
