@@ -212,6 +212,7 @@ local function upgrade_power_process(system_id, firmware_type, file_path, compon
         upgrade_result = fw_def.ERROR_CODE.FirmwareUpgradeError
         return upgrade_result
     end
+    utils.get_instance():set_upgrade_psu_objs(upgrade_psu_objs)
     for _, psu_obj in pairs(upgrade_psu_objs) do
         psu_obj.IsUpgrading = true
     end
@@ -249,6 +250,12 @@ local function prepare_upgrade(system_id, firmware_type, cfg_path, file_path, pa
     if utils.cfgs:check_idex(0x7D) then
         return
     end
+    local firmware_version = utils.cfgs:get_version()
+    if not firmware_version then
+        log:error('Get firmware version failed')
+        return
+    end
+    utils.get_instance():set_update_cfg_firmware_version(firmware_version)
     if utils.get_instance():get_upgrade_flag() then
         log:error('[power_mgmt] power is in upgrading process')
         client:UpdateServiceUpdateServicePrepareReply(context.new(), system_id, firmware_type, '',
@@ -262,6 +269,8 @@ local function prepare_upgrade(system_id, firmware_type, cfg_path, file_path, pa
     utils.get_instance():set_perform_upgrade_flag(true)
     -- 在prepare阶段初始化指定电源的升级槽位号，即清除上一次指定电源的升级槽位
     utils.get_instance():init_power_upgrade_slot_number()
+    -- 在prepare阶段初始化需要升级的电源对象为nil
+    utils.get_instance():set_upgrade_psu_objs(nil)
     if para_tab.SlotNumber then
         -- 在prepare阶段根据传入的SlotNumber确认是否可以执行指定电源升级
         utils.get_instance():get_power_upgrade_flag_and_slot_number(para_tab.SlotNumber)
@@ -303,11 +312,26 @@ local function finish_upgrade(system_id, firmware_type, para_tab)
     end
     utils.get_instance():set_upgrade_flag(false)
     log:notice('power upgrade finish')
-    if utils.get_instance():get_power_upgrade_success_flag() then
-        local psu_ids = utils.get_instance():get_power_upgrade_slot_number()
-        utils.operation_log(nil, 'Upgrade psu(%s) successfully',  next(psu_ids) and table.concat(psu_ids, ' ') or 'all')
+    local psu_ids = utils.get_instance():get_power_upgrade_slot_number()
+    -- power升级完成后，对固件版本号进行校验，校验成功则返回0，否则返回失败
+    local firmware_version = utils.get_instance():get_update_cfg_firmware_version()
+    if firmware_version == 'null' then
+        goto continue
     end
-    -- power升级当前没有需要特殊处理的Finish动作，直接返回
+    for _, psu_obj in pairs(utils.get_instance():get_upgrade_psu_objs()) do
+        if psu_obj.FirmwareVersion ~= firmware_version then
+            log:error('Failed to verify the firmware version, the expected firmware version is %s, '..
+                'but psu[%s] actual value is %s', firmware_version, psu_obj.ps_id, psu_obj.FirmwareVersion)
+            utils.operation_log(nil, 'Upgrade psu(%s) failed', next(psu_ids) and table.concat(psu_ids, ' ') or 'all')
+            fw_mgmt:UpdateServiceUpdateServiceFinishReply(ctx.new(), system_id, firmware_type,
+                fw_def.ERROR_CODE.FirmwareFileMismatch, para_tab)
+            return
+        end
+    end
+    ::continue::
+    if utils.get_instance():get_power_upgrade_success_flag() then
+        utils.operation_log(nil, 'Upgrade psu(%s) successfully', next(psu_ids) and table.concat(psu_ids, ' ') or 'all')
+    end
     fw_mgmt:UpdateServiceUpdateServiceFinishReply(ctx.new(), system_id, firmware_type, 0, para_tab)
 end
 

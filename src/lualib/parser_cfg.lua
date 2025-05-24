@@ -18,7 +18,9 @@ local function cfg_new(name, data)
     local cfg = {
         name = name,
         component_id = tonumber(data.ComponentID),
-        component_idex = tonumber(data.ComponentIDEx)
+        component_idex = tonumber(data.ComponentIDEx),
+        -- 不存在version时默认为null字符串，需与power_mgmt_utils中获取不到cfg时作区分
+        version = not data.Version and 'null' or data.Version
     }
     return cfg
 end
