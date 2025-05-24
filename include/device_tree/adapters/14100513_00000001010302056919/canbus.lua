@@ -19,6 +19,7 @@ local log = require 'mc.logging'
 local org_freedesktop_dbus = require 'sd_bus.org_freedesktop_dbus'
 local match_rule = org_freedesktop_dbus.MatchRule
 
+local TIME_SERVICE_INTERVAL<const> = 1000 * 60 * 5
 local IS_NOT_HEALTH<const> = 0xff
 local READ_FAIL_DEBOUNCE_COUNT <const> = 3
 local E_OK = nil -- 函数执行成功返回nil
@@ -175,6 +176,13 @@ return function (obj)
         end
     end
 
+    function psu_slot:time_service_task()
+        while true do
+            self.protocol:time_service()
+            self:sleep_ms(TIME_SERVICE_INTERVAL)
+        end
+    end
+
     local PS_TRY_CNT = 30 -- 重试次数
     function psu_slot:power_monitor_entry()
         self:get_dynamic_data('rate', PS_TRY_CNT)
@@ -186,6 +194,11 @@ return function (obj)
                 self:sleep_time(1000, 1000)
             end
         end)
+        self:add_monitor_tasks(
+            function()
+                self:time_service_task()
+            end
+        )
         self.scan_status = self.scan_status | get_pbit(3)
         self:dal_refresh_property('scan_status', self.scan_status)
     end

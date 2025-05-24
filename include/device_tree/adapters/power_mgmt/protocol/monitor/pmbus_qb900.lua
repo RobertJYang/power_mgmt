@@ -14,6 +14,7 @@ local utils_core = require 'utils.core'
 local ctx = require 'mc.context'
 local log = require 'mc.logging'
 
+local TIME_SERVICE_INTERVAL<const> = 1000 * 60 * 5
 local READ_FAIL_DEBOUNCE_COUNT <const> = 3
 local E_OK = nil -- 函数执行成功返回nil
 local E_FAILED = '' -- 空错误信息
@@ -152,6 +153,13 @@ return function (obj)
         end
     end
 
+    function psu_slot:time_service_task()
+        while true do
+            self.protocol:time_service()
+            self:sleep_ms(TIME_SERVICE_INTERVAL)
+        end
+    end
+
     function psu_slot:power_monitor_entry()
         self:add_monitor_tasks(
             function()
@@ -161,6 +169,11 @@ return function (obj)
         self:add_monitor_tasks(
             function()
                 self:psm_task_v_i()
+            end
+        )
+        self:add_monitor_tasks(
+            function()
+                self:time_service_task()
             end
         )
         self.scan_status = self.scan_status | get_pbit(1) | get_pbit(3)
