@@ -47,6 +47,7 @@ local PS_PRESENT = {
     DEFAULT_PRESENT = 255
 }
 
+local TIME_SERVICE_INTERVAL<const> = 1000 * 60 * 5
 local IS_NOT_HEALTH<const> = 0xff
 local READ_FAIL_DEBOUNCE_COUNT <const> = 3
 local E_OK = nil -- 函数执行成功返回nil
@@ -333,6 +334,13 @@ function psu_slot:get_dynamic_data(prop, retry_times)
     return E_FAILED, resp
 end
 
+function psu_slot:time_service_task()
+    while true do
+        self.protocol:time_service()
+        self:sleep_ms(TIME_SERVICE_INTERVAL)
+    end
+end
+
 function psu_slot:power_monitor_entry()
     self:get_dynamic_data('rate', PS_TRY_CNT)
     table.insert(self.monitor_tasks, self:next_tick(function()
@@ -343,6 +351,11 @@ function psu_slot:power_monitor_entry()
             self:sleep_time(1000, 1000)
         end
     end))
+    table.insert(self.monitor_tasks, self:next_tick(
+        function()
+            self:time_service_task()
+        end
+    ))
     self.scan_status = self.scan_status | get_pbit(3)
     self:dal_refresh_property('scan_status', self.scan_status)
 end

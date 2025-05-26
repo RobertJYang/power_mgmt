@@ -1306,5 +1306,20 @@ function canbus:upgrade(upgrade_path, upgrade_process, para_tab)
     return upgrade_ret
 end
 
+function canbus:time_service()
+    local sys_time_second = utils_vos.vos_get_cur_time_stamp()
+    if sys_time_second >= 0xffffffff then
+        self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60, 'sys_time_second is error, psid %d', self.ps_id)
+        return
+    end
+    local send_sys_time_second = self:can_data_swap_32(sys_time_second)
+    local canbus_req_data = table.concat { string.char(0), string.char(0), string.pack('I', send_sys_time_second)}
+    local ok, recv_data = pcall(self.set_signal_data, self, self.cmd.CANBUS_CMD_PSU_SET_TIME, canbus_req_data)
+    if not ok or recv_data == nil then
+        self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60,
+            'time service failed, psid: %d, error info: %s', self.ps_id, recv_data)
+    end
+end
+
 return canbus
 

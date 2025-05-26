@@ -25,6 +25,7 @@ local match_rule = org_freedesktop_dbus.MatchRule
 
 local REMOTE_POWER_MONITOR_SIG_PATH<const> = '/bmc/kepler/power_mgmt/psu'
 
+local TIME_SERVICE_INTERVAL<const> = 1000 * 60 * 5
 local IS_NOT_HEALTH<const> = 0xff
 local HEALTH_EVENT_READ_FAIL_DEBOUNCE_COUNT <const> = 20
 local E_OK = nil -- 函数执行成功返回nil
@@ -163,6 +164,13 @@ return function (obj)
         end
     end
 
+    function psu_slot:time_service_task()
+        while true do
+            self.protocol:time_service()
+            self:sleep_ms(TIME_SERVICE_INTERVAL)
+        end
+    end
+
     function psu_slot:power_monitor_entry()
         self:add_monitor_tasks(
             function()
@@ -172,6 +180,11 @@ return function (obj)
         self:add_monitor_tasks(
             function()
                 self:psm_task_v_i()
+            end
+        )
+        self:add_monitor_tasks(
+            function()
+                self:time_service_task()
             end
         )
         self.scan_status = self.scan_status | get_pbit(1) | get_pbit(3)

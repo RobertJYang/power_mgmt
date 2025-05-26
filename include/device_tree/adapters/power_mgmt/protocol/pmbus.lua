@@ -19,6 +19,7 @@ local class = require 'mc.class'
 local upgrade = require 'device_tree.adapters.power_mgmt.protocol.upgrade.pmbus_upgrade'
 local fw_def = require 'device_tree.adapters.power_mgmt.protocol.upgrade.fw_def'
 local skynet = require 'skynet'
+local utils_vos = require 'utils.vos'
 
 local pmbus = class()
 
@@ -115,6 +116,7 @@ pmbus.cmd = {
     MFR_SPEC_02         = 0xF2,
     MFR_SPEC_03         = 0xF3,
     MFR_SPEC_04         = 0xF4,
+    TIME_SERVICE        = 0xFA,
     LOAD_INFO_INQUIRY   = 0xFB,
     LOAD_CTRL           = 0xFC,
     LOAD_DATA           = 0xFD
@@ -749,6 +751,21 @@ function pmbus:upgrade(upgrade_path, upgrade_process, para_tab)
         log:notice('upgrade ps%u successfully', self.ps_id)
     end
     return upgrade_ret
+end
+
+function pmbus:time_service()
+    local sys_time_second = utils_vos.vos_get_cur_time_stamp()
+    if sys_time_second >= 0xffffffff then
+        self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60, 'sys_time_second is error, psid %d', self.ps_id)
+        return
+    end
+    -- 这里使用小端序
+    local current_time = string.pack('<I4', sys_time_second)
+    local ok, resp = pcall(self.chip_blkwrite, self, self.cmd.TIME_SERVICE, current_time)
+    if not ok then
+        self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60,
+            'time service failed, psid: %d, error info: %s', self.ps_id, resp)
+    end
 end
 
 return pmbus

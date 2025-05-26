@@ -53,6 +53,7 @@ local PS_PRESENT = {
     DEFAULT_PRESENT = 255
 }
 
+local TIME_SERVICE_INTERVAL<const> = 1000 * 60 * 5
 local IS_NOT_HEALTH<const> = 0xff
 local READ_FAIL_DEBOUNCE_COUNT <const> = 3
 local HEALTH_EVENT_READ_FAIL_DEBOUNCE_COUNT <const> = 20
@@ -309,6 +310,13 @@ function psu_slot:psm_task_v_i()
     end
 end
 
+function psu_slot:time_service_task()
+    while true do
+        self.protocol:time_service()
+        self:sleep_ms(TIME_SERVICE_INTERVAL)
+    end
+end
+
 function psu_slot:power_monitor_entry()
     table.insert(self.monitor_tasks, self:next_tick(
         function()
@@ -318,6 +326,11 @@ function psu_slot:power_monitor_entry()
     table.insert(self.monitor_tasks, self:next_tick(
         function()
             self:psm_task_v_i()
+        end
+    ))
+    table.insert(self.monitor_tasks, self:next_tick(
+        function()
+            self:time_service_task()
         end
     ))
     self.scan_status = self.scan_status | get_pbit(1) | get_pbit(3)

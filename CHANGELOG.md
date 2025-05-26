@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.32] - 2025-5-24
+电源授时
+
 ## [1.70.31] - 2025-5-23
 支持电源升级校验原子能力
 
