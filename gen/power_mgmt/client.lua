@@ -248,14 +248,26 @@ function power_mgmt_client:GetChassisChassisObject(path_params)
         '/bmc/kepler/Chassis/:ChassisId', 'bmc.kepler.Chassis')
 end
 
+function power_mgmt_client:GetChassisObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Chassis', true,
+        {'/bmc/kepler/Chassis/:ChassisId'})
+end
+
+function power_mgmt_client:ForeachChassisObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Chassis', cb, true,
+        {'/bmc/kepler/Chassis/:ChassisId'})
+end
+
 function power_mgmt_client:OnChassisInterfacesAdded(cb, path_params)
-    local path_namespace = path_params and ('/bmc/kepler/Chassis/' .. path_params['ChassisId']) or '/bmc/kepler/Chassis'
+    local path_namespace = path_params and ('/bmc/kepler/Chassis/' .. path_params['ChassisId']) or
+                               '/bmc/kepler/Chassis/:ChassisId'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
         'bmc.kepler.Chassis')
 end
 
 function power_mgmt_client:OnChassisInterfacesRemoved(cb, path_params)
-    local path_namespace = path_params and ('/bmc/kepler/Chassis/' .. path_params['ChassisId']) or '/bmc/kepler/Chassis'
+    local path_namespace = path_params and ('/bmc/kepler/Chassis/' .. path_params['ChassisId']) or
+                               '/bmc/kepler/Chassis/:ChassisId'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
         cb, 'bmc.kepler.Chassis')
 end
@@ -266,16 +278,26 @@ function power_mgmt_client:GetEventsEventsObject(path_params)
             '/bmc/kepler/Systems/:SystemId/Events', 'bmc.kepler.Systems.Events')
 end
 
+function power_mgmt_client:GetEventsObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Events', true,
+        {'/bmc/kepler/Systems/:SystemId/Events'})
+end
+
+function power_mgmt_client:ForeachEventsObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Systems.Events', cb, true,
+        {'/bmc/kepler/Systems/:SystemId/Events'})
+end
+
 function power_mgmt_client:OnEventsInterfacesAdded(cb, path_params)
     local path_namespace = path_params and ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/Events') or
-                               '/bmc/kepler/Systems'
+                               '/bmc/kepler/Systems/:SystemId/Events'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
         'bmc.kepler.Systems.Events')
 end
 
 function power_mgmt_client:OnEventsInterfacesRemoved(cb, path_params)
     local path_namespace = path_params and ('/bmc/kepler/Systems/' .. path_params['SystemId'] .. '/Events') or
-                               '/bmc/kepler/Systems'
+                               '/bmc/kepler/Systems/:SystemId/Events'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
         cb, 'bmc.kepler.Systems.Events')
 end
@@ -306,16 +328,26 @@ function power_mgmt_client:GetFileFileObject(path_params)
             '/bmc/kepler/Managers/:Id/Security/File', 'bmc.kepler.Managers.Security.File')
 end
 
+function power_mgmt_client:GetFileObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.Security.File', true,
+        {'/bmc/kepler/Managers/:Id/Security/File'})
+end
+
+function power_mgmt_client:ForeachFileObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.Security.File', cb, true,
+        {'/bmc/kepler/Managers/:Id/Security/File'})
+end
+
 function power_mgmt_client:OnFileInterfacesAdded(cb, path_params)
     local path_namespace = path_params and ('/bmc/kepler/Managers/' .. path_params['Id'] .. '/Security/File') or
-                               '/bmc/kepler/Managers'
+                               '/bmc/kepler/Managers/:Id/Security/File'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
         'bmc.kepler.Managers.Security.File')
 end
 
 function power_mgmt_client:OnFileInterfacesRemoved(cb, path_params)
     local path_namespace = path_params and ('/bmc/kepler/Managers/' .. path_params['Id'] .. '/Security/File') or
-                               '/bmc/kepler/Managers'
+                               '/bmc/kepler/Managers/:Id/Security/File'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
         cb, 'bmc.kepler.Managers.Security.File')
 end
@@ -351,6 +383,25 @@ function power_mgmt_client:PUpdateServiceUpdateServiceStartUpgrade(ctx, FilePath
         local obj = self:GetUpdateServiceUpdateServiceObject()
 
         return UpdateService.StartUpgradeRsp.new(obj:StartUpgrade(ctx, req:unpack(true)))
+    end)
+end
+
+---@param UpgradeOptions UpdateService.Object
+---@param Packages UpdateService.ParallelUpgradePackages[]
+---@return UpdateService.ParallelUpdateRsp
+function power_mgmt_client:UpdateServiceUpdateServiceParallelUpdate(ctx, UpgradeOptions, Packages)
+    local req = UpdateService.ParallelUpdateReq.new(UpgradeOptions, Packages):validate()
+    local obj = self:GetUpdateServiceUpdateServiceObject()
+
+    return UpdateService.ParallelUpdateRsp.new(obj:ParallelUpdate(ctx, req:unpack(true)))
+end
+
+function power_mgmt_client:PUpdateServiceUpdateServiceParallelUpdate(ctx, UpgradeOptions, Packages)
+    return pcall(function()
+        local req = UpdateService.ParallelUpdateReq.new(UpgradeOptions, Packages):validate()
+        local obj = self:GetUpdateServiceUpdateServiceObject()
+
+        return UpdateService.ParallelUpdateRsp.new(obj:ParallelUpdate(ctx, req:unpack(true)))
     end)
 end
 

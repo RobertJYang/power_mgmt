@@ -249,11 +249,11 @@ end
 Temperatures.EnvTemperatureCelsius = TEnvTemperatureCelsius
 
 Temperatures.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures', {
-    EnvTemperatureCelsius = {'d', {'VOLATILE', 'EMIT_CHANGE'}, true, nil, false},
-    PrimaryChipTemperatureCelsius = {'d', {'VOLATILE', 'EMIT_CHANGE'}, true, nil, false},
-    SecondaryChipTemperatureCelsius = {'d', {'VOLATILE', 'EMIT_CHANGE'}, true, nil, false},
-    InletTemperatureCelsius = {'d', {'VOLATILE', 'EMIT_CHANGE'}, true, nil, false},
-    InnerTemperatureCelsius = {'d', {'VOLATILE', 'EMIT_CHANGE'}, true, nil, false}
+    EnvTemperatureCelsius = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
+    PrimaryChipTemperatureCelsius = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
+    SecondaryChipTemperatureCelsius = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
+    InletTemperatureCelsius = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
+    InnerTemperatureCelsius = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false}
 }, {}, {})
 
 return Temperatures

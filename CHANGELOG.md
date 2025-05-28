@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.33] - 2025-5-27
+power_mgmt满足资源树协作接口关键字规范要求
+
 ## [1.70.32] - 2025-5-24
 电源授时
 
