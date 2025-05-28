@@ -280,18 +280,18 @@ local OnePower = {
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.IsPartOfSysPower
             },
+            ['TotalRunningHours'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
+                ['description'] = '总运行时间',
+                ['validator'] = one_power_intf_types.TotalRunningHours
+            },
             ['WorkMode'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
                 ['description'] = '单个电源主备工作模式（主用：Enabled，备用：StandbySpare）',
                 ['validator'] = one_power_intf_types.WorkMode
-            },
-            ['TotalRunningHours'] = {
-                ['baseType'] = 'U32',
-                ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
-                ['description'] = '总运行时间',
-                ['validator'] = one_power_intf_types.TotalRunningHours
             },
             ['RedundancyGroupId'] = {
                 ['baseType'] = 'U8',
@@ -310,7 +310,7 @@ local OnePower = {
             ['OutputPowerWatts'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '单电源输出功率',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.OutputPowerWatts
@@ -318,7 +318,7 @@ local OnePower = {
             ['InputPowerWatts'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '单电源输入功率',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.InputPowerWatts
@@ -326,7 +326,7 @@ local OnePower = {
             ['InputVoltage'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '输入电压',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.InputVoltage
@@ -334,7 +334,7 @@ local OnePower = {
             ['OutputVoltage'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '输出电压',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.OutputVoltage
@@ -342,7 +342,7 @@ local OnePower = {
             ['InputCurrentAmps'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '输入电流',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.InputCurrentAmps
@@ -350,7 +350,7 @@ local OnePower = {
             ['OutputCurrentAmps'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '输出电流',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.OutputCurrentAmps
@@ -358,7 +358,7 @@ local OnePower = {
             ['Rate'] = {
                 ['baseType'] = 'U16',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '额定功率',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.Rate
@@ -366,14 +366,14 @@ local OnePower = {
             ['RatedCurrentAmps'] = {
                 ['baseType'] = 'U16',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '额定电流',
                 ['validator'] = metrics_intf_types.RatedCurrentAmps
             },
             ['InputFrequencyHz'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '电源频率，交流显示频率 直流显示为0',
                 ['validator'] = metrics_intf_types.InputFrequencyHz
             }
@@ -382,7 +382,7 @@ local OnePower = {
             ['EnvTemperatureCelsius'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '单个电源的环境温度',
                 ['usage'] = {'CSR'},
                 ['validator'] = temperatures_intf_types.EnvTemperatureCelsius
@@ -390,7 +390,7 @@ local OnePower = {
             ['PrimaryChipTemperatureCelsius'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '电源内部器件温度（原边）',
                 ['usage'] = {'CSR'},
                 ['validator'] = temperatures_intf_types.PrimaryChipTemperatureCelsius
@@ -398,7 +398,7 @@ local OnePower = {
             ['SecondaryChipTemperatureCelsius'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '电源内部器件温度（副边）',
                 ['usage'] = {'CSR'},
                 ['validator'] = temperatures_intf_types.SecondaryChipTemperatureCelsius
@@ -406,14 +406,14 @@ local OnePower = {
             ['InletTemperatureCelsius'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '进风口温度',
                 ['validator'] = temperatures_intf_types.InletTemperatureCelsius
             },
             ['InnerTemperatureCelsius'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '出风口温度',
                 ['validator'] = temperatures_intf_types.InnerTemperatureCelsius
             }
@@ -722,8 +722,8 @@ local OnePower = {
                 ['DMTFPowerSupplyType'] = 4,
                 ['SourceType'] = 1,
                 ['IsPartOfSysPower'] = true,
-                ['WorkMode'] = one_power_intf_types.WorkMode.default[1],
                 ['TotalRunningHours'] = one_power_intf_types.TotalRunningHours.default[1],
+                ['WorkMode'] = one_power_intf_types.WorkMode.default[1],
                 ['RedundancyGroupId'] = one_power_intf_types.RedundancyGroupId.default[1],
                 ['InputVoltageType'] = one_power_intf_types.InputVoltageType.default[1]
             },
@@ -946,18 +946,18 @@ local PowerConverter = {
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.Position
             },
+            ['TotalRunningHours'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
+                ['description'] = '总运行时间',
+                ['validator'] = one_power_intf_types.TotalRunningHours
+            },
             ['WorkMode'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
                 ['description'] = '单个电源主备工作模式（主用：Enabled，备用：StandbySpare）',
                 ['validator'] = one_power_intf_types.WorkMode
-            },
-            ['TotalRunningHours'] = {
-                ['baseType'] = 'U32',
-                ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
-                ['description'] = '总运行时间',
-                ['validator'] = one_power_intf_types.TotalRunningHours
             },
             ['RedundancyGroupId'] = {
                 ['baseType'] = 'U8',
@@ -997,7 +997,7 @@ local PowerConverter = {
             ['OutputPowerWatts'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '单电源输出功率',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.OutputPowerWatts
@@ -1005,7 +1005,7 @@ local PowerConverter = {
             ['InputPowerWatts'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '单电源输入功率',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.InputPowerWatts
@@ -1013,7 +1013,7 @@ local PowerConverter = {
             ['InputVoltage'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '输入电压',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.InputVoltage
@@ -1021,7 +1021,7 @@ local PowerConverter = {
             ['OutputVoltage'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '输出电压',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.OutputVoltage
@@ -1029,7 +1029,7 @@ local PowerConverter = {
             ['InputCurrentAmps'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '输入电流',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.InputCurrentAmps
@@ -1037,7 +1037,7 @@ local PowerConverter = {
             ['OutputCurrentAmps'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '输出电流',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.OutputCurrentAmps
@@ -1045,7 +1045,7 @@ local PowerConverter = {
             ['Rate'] = {
                 ['baseType'] = 'U16',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '额定功率',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.Rate
@@ -1053,14 +1053,14 @@ local PowerConverter = {
             ['RatedCurrentAmps'] = {
                 ['baseType'] = 'U16',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '额定电流',
                 ['validator'] = metrics_intf_types.RatedCurrentAmps
             },
             ['InputFrequencyHz'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '电源频率，交流显示频率 直流显示为0',
                 ['validator'] = metrics_intf_types.InputFrequencyHz
             }
@@ -1069,7 +1069,7 @@ local PowerConverter = {
             ['EnvTemperatureCelsius'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '单个电源的环境温度',
                 ['usage'] = {'CSR'},
                 ['validator'] = temperatures_intf_types.EnvTemperatureCelsius
@@ -1077,7 +1077,7 @@ local PowerConverter = {
             ['PrimaryChipTemperatureCelsius'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '电源内部器件温度（原边）',
                 ['usage'] = {'CSR'},
                 ['validator'] = temperatures_intf_types.PrimaryChipTemperatureCelsius
@@ -1085,7 +1085,7 @@ local PowerConverter = {
             ['SecondaryChipTemperatureCelsius'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '电源内部器件温度（副边）',
                 ['usage'] = {'CSR'},
                 ['validator'] = temperatures_intf_types.SecondaryChipTemperatureCelsius
@@ -1093,14 +1093,14 @@ local PowerConverter = {
             ['InletTemperatureCelsius'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '进风口温度',
                 ['validator'] = temperatures_intf_types.InletTemperatureCelsius
             },
             ['InnerTemperatureCelsius'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
-                ['options'] = {['volatile'] = true, ['emitsChangedSignal'] = 'true'},
+                ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '出风口温度',
                 ['validator'] = temperatures_intf_types.InnerTemperatureCelsius
             }
@@ -1395,8 +1395,8 @@ local PowerConverter = {
                 ['DeviceLocator'] = one_power_intf_types.DeviceLocator.default[1],
                 ['ProductionDate'] = one_power_intf_types.ProductionDate.default[1],
                 ['Position'] = one_power_intf_types.Position.default[1],
-                ['WorkMode'] = one_power_intf_types.WorkMode.default[1],
                 ['TotalRunningHours'] = one_power_intf_types.TotalRunningHours.default[1],
+                ['WorkMode'] = one_power_intf_types.WorkMode.default[1],
                 ['RedundancyGroupId'] = one_power_intf_types.RedundancyGroupId.default[1],
                 ['InputVoltageType'] = one_power_intf_types.InputVoltageType.default[1],
                 ['DMTFPowerSupplyType'] = one_power_intf_types.DMTFPowerSupplyType.default[1],

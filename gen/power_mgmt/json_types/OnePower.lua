@@ -105,52 +105,6 @@ end
 
 OnePower.RedundancyGroupId = TRedundancyGroupId
 
----@class OnePower.TotalRunningHours
----@field TotalRunningHours integer
-local TTotalRunningHours = {}
-TTotalRunningHours.__index = TTotalRunningHours
-TTotalRunningHours.group = {}
-
-local function TTotalRunningHours_from_obj(obj)
-    return setmetatable(obj, TTotalRunningHours)
-end
-
-function TTotalRunningHours.new(TotalRunningHours)
-    return TTotalRunningHours_from_obj({TotalRunningHours = TotalRunningHours})
-end
----@param obj OnePower.TotalRunningHours
-function TTotalRunningHours:init_from_obj(obj)
-    self.TotalRunningHours = obj.TotalRunningHours
-end
-
-function TTotalRunningHours:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TTotalRunningHours.group)
-end
-
-TTotalRunningHours.from_obj = TTotalRunningHours_from_obj
-
-TTotalRunningHours.proto_property = {'TotalRunningHours'}
-
-TTotalRunningHours.default = {0}
-
-TTotalRunningHours.struct = {{name = 'TotalRunningHours', is_array = false, struct = nil}}
-
-function TTotalRunningHours:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    validate.Optional(prefix .. 'TotalRunningHours', self.TotalRunningHours, 'uint32', true, errs, need_convert)
-
-    TTotalRunningHours:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TTotalRunningHours.proto_property, errs, need_convert)
-    return self
-end
-
-function TTotalRunningHours:unpack(_)
-    return self.TotalRunningHours
-end
-
-OnePower.TotalRunningHours = TTotalRunningHours
-
 ---@class OnePower.WorkMode
 ---@field WorkMode string
 local TWorkMode = {}
@@ -196,6 +150,52 @@ function TWorkMode:unpack(_)
 end
 
 OnePower.WorkMode = TWorkMode
+
+---@class OnePower.TotalRunningHours
+---@field TotalRunningHours integer
+local TTotalRunningHours = {}
+TTotalRunningHours.__index = TTotalRunningHours
+TTotalRunningHours.group = {}
+
+local function TTotalRunningHours_from_obj(obj)
+    return setmetatable(obj, TTotalRunningHours)
+end
+
+function TTotalRunningHours.new(TotalRunningHours)
+    return TTotalRunningHours_from_obj({TotalRunningHours = TotalRunningHours})
+end
+---@param obj OnePower.TotalRunningHours
+function TTotalRunningHours:init_from_obj(obj)
+    self.TotalRunningHours = obj.TotalRunningHours
+end
+
+function TTotalRunningHours:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TTotalRunningHours.group)
+end
+
+TTotalRunningHours.from_obj = TTotalRunningHours_from_obj
+
+TTotalRunningHours.proto_property = {'TotalRunningHours'}
+
+TTotalRunningHours.default = {0}
+
+TTotalRunningHours.struct = {{name = 'TotalRunningHours', is_array = false, struct = nil}}
+
+function TTotalRunningHours:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'TotalRunningHours', self.TotalRunningHours, 'uint32', true, errs, need_convert)
+
+    TTotalRunningHours:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TTotalRunningHours.proto_property, errs, need_convert)
+    return self
+end
+
+function TTotalRunningHours:unpack(_)
+    return self.TotalRunningHours
+end
+
+OnePower.TotalRunningHours = TTotalRunningHours
 
 ---@class OnePower.IsPartOfSysPower
 ---@field IsPartOfSysPower boolean
@@ -1044,8 +1044,8 @@ OnePower.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePow
     DeviceLocator = {'s', nil, true, nil, false},
     ProductionDate = {'s', nil, true, nil, false},
     Position = {'s', nil, true, nil, false},
+    TotalRunningHours = {'u', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
     WorkMode = {'s', nil, true, nil, false},
-    TotalRunningHours = {'u', {'VOLATILE', 'EMIT_CHANGE'}, true, nil, false},
     RedundancyGroupId = {'y', nil, true, nil, false},
     InputVoltageType = {'y', nil, true, nil, false},
     DMTFPowerSupplyType = {'y', nil, true, nil, false},

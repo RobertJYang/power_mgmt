@@ -10,7 +10,6 @@
 local Databases = require 'database'
 local Col = require 'database.column'
 
-local Properties = require 'power_mgmt.json_types.Properties'
 local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 
 ---@class OnePowerTable: Table
@@ -30,8 +29,8 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field DMTFPowerSupplyType FieldBase
 ---@field SourceType FieldBase
 ---@field IsPartOfSysPower FieldBase
----@field WorkMode FieldBase
 ---@field TotalRunningHours FieldBase
+---@field WorkMode FieldBase
 ---@field RedundancyGroupId FieldBase
 ---@field InputVoltageType FieldBase
 ---@field OutputPowerWatts FieldBase
@@ -67,9 +66,6 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field IsUpgrading FieldBase
 ---@field NormalAndRedundancySupported FieldBase
 ---@field EfficiencyCurve FieldBase
----@field ClassName FieldBase
----@field ObjectName FieldBase
----@field ObjectIdentifier FieldBase
 ---@field PhysicalInterface FieldBase
 ---@field RefFrudata FieldBase
 ---@field UnsupportedProperties FieldBase
@@ -139,8 +135,8 @@ function Power_mgmtDBDatabase.new(path, datas)
         DMTFPowerSupplyType = Col.IntegerField():cid(14):null():max_length(8):default(4),
         SourceType = Col.IntegerField():cid(15):null():max_length(8):default(1),
         IsPartOfSysPower = Col.BooleandField():cid(16):null():default(true),
-        WorkMode = Col.TextField():cid(17):null(),
-        TotalRunningHours = Col.IntegerField():cid(18):null():max_length(32),
+        TotalRunningHours = Col.IntegerField():cid(17):null():max_length(32),
+        WorkMode = Col.TextField():cid(18):null(),
         RedundancyGroupId = Col.IntegerField():cid(19):null():max_length(8),
         InputVoltageType = Col.IntegerField():cid(20):null():max_length(8),
         OutputPowerWatts = Col.RealField():cid(21):null(),
@@ -176,15 +172,12 @@ function Power_mgmtDBDatabase.new(path, datas)
         IsUpgrading = Col.BooleandField():cid(51):null(),
         NormalAndRedundancySupported = Col.BooleandField():cid(52):null(),
         EfficiencyCurve = Col.JsonField():cid(53):null(),
-        ClassName = Col.TextField():cid(54):null(),
-        ObjectName = Col.TextField():cid(55):null(),
-        ObjectIdentifier = Col.JsonField():cid(56):null(),
-        PhysicalInterface = Col.TextField():cid(57):null(),
-        RefFrudata = Col.JsonField():cid(58):null(),
-        UnsupportedProperties = Col.JsonField():cid(59):null(),
-        AlarmStatus = Col.IntegerField():cid(60):null():max_length(32),
-        PreAlarmStatus = Col.IntegerField():cid(61):null():max_length(32),
-        RefSMCChip = Col.JsonField():cid(62):null()
+        PhysicalInterface = Col.TextField():cid(54):null(),
+        RefFrudata = Col.JsonField():cid(55):null(),
+        UnsupportedProperties = Col.JsonField():cid(56):null(),
+        AlarmStatus = Col.IntegerField():cid(57):null():max_length(32),
+        PreAlarmStatus = Col.IntegerField():cid(58):null():max_length(32),
+        RefSMCChip = Col.JsonField():cid(59):null()
     }):create_if_not_exist(datas and datas['t_onepower'])
     obj.PsuSlot = db:Table('t_psu_slot', {
         SlotNumber = Col.IntegerField():cid(1):primary_key():max_length(8),
