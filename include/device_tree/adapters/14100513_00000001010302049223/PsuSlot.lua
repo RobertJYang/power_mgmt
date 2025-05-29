@@ -341,6 +341,30 @@ function psu_slot:time_service_task()
     end
 end
 
+function psu_slot:update_communication_status()
+    local read_fail_count = 0
+    local ok, _
+    while true do
+        if not self:is_present() then
+            goto continue
+        end
+        ok, _ = pcall(function()
+            return self.protocol:can_get_canbus_basic_info()
+        end)
+        if not ok then
+            if read_fail_count < 4 then
+                read_fail_count = read_fail_count + 1
+            else
+                self:dal_refresh_property('communication_status', 1)
+            end
+        else
+            self:dal_refresh_property('communication_status', 0)
+        end
+        ::continue::
+        self:sleep_time(15000, 15000)
+    end
+end
+
 function psu_slot:power_monitor_entry()
     self:get_dynamic_data('rate', PS_TRY_CNT)
     table.insert(self.monitor_tasks, self:next_tick(function()
@@ -356,6 +380,9 @@ function psu_slot:power_monitor_entry()
             self:time_service_task()
         end
     ))
+    table.insert(self.monitor_tasks, self:next_tick(function()
+        self:update_communication_status()
+    end))
     self.scan_status = self.scan_status | get_pbit(3)
     self:dal_refresh_property('scan_status', self.scan_status)
 end
