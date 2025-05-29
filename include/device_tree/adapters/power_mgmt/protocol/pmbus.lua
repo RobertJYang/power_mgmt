@@ -71,6 +71,9 @@ local DEFAULT_AREA_VER <const> = 0x01
 local RETRY_TIMES <const> = 3
 local SOFT_INFO_SIZE <const> = 8
 local MAX_MDU_NUM <const> = 2
+local VOUT_EXPONENT<const> = 5
+local TWO_BYTE<const> = 16
+local ONE_BYTE<const> = 8
 
 -- 电源寄存器地址
 pmbus.cmd = {
@@ -265,8 +268,14 @@ function pmbus:get_linear_11(cmd)
     return value << bit
 end
 
-function pmbus:get_linear_16(cmd)
-    return self:chip_wordread(cmd) >> 12
+function pmbus:get_linear_16(cmd, vout_mode)
+    local exponent = (1 << VOUT_EXPONENT) - vout_mode
+    -- bit0-4为exponent，需要判断正负数
+    if (vout_mode & 0x10) ~= 0 then
+        return self:chip_wordread(cmd) / (2 ^ exponent)
+    end
+
+    return self:chip_wordread(cmd) << exponent
 end
 
 -- get_input_current 输入电流
@@ -284,9 +293,47 @@ function pmbus:get_input_voltage()
     return self:get_linear_11(self.cmd.READ_VIN)
 end
 
+-- 输入补码和位数，转换为原码
+function pmbus:twos_complement_to_original(complement, bits)
+    if (complement & (1 << (bits - 1))) == 0  then
+        return complement
+    end
+
+    return (-((1 << bits) - complement))
+end
+
+-- 获取Direct模式下的数据, m, r, b为二进制补码数据
+function pmbus:get_direct(m, r, b, cmd) 
+    m = self:twos_complement_to_original(m, TWO_BYTE)
+    r = self:twos_complement_to_original(r, ONE_BYTE)
+    b = self:twos_complement_to_original(b, TWO_BYTE)
+    local y = self:chip_wordread(cmd)
+    if m == 0 then
+        return nil
+    end
+    return (y * (10 ^ (-r)) -b) / m
+end
+
 -- get_output_voltage 输出电压
 function pmbus:get_output_voltage()
-    return self:get_linear_16(self.cmd.READ_12VOUT)
+    local ok, vout_mode = pcall(function ()
+        return self.chip_byteread(self.cmd.VOUT_MODE)
+    end)
+
+    -- 不支持获取vout_mode时，与原先逻辑保持一致
+    if not ok then
+        return self:chip_wordread(self.cmd.READ_12VOUT) >> 12
+    end
+
+    -- bit 7:5 为mode
+    local mode = ((vout_mode >> VOUT_EXPONENT) & 0x07)
+    -- 000 linear 001 VID 010 Direct
+    if mode == 0 then
+        -- 先转换为整数与原先保持一致
+        return tonumber(string.format("%d", self:get_linear_16(self.cmd.READ_12VOUT, vout_mode)))
+    end
+
+    return nil
 end
 
 -- get_input_power_watts 单电源输入功率

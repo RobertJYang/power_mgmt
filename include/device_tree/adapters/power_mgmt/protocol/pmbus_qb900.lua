@@ -36,6 +36,7 @@ local ADDR_RD_OFF <const> = CMD_OFF + CMD_LEN
 local RESP_DATA_OFF <const> = ADDR_RD_OFF + ADDR_RD_LEN
 local BYTE_CNT_OFF <const> = RESP_DATA_OFF
 local LOAD_INFO_RESP_LEN <const> = 36
+local VOUT_EXPONENT<const> = 5
 
 local E_ERR = 1
 local E_OK  = 0
@@ -501,13 +502,35 @@ function pmbus:get_firmware_version()
     return string.format('QB:%x%02x', ((fw_version >> 8) & 0xff), fw_version & 0xff)
 end
 
-function pmbus:get_linear_16(cmd)
-    return self:chip_wordread(cmd) >> 10
+function pmbus:get_linear_16(cmd, vout_mode)
+    local exponent = (1 << VOUT_EXPONENT) - vout_mode
+    -- bit0-4为exponent，需要判断正负数
+    if (vout_mode & 0x10) ~= 0 then
+        return self:chip_wordread(cmd) / (2 ^ exponent)
+    end
+
+    return self:chip_wordread(cmd) << exponent
 end
 
--- get_output_voltage 输出电压，需要右移10位，QB900电源砖和pmbus电源存在差异
+-- get_output_voltage 输出电压
 function pmbus:get_output_voltage()
-    return self:get_linear_16(self.cmd.READ_12VOUT)
+    local ok, vout_mode = pcall(function ()
+        return self.chip_byteread(self.cmd.VOUT_MODE)
+    end)
+
+    -- 不支持获取vout_mode时，与原先逻辑保持一致
+    if not ok then
+        return self:chip_wordread(self.cmd.READ_12VOUT) >> 10
+    end
+
+    -- bit 7:5 为mode
+    local mode = ((vout_mode >> VOUT_EXPONENT) & 0x07)
+    -- 000 linear 001 VID 010 Direct
+    if mode == 0 then
+        -- 先转换为整数与原先保持一致
+        return tonumber(string.format("%d", self:get_linear_16(self.cmd.READ_12VOUT, vout_mode)))
+    end
+    return nil
 end
 
 function pmbus:get_event_log()
