@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.35] - 2025-5-29
+支持PMBus1.2规范协议能力
+
 ## [1.70.34] - 2025-5-29
 支持canbus电源通讯异常告警
 

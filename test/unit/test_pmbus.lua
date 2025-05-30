@@ -167,3 +167,14 @@ function TestPmbus:test_get_soft_version_with_return_nil()
 
     lu.assertEquals(pmbus:get_soft_version(nil), nil)
 end
+
+function TestPmbus:test_get_direct_data()
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new({})
+    -- 打桩
+    pmbus.chip_wordread = function()
+        return 0x0010
+    end
+
+    lu.assertEquals(pmbus:get_direct(40, 0xfe, 0xfff8, 0x8b), 40.2)
+    lu.assertEquals(pmbus:get_direct(0, 0xfe, 0xfff8, 0x8b), nil)
+end
