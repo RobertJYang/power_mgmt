@@ -2052,6 +2052,10 @@ local PowerOutputEfficiencyCurve = {
         ['PowerLevel'] = {
             ['usage'] = {'CSR'},
             ['baseType'] = 'String',
+            ['default'] = 'N/A',
+            ['enum'] = {
+                '80PLUS', '80PLUS Bronze', '80PLUS Silver', '80PLUS Gold', '80PLUS Platinum', '80PLUS Titanium', 'N/A'
+            },
             ['validator'] = power_output_efficiency_curve_class_types.PowerLevel
         }
     },
@@ -2061,7 +2065,7 @@ local PowerOutputEfficiencyCurve = {
         ['InputVoltage'] = power_output_efficiency_curve_class_types.InputVoltage.default[1],
         ['LoadPercentRange'] = power_output_efficiency_curve_class_types.LoadPercentRange.default[1],
         ['EfficiencyCurve'] = power_output_efficiency_curve_class_types.EfficiencyCurve.default[1],
-        ['PowerLevel'] = power_output_efficiency_curve_class_types.PowerLevel.default[1]
+        ['PowerLevel'] = 'N/A'
     }
 }
 
