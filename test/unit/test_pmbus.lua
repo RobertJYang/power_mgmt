@@ -9,6 +9,7 @@
 -- See the Mulan PSL v2 for more details.
 
 local lu = require 'luaunit'
+local log = require 'mc.logging'
 
 TestPmbus = {}
 
@@ -166,6 +167,15 @@ function TestPmbus:test_get_soft_version_with_return_nil()
     local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new({})
 
     lu.assertEquals(pmbus:get_soft_version(nil), nil)
+end
+
+function TestPmbus:test_get_line_input_voltage_type()
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new({})
+    -- 打桩
+    pmbus.get_line_input_voltage_type = function()
+        return "ACandDCWideRange"
+    end
+    lu.assertEquals(pmbus:get_line_input_voltage_type(), 'ACandDCWideRange')
 end
 
 function TestPmbus:test_get_direct_data()

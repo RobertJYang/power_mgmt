@@ -54,6 +54,11 @@ local INPUT_TYPE_NONE<const> = 0xff
 local INPUT_TYPE_DC <const> = 0
 local INPUT_TYPE_AC <const> = 1
 local INPUT_TYPE_ACORDC <const> = 2
+local VOLTAGE_TYPE_AC_WIDE_RANGE <const> = "ACWideRange"
+local VOLTAGE_TYPE_AC_AND_DC_WIDE_RANGE <const> = "ACandDCWideRange"
+local VOLTAGE_TYPE_DC_NEG_48V <const> = "DCNeg48V"
+local VOLTAGE_TYPE_HVDC <const> = "HVDC"
+local VOLTAGE_TYPE_UNKNOWN <const> = "Unknown"
 local POWER_ACTIVE_MODE <const> = 0 -- 主用模式
 local POWER_STANDBY_MODE <const> = 1 -- 备用模式
 local POWER_ACTIVE_MODE_STR <const> = 'Enabled' -- 主用模式
@@ -107,6 +112,7 @@ pmbus.cmd = {
     MFR_REVISION        = 0x9B,
     MFR_DATE            = 0x9D,
     MFR_SERIAL          = 0x9E,
+    POWER_TYPE          = 0xCF,
     EVENT               = 0xD0,
     PART_NUMBER         = 0xDE,
     INPUT_TYPE          = 0xDF,
@@ -361,6 +367,25 @@ function pmbus:get_power_supply_type()
         [3] = INPUT_TYPE_DC
     })[input_type]
     return power_supply_type
+end
+
+-- get_line_input_voltage_type 电源类型 交流电源或直流电源
+--电源上报的电压类型：0：AC; 1:48VDC; 2:HVDC; 3: AC&240HVDC; 4: AC&240HVDC&380HVDC
+function pmbus:get_line_input_voltage_type()
+    local ok, power_type = pcall(function()
+        return self:chip_wordread(self.cmd.POWER_TYPE)
+    end)
+    if not ok then
+        return VOLTAGE_TYPE_UNKNOWN
+    end
+    local line_input_voltage_type = ({
+        [0] = VOLTAGE_TYPE_AC_WIDE_RANGE,
+        [1] = VOLTAGE_TYPE_DC_NEG_48V,
+        [2] = VOLTAGE_TYPE_HVDC,
+        [3] = VOLTAGE_TYPE_AC_AND_DC_WIDE_RANGE,
+        [4] = VOLTAGE_TYPE_AC_AND_DC_WIDE_RANGE
+    })[power_type]
+    return line_input_voltage_type
 end
 
 -- get_rate 额定功率

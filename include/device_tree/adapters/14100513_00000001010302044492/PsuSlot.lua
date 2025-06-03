@@ -390,6 +390,9 @@ function psu_slot:psm_task_v_i()
         rsp, _ = self:get_dynamic_data('power_supply_type')
         ret = ret or rsp
         self:sleep_ms(500)
+        rsp, _ = self:get_dynamic_data('line_input_voltage_type')
+        ret = ret or rsp
+        self:sleep_ms(500)
         rsp, _ = self:get_dynamic_data('env_temperature_celsius')
         ret = ret or rsp
         self:sleep_ms(500)

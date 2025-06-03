@@ -287,6 +287,19 @@ local OnePower = {
                 ['description'] = '总运行时间',
                 ['validator'] = one_power_intf_types.TotalRunningHours
             },
+            ['LineInputVoltageType'] = {
+                ['baseType'] = 'String',
+                ['enum'] = {
+                    'AC120V', 'AC240V', 'AC1277V', 'ACandDCWideRange', 'ACWideRange', 'DC240V', 'DC380V', 'DCNeg48V',
+                    'HVDC', 'Unknown'
+                },
+                ['readOnly'] = true,
+                ['default'] = 'Unknown',
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['description'] = '电源模块支持的供电类型',
+                ['usage'] = {'CSR'},
+                ['validator'] = one_power_intf_types.LineInputVoltageType
+            },
             ['WorkMode'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
@@ -555,6 +568,19 @@ local OnePower = {
                 ['description'] = '电源转换效率曲线，键值表示电源负载百分比，值表示对应负载下的转换效率',
                 ['options'] = {['emitsChangedSignal'] = 'const'},
                 ['validator'] = efficiency_curve_intf_types.EfficiencyCurve
+            },
+            ['PowerLevel'] = {
+                ['baseType'] = 'String',
+                ['enum'] = {
+                    '80PLUS', '80PLUS Bronze', '80PLUS Silver', '80PLUS Gold', '80PLUS Platinum', '80PLUS Titanium',
+                    'N/A'
+                },
+                ['readOnly'] = true,
+                ['default'] = 'N/A',
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['description'] = '电源模块等级, 80PLUS:白牌；80PLUS Bronze:铜牌；80PLUS Silver:银牌；' ..
+                '80PLUS Gold:金牌；80PLUS Platinum:白金牌；80PLUS Titanium:钛金牌；N/A：未知',
+                ['validator'] = efficiency_curve_intf_types.PowerLevel
             }
         },
         ['bmc.kepler.Metric'] = {},
@@ -723,6 +749,7 @@ local OnePower = {
                 ['SourceType'] = 1,
                 ['IsPartOfSysPower'] = true,
                 ['TotalRunningHours'] = one_power_intf_types.TotalRunningHours.default[1],
+                ['LineInputVoltageType'] = 'Unknown',
                 ['WorkMode'] = one_power_intf_types.WorkMode.default[1],
                 ['RedundancyGroupId'] = one_power_intf_types.RedundancyGroupId.default[1],
                 ['InputVoltageType'] = one_power_intf_types.InputVoltageType.default[1]
@@ -781,7 +808,10 @@ local OnePower = {
             ['interface_types'] = status_intf_types
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve'] = {
-            ['property_defaults'] = {['EfficiencyCurve'] = efficiency_curve_intf_types.EfficiencyCurve.default[1]},
+            ['property_defaults'] = {
+                ['EfficiencyCurve'] = efficiency_curve_intf_types.EfficiencyCurve.default[1],
+                ['PowerLevel'] = 'N/A'
+            },
             ['privileges'] = {['path'] = privilege.ReadOnly},
             ['interface_types'] = efficiency_curve_intf_types
         },
@@ -952,6 +982,19 @@ local PowerConverter = {
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['description'] = '总运行时间',
                 ['validator'] = one_power_intf_types.TotalRunningHours
+            },
+            ['LineInputVoltageType'] = {
+                ['baseType'] = 'String',
+                ['enum'] = {
+                    'AC120V', 'AC240V', 'AC1277V', 'ACandDCWideRange', 'ACWideRange', 'DC240V', 'DC380V', 'DCNeg48V',
+                    'HVDC', 'Unknown'
+                },
+                ['readOnly'] = true,
+                ['default'] = 'Unknown',
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['description'] = '电源模块支持的供电类型',
+                ['usage'] = {'CSR'},
+                ['validator'] = one_power_intf_types.LineInputVoltageType
             },
             ['WorkMode'] = {
                 ['baseType'] = 'String',
@@ -1396,6 +1439,7 @@ local PowerConverter = {
                 ['ProductionDate'] = one_power_intf_types.ProductionDate.default[1],
                 ['Position'] = one_power_intf_types.Position.default[1],
                 ['TotalRunningHours'] = one_power_intf_types.TotalRunningHours.default[1],
+                ['LineInputVoltageType'] = 'Unknown',
                 ['WorkMode'] = one_power_intf_types.WorkMode.default[1],
                 ['RedundancyGroupId'] = one_power_intf_types.RedundancyGroupId.default[1],
                 ['InputVoltageType'] = one_power_intf_types.InputVoltageType.default[1],
@@ -2004,6 +2048,11 @@ local PowerOutputEfficiencyCurve = {
             ['usage'] = {'CSR'},
             ['baseType'] = 'Double[]',
             ['validator'] = power_output_efficiency_curve_class_types.EfficiencyCurve
+        },
+        ['PowerLevel'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'String',
+            ['validator'] = power_output_efficiency_curve_class_types.PowerLevel
         }
     },
     ['default_props'] = {
@@ -2011,7 +2060,8 @@ local PowerOutputEfficiencyCurve = {
         ['PartNumber'] = power_output_efficiency_curve_class_types.PartNumber.default[1],
         ['InputVoltage'] = power_output_efficiency_curve_class_types.InputVoltage.default[1],
         ['LoadPercentRange'] = power_output_efficiency_curve_class_types.LoadPercentRange.default[1],
-        ['EfficiencyCurve'] = power_output_efficiency_curve_class_types.EfficiencyCurve.default[1]
+        ['EfficiencyCurve'] = power_output_efficiency_curve_class_types.EfficiencyCurve.default[1],
+        ['PowerLevel'] = power_output_efficiency_curve_class_types.PowerLevel.default[1]
     }
 }
 

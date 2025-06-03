@@ -187,6 +187,34 @@ function psu_manager:psm_monitor_start()
     return E_OK
 end
 
+function psu_manager:update_power_level()
+    if self.PowerLevel ~= "N/A" then
+        return
+    end
+    for _ = 1, 10, 1 do
+        if not self.position or not self.PartNumber then
+            goto continue
+        end
+        c_efficiency_curve_object.collection:fold(function(_, obj)
+            if obj.Position == self.position and obj.PartNumber == self.PartNumber and obj.PowerLevel
+                and obj.PowerLevel ~= "N/A" then
+                self.PowerLevel = obj.PowerLevel
+            end
+        end)
+        if self.PowerLevel ~= "N/A" then
+            log:notice('Update power[%s] level successfully, current level: %s', self.position, self.PowerLevel)
+            break
+        end
+        ::continue::
+        skynet.sleep(1000)
+    end
+    if self.PowerLevel == "N/A" then
+        log:error('Update power[%s] level failed', self.position)
+        return
+    end
+    log:notice('Update power[%s] level successfully, current level: %s', self.position, self.PowerLevel)
+end
+
 function psu_manager:update_efficiency_curve()
     local curve = false
     -- 读取10次，每次间隔十秒，如果100秒内读取不到电源信息，就退出
@@ -203,6 +231,10 @@ function psu_manager:update_efficiency_curve()
         end
         ::continue::
         skynet.sleep(1000)
+    end
+    if curve and curve.PowerLevel then
+        self.PowerLevel = curve.PowerLevel
+        log:notice('Update power[%s] level successfully, current level: %s', self.position, self.PowerLevel)
     end
     if not curve or not curve.LoadPercentRange or not curve.EfficiencyCurve then
         log:error('Load power[%s] efficiency curve failed', self.position)
@@ -252,6 +284,7 @@ function psu_manager:init()
         -- 添加电源转换效率曲线
         self:next_tick(function()
             self:update_efficiency_curve()
+            self:update_power_level()
         end)
     end)
     psu_manager.super.init(self)

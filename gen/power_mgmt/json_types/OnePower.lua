@@ -151,6 +151,59 @@ end
 
 OnePower.WorkMode = TWorkMode
 
+---@class OnePower.LineInputVoltageType
+---@field LineInputVoltageType string
+local TLineInputVoltageType = {}
+TLineInputVoltageType.__index = TLineInputVoltageType
+TLineInputVoltageType.group = {}
+
+local function TLineInputVoltageType_from_obj(obj)
+    return setmetatable(obj, TLineInputVoltageType)
+end
+
+function TLineInputVoltageType.new(LineInputVoltageType)
+    return TLineInputVoltageType_from_obj({LineInputVoltageType = LineInputVoltageType or [=[Unknown]=]})
+end
+---@param obj OnePower.LineInputVoltageType
+function TLineInputVoltageType:init_from_obj(obj)
+    self.LineInputVoltageType = obj.LineInputVoltageType or [=[Unknown]=]
+end
+
+function TLineInputVoltageType:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TLineInputVoltageType.group)
+end
+
+TLineInputVoltageType.from_obj = TLineInputVoltageType_from_obj
+
+TLineInputVoltageType.proto_property = {'LineInputVoltageType'}
+
+TLineInputVoltageType.default = {''}
+
+TLineInputVoltageType.struct = {{name = 'LineInputVoltageType', is_array = false, struct = nil}}
+
+function TLineInputVoltageType:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'LineInputVoltageType', self.LineInputVoltageType, 'string', true, errs, need_convert)
+
+    if self.LineInputVoltageType ~= nil then
+        validate.Enum(prefix .. 'LineInputVoltageType', self.LineInputVoltageType, '', {
+            'AC120V', 'AC240V', 'AC1277V', 'ACandDCWideRange', 'ACWideRange', 'DC240V', 'DC380V', 'DCNeg48V', 'HVDC',
+            'Unknown'
+        }, errs, need_convert)
+    end
+
+    TLineInputVoltageType:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TLineInputVoltageType.proto_property, errs, need_convert)
+    return self
+end
+
+function TLineInputVoltageType:unpack(_)
+    return self.LineInputVoltageType
+end
+
+OnePower.LineInputVoltageType = TLineInputVoltageType
+
 ---@class OnePower.TotalRunningHours
 ---@field TotalRunningHours integer
 local TTotalRunningHours = {}
@@ -1045,6 +1098,7 @@ OnePower.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePow
     ProductionDate = {'s', nil, true, nil, false},
     Position = {'s', nil, true, nil, false},
     TotalRunningHours = {'u', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
+    LineInputVoltageType = {'s', {}, true, 'Unknown', false},
     WorkMode = {'s', nil, true, nil, false},
     RedundancyGroupId = {'y', nil, true, nil, false},
     InputVoltageType = {'y', nil, true, nil, false},

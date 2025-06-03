@@ -30,6 +30,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field SourceType FieldBase
 ---@field IsPartOfSysPower FieldBase
 ---@field TotalRunningHours FieldBase
+---@field LineInputVoltageType FieldBase
 ---@field WorkMode FieldBase
 ---@field RedundancyGroupId FieldBase
 ---@field InputVoltageType FieldBase
@@ -66,6 +67,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field IsUpgrading FieldBase
 ---@field NormalAndRedundancySupported FieldBase
 ---@field EfficiencyCurve FieldBase
+---@field PowerLevel FieldBase
 ---@field PhysicalInterface FieldBase
 ---@field RefFrudata FieldBase
 ---@field UnsupportedProperties FieldBase
@@ -100,6 +102,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field InputVoltage FieldBase
 ---@field LoadPercentRange FieldBase
 ---@field EfficiencyCurve FieldBase
+---@field PowerLevel FieldBase
 
 ---@class Power_mgmtDBDatabase
 ---@field db DataBase
@@ -136,48 +139,50 @@ function Power_mgmtDBDatabase.new(path, datas)
         SourceType = Col.IntegerField():cid(15):null():max_length(8):default(1),
         IsPartOfSysPower = Col.BooleandField():cid(16):null():default(true),
         TotalRunningHours = Col.IntegerField():cid(17):null():max_length(32),
-        WorkMode = Col.TextField():cid(18):null(),
-        RedundancyGroupId = Col.IntegerField():cid(19):null():max_length(8),
-        InputVoltageType = Col.IntegerField():cid(20):null():max_length(8),
-        OutputPowerWatts = Col.RealField():cid(21):null(),
-        InputPowerWatts = Col.RealField():cid(22):null(),
-        InputVoltage = Col.RealField():cid(23):null(),
-        OutputVoltage = Col.RealField():cid(24):null(),
-        InputCurrentAmps = Col.RealField():cid(25):null(),
-        OutputCurrentAmps = Col.RealField():cid(26):null(),
-        Rate = Col.IntegerField():cid(27):null():max_length(16),
-        RatedCurrentAmps = Col.IntegerField():cid(28):null():max_length(16),
-        InputFrequencyHz = Col.RealField():cid(29):null(),
-        EnvTemperatureCelsius = Col.RealField():cid(30):null(),
-        PrimaryChipTemperatureCelsius = Col.RealField():cid(31):null(),
-        SecondaryChipTemperatureCelsius = Col.RealField():cid(32):null(),
-        InletTemperatureCelsius = Col.RealField():cid(33):null(),
-        InnerTemperatureCelsius = Col.RealField():cid(34):null(),
-        OutputState = Col.IntegerField():cid(35):null():max_length(8),
-        CommunicationStatus = Col.IntegerField():cid(36):null():max_length(8),
-        Failure = Col.IntegerField():cid(37):null():max_length(8),
-        Fan1Fault = Col.IntegerField():cid(38):null():max_length(8),
-        Fan2Fault = Col.IntegerField():cid(39):null():max_length(8),
-        FanFault = Col.IntegerField():cid(40):null():max_length(8),
-        InputVoltageFault = Col.IntegerField():cid(41):null():max_length(16):default(32768),
-        LossOfInput = Col.IntegerField():cid(42):null():max_length(8),
-        OutputCurrentFault = Col.IntegerField():cid(43):null():max_length(8),
-        OutputVoltageFault = Col.IntegerField():cid(44):null():max_length(8),
-        OverTemperature = Col.IntegerField():cid(45):null():max_length(8),
-        SleepMode = Col.TextField():cid(46):null(),
-        DeepSleepEnabled = Col.IntegerField():cid(47):null():max_length(8),
-        InputVoltageStatus = Col.IntegerField():cid(48):null():max_length(8),
-        ScanStatus = Col.IntegerField():cid(49):null():max_length(8),
-        Health = Col.IntegerField():cid(50):null():max_length(8):default(255),
-        IsUpgrading = Col.BooleandField():cid(51):null(),
-        NormalAndRedundancySupported = Col.BooleandField():cid(52):null(),
-        EfficiencyCurve = Col.JsonField():cid(53):null(),
-        PhysicalInterface = Col.TextField():cid(54):null(),
-        RefFrudata = Col.JsonField():cid(55):null(),
-        UnsupportedProperties = Col.JsonField():cid(56):null(),
-        AlarmStatus = Col.IntegerField():cid(57):null():max_length(32),
-        PreAlarmStatus = Col.IntegerField():cid(58):null():max_length(32),
-        RefSMCChip = Col.JsonField():cid(59):null()
+        LineInputVoltageType = Col.TextField():cid(18):null():default('\'Unknown\''),
+        WorkMode = Col.TextField():cid(19):null(),
+        RedundancyGroupId = Col.IntegerField():cid(20):null():max_length(8),
+        InputVoltageType = Col.IntegerField():cid(21):null():max_length(8),
+        OutputPowerWatts = Col.RealField():cid(22):null(),
+        InputPowerWatts = Col.RealField():cid(23):null(),
+        InputVoltage = Col.RealField():cid(24):null(),
+        OutputVoltage = Col.RealField():cid(25):null(),
+        InputCurrentAmps = Col.RealField():cid(26):null(),
+        OutputCurrentAmps = Col.RealField():cid(27):null(),
+        Rate = Col.IntegerField():cid(28):null():max_length(16),
+        RatedCurrentAmps = Col.IntegerField():cid(29):null():max_length(16),
+        InputFrequencyHz = Col.RealField():cid(30):null(),
+        EnvTemperatureCelsius = Col.RealField():cid(31):null(),
+        PrimaryChipTemperatureCelsius = Col.RealField():cid(32):null(),
+        SecondaryChipTemperatureCelsius = Col.RealField():cid(33):null(),
+        InletTemperatureCelsius = Col.RealField():cid(34):null(),
+        InnerTemperatureCelsius = Col.RealField():cid(35):null(),
+        OutputState = Col.IntegerField():cid(36):null():max_length(8),
+        CommunicationStatus = Col.IntegerField():cid(37):null():max_length(8),
+        Failure = Col.IntegerField():cid(38):null():max_length(8),
+        Fan1Fault = Col.IntegerField():cid(39):null():max_length(8),
+        Fan2Fault = Col.IntegerField():cid(40):null():max_length(8),
+        FanFault = Col.IntegerField():cid(41):null():max_length(8),
+        InputVoltageFault = Col.IntegerField():cid(42):null():max_length(16):default(32768),
+        LossOfInput = Col.IntegerField():cid(43):null():max_length(8),
+        OutputCurrentFault = Col.IntegerField():cid(44):null():max_length(8),
+        OutputVoltageFault = Col.IntegerField():cid(45):null():max_length(8),
+        OverTemperature = Col.IntegerField():cid(46):null():max_length(8),
+        SleepMode = Col.TextField():cid(47):null(),
+        DeepSleepEnabled = Col.IntegerField():cid(48):null():max_length(8),
+        InputVoltageStatus = Col.IntegerField():cid(49):null():max_length(8),
+        ScanStatus = Col.IntegerField():cid(50):null():max_length(8),
+        Health = Col.IntegerField():cid(51):null():max_length(8):default(255),
+        IsUpgrading = Col.BooleandField():cid(52):null(),
+        NormalAndRedundancySupported = Col.BooleandField():cid(53):null(),
+        EfficiencyCurve = Col.JsonField():cid(54):null(),
+        PowerLevel = Col.TextField():cid(55):null():default('\'N/A\''),
+        PhysicalInterface = Col.TextField():cid(56):null(),
+        RefFrudata = Col.JsonField():cid(57):null(),
+        UnsupportedProperties = Col.JsonField():cid(58):null(),
+        AlarmStatus = Col.IntegerField():cid(59):null():max_length(32),
+        PreAlarmStatus = Col.IntegerField():cid(60):null():max_length(32),
+        RefSMCChip = Col.JsonField():cid(61):null()
     }):create_if_not_exist(datas and datas['t_onepower'])
     obj.PsuSlot = db:Table('t_psu_slot', {
         SlotNumber = Col.IntegerField():cid(1):primary_key():max_length(8),
@@ -205,7 +210,8 @@ function Power_mgmtDBDatabase.new(path, datas)
         PartNumber = Col.TextField():cid(2):primary_key(),
         InputVoltage = Col.IntegerField():cid(3):primary_key():max_length(16),
         LoadPercentRange = Col.JsonField():cid(4):null(),
-        EfficiencyCurve = Col.JsonField():cid(5):null()
+        EfficiencyCurve = Col.JsonField():cid(5):null(),
+        PowerLevel = Col.TextField():cid(6):null()
     }):create_if_not_exist(datas and datas['t_power_efficiency_curve'])
 
     obj.tables = db.tables

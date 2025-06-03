@@ -12,6 +12,52 @@ local utils = require 'mc.utils'
 
 local MPowerOutputEfficiencyCurve = {}
 
+---@class MPowerOutputEfficiencyCurve.PowerLevel
+---@field PowerLevel string
+local TPowerLevel = {}
+TPowerLevel.__index = TPowerLevel
+TPowerLevel.group = {}
+
+local function TPowerLevel_from_obj(obj)
+    return setmetatable(obj, TPowerLevel)
+end
+
+function TPowerLevel.new(PowerLevel)
+    return TPowerLevel_from_obj({PowerLevel = PowerLevel})
+end
+---@param obj MPowerOutputEfficiencyCurve.PowerLevel
+function TPowerLevel:init_from_obj(obj)
+    self.PowerLevel = obj.PowerLevel
+end
+
+function TPowerLevel:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TPowerLevel.group)
+end
+
+TPowerLevel.from_obj = TPowerLevel_from_obj
+
+TPowerLevel.proto_property = {'PowerLevel'}
+
+TPowerLevel.default = {''}
+
+TPowerLevel.struct = {{name = 'PowerLevel', is_array = false, struct = nil}}
+
+function TPowerLevel:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'PowerLevel', self.PowerLevel, 'string', false, errs, need_convert)
+
+    TPowerLevel:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TPowerLevel.proto_property, errs, need_convert)
+    return self
+end
+
+function TPowerLevel:unpack(_)
+    return self.PowerLevel
+end
+
+MPowerOutputEfficiencyCurve.PowerLevel = TPowerLevel
+
 ---@class MPowerOutputEfficiencyCurve.EfficiencyCurve
 ---@field EfficiencyCurve number[]
 local TEfficiencyCurve = {}

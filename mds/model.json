@@ -107,6 +107,11 @@
                         "options": {
                             "volatile": true
                         }
+                    },
+                    "LineInputVoltageType": {
+                        "usage": [
+                            "CSR"
+                        ]
                     }
                 },
                 "methods": {
@@ -313,6 +318,8 @@
             "bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve": {
                 "properties": {
                     "EfficiencyCurve": {
+                    },
+                    "PowerLevel": {
                     }
                 }
             },
@@ -437,6 +444,11 @@
                         "options": {
                             "volatile": true
                         }
+                    },
+                    "LineInputVoltageType": {
+                        "usage": [
+                            "CSR"
+                        ]
                     }
                 },
                 "methods": {
@@ -929,6 +941,12 @@
                     "CSR"
                 ],
                 "baseType": "Double[]"
+            },
+            "PowerLevel": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "String"
             }
         }
     }

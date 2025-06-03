@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.36] - 2025-6-2
+支持电源模块等级、电源模块支持的供电类型原子能力
+
 ## [1.70.35] - 2025-5-29
 支持PMBus1.2规范协议能力
 

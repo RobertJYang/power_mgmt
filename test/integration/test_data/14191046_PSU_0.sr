@@ -42,6 +42,11 @@
         "FruData_Ps": {
             "FruId": 1,
             "StorageType": "Power"
+        },
+        "PowerOutputEfficiencyCurve_1": {
+            "Position": "",
+            "PartNumber": "02313FNC",
+            "PowerLevel": "80PLUS Platinum"
         }
     }
 }

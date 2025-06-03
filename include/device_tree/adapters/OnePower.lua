@@ -71,6 +71,7 @@ end
 local onepower_properties = {
     'Protocol',
     'PowerSupplyType',
+    "LineInputVoltageType", -- 电源支持的供电类型
     'Health',
     "Rate", -- 额定功率
     "FirmwareVersion", -- 电源版本
