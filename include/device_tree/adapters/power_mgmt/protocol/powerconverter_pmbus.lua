@@ -115,7 +115,7 @@ end
 function pmbus.new(psu_slot)
     return setmetatable({
         ps_id = psu_slot['SlotNumber'],
-        psu_chip = psu_slot['PsuChip'],
+        psu_chip = psu_slot['PsuChip'][enums.PSU_CHIP_OBJECT.BLOCKIO],
         slot_i2c_addr = psu_slot['SlotI2cAddr'],
         fru_chip = psu_slot['FruChip'],
         fru_i2c_addr = psu_slot['FruI2cAddr'],

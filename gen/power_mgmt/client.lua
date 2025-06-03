@@ -22,6 +22,7 @@ local UpdateService = require 'power_mgmt.json_types.UpdateService'
 local FirmwareInventory = require 'power_mgmt.json_types.FirmwareInventory'
 local FirmwareInfo = require 'power_mgmt.json_types.FirmwareInfo'
 local Time = require 'power_mgmt.json_types.Time'
+local Chip = require 'power_mgmt.json_types.Chip'
 local BlockIO = require 'power_mgmt.json_types.BlockIO'
 local Component = require 'power_mgmt.json_types.Component'
 local Frudata = require 'power_mgmt.json_types.Frudata'
@@ -51,6 +52,14 @@ end
 
 function power_mgmt_client:ForeachTimeObjects(cb)
     return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.Time', cb, true)
+end
+
+function power_mgmt_client:GetChipObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Chip', true)
+end
+
+function power_mgmt_client:ForeachChipObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Chip', cb, true)
 end
 
 function power_mgmt_client:GetBlockIOObjects()
@@ -176,6 +185,16 @@ end
 function power_mgmt_client:OnTimeInterfacesRemoved(cb)
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
         'bmc.kepler.Managers.Time')
+end
+
+function power_mgmt_client:OnChipInterfacesAdded(cb)
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Chip')
+end
+
+function power_mgmt_client:OnChipInterfacesRemoved(cb)
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Chip')
 end
 
 function power_mgmt_client:OnBlockIOInterfacesAdded(cb)

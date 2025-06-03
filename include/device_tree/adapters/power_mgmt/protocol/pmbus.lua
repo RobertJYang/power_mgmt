@@ -143,7 +143,7 @@ end
 
 function pmbus:ctor(psu_slot, protocol_name)
     self.ps_id = psu_slot['SlotNumber']
-    self.psu_chip = psu_slot['PsuChip']
+    self.psu_chip = psu_slot['PsuChip'][enums.PSU_CHIP_OBJECT.BLOCKIO]
     self.slot_i2c_addr = psu_slot['SlotI2cAddr']
     self.fru_chip = psu_slot['FruChip']
     self.fru_i2c_addr = psu_slot['FruI2cAddr']

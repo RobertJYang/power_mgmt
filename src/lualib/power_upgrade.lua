@@ -23,6 +23,8 @@ local signal = require 'signal'
 local client = require 'power_mgmt.client'
 local context = require 'mc.context'
 local utils = require 'power_mgmt_utils'
+local lock_chip = require 'lock_chip'
+local enums = require 'macros.power_mgmt_enums'
 
 local RET_ERR<const> = -1
 local RET_UPGRADE_EXIST<const> = 36
@@ -102,6 +104,25 @@ local function is_support_upgrade(psu_obj)
     return is_singal_psu_support() or psu_service.get_instance():check_ps_num_exclude_ps({[psu_obj.ps_id] = 1})
 end
 
+local function upgrade_psu(psu_obj, upgrade_path, process, para_tab)
+    local ok, res = pcall(function ()
+        return lock_chip.get_instance():retry_lock_chip(psu_obj.psu_slot.PsuChip[enums.PSU_CHIP_OBJECT.CHIP])
+    end)
+    if not ok then
+        log:error('[power_mgmt] upgrade ps%d failed, ret = %s', psu_obj.ps_id, res)
+        return false
+    end
+    local ret = psu_obj:power_upgrade(upgrade_path, process, para_tab)
+    ok, res = pcall(function ()
+        return lock_chip.get_instance():retry_unlock_chip(psu_obj.psu_slot.PsuChip[enums.PSU_CHIP_OBJECT.CHIP])
+    end)
+    -- 认为升级执行完成，仅解锁失败，记录解锁失败日志
+    if not ok then
+        log:error('[power_mgmt] upgrade ps%d failed, ret = %s', psu_obj.ps_id, res)
+    end
+    return ret
+end
+
 local function upgrade_one_psu(upgrade_path, psu_obj, pro_percent, para_tab)
     local upgrade_result = fw_def.ERROR_CODE.CommonFinish
     upgrade_process:set_step_progress(upgrade_process:get_step_progress() + pro_percent)
@@ -112,7 +133,7 @@ local function upgrade_one_psu(upgrade_path, psu_obj, pro_percent, para_tab)
         upgrade_result = fw_def.ERROR_CODE.InsufficientPowerSupply
         return false, upgrade_result
     end
-    local ret = psu_obj:power_upgrade(upgrade_path, upgrade_process, para_tab)
+    local ret = upgrade_psu(psu_obj, upgrade_path, upgrade_process, para_tab)
     if ret ~= fw_def.SUPPLY_0 then
         upgrade_result = fw_def.ERROR_CODE.FirmwareUpgradeError
         if ret ~= fw_def.SUPPLY_3 and ret ~= fw_def.SUPPLY_6 then

@@ -12,8 +12,15 @@ local lu = require 'luaunit'
 
 TestPmbusQb900 = {}
 
+local psu_slot = {
+    ['SlotNumber'] = 1,
+    ['PsuChip'] = {
+        ['bmc.kepler.Chip.BlockIO'] = {}
+    }
+}
+
 function TestPmbusQb900:test_status_input()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new(psu_slot)
 
     -- 打桩
     pmbus.get_status_input = function()
@@ -35,7 +42,7 @@ function TestPmbusQb900:test_status_input()
 end
 
 function TestPmbusQb900:test_status_temperature()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new(psu_slot)
 
     -- 打桩
     pmbus.get_status_input = function()
@@ -58,7 +65,7 @@ function TestPmbusQb900:test_status_temperature()
 end
 
 function TestPmbusQb900:test_get_output_current_amps()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new(psu_slot)
     -- 打桩
     pmbus.chip_read = function()
         return string.pack('H', 0x8c)
@@ -69,14 +76,14 @@ function TestPmbusQb900:test_get_output_current_amps()
 end
 
 function TestPmbusQb900:test_check_input_loss()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new(psu_slot)
 
     lu.assertEquals(pmbus:check_input_loss(0x00), 0)
     lu.assertEquals(pmbus:check_input_loss(0x10), 1)
 end
 
 function TestPmbusQb900:test_get_status_cml()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new(psu_slot)
     -- 打桩
     pmbus.chip_read = function()
         return string.pack('H', 0x7e)
@@ -86,13 +93,13 @@ function TestPmbusQb900:test_get_status_cml()
 end
 
 function TestPmbusQb900:test_get_soft_version()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new(psu_slot)
 
     lu.assertEquals(pmbus:get_soft_version(nil), nil)
 end
 
 function TestPmbusQb900:test_get_firmware_version()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new(psu_slot)
 
     -- 打桩
     pmbus.chip_read = function()
@@ -102,7 +109,7 @@ function TestPmbusQb900:test_get_firmware_version()
 end
 
 function TestPmbusQb900:test_get_output_voltage()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new(psu_slot)
     -- 打桩
     pmbus.chip_read = function()
         return string.pack('H', 0x8B)
@@ -112,7 +119,7 @@ function TestPmbusQb900:test_get_output_voltage()
 end
 
 function TestPmbusQb900:test_get_power_supply_type()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new(psu_slot)
     -- 打桩
     pmbus.chip_wordread = function()
         return 1

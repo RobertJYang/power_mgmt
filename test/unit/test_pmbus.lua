@@ -13,8 +13,15 @@ local log = require 'mc.logging'
 
 TestPmbus = {}
 
+local psu_slot = {
+    ['SlotNumber'] = 1,
+    ['PsuChip'] = {
+        ['bmc.kepler.Chip.BlockIO'] = {}
+    }
+}
+
 function TestPmbus:test_status_input()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new(psu_slot)
 
     -- 打桩
     pmbus.get_status_input = function()
@@ -39,7 +46,7 @@ function TestPmbus:test_status_input()
 end
 
 function TestPmbus:test_status_temperature()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new(psu_slot)
 
     -- 打桩
     pmbus.get_status_input = function()
@@ -65,7 +72,7 @@ function TestPmbus:test_status_temperature()
 end
 
 function TestPmbus:test_status_fans()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new(psu_slot)
 
     -- 打桩
     pmbus.get_status_input = function()
@@ -90,7 +97,7 @@ function TestPmbus:test_status_fans()
 end
 
 function TestPmbus:test_status_output()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new(psu_slot)
 
     -- 打桩
     pmbus.get_status_input = function()
@@ -116,14 +123,14 @@ function TestPmbus:test_status_output()
 end
 
 function TestPmbus:test_check_input_loss()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new(psu_slot)
 
     lu.assertEquals(pmbus:check_input_loss(0x00), 0)
     lu.assertEquals(pmbus:check_input_loss(0x10), 1)
 end
 
 function TestPmbus:test_get_normal_and_redundancy_supported()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new(psu_slot)
     -- 打桩
     pmbus.chip_read = function()
         return string.pack('H', 0xce)
@@ -133,7 +140,7 @@ end
 
 
 function TestPmbus:test_get_work_mode_Enabled()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new(psu_slot)
     -- 打桩
     pmbus.chip_read = function()
         return string.pack('H', 0x00)
@@ -143,7 +150,7 @@ function TestPmbus:test_get_work_mode_Enabled()
 end
 
 function TestPmbus:test_get_work_mode_StandbySpare()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new(psu_slot)
     -- 打桩
     pmbus.chip_read = function()
         return string.pack('H', 0x80)
@@ -153,7 +160,7 @@ function TestPmbus:test_get_work_mode_StandbySpare()
 end
 
 function TestPmbus:test_get_sleep_mode()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new(psu_slot)
 
     -- 打桩
     pmbus.chip_read = function()
@@ -164,13 +171,13 @@ function TestPmbus:test_get_sleep_mode()
 end
 
 function TestPmbus:test_get_soft_version_with_return_nil()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new(psu_slot)
 
     lu.assertEquals(pmbus:get_soft_version(nil), nil)
 end
 
 function TestPmbus:test_get_line_input_voltage_type()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new(psu_slot)
     -- 打桩
     pmbus.get_line_input_voltage_type = function()
         return "ACandDCWideRange"
@@ -179,7 +186,7 @@ function TestPmbus:test_get_line_input_voltage_type()
 end
 
 function TestPmbus:test_get_direct_data()
-    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new({})
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new(psu_slot)
     -- 打桩
     pmbus.chip_wordread = function()
         return 0x0010

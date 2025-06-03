@@ -1548,7 +1548,7 @@ local PsuSlot = {
         ['PsuChip'] = {
             ['usage'] = {'CSR'},
             ['baseType'] = 'U8[]',
-            ['refInterface'] = 'bmc.kepler.Chip.BlockIO',
+            ['refInterfaces'] = {'bmc.kepler.Chip', 'bmc.kepler.Chip.BlockIO'},
             ['validator'] = psu_slot_class_types.PsuChip
         },
         ['FruChip'] = {
