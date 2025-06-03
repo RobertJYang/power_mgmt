@@ -124,6 +124,30 @@
                         }
                     ]
                 },
+                "LineInputVoltageType": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "enum": [
+                                "AC120V",
+                                "AC240V",
+                                "AC1277V",
+                                "ACandDCWideRange",
+                                "ACWideRange",
+                                "DC240V",
+                                "DC380V",
+                                "DCNeg48V",
+                                "HVDC",
+                                "Unknown"
+                            ],
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            }
+                        }
+                    ]
+                },
                 "OutputPowerWatts": {
                     "allOf": [
                         {
@@ -411,6 +435,7 @@
                     "SourceType",
                     "IsPartOfSysPower",
                     "TotalRunningHours",
+                    "LineInputVoltageType",
                     "WorkMode",
                     "RedundancyGroupId",
                     "InputVoltageType"
@@ -454,7 +479,8 @@
                     "NormalAndRedundancySupported"
                 ],
                 "bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve": [
-                    "EfficiencyCurve"
+                    "EfficiencyCurve",
+                    "PowerLevel"
                 ],
                 "bmc.kepler.Metric": [],
                 "bmc.kepler.Debug.BlackBox": [],
@@ -546,6 +572,30 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/String"
+                        }
+                    ]
+                },
+                "LineInputVoltageType": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "enum": [
+                                "AC120V",
+                                "AC240V",
+                                "AC1277V",
+                                "ACandDCWideRange",
+                                "ACWideRange",
+                                "DC240V",
+                                "DC380V",
+                                "DCNeg48V",
+                                "HVDC",
+                                "Unknown"
+                            ],
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            }
                         }
                     ]
                 },
@@ -833,6 +883,7 @@
                     "ProductionDate",
                     "Position",
                     "TotalRunningHours",
+                    "LineInputVoltageType",
                     "WorkMode",
                     "RedundancyGroupId",
                     "InputVoltageType",
@@ -1256,6 +1307,13 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/Double[]"
+                        }
+                    ]
+                },
+                "PowerLevel": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
                         }
                     ]
                 }

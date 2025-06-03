@@ -38,6 +38,7 @@ POWER_INTF_METRICS = 'bmc.kepler.Systems.PowerMgmt.OnePower.Metrics'
 POWER_INTF_TEMPERATURES = 'bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures'
 POWER_INTF_STATUS = 'bmc.kepler.Systems.PowerMgmt.OnePower.Status'
 POWER_INTF_BLK_BOX = 'bmc.kepler.Debug.BlackBox'
+POWER_INTF_EFFICIENCY_CURVE = 'bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve'
 
 local project_dir = os.getenv('PROJECT_DIR')
 local test_dir = project_dir .. '/test/integration/.test_temp_data/'
@@ -200,9 +201,20 @@ local function test_psu2(bus)
     lu.assertEquals(onepower_obj['SerialNumber'], '2102312XWK10N7123736')
 end
 
+local function test_efficiency_curve(bus)
+    local object_name = 'PowerOutputEfficiencyCurve_1'
+    local ok, efficiency_curve_obj = pcall(
+        mdb.get_object, bus, POWER_PATH .. object_name, POWER_INTF_EFFICIENCY_CURVE
+    )
+    lu.assertTrue(ok, true)
+    lu.assertEquals(efficiency_curve_obj['PartNumber'], '02313FNC')
+    lu.assertEquals(efficiency_curve_obj['PowerLevel'], '80PLUS Platinum')
+end
+
 local function test_power_info(bus)
     test_psu1(bus)
     test_psu2(bus)
+    test_efficiency_curve(bus)
 end
 
 local function test_power_supplies(bus)

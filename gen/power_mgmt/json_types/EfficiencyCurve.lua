@@ -13,6 +13,58 @@ local mdb = require 'mc.mdb'
 
 local EfficiencyCurve = {}
 
+---@class EfficiencyCurve.PowerLevel
+---@field PowerLevel string
+local TPowerLevel = {}
+TPowerLevel.__index = TPowerLevel
+TPowerLevel.group = {}
+
+local function TPowerLevel_from_obj(obj)
+    return setmetatable(obj, TPowerLevel)
+end
+
+function TPowerLevel.new(PowerLevel)
+    return TPowerLevel_from_obj({PowerLevel = PowerLevel or [=[N/A]=]})
+end
+---@param obj EfficiencyCurve.PowerLevel
+function TPowerLevel:init_from_obj(obj)
+    self.PowerLevel = obj.PowerLevel or [=[N/A]=]
+end
+
+function TPowerLevel:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TPowerLevel.group)
+end
+
+TPowerLevel.from_obj = TPowerLevel_from_obj
+
+TPowerLevel.proto_property = {'PowerLevel'}
+
+TPowerLevel.default = {''}
+
+TPowerLevel.struct = {{name = 'PowerLevel', is_array = false, struct = nil}}
+
+function TPowerLevel:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'PowerLevel', self.PowerLevel, 'string', true, errs, need_convert)
+
+    if self.PowerLevel ~= nil then
+        validate.Enum(prefix .. 'PowerLevel', self.PowerLevel, '', {
+            '80PLUS', '80PLUS Bronze', '80PLUS Silver', '80PLUS Gold', '80PLUS Platinum', '80PLUS Titanium', 'N/A'
+        }, errs, need_convert)
+    end
+
+    TPowerLevel:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TPowerLevel.proto_property, errs, need_convert)
+    return self
+end
+
+function TPowerLevel:unpack(_)
+    return self.PowerLevel
+end
+
+EfficiencyCurve.PowerLevel = TPowerLevel
+
 ---@class EfficiencyCurve.EfficiencyCurveObject
 ---@field LoadPercent integer
 ---@field EfficiencyValue number
@@ -115,7 +167,9 @@ end
 
 EfficiencyCurve.EfficiencyCurve = TEfficiencyCurve
 
-EfficiencyCurve.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve',
-    {EfficiencyCurve = {'a(yd)', {'CONST'}, true, nil, false}}, {}, {})
+EfficiencyCurve.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve', {
+    EfficiencyCurve = {'a(yd)', {'CONST'}, true, nil, false},
+    PowerLevel = {'s', {}, true, 'N/A', false}
+}, {}, {})
 
 return EfficiencyCurve
