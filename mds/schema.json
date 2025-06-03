@@ -1319,6 +1319,17 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/String"
+                        },
+                        {
+                            "enum": [
+                                "80PLUS",
+                                "80PLUS Bronze",
+                                "80PLUS Silver",
+                                "80PLUS Gold",
+                                "80PLUS Platinum",
+                                "80PLUS Titanium",
+                                "N/A"
+                            ]
                         }
                     ]
                 }

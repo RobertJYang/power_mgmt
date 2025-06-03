@@ -211,7 +211,7 @@ function Power_mgmtDBDatabase.new(path, datas)
         InputVoltage = Col.IntegerField():cid(3):primary_key():max_length(16),
         LoadPercentRange = Col.JsonField():cid(4):null(),
         EfficiencyCurve = Col.JsonField():cid(5):null(),
-        PowerLevel = Col.TextField():cid(6):null()
+        PowerLevel = Col.TextField():cid(6):null():default('\'N/A\'')
     }):create_if_not_exist(datas and datas['t_power_efficiency_curve'])
 
     obj.tables = db.tables

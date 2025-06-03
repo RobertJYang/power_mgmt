@@ -949,7 +949,18 @@
                 "usage": [
                     "CSR"
                 ],
-                "baseType": "String"
+                "baseType": "String",
+                "default": "N/A",
+                "enum": [
+                    "80PLUS",
+                    "80PLUS Bronze",
+                    "80PLUS Silver",
+                    "80PLUS Gold",
+                    "80PLUS Platinum",
+                    "80PLUS Titanium",
+                    "N/A"
+                ]
+
             }
         }
     }

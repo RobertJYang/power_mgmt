@@ -23,11 +23,11 @@ local function TPowerLevel_from_obj(obj)
 end
 
 function TPowerLevel.new(PowerLevel)
-    return TPowerLevel_from_obj({PowerLevel = PowerLevel})
+    return TPowerLevel_from_obj({PowerLevel = PowerLevel or [=[N/A]=]})
 end
 ---@param obj MPowerOutputEfficiencyCurve.PowerLevel
 function TPowerLevel:init_from_obj(obj)
-    self.PowerLevel = obj.PowerLevel
+    self.PowerLevel = obj.PowerLevel or [=[N/A]=]
 end
 
 function TPowerLevel:remove_error_props(errs, obj)
@@ -46,6 +46,12 @@ function TPowerLevel:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
     validate.Optional(prefix .. 'PowerLevel', self.PowerLevel, 'string', false, errs, need_convert)
+
+    if self.PowerLevel ~= nil then
+        validate.Enum(prefix .. 'PowerLevel', self.PowerLevel, '', {
+            '80PLUS', '80PLUS Bronze', '80PLUS Silver', '80PLUS Gold', '80PLUS Platinum', '80PLUS Titanium', 'N/A'
+        }, errs, need_convert)
+    end
 
     TPowerLevel:remove_error_props(errs, self)
     validate.CheckUnknowProperty(self, TPowerLevel.proto_property, errs, need_convert)

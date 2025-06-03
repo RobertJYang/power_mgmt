@@ -202,7 +202,6 @@ function psu_manager:update_power_level()
             end
         end)
         if self.PowerLevel ~= "N/A" then
-            log:notice('Update power[%s] level successfully, current level: %s', self.position, self.PowerLevel)
             break
         end
         ::continue::
@@ -232,7 +231,7 @@ function psu_manager:update_efficiency_curve()
         ::continue::
         skynet.sleep(1000)
     end
-    if curve and curve.PowerLevel then
+    if curve and curve.PowerLevel ~= "N/A" then
         self.PowerLevel = curve.PowerLevel
         log:notice('Update power[%s] level successfully, current level: %s', self.position, self.PowerLevel)
     end
