@@ -34,6 +34,7 @@ local skynet = require 'skynet'
 local utils = require 'power_mgmt_utils'
 local c_psu_object = require 'device.psu'
 local client = require 'power_mgmt.client'
+local lock_chip = require 'lock_chip'
 local starter_ok, starter = pcall(require, 'mc.mem_collect.starter')
 
 local E_OK <const> = nil -- 函数执行成功返回nil
@@ -106,6 +107,7 @@ function cpower_mgmt:ctor()
     end)
     self.power_upgrade = power_upgrade.new()
     self.external_interface = external_interface.get_instance(self.bus)
+    lock_chip.new()
 end
 
 function cpower_mgmt:check_dependencies()

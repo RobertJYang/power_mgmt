@@ -20,6 +20,7 @@ local org_freedesktop_dbus = require 'sd_bus.org_freedesktop_dbus'
 local protocol = require 'device_tree.adapters.power_mgmt.protocol'
 local match_rule = org_freedesktop_dbus.MatchRule
 local debounce = require 'mc.debounce.debounce'
+local enums = require 'macros.power_mgmt_enums'
 
 local REMOTE_POWER_MONITOR_SIG_PATH<const> = '/bmc/kepler/power_mgmt/psu'
 local is_utf8 = utils_core.utf8_validate
@@ -241,7 +242,7 @@ function psu_slot:remote_power_monitor()
     if self.remote_power_monitor_task and self.read_interval == self.last_read_interval then
         return true
     end
-    local chip = self.PsuChip
+    local chip = self.PsuChip[enums.PSU_CHIP_OBJECT.BLOCKIO]
     local ok, resp = pcall(function ()
         local args = skynet.packstring(self.ps_id, REMOTE_POWER_MONITOR_SIG_PATH .. self.ps_id, self.read_interval)
         return skynet.unpack(chip:PluginRequest(ctx.new(), 'power_mgmt', "start_power_monitor", args))
@@ -280,7 +281,7 @@ function psu_slot:stop_remote_power_monitor()
     log:notice('stop psu power monitor remote task, ps_id=%s, monitor task_id=%s',
         self.ps_id, self.remote_power_monitor_task)
     local args = skynet.packstring(self.remote_power_monitor_task)
-    self.PsuChip:PluginRequest(ctx.new(), 'power_mgmt', "stop_power_monitor", args)
+    self.PsuChip[enums.PSU_CHIP_OBJECT.BLOCKIO]:PluginRequest(ctx.new(), 'power_mgmt', "stop_power_monitor", args)
 
     self.remote_power_monitor_task = false
 end

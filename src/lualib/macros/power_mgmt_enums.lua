@@ -15,5 +15,25 @@ return {
         INFO = 2,
         DEBUG = 3,
         NOTICE = 4
+    },
+    LOCK_TYPE = {
+        LOCK = 1,
+        UNLOCK = 0
+    },
+    LOCK_RESULT_CODE = {
+        SUCCESS = 0,
+        INVALID_PARAMETER = 1,
+        UNLOCKED_ERROR = 2,
+        REQUESTOR_MISMATCHED_ERROR = 3,
+        CHIP_MISMATCHED_ERROR = 4,
+        CHANNEL_MISMATCED_ERROR = 5
+    },
+    PSU_CHIP_OBJECT = {
+        BLOCKIO = 'bmc.kepler.Chip.BlockIO',
+        CHIP = 'bmc.kepler.Chip'
+    },
+    LOCK_PROPERTY = {
+        RETRY_COUNT = 60,
+        LOCK_TIME = 300 -- 默认加锁时间为5分钟
     }
 }

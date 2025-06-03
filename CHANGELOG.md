@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.37] - 2025-6-3
+支持能效管理固件升级流程总线互斥
+
 ## [1.70.36] - 2025-6-2
 支持电源模块等级、电源模块支持的供电类型原子能力
 

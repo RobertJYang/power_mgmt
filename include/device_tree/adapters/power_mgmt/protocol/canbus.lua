@@ -129,7 +129,7 @@ local can_frame_data = bs.new([[<<
 
 function canbus:ctor(psu_slot, protocol_name)
     self.ps_id = psu_slot['SlotNumber']
-    self.psu_chip = psu_slot['PsuChip']
+    self.psu_chip = psu_slot['PsuChip'][enums.PSU_CHIP_OBJECT.BLOCKIO]
     self.slot_addr = psu_slot['SlotI2cAddr']
     -- 电源信息表
     self.canbusinfo = {}
