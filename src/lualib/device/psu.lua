@@ -19,6 +19,7 @@ local c_psu_slot_object = require 'device.psu_slot'
 local c_efficiency_curve_object = require 'efficiency_curve'
 local system_power = require 'system_power'
 local mdb = require 'mc.mdb'
+local power_mgmt = require 'device.power_mgmt'
 local FWINVENTORY_PATH = '/bmc/kepler/UpdateService/FirmwareInventory/'
 local FWINFO_INTERFACE = 'bmc.kepler.UpdateService.FirmwareInfo'
 
@@ -34,6 +35,7 @@ function psu_manager:ctor()
     self.psu_slot = c_psu_slot_object.collection:find({SlotNumber = self.SlotNumber})
     self.firmware_id = ''
     self.system_power_instance = system_power.get_instance()
+    self.power_mgmt_instance = power_mgmt.get_instance()
     self.last_comm_status = 0
 end
 
@@ -189,6 +191,7 @@ end
 
 function psu_manager:update_power_level()
     if self.PowerLevel ~= "N/A" then
+        log:debug("Power level is %s", PowerLevel)
         return
     end
     for _ = 1, 10, 1 do
@@ -250,6 +253,28 @@ function psu_manager:update_efficiency_curve()
     end
 end
 
+function psu_manager:is_attribute_mismatch(attribute)
+    local mismatch = false
+    local attribute_value
+    psu_manager.collection:fold(function (_, psu_obj)
+        if not attribute_value then
+            attribute_value = psu_obj[attribute]
+        elseif psu_obj[attribute] ~= attribute_value then
+            mismatch = true
+        end
+    end)
+    return mismatch
+end
+
+function psu_manager:is_mismatch()
+    local is_manufacturer_mismatch = self:is_attribute_mismatch("Manufacturer")
+    log:notice("The value of the power supply manufacturer mismatch is %s", is_manufacturer_mismatch)
+    local is_model_mismatch = self:is_attribute_mismatch("Model")
+    log:notice("The value of the power supply model mismatch is %s", is_model_mismatch)
+    self.power_mgmt_instance:set_value("IsManufacturerMismatch", is_manufacturer_mismatch)
+    self.power_mgmt_instance:set_value("IsModelMismatch", is_model_mismatch)
+end
+
 function psu_manager.create_mdb_object()
 end
 
@@ -285,6 +310,8 @@ function psu_manager:init()
             self:update_efficiency_curve()
             self:update_power_level()
         end)
+        -- 电源是否一致匹配
+        self:next_tick(function() self:is_mismatch() end)
     end)
     psu_manager.super.init(self)
 end

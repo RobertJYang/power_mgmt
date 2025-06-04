@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.39] - 2025-6-4
+支持多个电源模块厂商、型号是否一致匹配原子能力
+
 ## [1.70.38] - 2025-6-4
 支持电源模块等级、电源模块支持的供电类型原子能力
 
