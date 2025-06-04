@@ -13,6 +13,20 @@
             }
         }
     },
+    "PowerMgmt": {
+        "path": "/bmc/kepler/Systems/:SystemId/PowerMgmt",
+        "privilege": ["ReadOnly"],
+        "interfaces": {
+            "bmc.kepler.Systems.PowerMgmt": {
+                "properties": {
+                    "IsManufacturerMismatch": {
+                    },
+                    "IsModelMismatch": {
+                    }
+                }
+            }
+        }
+    },
     "OnePower": {
         "path": "/bmc/kepler/Systems/:SystemId/PowerMgmt/:ID",
         "privilege": ["ReadOnly"],

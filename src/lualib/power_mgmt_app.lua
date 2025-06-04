@@ -35,6 +35,8 @@ local utils = require 'power_mgmt_utils'
 local c_psu_object = require 'device.psu'
 local client = require 'power_mgmt.client'
 local lock_chip = require 'lock_chip'
+local power_mgmt = require 'device.power_mgmt'
+local base_service = require 'power_mgmt.service'
 local starter_ok, starter = pcall(require, 'mc.mem_collect.starter')
 
 local E_OK <const> = nil -- 函数执行成功返回nil
@@ -89,6 +91,9 @@ function cpower_mgmt:ctor()
     self.metric_collect = metric_collect.new(self.bus)
     self.power_mgmt_bus = power_mgmt_bus.new(self.bus)
     self.object_manage = c_object_manage.new(self.db, self.bus, true)
+    self.power_mgmt = power_mgmt.new()
+    self.power_mgmt:set_obj(base_service:CreatePowerMgmt(1, function (object)
+        object.IsManufacturerMismatch = false object.IsModelMismatch = false end))
     self.object_manage:start()
     -- 注册对象响应回调函数
     -- 添加对象回调

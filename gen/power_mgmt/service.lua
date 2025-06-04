@@ -24,6 +24,7 @@ end
 
 local PowerSuppliesTypes = require 'power_mgmt.json_types.PowerSupplies'
 local PropertiesTypes = require 'power_mgmt.json_types.Properties'
+local PowerMgmtTypes = require 'power_mgmt.json_types.PowerMgmt'
 local OnePowerTypes = require 'power_mgmt.json_types.OnePower'
 local MetricsTypes = require 'power_mgmt.json_types.Metrics'
 local TemperaturesTypes = require 'power_mgmt.json_types.Temperatures'
@@ -40,6 +41,15 @@ local PowerSupplies = mdb.register_object('/bmc/kepler/Chassis/:ChassisId/PowerS
 
 function PowerSupplies:ctor(ChassisId)
     self.path = '/bmc/kepler/Chassis/' .. ChassisId .. '/PowerSubsystem/PowerSupplies'
+end
+
+local PowerMgmt = mdb.register_object('/bmc/kepler/Systems/:SystemId/PowerMgmt', {
+    {name = 'bmc.kepler.Systems.PowerMgmt', interface = PowerMgmtTypes.interface},
+    {name = 'bmc.kepler.Object.Properties', interface = PropertiesTypes.interface}
+})
+
+function PowerMgmt:ctor(SystemId)
+    self.path = '/bmc/kepler/Systems/' .. SystemId .. '/PowerMgmt'
 end
 
 local OnePower = mdb.register_object('/bmc/kepler/Systems/:SystemId/PowerMgmt/:ID', {
@@ -100,6 +110,11 @@ function power_mgmt_service:CreatePowerSupplies(ChassisId, prop_setting_cb)
     return object_manage.create_object('PowerSupplies', path, path, prop_setting_cb)
 end
 
+function power_mgmt_service:CreatePowerMgmt(SystemId, prop_setting_cb)
+    local path = '/bmc/kepler/Systems/' .. SystemId .. '/PowerMgmt'
+    return object_manage.create_object('PowerMgmt', path, path, prop_setting_cb)
+end
+
 function power_mgmt_service:CreateOnePower(SystemId, ID, prop_setting_cb)
     local path = '/bmc/kepler/Systems/' .. SystemId .. '/PowerMgmt/' .. ID
     return object_manage.create_object('OnePower', path, path, prop_setting_cb)
@@ -130,6 +145,14 @@ end
 
 function power_mgmt_service:ImplPowerSuppliesPropertiesGetPropertiesByOptions(cb)
     model.ImplPowerSuppliesPropertiesGetPropertiesByOptions(cb)
+end
+
+function power_mgmt_service:ImplPowerMgmtPropertiesGetOptions(cb)
+    model.ImplPowerMgmtPropertiesGetOptions(cb)
+end
+
+function power_mgmt_service:ImplPowerMgmtPropertiesGetPropertiesByOptions(cb)
+    model.ImplPowerMgmtPropertiesGetPropertiesByOptions(cb)
 end
 
 function power_mgmt_service:ImplOnePowerOnePowerSetPowerWorkMode(cb)

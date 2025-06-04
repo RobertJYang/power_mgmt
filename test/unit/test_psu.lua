@@ -62,3 +62,19 @@ function TestPsu:test_update_efficiency_curve()
     c_psu_object.update_efficiency_curve(c_psu_object)
     lu.assertEquals(c_psu_object.PowerLevel, "80PLUS Platinum")
 end
+
+function TestPsu:test_is_attribute_mismatch()
+    local power_mgmt_app = require "power_mgmt_app"
+    lu.assertEquals(power_mgmt_app ~= nil, true)
+    c_psu_object.power_mgmt_instance = require 'device.power_mgmt'.new()
+    local obj = {
+        ["IsManufacturerMismatch"] = false,
+        ["IsModelMismatch"] = false
+    }
+    c_psu_object.power_mgmt_instance:set_obj(obj)
+    c_psu_object.power_mgmt_instance:set_value("IsManufacturerMismatch", false)
+    c_psu_object.Manufacturer = "Huawei"
+    ans = c_psu_object.is_attribute_mismatch(c_psu_object, "Manufacturer")
+    c_psu_object.is_mismatch(c_psu_object)
+    lu.assertEquals(ans, false)
+end
