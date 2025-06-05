@@ -59,6 +59,13 @@ local POWER_WATTS_UPDATE_FAIL <const> = 1
 local PLUGIN_DEBOUNCE <const> = 2
 -- 电源通讯异常初始值
 local COMMUNICATION_STATUS_DEFAULT <const> = -1
+local STATUS_WORD <const> = 0
+local STATUS_VOUT <const> = 1
+local STATUS_IOUT <const> = 2
+local STATUS_INPUT <const> = 3
+local STATUS_TEMPERATURE <const> = 4
+local STATUS_CML <const> = 5
+local INVALID_STATUS <const> = -1
 
 local function get_pbit(val)
     return 1 << val
@@ -86,6 +93,31 @@ function psu_slot:ctor()
         [HEALTH_UPDATE_FAIL] = COMMUNICATION_STATUS_DEFAULT,
         [POWER_WATTS_UPDATE_FAIL] = COMMUNICATION_STATUS_DEFAULT,
         [PLUGIN_DEBOUNCE] = debounce[debounce.DEBOUNCED_CONT_BIN].new(3, 1, 0)
+    }
+    self.last_health_status = {
+        [STATUS_WORD] = 0,
+        [STATUS_VOUT] = 0,
+        [STATUS_IOUT] = 0,
+        [STATUS_INPUT] = 0,
+        [STATUS_TEMPERATURE] = 0,
+        [STATUS_CML] = 0
+    }
+    self.health_status = {
+        [STATUS_WORD] = 0,
+        [STATUS_VOUT] = 0,
+        [STATUS_IOUT] = 0,
+        [STATUS_INPUT] = 0,
+        [STATUS_TEMPERATURE] = 0,
+        [STATUS_CML] = 0,
+        failed_flag = false
+    }
+    self.health_status_debounce = {
+        [STATUS_WORD] = debounce[debounce.DEBOUNCED_CONT].new(3, INVALID_STATUS),
+        [STATUS_VOUT] = debounce[debounce.DEBOUNCED_CONT].new(3, INVALID_STATUS),
+        [STATUS_IOUT] = debounce[debounce.DEBOUNCED_CONT].new(3, INVALID_STATUS),
+        [STATUS_INPUT] = debounce[debounce.DEBOUNCED_CONT].new(3, INVALID_STATUS),
+        [STATUS_TEMPERATURE] = debounce[debounce.DEBOUNCED_CONT].new(3, INVALID_STATUS),
+        [STATUS_CML] = debounce[debounce.DEBOUNCED_CONT].new(3, INVALID_STATUS)
     }
 end
 

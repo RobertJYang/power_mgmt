@@ -55,6 +55,7 @@ local BLACK_BOX_MAX_LEN_POWERCONVERTER_PMBUS<const> = 12416
 pmbus.cmd = {
     VOUT_MODE           = 0x20,
     VOUT_COMMOND        = 0x21,
+    CLEAR_FAULTS        = 0x03,
     PS_RATE             = 0x31,
     MFR_QB_SOFT_VER     = 0x6A,
     STATUS_BYTE         = 0x78,
@@ -139,6 +140,13 @@ end
 
 local function get_addr_rd(val)
     return val | 1
+end
+
+-- chip_send 发送指定长的数据
+function pmbus:chip_send(cmd)
+    local check_buf = string.format('%s%s', string.char(self.slot_i2c_addr), string.char(cmd))
+    local crc = crc8(check_buf)
+    self.psu_chip:Write(ctx.new(), cmd, string.pack('B', crc))
 end
 
 -- chip_write 写入指定长的数据
@@ -325,6 +333,16 @@ end
 -- get_status_cml 逻辑、通信、存储器状态信息
 function pmbus:get_status_cml()
     return self:chip_byteread(self.cmd.STATUS_CML)
+end
+
+-- 获取状态双字节
+function pmbus:get_status_word()
+    return self:chip_wordread(self.cmd.STATUS_WORD)
+end
+
+-- 发送清除故障告警指令
+function pmbus:send_clear_fault()
+    self:chip_send(self.cmd.CLEAR_FAULTS)
 end
 
 -- get_status_vin 输入电压状态
