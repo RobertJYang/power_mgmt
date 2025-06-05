@@ -40,6 +40,7 @@ function psu_manager:ctor()
 end
 
 function psu_manager:dtor()
+    self:is_mismatch()
     self:unmount_fw_info()
 end
 
@@ -268,9 +269,9 @@ end
 
 function psu_manager:is_mismatch()
     local is_manufacturer_mismatch = self:is_attribute_mismatch("Manufacturer")
-    log:notice("The value of the power supply manufacturer mismatch is %s", is_manufacturer_mismatch)
     local is_model_mismatch = self:is_attribute_mismatch("Model")
-    log:notice("The value of the power supply model mismatch is %s", is_model_mismatch)
+    log:notice("The value of all power supplies manufacturer mismatch is %s", is_manufacturer_mismatch)
+    log:notice("The value of all power supplies model mismatch is %s", is_model_mismatch)
     self.power_mgmt_instance:set_value("IsManufacturerMismatch", is_manufacturer_mismatch)
     self.power_mgmt_instance:set_value("IsModelMismatch", is_model_mismatch)
 end

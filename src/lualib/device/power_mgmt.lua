@@ -19,12 +19,12 @@ function power_mgmt:ctor()
 end
 
 function power_mgmt:set_obj(object)
-    log:debug("Set power mgmt object:%s", object)
+    log:debug("Set power mgmt object: %s", object)
     self.obj = object
 end
 
 function power_mgmt:set_value(prop, value)
-    log:debug("Set power mgmt prop:%s, value:%s", prop, value)
+    log:debug("Set power mgmt prop: %s, value: %s", prop, value)
     self.obj[prop] = value
 end
 
