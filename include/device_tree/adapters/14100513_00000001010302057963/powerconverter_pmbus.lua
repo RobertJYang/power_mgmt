@@ -37,6 +37,13 @@ local POWER_WATTS_UPDATE_FAIL <const> = 1
 local PLUGIN_DEBOUNCE <const> = 2
 -- 电源通讯异常初始值
 local COMMUNICATION_STATUS_DEFAULT <const> = -1
+local STATUS_WORD <const> = 0
+local STATUS_VOUT <const> = 1
+local STATUS_IOUT <const> = 2
+local STATUS_INPUT <const> = 3
+local STATUS_TEMPERATURE <const> = 4
+local STATUS_CML <const> = 5
+local INVALID_STATUS <const> = -1
 
 local function get_pbit(val)
     return 1 << val
@@ -57,6 +64,31 @@ return function (obj)
             [HEALTH_UPDATE_FAIL] = COMMUNICATION_STATUS_DEFAULT,
             [POWER_WATTS_UPDATE_FAIL] = COMMUNICATION_STATUS_DEFAULT,
             [PLUGIN_DEBOUNCE] = debounce[debounce.DEBOUNCED_CONT_BIN].new(3, 1, 0)
+        }
+        self.last_health_status = {
+            [STATUS_WORD] = 0,
+            [STATUS_VOUT] = 0,
+            [STATUS_IOUT] = 0,
+            [STATUS_INPUT] = 0,
+            [STATUS_TEMPERATURE] = 0,
+            [STATUS_CML] = 0
+        }
+        self.health_status = {
+            [STATUS_WORD] = 0,
+            [STATUS_VOUT] = 0,
+            [STATUS_IOUT] = 0,
+            [STATUS_INPUT] = 0,
+            [STATUS_TEMPERATURE] = 0,
+            [STATUS_CML] = 0,
+            failed_flag = false
+        }
+        self.health_status_debounce = {
+            [STATUS_WORD] = debounce[debounce.DEBOUNCED_CONT].new(3, INVALID_STATUS),
+            [STATUS_VOUT] = debounce[debounce.DEBOUNCED_CONT].new(3, INVALID_STATUS),
+            [STATUS_IOUT] = debounce[debounce.DEBOUNCED_CONT].new(3, INVALID_STATUS),
+            [STATUS_INPUT] = debounce[debounce.DEBOUNCED_CONT].new(3, INVALID_STATUS),
+            [STATUS_TEMPERATURE] = debounce[debounce.DEBOUNCED_CONT].new(3, INVALID_STATUS),
+            [STATUS_CML] = debounce[debounce.DEBOUNCED_CONT].new(3, INVALID_STATUS)
         }
     end
 
@@ -158,12 +190,89 @@ return function (obj)
         end
     end
 
-    function psu_slot:update_health_event()
-        local health_event, failed_flag = self.protocol:get_health_event()
-        if not health_event then
-            log:info('get health_event failed')
-            return E_FAILED
+    function psu_slot:record_maintenance_log(health_event)
+        if health_event.input_voltage_fault ~= self.last_health_status[STATUS_INPUT] then
+            log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK,
+                'PSU%s input voltage fault status changed from %s to %s', self.ps_id,
+                self.last_health_status[STATUS_INPUT], health_event.input_voltage_fault)
+            self.last_health_status[STATUS_INPUT] = health_event.input_voltage_fault
         end
+        if health_event.output_voltage_fault ~= self.last_health_status[STATUS_VOUT] then
+            log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK,
+                'PSU%s output voltage fault status changed from %s to %s', self.ps_id,
+                self.last_health_status[STATUS_VOUT], health_event.output_voltage_fault)
+            self.last_health_status[STATUS_VOUT] = health_event.output_voltage_fault
+        end
+        if health_event.temper_fault ~= self.last_health_status[STATUS_TEMPERATURE] then
+            log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK,
+                'PSU%s temper fault status changed from %s to %s', self.ps_id,
+                self.last_health_status[STATUS_TEMPERATURE], health_event.temper_fault)
+            self.last_health_status[STATUS_TEMPERATURE] = health_event.temper_fault
+        end
+        if health_event.output_current_fault ~= self.last_health_status[STATUS_IOUT] then
+            log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK,
+                'PSU%s output current fault status changed from %s to %s', self.ps_id,
+                self.last_health_status[STATUS_IOUT], health_event.output_current_fault)
+            self.last_health_status[STATUS_IOUT] = health_event.output_current_fault
+        end
+        if health_event.cml_fault ~= self.last_health_status[STATUS_CML] then
+            log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK,
+                'PSU%s cml status changed from %s to %s', self.ps_id,
+                self.last_health_status[STATUS_CML], health_event.cml_fault)
+            self.last_health_status[STATUS_CML] = health_event.cml_fault
+        end
+        if health_event.word_fault ~= self.last_health_status[STATUS_WORD] then
+            log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK,
+                'PSU%s word fault status changed from %s to %s', self.ps_id,
+                self.last_health_status[STATUS_WORD], health_event.word_fault)
+            self.last_health_status[STATUS_WORD] = health_event.word_fault
+        end
+    end
+
+    function psu_slot:get_health_event()
+        -- 输入状态信息 7C
+        local vin_status = self.health_status_debounce[STATUS_INPUT]:get_debounced_val(
+            self.health_status[STATUS_INPUT])
+        -- 温度状态信息 7D
+        local temper_status = self.health_status_debounce[STATUS_TEMPERATURE]:get_debounced_val(
+            self.health_status[STATUS_TEMPERATURE])
+        -- 输出电压信息7A
+        local vout_status = self.health_status_debounce[STATUS_VOUT]:get_debounced_val(
+            self.health_status[STATUS_VOUT])
+        -- 输出电流信息7B
+        local iout_status = self.health_status_debounce[STATUS_IOUT]:get_debounced_val(
+            self.health_status[STATUS_IOUT])
+        -- 逻辑、通信、存储器状态信息7E
+        local cml_status = self.health_status_debounce[STATUS_CML]:get_debounced_val(
+            self.health_status[STATUS_CML])
+        -- 双字节电源状态79
+        local word_status = self.health_status_debounce[STATUS_WORD]:get_debounced_val(
+            self.health_status[STATUS_WORD])
+        if vin_status == INVALID_STATUS or temper_status == INVALID_STATUS or vout_status == INVALID_STATUS or
+            iout_status == INVALID_STATUS or cml_status == INVALID_STATUS or word_status == INVALID_STATUS then
+            return nil, self.health_status.failed_flag
+        end
+        local event = 0
+        local health_event = {}
+        health_event.input_voltage_fault = vin_status
+        if vin_status & 0x90 > 0 then
+            event = event | get_pbit(4)
+        end
+        health_event.temper_fault = temper_status
+        if temper_status & 0xf0 > 0 then
+            event = event | get_pbit(3)
+        end
+        health_event.output_voltage_fault = vout_status
+        health_event.output_current_fault = iout_status
+        health_event.cml_fault = cml_status
+        health_event.word_fault = word_status
+        health_event.event = event
+        self:record_maintenance_log(health_event)
+        return health_event, self.health_status.failed_flag
+    end
+
+    function psu_slot:update_health_event()
+        local health_event, failed_flag = self:get_health_event()
 
         if failed_flag then
             self:dal_refresh_property('health', get_pbit(4))
@@ -177,12 +286,13 @@ return function (obj)
         else
             self.read_fail_count = 0
             self:process_communication_status(HEALTH_UPDATE_FAIL, 0)
-            self:dal_refresh_property('health', health_event.event)
             self.scan_status = self.scan_status | get_pbit(0)
             self:dal_refresh_property('scan_status', self.scan_status)
         end
-
-        self:dal_refresh_property('health_event', health_event)
+        if health_event then
+            self:dal_refresh_property('health', health_event.event)
+            self:dal_refresh_property('health_event', health_event)
+        end
         return E_OK
     end
 
@@ -265,6 +375,118 @@ return function (obj)
         end
     end
 
+    -- 更新电源输入状态
+    function psu_slot:update_status_input()
+        local ok, status = pcall(function()
+            return self.protocol:get_status_input()
+        end)
+        if ok then
+            self.health_status[STATUS_INPUT] = status
+            return false, status ~= 0
+        else
+            return true, false
+        end
+    end
+
+    -- 更新电源输出电压状态
+    function psu_slot:update_status_vout()
+        local ok, status = pcall(function()
+            return self.protocol:get_status_vout()
+        end)
+        if ok then
+            self.health_status[STATUS_VOUT] = status
+            return false, status ~= 0
+        else
+            return true, false
+        end
+    end
+
+    -- 更新电源输出电流状态
+    function psu_slot:update_status_iout()
+        local ok, status = pcall(function()
+            return self.protocol:get_status_iout()
+        end)
+        if ok then
+            self.health_status[STATUS_IOUT] = status
+            return false, status ~= 0
+        else
+            return true, false
+        end
+    end
+
+    -- 更新电源温度状态
+    function psu_slot:update_status_temperature()
+        local ok, status = pcall(function()
+            return self.protocol:get_status_temperature()
+        end)
+        if ok then
+            self.health_status[STATUS_TEMPERATURE] = status
+            return false, status ~= 0
+        else
+            return true, false
+        end
+    end
+
+    -- 更新电源CMD状态
+    function psu_slot:update_status_cml()
+        local ok, status = pcall(function()
+            return self.protocol:get_status_cml()
+        end)
+        if ok then
+            self.health_status[STATUS_CML] = status
+            return false, status ~= 0
+        else
+            return true, false
+        end
+    end
+
+    -- 更新电源状态双字节
+    function psu_slot:update_status_word()
+        local ok, status = pcall(function()
+            return self.protocol:get_status_word()
+        end)
+        if ok then
+            self.health_status[STATUS_WORD] = status
+            return false, status ~= 0
+        else
+            return true, false
+        end
+    end
+
+    function psu_slot:psm_task_status()
+        local need_clear_fault, failed_flag, err, rsp = false, false, false, false
+        while true do
+            err, rsp = self:update_status_input()
+            need_clear_fault = need_clear_fault or rsp
+            failed_flag = failed_flag or err
+            err, rsp = self:update_status_vout()
+            need_clear_fault = need_clear_fault or rsp
+            failed_flag = failed_flag or err
+            err, rsp = self:update_status_iout()
+            need_clear_fault = need_clear_fault or rsp
+            failed_flag = failed_flag or err
+            err, rsp = self:update_status_temperature()
+            need_clear_fault = need_clear_fault or rsp
+            failed_flag = failed_flag or err
+            err, rsp = self:update_status_cml()
+            need_clear_fault = need_clear_fault or rsp
+            failed_flag = failed_flag or err
+            err, rsp = self:update_status_word()
+            need_clear_fault = need_clear_fault or rsp
+            failed_flag = failed_flag or err
+            if not failed_flag and need_clear_fault then
+                self:sleep_ms(1000)
+                pcall(function ()
+                    self.protocol:send_clear_fault()
+                end)
+            end
+            self.health_status.failed_flag = failed_flag
+            need_clear_fault = false
+            failed_flag = false
+            self:sleep_ms(5000)
+        end
+    end
+
     function psu_slot:power_monitor_entry()
         self:add_monitor_tasks(
             function()
@@ -280,6 +502,11 @@ return function (obj)
         self:add_monitor_tasks(
             function()
                 self:time_service_task()
+            end
+        )
+        self:add_monitor_tasks(
+            function()
+                self:psm_task_status()
             end
         )
         self.scan_status = self.scan_status | get_pbit(3)
