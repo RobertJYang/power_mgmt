@@ -20,6 +20,7 @@ local c_efficiency_curve_object = require 'efficiency_curve'
 local system_power = require 'system_power'
 local mdb = require 'mc.mdb'
 local power_mgmt = require 'device.power_mgmt'
+local custom_msg = require 'messages.custom'
 local FWINVENTORY_PATH = '/bmc/kepler/UpdateService/FirmwareInventory/'
 local FWINFO_INTERFACE = 'bmc.kepler.UpdateService.FirmwareInfo'
 
@@ -135,6 +136,28 @@ function psu_manager:set_psu_fan_rpm(rpm)
         return E_FAILED
     end
     return E_OK
+end
+
+function psu_manager:get_psu_fan_rpm()
+    local ok, resp = pcall(function ()
+        return self.Cooling.methods.GetFanRPM()
+    end)
+    if not ok then
+        log:error('get ps%u psu_fan_rpm failed: %s', self.ps_id, resp)
+        error(custom_msg.OperationFailed())
+    end
+    return resp
+end
+
+function psu_manager:get_psu_register_info(cmd, length)
+    local ok, resp = pcall(function ()
+        return self.Power.methods.GetPsuRegisterInfo(cmd, length)
+    end)
+    if not ok then
+        log:error('get ps%u register info failed: %s', self.ps_id, resp)
+        error(custom_msg.OperationFailed())
+    end
+    return resp
 end
 
 function psu_manager:get(prop, ...)

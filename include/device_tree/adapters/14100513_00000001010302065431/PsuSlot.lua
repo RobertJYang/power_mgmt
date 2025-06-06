@@ -50,6 +50,16 @@ function psu_slot:set_psu_fan_rpm(mode)
     return
 end
 
+function psu_slot:get_psu_fan_rpm(mode)
+    -- 不支持获取风扇转速，直接返回
+    return
+end
+
+function psu_slot:get_psu_register_info(cmd, length)
+    -- 不支持获取电源寄存器信息，直接返回
+    return
+end
+
 function psu_slot:psm_monitor_stop()
     log:notice('ps%d power monitor stop', self.ps_id)
 end

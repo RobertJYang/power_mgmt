@@ -20,6 +20,7 @@ local upgrade = require 'device_tree.adapters.power_mgmt.protocol.upgrade.pmbus_
 local fw_def = require 'device_tree.adapters.power_mgmt.protocol.upgrade.fw_def'
 local skynet = require 'skynet'
 local utils_vos = require 'utils.vos'
+local custom_msg = require 'messages.custom'
 
 local pmbus = class()
 
@@ -104,6 +105,7 @@ pmbus.cmd = {
     READ_TEMPERATURE_1  = 0x8D,
     READ_TEMPERATURE_2  = 0x8E,
     READ_TEMPERATURE_3  = 0x8F,
+    READ_FAN_SPEED      = 0x90,
     READ_POUT           = 0x96,
     READ_PIN            = 0x97,
     REVISON             = 0x98,
@@ -129,6 +131,20 @@ pmbus.cmd = {
     LOAD_INFO_INQUIRY   = 0xFB,
     LOAD_CTRL           = 0xFC,
     LOAD_DATA           = 0xFD
+}
+
+-- 读/写、只读电源寄存器地址
+pmbus.read_cmd = {
+    pmbus.cmd.VOUT_MODE, pmbus.cmd.VOUT_COMMOND, pmbus.cmd.PS_RATE, pmbus.cmd.FAN_COMMAND, pmbus.cmd.STATUS_BYTE,
+    pmbus.cmd.STATUS_WORD, pmbus.cmd.STATUS_VOUT, pmbus.cmd.STATUS_IOUT, pmbus.cmd.STATUS_INPUT,
+    pmbus.cmd.STATUS_TEMPERATURE, pmbus.cmd.STATUS_CML, pmbus.cmd.STATUS_OTHER, pmbus.cmd.STATUS_MFR_SPECIFIC,
+    pmbus.cmd.STATUS_FANS_1_2, pmbus.cmd.READ_VIN, pmbus.cmd.READ_IIN, pmbus.cmd.READ_12VOUT, pmbus.cmd.READ_12VIOUT,
+    pmbus.cmd.READ_TEMPERATURE_1, pmbus.cmd.READ_TEMPERATURE_2, pmbus.cmd.READ_TEMPERATURE_3, pmbus.cmd.READ_FAN_SPEED,
+    pmbus.cmd.READ_POUT, pmbus.cmd.READ_PIN, pmbus.cmd.REVISON, pmbus.cmd.MFR_ID, pmbus.cmd.MFR_MODEL,
+    pmbus.cmd.MFR_REVISION, pmbus.cmd.MFR_DATE, pmbus.cmd.MFR_SERIAL, pmbus.cmd.POWER_TYPE, pmbus.cmd.EVENT,
+    pmbus.cmd.PART_NUMBER, pmbus.cmd.INPUT_TYPE, pmbus.cmd.CONTROL_CMD, pmbus.cmd.DC_VERSION, pmbus.cmd.PFC_VERSION,
+    pmbus.cmd.READ_EVENT_LOG, pmbus.cmd.MFR_SPEC_00, pmbus.cmd.MFR_SPEC_04, pmbus.cmd.TIME_SERVICE,
+    pmbus.cmd.LOAD_INFO_INQUIRY, pmbus.cmd.LOAD_CTRL, pmbus.cmd.LOAD_DATA
 }
 
 pmbus.firmware = {
@@ -796,6 +812,32 @@ end
 -- 写psu风扇转速，单位r/min
 function pmbus:set_psu_fan_speed_rpm(speed_rpm)
     self:chip_wordwrite(self.cmd.FAN_COMMAND, speed_rpm)
+end
+
+function pmbus:get_psu_fan_speed_rpm()
+    return self:chip_wordread(self.cmd.READ_FAN_SPEED)
+end
+
+local function is_read_cmd(self, cmd)
+    for _, pmbus_cmd in pairs(self.read_cmd) do
+        if pmbus_cmd == cmd then
+            return true
+        end
+    end
+    return false
+end
+
+function pmbus:get_psu_register_info(cmd, length)
+    if length <= 0 then
+        log:error('length is out of range', length)
+        error(custom_msg.PropertyValueOutOfRange(length, "%Length"))
+    end
+    local is_exist = is_read_cmd(self, cmd)
+    if not is_exist then
+        log:error('%s cmd is out of range.', cmd)
+        error(custom_msg.PropertyValueOutOfRange(cmd, "%Cmd"))
+    end
+    return self.psu_chip:Read(ctx.get_context_or_default(), cmd, length)
 end
 
 function pmbus:get_event_log()
