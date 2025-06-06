@@ -192,7 +192,7 @@ end
 
 function psu_manager:update_power_level()
     if self.PowerLevel ~= "N/A" then
-        log:debug("Power level is %s", PowerLevel)
+        log:debug("Power level has been updated to %s", PowerLevel)
         return
     end
     for _ = 1, 10, 1 do
@@ -270,8 +270,8 @@ end
 function psu_manager:is_mismatch()
     local is_manufacturer_mismatch = self:is_attribute_mismatch("Manufacturer")
     local is_model_mismatch = self:is_attribute_mismatch("Model")
-    log:notice("The value of all power supplies manufacturer mismatch is %s", is_manufacturer_mismatch)
-    log:notice("The value of all power supplies model mismatch is %s", is_model_mismatch)
+    log:notice("For power supplies, manufacturer mismatch: %s, model mismatch: %s",
+        is_manufacturer_mismatch, is_model_mismatch)
     self.power_mgmt_instance:set_value("IsManufacturerMismatch", is_manufacturer_mismatch)
     self.power_mgmt_instance:set_value("IsModelMismatch", is_model_mismatch)
 end

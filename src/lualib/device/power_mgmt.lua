@@ -19,7 +19,10 @@ function power_mgmt:ctor()
 end
 
 function power_mgmt:set_obj(object)
-    log:debug("Set power mgmt object: %s", object)
+    if not object then
+        return
+    end
+    log:debug("Set power mgmt object successfully")
     self.obj = object
 end
 

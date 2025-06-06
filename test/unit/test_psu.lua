@@ -77,4 +77,5 @@ function TestPsu:test_is_attribute_mismatch()
     ans = c_psu_object.is_attribute_mismatch(c_psu_object, "Manufacturer")
     c_psu_object.is_mismatch(c_psu_object)
     lu.assertEquals(ans, false)
+    c_psu_object.power_mgmt_instance:set_obj(nil)
 end

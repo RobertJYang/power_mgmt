@@ -92,7 +92,7 @@ function cpower_mgmt:ctor()
     self.power_mgmt_bus = power_mgmt_bus.new(self.bus)
     self.object_manage = c_object_manage.new(self.db, self.bus, true)
     self.power_mgmt = power_mgmt.new()
-    self.power_mgmt:set_obj(base_service:CreatePowerMgmt(1, function (object)
+    self.power_mgmt:set_obj(base_service:CreatePowerMgmt(1, function (object) object.ObjectName = 'PowerMgmt_0'
         object.IsManufacturerMismatch = false object.IsModelMismatch = false end))
     self.object_manage:start()
     -- 注册对象响应回调函数
