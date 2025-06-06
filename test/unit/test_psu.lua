@@ -2,6 +2,7 @@ local lu = require 'luaunit'
 local c_psu_object = require 'device.psu'
 local client = require 'power_mgmt.client'
 local c_efficiency_curve_object = require 'efficiency_curve'
+local custom_msg = require 'messages.custom'
 
 local RET_OK <const> = 0
 local RET_ERR <const> = -1
@@ -78,4 +79,49 @@ function TestPsu:test_is_attribute_mismatch()
     c_psu_object.is_mismatch(c_psu_object)
     lu.assertEquals(ans, false)
     c_psu_object.power_mgmt_instance:set_obj(nil)
+end
+
+function TestPsu:test_get_psu_fan_rpm_1()
+    c_psu_object.Cooling = {}
+    c_psu_object.Cooling.methods = {}
+    c_psu_object.Cooling.methods.GetFanRPM = function ()
+        return 10
+    end
+    local res = c_psu_object.get_psu_fan_rpm(c_psu_object)
+    lu.assertEquals(res, 10)
+end
+
+function TestPsu:test_get_psu_fan_rpm_2()
+    c_psu_object.Cooling = {}
+    c_psu_object.Cooling.methods = {}
+    c_psu_object.Cooling.methods.GetFanRPM = function ()
+        error('get failed')
+    end
+    local res = pcall(function ()
+        return c_psu_object.get_psu_fan_rpm(c_psu_object)
+    end)
+    lu.assertEquals(res, false)
+end
+
+function TestPsu:test_get_psu_register_info_1()
+    c_psu_object.Power = {}
+    c_psu_object.Power.methods = {}
+    c_psu_object.Power.methods.GetPsuRegisterInfo = function ()
+        return 10
+    end
+    local res = c_psu_object.get_psu_register_info(c_psu_object)
+    lu.assertEquals(res, 10)
+end
+
+function TestPsu:test_get_psu_register_info_2()
+    c_psu_object.Power = {}
+    c_psu_object.Power.methods = {}
+    c_psu_object.Power.methods.GetPsuRegisterInfo = function ()
+        error('get failed')
+    end
+    local res, rsp = pcall(function ()
+        return c_psu_object.get_psu_register_info(c_psu_object)
+    end)
+    lu.assertEquals(res, false)
+    lu.assertEquals(rsp, custom_msg.OperationFailed())
 end

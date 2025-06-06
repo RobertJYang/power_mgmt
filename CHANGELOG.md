@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.43] - 2025-6-5
+新增电源组件自定义命令
+
 ## [1.70.42] - 2025-6-6
 支持mdbctl查询PowerMgmt对象
 

@@ -484,6 +484,7 @@
                 ],
                 "bmc.kepler.Metric": [],
                 "bmc.kepler.Debug.BlackBox": [],
+                "bmc.kepler.Release.OnePower.Collector": [],
                 "bmc.kepler.Object.Properties": []
             },
             "path": "/bmc/kepler/Systems/${SystemId}/PowerMgmt/${ID}",

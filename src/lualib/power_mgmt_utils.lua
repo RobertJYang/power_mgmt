@@ -16,6 +16,7 @@ local enums = require 'macros.power_mgmt_enums'
 local singleton = require 'mc.singleton'
 local utils = require 'mc.utils'
 local parser_cfg = require 'parser_cfg'
+local custom_msg = require 'messages.custom'
 
 local power_mgmt_utils = class(utils)
 
@@ -215,6 +216,26 @@ end
 
 function power_mgmt_utils:get_upgrade_psu_objs()
     return self.upgrade_psu_objs
+end
+
+function power_mgmt_utils:get_psu_fan_rpm(c_psu_object, obj)
+    local psu_obj = c_psu_object.collection:find(function(object)
+        return object.path == obj.path
+    end)
+    if not psu_obj then
+        error(custom_msg.OperationFailed())
+    end
+    return psu_obj:get_psu_fan_rpm()
+end
+
+function power_mgmt_utils:get_psu_register_info(c_psu_object, obj, cmd, length)
+    local psu_obj = c_psu_object.collection:find(function(object)
+        return object.path == obj.path
+    end)
+    if not psu_obj then
+        error(custom_msg.OperationFailed())
+    end
+    return psu_obj:get_psu_register_info(cmd, length)
 end
 
 power_mgmt_utils.cfgs = cfgs

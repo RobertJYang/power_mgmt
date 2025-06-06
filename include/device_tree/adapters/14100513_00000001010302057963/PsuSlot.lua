@@ -153,6 +153,14 @@ function psu_slot:set_psu_fan_rpm(mode)
     self.protocol:set_psu_fan_speed_rpm(mode)
 end
 
+function psu_slot:get_psu_fan_rpm()
+    return self.protocol:get_psu_fan_speed_rpm()
+end
+
+function psu_slot:get_psu_register_info(cmd, length)
+    return self.protocol:get_psu_register_info(cmd, length)
+end
+
 function psu_slot:add_monitor_tasks(cb)
     table.insert(self.monitor_tasks, self:next_tick(cb))
 end

@@ -10,6 +10,7 @@
 
 local lu = require 'luaunit'
 local utils = require 'power_mgmt_utils'
+local custom_msg = require 'messages.custom'
 
 TestPowerMgmtUtils = {}
 
@@ -103,4 +104,66 @@ function TestPowerMgmtUtils:test_get_power_upgrade_flag_and_slot_number()
     utils.get_power_upgrade_flag_and_slot_number(tmp, slot_number)
     lu.assertEquals(tmp.is_perform_upgrade, false)
     lu.assertEquals(next(tmp.power_upgrade_slot_numbers), nil)
+end
+
+function TestPowerMgmtUtils:test_get_psu_fan_rpm_1()
+    local c_psu_object = {}
+    c_psu_object.collection = {}
+    local psu_obj = {
+        get_psu_fan_rpm = function ()
+            return 10
+        end
+    }
+    c_psu_object.collection.find = function ()
+        return psu_obj
+    end
+    local res, rsp = pcall(function()
+        return utils.get_psu_fan_rpm(utils, c_psu_object)
+    end)
+    lu.assertEquals(res, true)
+    lu.assertEquals(rsp, 10)
+end
+
+function TestPowerMgmtUtils:test_get_psu_fan_rpm_2()
+    local c_psu_object = {}
+    c_psu_object.collection = {}
+    c_psu_object.collection.find = function ()
+        return nil
+    end
+    local res, rsp = pcall(function()
+        return utils.get_psu_fan_rpm(utils, c_psu_object)
+    end)
+    lu.assertEquals(res, false)
+    lu.assertEquals(rsp, custom_msg.OperationFailed())
+end
+
+function TestPowerMgmtUtils:test_get_psu_register_info_1()
+    local c_psu_object = {}
+    c_psu_object.collection = {}
+    local psu_obj = {
+        get_psu_register_info = function (cmd, length)
+            return 10
+        end
+    }
+    c_psu_object.collection.find = function ()
+        return psu_obj
+    end
+    local res, rsp = pcall(function()
+        return utils.get_psu_register_info(utils, c_psu_object)
+    end)
+    lu.assertEquals(res, true)
+    lu.assertEquals(rsp, 10)
+end
+
+function TestPowerMgmtUtils:test_get_psu_register_info_2()
+    local c_psu_object = {}
+    c_psu_object.collection = {}
+    c_psu_object.collection.find = function ()
+        return nil
+    end
+    local res, rsp = pcall(function()
+        return utils.get_psu_register_info(utils, c_psu_object)
+    end)
+    lu.assertEquals(res, false)
+    lu.assertEquals(rsp, custom_msg.OperationFailed())
 end

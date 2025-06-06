@@ -343,7 +343,49 @@
                     "DumpPsuBlackbox": {
                         "privilege": [
                             "ReadOnly"
-                        ]
+                        ],
+                        "cmdName": "dumppsublackbox",
+                        "displayDescription": "Dump psu blackbox data.(File path: /var/log/ps_black_box.log)",
+                        "req": {},
+                        "rsp": {}
+                    }
+                }
+            },
+            "bmc.kepler.Release.OnePower.Collector": {
+                "properties": {},
+                "methods": {
+                    "GetActualFanSpeed": {
+                        "privilege": [
+                            "ReadOnly"
+                        ],
+                        "cmdName": "getpsuactualfanspeed",
+                        "displayDescription": "Query the power fan speed.",
+                        "req": {},
+                        "rsp": {
+                            "FanSpeed": {
+                                "displayDescription": "Power fan speed."
+                            }
+                        }
+                    },
+                    "GetRegisterValue": {
+                        "privilege": [
+                            "ReadOnly"
+                        ],
+                        "cmdName": "getpsuregistervalue",
+                        "displayDescription": "Query power register information.",
+                        "req": {
+                            "Cmd": {
+                                "displayDescription": "Power supply register address."
+                            },
+                            "Length": {
+                                "displayDescription": "Read length."
+                            }
+                        },
+                        "rsp": {
+                            "OutData": {
+                                "displayDescription": "Power supply register information."
+                            }
+                        }
                     }
                 }
             }

@@ -64,6 +64,12 @@ function cpower_mgmt:register_rpc_methods()
     self:ImplPowerSuppliesPowerSuppliesSetPsusFanMinPWM(function (obj, ctx, ...)
         return self.psu_service:set_psus_fan_min_pwm(...)
     end)
+    self:ImplOnePowerCollectorGetActualFanSpeed(function(obj, ctx, ...)
+        return utils.get_instance():get_psu_fan_rpm(c_psu_object, obj)
+    end)
+    self:ImplOnePowerCollectorGetRegisterValue(function(obj, ctx, cmd, length, ...)
+        return utils.get_instance():get_psu_register_info(c_psu_object, obj, cmd, length)
+    end)
 end
 
 function cpower_mgmt:on_add_object(class_name, object, position)
