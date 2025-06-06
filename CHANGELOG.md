@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.42] - 2025-6-6
+支持mdbctl查询PowerMgmt对象
+
 ## [1.70.41] - 2025-6-5
 支持电源砖清除锁存信号功能
 
