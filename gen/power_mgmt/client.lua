@@ -433,8 +433,8 @@ end
 function power_mgmt_client:UpdateServiceUpdateServicePrepareReply(ctx, SystemId, FirmwareType, VersionStr,
     PrepareResult, AdditionalOptions)
     local req =
-        UpdateService.PrepareReplyReq.new(SystemId, FirmwareType, VersionStr, PrepareResult,
-            AdditionalOptions):validate()
+    UpdateService.PrepareReplyReq.new(SystemId, FirmwareType, VersionStr, PrepareResult,	
+    AdditionalOptions):validate()
     local obj = self:GetUpdateServiceUpdateServiceObject()
 
     return UpdateService.PrepareReplyRsp.new(obj:PrepareReply(ctx, req:unpack(true)))

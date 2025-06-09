@@ -13,6 +13,52 @@ local mdb = require 'mc.mdb'
 
 local PowerSupplies = {}
 
+---@class PowerSupplies.UpgradeStatus
+---@field UpgradeStatus integer
+local TUpgradeStatus = {}
+TUpgradeStatus.__index = TUpgradeStatus
+TUpgradeStatus.group = {}
+
+local function TUpgradeStatus_from_obj(obj)
+    return setmetatable(obj, TUpgradeStatus)
+end
+
+function TUpgradeStatus.new(UpgradeStatus)
+    return TUpgradeStatus_from_obj({UpgradeStatus = UpgradeStatus or 0})
+end
+---@param obj PowerSupplies.UpgradeStatus
+function TUpgradeStatus:init_from_obj(obj)
+    self.UpgradeStatus = obj.UpgradeStatus or 0
+end
+
+function TUpgradeStatus:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TUpgradeStatus.group)
+end
+
+TUpgradeStatus.from_obj = TUpgradeStatus_from_obj
+
+TUpgradeStatus.proto_property = {'UpgradeStatus'}
+
+TUpgradeStatus.default = {0}
+
+TUpgradeStatus.struct = {{name = 'UpgradeStatus', is_array = false, struct = nil}}
+
+function TUpgradeStatus:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'UpgradeStatus', self.UpgradeStatus, 'uint8', true, errs, need_convert)
+
+    TUpgradeStatus:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TUpgradeStatus.proto_property, errs, need_convert)
+    return self
+end
+
+function TUpgradeStatus:unpack(_)
+    return self.UpgradeStatus
+end
+
+PowerSupplies.UpgradeStatus = TUpgradeStatus
+
 ---@class PowerSupplies.SetPsusFanMinPWMRsp
 local TSetPsusFanMinPWMRsp = {}
 TSetPsusFanMinPWMRsp.__index = TSetPsusFanMinPWMRsp
@@ -101,8 +147,9 @@ end
 
 PowerSupplies.SetPsusFanMinPWMReq = TSetPsusFanMinPWMReq
 
-PowerSupplies.interface = mdb.register_interface('bmc.kepler.Chassis.PowerSubsystem.PowerSupplies', {}, {
-    SetPsusFanMinPWM = {'a{ss}y', '', TSetPsusFanMinPWMReq, TSetPsusFanMinPWMRsp}
-}, {})
+PowerSupplies.interface = mdb.register_interface('bmc.kepler.Chassis.PowerSubsystem.PowerSupplies',
+    {UpgradeStatus = {'y', {'EMIT_CHANGE'}, true, 0, false}}, {
+        SetPsusFanMinPWM = {'a{ss}y', '', TSetPsusFanMinPWMReq, TSetPsusFanMinPWMRsp}
+    }, {})
 
 return PowerSupplies

@@ -11,6 +11,7 @@ local mdb = require 'mc.mdb'
 local class = require 'mc.class_mgnt'
 local privilege = require 'mc.privilege'
 
+local power_supplies_class_types = require 'class.types.PowerSupplies'
 local one_power_class_types = require 'class.types.OnePower'
 local power_converter_class_types = require 'class.types.PowerConverter'
 local psu_slot_class_types = require 'class.types.PsuSlot'
@@ -32,8 +33,23 @@ local collector_intf_types = require 'power_mgmt.json_types.Collector'
 local manufacture_intf_types = require 'power_mgmt.json_types.Manufacture'
 
 local PowerSupplies = {
+    ['table_name'] = 't_power_supplies',
+    ['prop_configs'] = {
+        ['Id'] = {['baseType'] = 'U8', ['primaryKey'] = true, ['validator'] = power_supplies_class_types.Id}
+    },
+    ['default_props'] = {['Id'] = power_supplies_class_types.Id.default[1]},
     ['mdb_prop_configs'] = {
-        ['bmc.kepler.Chassis.PowerSubsystem.PowerSupplies'] = {},
+        ['bmc.kepler.Chassis.PowerSubsystem.PowerSupplies'] = {
+            ['UpgradeStatus'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['default'] = 0,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['description'] = '电源升级状态。0表示不在升级状态；1表示在升级前准备；2表示升级准备完成，开始升级。',
+                ['usage'] = {'CSR'},
+                ['validator'] = power_supplies_intf_types.UpgradeStatus
+            }
+        },
         ['bmc.kepler.Object.Properties'] = {
             ['ClassName'] = {
                 ['baseType'] = 'String',
@@ -104,8 +120,9 @@ local PowerSupplies = {
     ['mdb_classes'] = mdb.get_class_obj('/bmc/kepler/Chassis/:ChassisId/PowerSubsystem/PowerSupplies'),
     ['new_mdb_objects'] = mdb.new_objects_builder({
         ['bmc.kepler.Chassis.PowerSubsystem.PowerSupplies'] = {
-            ['property_defaults'] = {},
-            ['privileges'] = {['methods'] = {['SetPsusFanMinPWM'] = privilege.PowerMgmt}},
+            ['property_defaults'] = {['UpgradeStatus'] = 0},
+            ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] =
+                {['SetPsusFanMinPWM'] = privilege.PowerMgmt}},
             ['interface_types'] = power_supplies_intf_types
         },
         ['bmc.kepler.Object.Properties'] = {
@@ -114,6 +131,7 @@ local PowerSupplies = {
                 ['ObjectName'] = properties_intf_types.ObjectName.default[1],
                 ['ObjectIdentifier'] = properties_intf_types.ObjectIdentifier.default[1]
             },
+            ['privileges'] = {['path'] = privilege.ReadOnly},
             ['interface_types'] = properties_intf_types
         }
     })

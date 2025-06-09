@@ -320,6 +320,7 @@ end
 function power_mgmt_service:pre_init()
     power_mgmt_service.super.pre_init(self)
     self.persist = persist_client.new(self.bus, self.db, self, {
+        ['t_power_supplies'] = true,
         ['t_onepower'] = true,
         ['t_psu_slot'] = true,
         ['t_power_configuration'] = true,

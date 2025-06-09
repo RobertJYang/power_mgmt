@@ -1,5 +1,30 @@
 {
     "defs": {
+        "PowerSupplies": {
+            "properties": {
+                "UpgradeStatus": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "true"
+                            }
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {
+                "bmc.kepler.Chassis.PowerSubsystem.PowerSupplies": [
+                    "UpgradeStatus"
+                ],
+                "bmc.kepler.Object.Properties": []
+            },
+            "path": "/bmc/kepler/Chassis/${ChassisId}/PowerSubsystem/PowerSupplies",
+            "additionalProperties": false
+        },
         "OnePower": {
             "properties": {
                 "SlotNumber": {
@@ -1343,6 +1368,9 @@
     "id": "bmc",
     "type": "object",
     "patternProperties": {
+        "^PowerSupplies_": {
+            "$ref": "#/defs/PowerSupplies"
+        },
         "^OnePower_": {
             "$ref": "#/defs/OnePower"
         },
