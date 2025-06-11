@@ -25,6 +25,7 @@ local context = require 'mc.context'
 local utils = require 'power_mgmt_utils'
 local lock_chip = require 'lock_chip'
 local enums = require 'macros.power_mgmt_enums'
+local c_power_supplies = require 'device.power_supplies'
 
 local RET_ERR<const> = -1
 local RET_UPGRADE_EXIST<const> = 36
@@ -32,6 +33,10 @@ local RET_UPGRADE_EXIST<const> = 36
 local UPGRADE_PERCENT_INIT<const> = 8
 local UPGRADE_PERCENT_AFTER_LOAD <const> = 98 -- 电源升级完成的总进度设置为98%,防止在100%时长时间等待
 local COMP_POWER_TYPE <const> = 'Power'
+
+local NOT_IN_UPGRADE_STATUS = 0
+local PREPARE_UPGRADE_STATUS = 1
+local IN_UPGRADE_STATUS = 2
 
 local COMPONENT_IDEX<const> = {
     ['pmbus'] = 0,
@@ -97,6 +102,15 @@ local function is_singal_psu_support()
         return false
     end
     return power_configuration:get_single_ps_support_flag() == 1
+end
+
+-- 更新电源升级状态
+local function update_upgrade_status(upgrade_status)
+    local power_supplies = c_power_supplies.collection:find({})
+    if power_supplies then
+        log:notice("update_upgrade_status %s", upgrade_status)
+        power_supplies:set_upgrade_status(upgrade_status)
+    end
 end
 
 local function is_support_upgrade(psu_obj)
@@ -271,6 +285,7 @@ local function prepare_upgrade(system_id, firmware_type, cfg_path, file_path, pa
     if utils.cfgs:check_idex(0x7D) then
         return
     end
+    update_upgrade_status(PREPARE_UPGRADE_STATUS)
     local firmware_version = utils.cfgs:get_version()
     if not firmware_version then
         log:error('Get firmware version failed')
@@ -300,15 +315,19 @@ local function prepare_upgrade(system_id, firmware_type, cfg_path, file_path, pa
 end
 
 local function process_upgrade(db, system_id, firmware_type, file_path, para_tab)
+    update_upgrade_status(IN_UPGRADE_STATUS)
     if firmware_type ~= COMP_POWER_TYPE then
+        update_upgrade_status(NOT_IN_UPGRADE_STATUS)
         return
     end
     if utils.cfgs:check_idex(0x7D) then
+        update_upgrade_status(NOT_IN_UPGRADE_STATUS)
         return
     end
     local component_idex = utils.cfgs:get_component_idex()
     local ok, rsp = client:PFileFileChown(context.new(), nil, file_path, 104, 104)  --设置配置文件属主为secbox
     if not ok then
+        update_upgrade_status(NOT_IN_UPGRADE_STATUS)
         log:error('[power_mgmt] chown file failed, error %s', rsp)
         utils.get_instance():set_upgrade_flag(false)
         client:PUpdateServiceUpdateServiceProcessReply(context.new(), system_id, firmware_type, RET_ERR, para_tab)
@@ -322,6 +341,7 @@ local function process_upgrade(db, system_id, firmware_type, file_path, para_tab
         utils.get_instance():set_power_upgrade_success_flag(false)
     end
     fw_mgmt:UpdateServiceUpdateServiceProcessReply(ctx.new(), system_id, firmware_type, ret, para_tab)
+    update_upgrade_status(NOT_IN_UPGRADE_STATUS)
 end
 
 local function finish_upgrade(system_id, firmware_type, para_tab)

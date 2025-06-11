@@ -12,6 +12,10 @@ local Col = require 'database.column'
 
 local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 
+---@class PowerSuppliesTable: Table
+---@field UpgradeStatus FieldBase
+---@field Id FieldBase
+
 ---@class OnePowerTable: Table
 ---@field SlotNumber FieldBase
 ---@field Manufacturer FieldBase
@@ -109,6 +113,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field select fun(db:DataBase, table: any, ...): SelectStatement
 ---@field update fun(db:DataBase, table: any, ...): UpdateStatement
 ---@field insert fun(db:DataBase, table: any, ...): InsertStatement
+---@field PowerSupplies PowerSuppliesTable
 ---@field OnePower OnePowerTable
 ---@field PsuSlot PsuSlotTable
 ---@field AclostRecordTable AclostRecordTableTable
@@ -121,6 +126,10 @@ function Power_mgmtDBDatabase.new(path, datas)
     local db = Databases(path)
     local obj = {db = db}
 
+    obj.PowerSupplies = db:Table('t_power_supplies', {
+        UpgradeStatus = Col.IntegerField():cid(1):null():max_length(8):default(0),
+        Id = Col.IntegerField():cid(2):primary_key():max_length(8)
+    }):create_if_not_exist(datas and datas['t_power_supplies'])
     obj.OnePower = db:Table('t_onepower', {
         SlotNumber = Col.IntegerField():cid(1):primary_key():max_length(32):default(0),
         Manufacturer = Col.TextField():cid(2):null(),

@@ -12,6 +12,7 @@ local c_object = require 'mc.orm.object'
 local orm_classes = {}
 
 function orm_classes.init(db)
+    orm_classes.PowerSupplies = c_object('PowerSupplies')
     orm_classes.OnePower = c_object('OnePower')
     orm_classes.PsuSlot = c_object('PsuSlot')
     orm_classes.AclostRecordTable = c_object('AclostRecordTable')

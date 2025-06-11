@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.44] - 2025-6-9
+power_mgmt模块新增Upgrade Status电源升级状态属性
+
 ## [1.70.43] - 2025-6-5
 新增电源组件自定义命令
 

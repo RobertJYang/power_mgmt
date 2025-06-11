@@ -17,12 +17,14 @@ local c_psu_object = require 'device.psu'
 local c_power_configuration = require 'device.power_configuration'
 local signal = require 'signal'
 local client = require 'power_mgmt.client'
+local c_power_supplies_object = require 'device.power_supplies'
 
 TestPowerUpgrade = {}
 utils.cfgs.cfgs = {{component_idex = 2}}
 utils.secure_tar_unzip = function () return true end
 
 c_power_configuration.collection.find = function ()end
+c_power_supplies_object.collection.find = function ()end
 
 local f_log = file_sec.open_s('/root/test_upgrade', 'w+')
 utils.close(f_log, pcall(f_log.write, f_log, 'xxx'))
@@ -40,6 +42,17 @@ function TestPowerUpgrade:test_prepare()
 end
 
 function TestPowerUpgrade:test_procesee()
+    local ok = pcall(function ()
+        power_upgrade.process_upgrade(nil, 1, 'Power', '/root/test_upgrade', {})
+    end)
+    lu.assertTrue(ok)
+
+    local ok = pcall(function ()
+        power_upgrade.process_upgrade(nil, 1, 'Non', '/root/test_upgrade', {})
+    end)
+    lu.assertTrue(ok)
+
+    utils.cfgs.cfgs = {{component_idex = 0x7D}}
     local ok = pcall(function ()
         power_upgrade.process_upgrade(nil, 1, 'Power', '/root/test_upgrade', {})
     end)
@@ -89,4 +102,17 @@ function TestPowerUpgrade:test_signal()
         signal.upgrade_finish_callback()
     end)
     lu.assertTrue(ok)
+end
+
+function TestPowerUpgrade:test_upgrade_status_check()
+    local tab = {}
+    local res = c_power_supplies_object.get_upgrade_status(tab)
+    lu.assertEquals(res, nil)
+end
+
+function TestPowerUpgrade:test_set_upgrade_status_check()
+    local tab = {}
+    local upgrade_status = 1
+    local res = c_power_supplies_object.set_upgrade_status(tab, upgrade_status)
+    lu.assertEquals(res, nil)
 end
