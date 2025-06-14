@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.45] - 2025-6-11
+修复QB900电源电压值差异过大
+
 ## [1.70.44] - 2025-6-9
 power_mgmt模块新增Upgrade Status电源升级状态属性
 

@@ -60,9 +60,9 @@ function psu_pmbus:get_linear_16(cmd)
         if psu_dc_version < 258 then
             return self:get_linear_11(cmd)
         end
-        return self:chip_wordread(cmd) >> 9
+        return self:chip_wordread(cmd) / 512
     else
-        return self:chip_wordread(cmd) >> 12
+        return self:chip_wordread(cmd) / 4096
     end
 end
 
