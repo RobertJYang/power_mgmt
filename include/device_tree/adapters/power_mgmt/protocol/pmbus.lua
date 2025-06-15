@@ -597,16 +597,12 @@ function pmbus:get_health_event()
 
     -- 输入状态信息 7C
     event, failed_flag = self:update_status_input(event, failed_flag)
-    skynet.sleep(100)
     -- 温度状态信息 7D
     event, failed_flag = self:update_temper_input(event, failed_flag)
-    skynet.sleep(100)
     -- 风扇状态信息 81
     event, failed_flag = self:update_fan_input(event, failed_flag)
-    skynet.sleep(100)
     -- 输出电压状态 7A
     event, failed_flag = self:update_status_vout(event, failed_flag)
-    skynet.sleep(100)
     -- 输出电流状态 7B
     event, failed_flag = self:update_status_iout(event, failed_flag)
     self.health_event.event = event
