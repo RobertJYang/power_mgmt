@@ -467,7 +467,6 @@ function pmbus:get_health_event()
             event = event | get_pbit(4)
         end
     end
-    skynet.sleep(100)
     -- 温度状态信息 7D
     local ok, temper_status = pcall(function()
         return self:get_status_temperature()
@@ -480,7 +479,6 @@ function pmbus:get_health_event()
             event = event | get_pbit(3)
         end
     end
-    skynet.sleep(100)
     -- 无风扇
     local ok, vout_status = pcall(function()
         return self:get_status_vout()
@@ -490,7 +488,6 @@ function pmbus:get_health_event()
     else
         health_event.output_voltage_fault = vout_status
     end
-    skynet.sleep(100)
     local ok, iout_status = pcall(function()
         return self:get_status_iout()
     end)
