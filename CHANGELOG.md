@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.47] - 2025-6-16
+cleancode清理
+
 ## [1.70.46] - 2025-6-15
 回退电源刷新扫描时间
 回退电源状态刷新扫描时间
