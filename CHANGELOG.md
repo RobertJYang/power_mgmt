@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.49] - 2025-6-19
+增加数据采集power、powerout
+
 ## [1.70.48] - 2025-6-19
 输出电源小数格式统一为2位小数
 

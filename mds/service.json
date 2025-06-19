@@ -2,7 +2,7 @@
     "name": "power_mgmt",
     "type": "application",
     "deployConfig": "hardware.service",
-    "version": "1.70.48",
+    "version": "1.70.49",
     "author": "Huawei",
     "license": "Mulan PSL v2",
     "codegen_policy": {
