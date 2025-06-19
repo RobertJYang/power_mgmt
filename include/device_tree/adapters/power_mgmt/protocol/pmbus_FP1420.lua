@@ -13,7 +13,7 @@ local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'
 local psu_pmbus = class(pmbus)
 
 function pmbus:get_linear_16(exponent, cmd) 
-    return self:chip_wordread(cmd) / 4096
+    return tonumber(string.format("%.2f", self:chip_wordread(cmd) / 4096))
 end
 
 -- get_output_voltage 输出电压

@@ -526,7 +526,7 @@ function pmbus:get_firmware_version()
 end
 
 function pmbus:get_linear_16(cmd)
-    return self:chip_wordread(cmd) / 1024
+    return tonumber(string.format("%.2f", self:chip_wordread(cmd) / 1024))
 end
 
 -- get_output_voltage 输出电压，需要右移10位，QB900电源砖和pmbus电源存在差异
