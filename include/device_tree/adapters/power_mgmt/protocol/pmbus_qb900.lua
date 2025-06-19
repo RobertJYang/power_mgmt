@@ -502,7 +502,7 @@ function pmbus:get_linear_16(cmd, vout_mode)
     local exponent = (1 << VOUT_EXPONENT) - vout_mode
     -- bit0-4为exponent，需要判断正负数
     if (vout_mode & 0x10) ~= 0 then
-        return self:chip_wordread(cmd) / (2 ^ exponent)
+        return tonumber(string.format("%.2f", self:chip_wordread(cmd) / (2 ^ exponent)))
     end
 
     return self:chip_wordread(cmd) << exponent
