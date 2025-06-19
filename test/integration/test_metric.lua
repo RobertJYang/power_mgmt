@@ -30,13 +30,13 @@ end
 local function test_get_data(bus, metricName)
     local val = bus:call('bmc.kepler.power_mgmt', '/bmc/kepler/Systems/1/PowerMgmt/OnePower_0_010109',
         'bmc.kepler.Metric', 'GetData', 'a{ss}as', context.new(), metricName)
-    lu.assertEquals(#val, 5)
+    lu.assertEquals(#val, 7)
     lu.assertEquals(val[1][2][1], '0')
     lu.assertEquals(val[2][2][1], '229')
     lu.assertEquals(val[3][2][1], '12')
     val = bus:call('bmc.kepler.power_mgmt', '/bmc/kepler/Systems/1/PowerMgmt/OnePower_0_010209',
         'bmc.kepler.Metric', 'GetData', 'a{ss}as', context.new(), metricName)
-    lu.assertEquals(#val, 5)
+    lu.assertEquals(#val, 7)
     lu.assertEquals(val[1][2][1], '0')
     lu.assertEquals(val[2][2][1], '222')
     lu.assertEquals(val[3][2][1], '12')

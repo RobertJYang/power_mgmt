@@ -35,6 +35,7 @@ psu.__index = psu
 c_psu_object.collection.objects = {
     setmetatable({
         SlotNumber = 1, ps_id = 1, ObjectName = 'PSU1', tb = {test = 1},
+        path = 1, InputPowerWatts = 88, OutputPowerWatts = 66,
         power_upgrade = function() return 203 end
     }, {__index = psu}),
     setmetatable({SlotNumber = 2, ps_id = 2, ObjectName = 'PSU1'}, {__index = psu})

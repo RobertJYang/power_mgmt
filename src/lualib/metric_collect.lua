@@ -20,6 +20,8 @@ local PSU_VIN <const> = 'psu.vin'
 local PSU_VOUT <const> = 'psu.vout'
 local PSU_IIN <const> = 'psu.iin'
 local PSU_IOUT <const> = 'psu.iout'
+local PSU_POWER <const> = 'psu.power'
+local PSU_POWEROUT <const> = 'psu.powerout'
 
 local metric_collect = class()
 
@@ -48,7 +50,7 @@ function metric_collect:get_psu_data_collection_items(obj)
         { PropName = 'ComNodeId', PropVal = tostring(psu_obj.SlotNumber - 1) }
     }
     local MetricName = {
-        PSU_HEALTH, PSU_VIN, PSU_VOUT, PSU_IIN, PSU_IOUT
+        PSU_HEALTH, PSU_VIN, PSU_VOUT, PSU_IIN, PSU_IOUT, PSU_POWER, PSU_POWEROUT
     }
     return 'PSU', Classification, Identification, MetricName
 end
@@ -108,12 +110,36 @@ local function get_iout(bus, data, obj)
     table.insert(data, tostring(psu_obj.OutputCurrentAmps))
 end
 
+local function get_power(bus, data, obj)
+    local psu_obj = c_psu_object.collection:find(function(object)
+        return object.path == obj.path
+    end)
+    if not psu_obj then
+        return
+    end
+
+    table.insert(data, tostring(psu_obj.InputPowerWatts))
+end
+
+local function get_powerout(bus, data, obj)
+    local psu_obj = c_psu_object.collection:find(function(object)
+        return object.path == obj.path
+    end)
+    if not psu_obj then
+        return
+    end
+
+    table.insert(data, tostring(psu_obj.OutputPowerWatts))
+end
+
 local metric_func_table = {
     [PSU_HEALTH] = { metric_func = get_health },
     [PSU_VIN] = { metric_func = get_vin },
     [PSU_VOUT] = { metric_func = get_vout },
     [PSU_IIN] = { metric_func = get_iin },
-    [PSU_IOUT] = { metric_func = get_iout }
+    [PSU_IOUT] = { metric_func = get_iout },
+    [PSU_POWER] = { metric_func = get_power },
+    [PSU_POWEROUT] = { metric_func = get_powerout }
 }
 
 local function get_metric_data(bus, obj, metric_name)
