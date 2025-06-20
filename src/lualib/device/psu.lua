@@ -37,6 +37,7 @@ function psu_manager:ctor()
     self.system_power_instance = system_power.get_instance()
     self.power_mgmt_instance = power_mgmt.get_instance()
     self.last_comm_status = 0
+    self.last_firmware_version = ''
 end
 
 function psu_manager:dtor()
@@ -131,7 +132,7 @@ function psu_manager:set_psu_fan_rpm(rpm)
         self.Cooling.methods.SetFanRPM(rpm)
     end)
     if not ok then
-        log:error('set ps%u psu_fan_rpm to %s failed: %s', self.ps_id, rpm, resp)
+        log:error('set ps%u psu_fan_rpm to %s failed, error: %s', self.ps_id, rpm, resp)
         return E_FAILED
     end
     return E_OK
@@ -142,7 +143,7 @@ function psu_manager:get_psu_fan_rpm()
         return self.Cooling.methods.GetFanRPM()
     end)
     if not ok then
-        log:error('get ps%u psu_fan_rpm failed: %s', self.ps_id, resp)
+        log:error('get ps%u psu_fan_rpm failed, error: %s', self.ps_id, resp)
         error(custom_msg.OperationFailed())
     end
     return resp
@@ -153,7 +154,7 @@ function psu_manager:get_psu_register_info(cmd, length)
         return self.Power.methods.GetPsuRegisterInfo(cmd, length)
     end)
     if not ok then
-        log:error('get ps%u register info failed: %s', self.ps_id, resp)
+        log:error('get ps%u register info failed, error: %s', self.ps_id, resp)
         error(custom_msg.OperationFailed())
     end
     return resp
@@ -301,6 +302,13 @@ end
 function psu_manager.create_mdb_object()
 end
 
+function psu_manager:update_firmware()
+    log:notice('The firmware version of PSU%s changes from %s to %s',
+        self.ps_id, self.last_firmware_version, self.FirmwareVersion)
+    self:update_firmware_info()
+    self.last_firmware_version = self.FirmwareVersion
+end
+
 function psu_manager:prop_listening_register()
     self:listen('CommunicationStatus', function ()
         log:notice('The commuinication status of PSU%s changes from %s to %s', self.ps_id,
@@ -313,6 +321,7 @@ function psu_manager:prop_listening_register()
         end
         self.last_comm_status = self.CommunicationStatus
     end)
+    self:listen('FirmwareVersion', function() self:update_firmware() end)
 end
 
 function psu_manager:init()

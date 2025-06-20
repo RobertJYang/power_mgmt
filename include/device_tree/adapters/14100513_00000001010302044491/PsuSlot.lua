@@ -450,6 +450,18 @@ function psu_slot:time_service_task()
     end
 end
 
+function psu_slot:update_firmware_info_task()
+    local input_type_old = 0
+    while true do
+        input_type_new = self.protocol:get_power_supply_type()
+        if input_type_new ~= input_type_old then
+            self:get_power_supply_info('firmware_version')
+            input_type_old = input_type_new
+        end
+        self:sleep_ms(3000)
+    end
+end
+
 function psu_slot:power_monitor_entry()
     table.insert(self.monitor_tasks, self:next_tick(
         function()
@@ -470,6 +482,11 @@ function psu_slot:power_monitor_entry()
     table.insert(self.monitor_tasks, self:next_tick(
         function()
             self:time_service_task()
+        end
+    ))
+    table.insert(self.monitor_tasks, self:next_tick(
+        function()
+            self:update_firmware_info_task()
         end
     ))
 end

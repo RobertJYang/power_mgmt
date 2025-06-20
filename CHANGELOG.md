@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.50] - 2025-6-20
+电源输入类型改变触发电源固件版本刷新
+
 ## [1.70.49] - 2025-6-19
 增加数据采集power、powerout
 

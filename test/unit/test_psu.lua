@@ -81,6 +81,18 @@ function TestPsu:test_is_attribute_mismatch()
     c_psu_object.power_mgmt_instance:set_obj(nil)
 end
 
+function TestPsu:test_set_psu_fan_rpm_2()
+    c_psu_object.Cooling = {}
+    c_psu_object.Cooling.methods = {}
+    c_psu_object.Cooling.methods.SetFanRPM = function ()
+        error('set failed')
+    end
+    local res = pcall(function ()
+        return c_psu_object.set_psu_fan_rpm(c_psu_object)
+    end)
+    lu.assertEquals(res, true)
+end
+
 function TestPsu:test_get_psu_fan_rpm_1()
     c_psu_object.Cooling = {}
     c_psu_object.Cooling.methods = {}
@@ -124,4 +136,15 @@ function TestPsu:test_get_psu_register_info_2()
     end)
     lu.assertEquals(res, false)
     lu.assertEquals(rsp, custom_msg.OperationFailed())
+end
+
+function TestPsu:test_update_firmware()
+    function c_psu_object.update_firmware_info(c_psu_object)
+        return true
+    end
+    c_psu_object.ps_id = 1
+    c_psu_object.last_firmware_version = "DC:106 PFC:106"
+    c_psu_object.FirmwareVersion = "DC:108 PFC:108"
+    c_psu_object.update_firmware(c_psu_object)
+    lu.assertEquals(c_psu_object.last_firmware_version, "DC:108 PFC:108")
 end
