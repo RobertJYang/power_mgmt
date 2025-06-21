@@ -11,6 +11,11 @@ local lu = require 'luaunit'
 local log_service = require 'log_service'
 local file_sec = require 'utils.file'
 local utils = require 'mc.utils'
+local skynet = require 'skynet'
+
+local log_def = {
+    PS_POWER_DROP_FLAG = 0
+}
 
 TestLogService = {}
 
@@ -18,6 +23,44 @@ function TestLogService:test_log_dump()
     local path = './'
     local ok = pcall(function ()
         log_service:dump_psu_info(path)
+    end)
+    lu.assertTrue(ok)
+end
+
+function TestLogService:test_init()
+
+    local tmp = {
+        db = {
+            AclostRecordTable = function()
+                return{
+                    Id = "AclostRecord",
+                    ResetFlag = 1,
+                    Flag = 0,
+                    CurTime = 0
+                }
+            end
+        },
+        gpio_work = {
+            start_module = function(module)
+            end
+        },
+        get_ac_lost_flag = function()end
+    }
+    local ok = pcall(function ()
+        log_service.init(tmp)
+    end)
+    lu.assertTrue(ok)
+end
+
+function TestLogService:test_aclost_check_task()
+    local aclost_record = {
+        Id = "AclostRecord",
+        ResetFlag = 1,
+        Flag = 85,
+        CurTime = 0}
+    local bus
+    local ok = pcall(function ()
+        log_service:aclost_check_task(bus, aclost_record)
     end)
     lu.assertTrue(ok)
 end

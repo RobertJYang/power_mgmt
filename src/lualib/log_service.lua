@@ -292,18 +292,26 @@ local function aclost_int_task(aclost_record)
     end)
 end
 
-local function aclost_check_task(bus, aclost_record)
+function log_service:aclost_check_task(bus, aclost_record)
     local collect_time = 0
     local aclost_flag = false
+    local ok, rsp
     while true do
         -- 每2秒钟轮询一次持久化文件，如果有ACLOST，则更新属性值并复位持久化文件的标志
         skynet.sleep(200)
         collect_time = collect_time + 1
         if aclost_record.Flag == log_def.PS_POWER_DROP_FLAG then
-            log:notice('detect drop flag cur_time: %s', os.date("%c", aclost_record.CurTime))
+            log:notice('detect drop flag: %s, cur_time: %s',
+                log_def.PS_POWER_DROP_FLAG, os.date("%c", aclost_record.CurTime))
             aclost_flag = true
             aclost_record.Flag = 0
-            aclost_record:save()
+            ok, rsp = pcall(function()
+                aclost_record:save()
+            end)
+            if not ok then
+                log:error('Failed to restore aclost data, err_msg: %s', rsp)
+                return
+            end
             skynet.fork(function ()
                 -- event准备需要较长时间
                 skynet.sleep(10000)
@@ -320,7 +328,7 @@ local function aclost_check_task(bus, aclost_record)
         -- 因为电源ACLOST没有进行防抖，保证至少10秒才能进行一次黑匣子收集, 掉电标识只要在10s内获取到就行
         if collect_time >= 5 and aclost_flag then
             collect_time = 0
-            local ok = pcall(write_black_box_log, bus)
+            ok = pcall(write_black_box_log, bus)
             aclost_flag = not ok -- 可能psu protocol未注册好，新增重试
         end
     end
@@ -363,7 +371,7 @@ end
 function log_service:record_timestamps_period(ac_table)
     while true do
         self.aclost_record.CurTime = os.time()
-        self.aclost_record:save()
+        pcall(function() self.aclost_record:save() end)
         -- 每隔10 min记录一次当前系统时间
         skynet.sleep(600 * 100)
     end
@@ -379,12 +387,18 @@ function log_service:init()
         skynet.fork(
             function()
                 skynet.sleep(10000)
-                aclost_check_task(self.bus, self.aclost_record)
+                self:aclost_check_task(self.bus, self.aclost_record)
             end
         )
     end
     self.aclost_record.ResetFlag = 1
-    self.aclost_record:save()
+    local ok, rsp = pcall(function()
+        self.aclost_record:save()
+    end)
+    if not ok then
+        log:error('Failed to save aclost data, err_msg: %s', rsp)
+        return
+    end
     skynet.fork(
         function ()
             -- 服务初始化之后的100s 之后才开始记录时间，防止记录初始时间为未同步rtc的时间1970
