@@ -377,6 +377,8 @@ function psu_slot:psm_task_v_i()
     local ret, rsp, _
     local read_fail_count = 0
     while true do
+        rsp, _ = self:get_dynamic_data('equipment_mode')
+        ret = ret or rsp
         rsp, _ = self:get_dynamic_data('rate')
         ret = ret or rsp
         rsp, _ = self:get_dynamic_data('output_power_watts')
