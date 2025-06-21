@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.53] - 2025-6-21
+修复组件启动时写数据库失败导致启动失败
+
 ## [1.70.52] - 2025-6-21
 支持获取电源装备模式属性
 

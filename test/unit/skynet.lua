@@ -35,6 +35,12 @@ function skynet.killthread(id)
     skynet.thread_table[id] = nil
 end
 
+function skynet.register_protocol(...)
+end
+
+function skynet.dispatch(...)
+end
+
 skynet.getenv = function()
     return 400
 end
