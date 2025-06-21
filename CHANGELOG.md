@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.51] - 2025-6-21
+新增电源装备模式属性
+
 ## [1.70.50] - 2025-6-20
 电源输入类型改变触发电源固件版本刷新
 

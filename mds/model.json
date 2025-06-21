@@ -336,6 +336,9 @@
                         "usage": [
                             "CSR"
                         ]
+                    },
+                    "EquipmentMode": {
+                        "usage": []
                     }
                 },
                 "methods": {

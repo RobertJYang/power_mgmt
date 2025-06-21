@@ -152,6 +152,52 @@ end
 
 Status.Health = THealth
 
+---@class Status.EquipmentMode
+---@field EquipmentMode integer
+local TEquipmentMode = {}
+TEquipmentMode.__index = TEquipmentMode
+TEquipmentMode.group = {}
+
+local function TEquipmentMode_from_obj(obj)
+    return setmetatable(obj, TEquipmentMode)
+end
+
+function TEquipmentMode.new(EquipmentMode)
+    return TEquipmentMode_from_obj({EquipmentMode = EquipmentMode or 255})
+end
+---@param obj Status.EquipmentMode
+function TEquipmentMode:init_from_obj(obj)
+    self.EquipmentMode = obj.EquipmentMode or 255
+end
+
+function TEquipmentMode:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TEquipmentMode.group)
+end
+
+TEquipmentMode.from_obj = TEquipmentMode_from_obj
+
+TEquipmentMode.proto_property = {'EquipmentMode'}
+
+TEquipmentMode.default = {0}
+
+TEquipmentMode.struct = {{name = 'EquipmentMode', is_array = false, struct = nil}}
+
+function TEquipmentMode:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'EquipmentMode', self.EquipmentMode, 'uint8', true, errs, need_convert)
+
+    TEquipmentMode:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TEquipmentMode.proto_property, errs, need_convert)
+    return self
+end
+
+function TEquipmentMode:unpack(_)
+    return self.EquipmentMode
+end
+
+Status.EquipmentMode = TEquipmentMode
+
 ---@class Status.ScanStatus
 ---@field ScanStatus integer
 local TScanStatus = {}
@@ -956,7 +1002,8 @@ Status.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower
     ScanStatus = {'y', nil, true, nil, false},
     Health = {'y', nil, true, 255, false},
     IsUpgrading = {'b', nil, true, nil, false},
-    NormalAndRedundancySupported = {'b', nil, true, nil, false}
+    NormalAndRedundancySupported = {'b', nil, true, nil, false},
+    EquipmentMode = {'y', {'EMIT_CHANGE'}, true, 255, false}
 }, {SetSleepMode = {'a{ss}s', 'y', TSetSleepModeReq, TSetSleepModeRsp}}, {})
 
 return Status
