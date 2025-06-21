@@ -67,6 +67,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field DeepSleepEnabled FieldBase
 ---@field InputVoltageStatus FieldBase
 ---@field ScanStatus FieldBase
+---@field EquipmentMode FieldBase
 ---@field Health FieldBase
 ---@field IsUpgrading FieldBase
 ---@field NormalAndRedundancySupported FieldBase
@@ -181,17 +182,18 @@ function Power_mgmtDBDatabase.new(path, datas)
         DeepSleepEnabled = Col.IntegerField():cid(48):null():max_length(8),
         InputVoltageStatus = Col.IntegerField():cid(49):null():max_length(8),
         ScanStatus = Col.IntegerField():cid(50):null():max_length(8),
-        Health = Col.IntegerField():cid(51):null():max_length(8):default(255),
-        IsUpgrading = Col.BooleandField():cid(52):null(),
-        NormalAndRedundancySupported = Col.BooleandField():cid(53):null(),
-        EfficiencyCurve = Col.JsonField():cid(54):null(),
-        PowerLevel = Col.TextField():cid(55):null():default('\'N/A\''),
-        PhysicalInterface = Col.TextField():cid(56):null(),
-        RefFrudata = Col.JsonField():cid(57):null(),
-        UnsupportedProperties = Col.JsonField():cid(58):null(),
-        AlarmStatus = Col.IntegerField():cid(59):null():max_length(32),
-        PreAlarmStatus = Col.IntegerField():cid(60):null():max_length(32),
-        RefSMCChip = Col.JsonField():cid(61):null()
+        EquipmentMode = Col.IntegerField():cid(51):null():max_length(8):default(255),
+        Health = Col.IntegerField():cid(52):null():max_length(8):default(255),
+        IsUpgrading = Col.BooleandField():cid(53):null(),
+        NormalAndRedundancySupported = Col.BooleandField():cid(54):null(),
+        EfficiencyCurve = Col.JsonField():cid(55):null(),
+        PowerLevel = Col.TextField():cid(56):null():default('\'N/A\''),
+        PhysicalInterface = Col.TextField():cid(57):null(),
+        RefFrudata = Col.JsonField():cid(58):null(),
+        UnsupportedProperties = Col.JsonField():cid(59):null(),
+        AlarmStatus = Col.IntegerField():cid(60):null():max_length(32),
+        PreAlarmStatus = Col.IntegerField():cid(61):null():max_length(32),
+        RefSMCChip = Col.JsonField():cid(62):null()
     }):create_if_not_exist(datas and datas['t_onepower'])
     obj.PsuSlot = db:Table('t_psu_slot', {
         SlotNumber = Col.IntegerField():cid(1):primary_key():max_length(8),

@@ -499,6 +499,7 @@
                     "DeepSleepEnabled",
                     "InputVoltageStatus",
                     "ScanStatus",
+                    "EquipmentMode",
                     "Health",
                     "IsUpgrading",
                     "NormalAndRedundancySupported"
@@ -953,7 +954,8 @@
                     "ScanStatus",
                     "Health",
                     "IsUpgrading",
-                    "NormalAndRedundancySupported"
+                    "NormalAndRedundancySupported",
+                    "EquipmentMode"
                 ],
                 "bmc.kepler.Metric": [],
                 "bmc.kepler.Debug.BlackBox": [],

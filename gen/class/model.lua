@@ -653,6 +653,14 @@ local OnePower = {
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.ScanStatus
             },
+            ['EquipmentMode'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['default'] = 255,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['description'] = '电源装备模式, 0: 装备模式, 1: 非装备模式, 255: 未知（默认）',
+                ['validator'] = status_intf_types.EquipmentMode
+            },
             ['Health'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
@@ -947,6 +955,7 @@ local OnePower = {
                 ['DeepSleepEnabled'] = status_intf_types.DeepSleepEnabled.default[1],
                 ['InputVoltageStatus'] = status_intf_types.InputVoltageStatus.default[1],
                 ['ScanStatus'] = status_intf_types.ScanStatus.default[1],
+                ['EquipmentMode'] = 255,
                 ['Health'] = 255,
                 ['IsUpgrading'] = status_intf_types.IsUpgrading.default[1],
                 ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1]
@@ -1429,6 +1438,14 @@ local PowerConverter = {
                 ['readOnly'] = true,
                 ['description'] = '是否支持N+R(true:支持，false:不支持)',
                 ['validator'] = status_intf_types.NormalAndRedundancySupported
+            },
+            ['EquipmentMode'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['default'] = 255,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['description'] = '电源装备模式, 0: 装备模式, 1: 非装备模式, 255: 未知（默认）',
+                ['validator'] = status_intf_types.EquipmentMode
             }
         },
         ['bmc.kepler.Metric'] = {},
@@ -1650,7 +1667,8 @@ local PowerConverter = {
                 ['ScanStatus'] = status_intf_types.ScanStatus.default[1],
                 ['Health'] = 255,
                 ['IsUpgrading'] = status_intf_types.IsUpgrading.default[1],
-                ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1]
+                ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1],
+                ['EquipmentMode'] = 255
             },
             ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] = {['SetSleepMode'] = privilege.PowerMgmt}},
             ['interface_types'] = status_intf_types
