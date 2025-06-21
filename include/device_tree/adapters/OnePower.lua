@@ -97,7 +97,8 @@ local onepower_properties = {
     'InputPowerWatts',
     'WorkMode',
     'NormalAndRedundancySupported',
-    'CommunicationStatus'
+    'CommunicationStatus',
+    "EquipmentMode"
 }
 
 function psu:dtor()

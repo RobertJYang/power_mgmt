@@ -120,6 +120,7 @@ pmbus.cmd = {
     CONTROL_CMD         = 0xCE,
     DC_VERSION          = 0xe4,
     PFC_VERSION         = 0xe7,
+    EQUIPMENT_ENABLE    = 0xE8,
     READ_EVENT_LOG      = 0xE0,
     MFR_SPEC_00         = 0xF0,
     MFR_SPEC_01         = 0xF1,
@@ -312,6 +313,11 @@ end
 -- get_input_voltage 输入电压
 function pmbus:get_input_voltage()
     return self:get_linear_11(self.cmd.READ_VIN)
+end
+
+-- get_equipment_mode 获取电源装备模式
+function pmbus:get_equipment_mode()
+    return self:chip_wordread(self.cmd.EQUIPMENT_ENABLE) == 0x5A and 0 or 1
 end
 
 -- 输入补码和位数，转换为原码
