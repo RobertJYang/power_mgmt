@@ -39,15 +39,6 @@ local g_dump_task = {}
 local log_service = {}
 log_service.__index = log_service
 
-local MAX_TASK_NUM <const> = 10
-local function table_len(tb)
-    local tb_len = 0
-    for _, _ in pairs(tb) do
-        tb_len = tb_len + 1
-    end
-    return tb_len;
-end
-
 local ONE_YEAR_SECOND <const> = 31536000
 local INPUT_MODE <const> = {
     [0] = "DC",
@@ -172,24 +163,6 @@ function log_service:dump_log(ctx, path)
     log:notice('collect power_mgmt log finished')
 end
 
-local function creat_dump_task(bus, psu_id)
-    if table_len(g_dump_task) > MAX_TASK_NUM then
-        error(string.format('collet ps%d failed, create task failed, exceed %d tasks', psu_id, MAX_TASK_NUM))
-    end
-    local path = psu_service.get_instance():get_psu_property(psu_id, 'path')
-    local task_id, msg = task.create(bus, 'dump_psu_blackbox', path)
-    if not task_id then
-        error(string.format('collet ps%d failed, create task failed, msg: %s', psu_id, msg))
-    end
-    g_dump_task[task_id] = psu_id
-    return task_id
-end
-
-local function destroy_dump_task(task_id)
-    task.destroy_task_by_id(task_id)
-    g_dump_task[task_id] = nil
-end
-
 local function write_ps_black_box_log(bus, psu_id)
     local bmc_time = get_bmc_time()
     if not bmc_time then
@@ -231,19 +204,6 @@ local function write_black_box_log(bus)
         end
     end)
 end
-
-function log_service:dump_psu_blackbox(psu_id)
-    local task_id = creat_dump_task(self.bus, psu_id)
-    skynet.fork_once(function ()
-        write_ps_black_box_log(self.bus, psu_id)
-         -- 5s后销毁任务
-        skynet.timeout(500, function()
-            destroy_dump_task(task_id)
-        end)
-    end)
-    return task_id
-end
-
 
 local function cal_ac_timestamps(aclost_record)
     local history_time = aclost_record.CurTime

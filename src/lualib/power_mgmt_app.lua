@@ -31,9 +31,12 @@ local mdb_config_manage = require 'mc.mdb.micro_component.config_manage'
 local import_export_eng = require 'export_import_engine'
 local skynet = require 'skynet'
 local utils = require 'power_mgmt_utils'
+local split = utils.split
 local c_psu_object = require 'device.psu'
 local client = require 'power_mgmt.client'
 local lock_chip = require 'lock_chip'
+local should_use_debug_service, debug_service = pcall(require, 'power_mgmt.debug.service')
+local power_mgmt_ok, power_mgmt_mock = pcall(require, 'power_mgmt.lualib.power_mgmt_mock')
 local power_mgmt = require 'device.power_mgmt'
 local base_service = require 'power_mgmt.service'
 local starter_ok, starter = pcall(require, 'mc.mem_collect.starter')
@@ -54,16 +57,10 @@ function cpower_mgmt:register_rpc_methods()
     self:ImplOnePowerMetricGetItems(function(obj, ctx, ...)
         return self.metric_collect:get_psu_data_collection_items(obj, ...)
     end)
-    self:ImplOnePowerBlackBoxDumpPsuBlackbox(function (obj, ctx, ...)
-        local psu_obj = c_psu_object.collection:find(function(object)
-            return object.path == obj.path
-        end)
-        return self.log_service:dump_psu_blackbox(psu_obj.ps_id)
-    end)
     self:ImplPowerSuppliesPowerSuppliesSetPsusFanMinPWM(function (obj, ctx, ...)
         return self.psu_service:set_psus_fan_min_pwm(...)
     end)
-    self:ImplOnePowerCollectorGetActualFanSpeed(function(obj, ctx, ...)
+    self:ImplOnePowerCollectorGetFanSpeed(function(obj, ctx, ...)
         return utils.get_instance():get_psu_fan_rpm(c_psu_object, obj)
     end)
     self:ImplOnePowerCollectorGetRegisterValue(function(obj, ctx, cmd, length, ...)
@@ -75,6 +72,7 @@ function cpower_mgmt:on_add_object(class_name, object, position)
     (({
         ['OnePower'] = function ()
             self.psu_service:add_psu_object(class_name, object)
+            self:create_debug_service(object)
         end,
         ['PsuSlot'] = function ()
             self.psu_service:add_psu_object(class_name, object)
@@ -89,6 +87,7 @@ end
 
 function cpower_mgmt:ctor()
     utils.new()
+    self.debug_service_enable = false
     -- 类初始化
     self.system_power = system_power.new(self.local_db)
     self.psu_service = psu_service.get_instance(self.bus)
@@ -129,6 +128,7 @@ end
 function cpower_mgmt:init()
     log:debug('===== power service init =======')
     cpower_mgmt.super.init(self)
+    self:init_debug_service(self.bus)
     self:check_dependencies()
     signal.init()
     self.psu_service:init()
@@ -156,9 +156,42 @@ function cpower_mgmt:init()
         pcall(starter_obj.start, starter_obj, 'energy')
     end
 
+    if self.debug_service_enable then
+        self:register_debug_rpc_methods()
+    end
     -- 创建PowerSupplies资源树,当前用于psu风扇转速下发
     self:CreatePowerSupplies(1)
     self:main()
+end
+
+function cpower_mgmt:init_debug_service(bus)
+    if should_use_debug_service == true and power_mgmt_ok == true then
+        power_mgmt_mock.new(bus)
+        self.power_debug_service_class = class(debug_service)
+        self.power_mgmt_debug_service = self.power_debug_service_class.new(bus)
+        self.debug_service_enable = true
+        return
+    end
+    self.debug_service_enable = false
+end
+
+function cpower_mgmt:create_debug_service(psu_object)
+    if self.debug_service_enable then
+        local obj_name = split(psu_object.ObjectName, '_')
+        obj_name[1] = obj_name[1] .. 'Debug'
+        self.power_mgmt_debug_service:CreateOnePowerDebug(1, table.concat(obj_name, '_'), function(object)
+            object.ObjectName = table.concat(obj_name, '_')
+        end)
+    end
+end
+
+function cpower_mgmt:register_debug_rpc_methods(bus)
+    function self.power_debug_service_class:implement_methods()
+        self:ImplOnePowerDebugBlackBoxDumpPsuBlackbox(function (obj, ctx, ...)
+            return utils.get_instance():dump_psu_blackbox(c_psu_object, obj, power_mgmt_mock)
+        end)
+    end
+    self.power_mgmt_debug_service:implement_methods()
 end
 
 function cpower_mgmt:main()

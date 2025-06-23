@@ -358,32 +358,19 @@
                 }
             },
             "bmc.kepler.Metric": {},
-            "bmc.kepler.Debug.BlackBox": {
-                "methods": {
-                    "DumpPsuBlackbox": {
-                        "privilege": [
-                            "ReadOnly"
-                        ],
-                        "cmdName": "dumppsublackbox",
-                        "displayDescription": "Dump psu blackbox data.(File path: /var/log/ps_black_box.log)",
-                        "req": {},
-                        "rsp": {}
-                    }
-                }
-            },
             "bmc.kepler.Release.OnePower.Collector": {
                 "properties": {},
                 "methods": {
-                    "GetActualFanSpeed": {
+                    "GetFanSpeed": {
                         "privilege": [
                             "ReadOnly"
                         ],
-                        "cmdName": "getpsuactualfanspeed",
-                        "displayDescription": "Query the power fan speed.",
+                        "cmdName": "getpsufanspeed",
+                        "displayDescription": "Get PSU fan speed. For example: getpsufanspeed OnePower_0_010109",
                         "req": {},
                         "rsp": {
                             "FanSpeed": {
-                                "displayDescription": "Power fan speed."
+                                "displayDescription": "PSU fan speed."
                             }
                         }
                     },
@@ -391,11 +378,11 @@
                         "privilege": [
                             "ReadOnly"
                         ],
-                        "cmdName": "getpsuregistervalue",
-                        "displayDescription": "Query power register information.",
+                        "cmdName": "getpsureg",
+                        "displayDescription": "Get PSU register value. For example: getpsureg OnePower_0_010109 144 2",
                         "req": {
                             "Cmd": {
-                                "displayDescription": "Power supply register address."
+                                "displayDescription": "PSU register address."
                             },
                             "Length": {
                                 "displayDescription": "Read length."
@@ -403,7 +390,7 @@
                         },
                         "rsp": {
                             "OutData": {
-                                "displayDescription": "Power supply register information."
+                                "displayDescription": "PSU register value."
                             }
                         }
                     }

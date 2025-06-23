@@ -27,6 +27,11 @@ install(FILES mds/service.json DESTINATION ${APP_INSTALL_DIR}/mds OPTIONAL)
 install(DIRECTORY dist/user_conf/rootfs/ DESTINATION . USE_SOURCE_PERMISSIONS OPTIONAL)
 install(FILES dist/config.cfg DESTINATION ${APP_INSTALL_DIR} OPTIONAL)
 
+if (NOT $(CMAKE_BUILD_TYPE) STREQUAL Release)
+    install(DIRECTORY gen/debug/ DESTINATION ${APP_INSTALL_DIR}/debug OPTIONAL)
+    install(DIRECTORY src/debug/lualib DESTINATION ${APP_INSTALL_DIR} OPTIONAL)
+endif()
+
 if(CONAN_DEFS_CHIPV2_ENABLE)
     install(FILES platforms/chipv2/log_def.lua DESTINATION ${APP_INSTALL_DIR}/lualib/macros)
 else()

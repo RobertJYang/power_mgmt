@@ -31,8 +31,8 @@ local TemperaturesTypes = require 'power_mgmt.json_types.Temperatures'
 local StatusTypes = require 'power_mgmt.json_types.Status'
 local EfficiencyCurveTypes = require 'power_mgmt.json_types.EfficiencyCurve'
 local MetricTypes = require 'power_mgmt.json_types.Metric'
-local BlackBoxTypes = require 'power_mgmt.json_types.BlackBox'
 local CollectorTypes = require 'power_mgmt.json_types.Collector'
+local BlackBoxTypes = require 'power_mgmt.json_types.BlackBox'
 local ManufactureTypes = require 'power_mgmt.json_types.Manufacture'
 
 local PowerSupplies = mdb.register_object('/bmc/kepler/Chassis/:ChassisId/PowerSubsystem/PowerSupplies', {
@@ -60,7 +60,6 @@ local OnePower = mdb.register_object('/bmc/kepler/Systems/:SystemId/PowerMgmt/:I
     {name = 'bmc.kepler.Systems.PowerMgmt.OnePower.Status', interface = StatusTypes.interface},
     {name = 'bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve', interface = EfficiencyCurveTypes.interface},
     {name = 'bmc.kepler.Metric', interface = MetricTypes.interface},
-    {name = 'bmc.kepler.Debug.BlackBox', interface = BlackBoxTypes.interface},
     {name = 'bmc.kepler.Release.OnePower.Collector', interface = CollectorTypes.interface},
     {name = 'bmc.kepler.Object.Properties', interface = PropertiesTypes.interface}
 })
@@ -177,12 +176,8 @@ function power_mgmt_service:ImplOnePowerMetricSynDataAcquisitionEnable(cb)
     model.ImplOnePowerMetricSynDataAcquisitionEnable(cb)
 end
 
-function power_mgmt_service:ImplOnePowerBlackBoxDumpPsuBlackbox(cb)
-    model.ImplOnePowerBlackBoxDumpPsuBlackbox(cb)
-end
-
-function power_mgmt_service:ImplOnePowerCollectorGetActualFanSpeed(cb)
-    model.ImplOnePowerCollectorGetActualFanSpeed(cb)
+function power_mgmt_service:ImplOnePowerCollectorGetFanSpeed(cb)
+    model.ImplOnePowerCollectorGetFanSpeed(cb)
 end
 
 function power_mgmt_service:ImplOnePowerCollectorGetRegisterValue(cb)

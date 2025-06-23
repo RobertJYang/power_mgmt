@@ -27,6 +27,9 @@ end
 function skynet.sleep(...)
 end
 
+function skynet.fork_once()
+end
+
 function skynet.killthread(id)
     if not id then
         return

@@ -166,3 +166,87 @@ function TestPowerMgmtUtils:test_get_psu_register_info_2()
     lu.assertEquals(res, false)
     lu.assertEquals(rsp, custom_msg.OperationFailed())
 end
+
+function TestPowerMgmtUtils:test_dump_psu_blackbox_1()
+    local c_psu_object = {}
+    c_psu_object.collection = {}
+    c_psu_object.collection.find = function(_, func)
+        local mock_obj = {path = '/bmc/kepler/Systems/1/PowerMgmt/OnePower_0_010109'}
+        return func(mock_obj)
+    end
+    local obj = {
+        path = '/bmc/kepler/Debug/Chassis/1/PowerMgmt/OnePower/OnePowerDebug_0_010109'
+    }
+    local power_mgmt_mock = {
+        get_instance = function ()
+        end,
+    }
+    local res = pcall(function()
+        return utils.dump_psu_blackbox(utils, c_psu_object, obj, power_mgmt_mock)
+    end)
+    lu.assertEquals(res, false)
+end
+
+function TestPowerMgmtUtils:test_dump_psu_blackbox_2()
+    local c_psu_object = {}
+    c_psu_object.collection = {}
+    c_psu_object.collection.find = function(_, func)
+        local mock_obj = {path = ''}
+        return func(mock_obj)
+    end
+    local obj = {
+        path = '/bmc/kepler/Debug/Chassis/1/PowerMgmt/OnePower/OnePowerDebug_0_010109'
+    }
+    local power_mgmt_mock = {
+        get_instance = function ()
+        end,
+    }
+    local res = pcall(function()
+        return utils.dump_psu_blackbox(utils, c_psu_object, obj, power_mgmt_mock)
+    end)
+    lu.assertEquals(res, false)
+end
+
+
+function TestPowerMgmtUtils:test_dump_psu_blackbox_3()
+    local c_psu_object = {}
+    c_psu_object.collection = {}
+    c_psu_object.collection.find = function(_, func)
+        local mock_obj = {path = '/bmc/kepler/Systems/1/PowerMgmt/OnePower_0_010109'}
+        return func(mock_obj)
+    end
+    local obj = {
+        path = ''
+    }
+    local power_mgmt_mock = {
+        get_instance = function ()
+        end,
+    }
+    local res = pcall(function()
+        return utils.dump_psu_blackbox(utils, c_psu_object, obj, power_mgmt_mock)
+    end)
+    lu.assertEquals(res, false)
+end
+
+function TestPowerMgmtUtils:test_dump_psu_blackbox_4()
+    local c_psu_object = {}
+    c_psu_object.collection = {}
+    c_psu_object.collection.find = function(_, func)
+        local psu_obj = {ps_id = 1}
+        return psu_obj
+    end
+    local obj = {
+        path = ''
+    }
+    local power_mgmt_mock = {
+        get_instance = function ()
+            return {dump_psu_blackbox = function (id)
+                return 1
+            end}
+        end,
+    }
+    local res = pcall(function()
+        return utils.dump_psu_blackbox(utils, c_psu_object, obj, power_mgmt_mock)
+    end)
+    lu.assertEquals(res, true)
+end
