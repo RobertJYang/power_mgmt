@@ -16,6 +16,7 @@ local singleton = require 'mc.singleton'
 local utils = require 'mc.utils'
 local parser_cfg = require 'parser_cfg'
 local custom_msg = require 'messages.custom'
+local client = require 'power_mgmt.client'
 
 local power_mgmt_utils = class(utils)
 
@@ -235,6 +236,52 @@ function power_mgmt_utils:get_psu_register_info(c_psu_object, obj, cmd, length)
         error(custom_msg.OperationFailed())
     end
     return psu_obj:get_psu_register_info(cmd, length)
+end
+
+function power_mgmt_utils:dump_psu_blackbox(c_psu_object, obj, power_mgmt_mock)
+    local psu_obj = c_psu_object.collection:find(function(object)
+        local object_paths = self.split(object.path, '/')
+        if not object_paths then
+            return
+        end
+        local object_name = object_paths[#object_paths]
+        local object_names = self.split(object_name, '_')
+        if not object_names then
+            return
+        end
+        object_names[1] = object_names[1] .. 'Debug'
+        object_name = table.concat(object_names, '_')
+        local obj_paths = self.split(obj.path, '/')
+        if not obj_paths then
+            return
+        end
+        return object_name == obj_paths[#obj_paths]
+    end)
+    return power_mgmt_mock.get_instance():dump_psu_blackbox(psu_obj.ps_id)
+end
+
+-- input字符串按照delimiter进行分隔, 返回table
+function power_mgmt_utils.split(input, delimiter)
+    if type(input) ~= 'string' or #input <= 0 then
+        return nil
+    end
+    if type(delimiter) ~= 'string' or #delimiter <= 0 then
+        return nil
+    end
+    local res = {}
+    -- 使用 Lua 的 string.gmatch 函数进行字符串的拆分
+    for match in string.gmatch(input, "([^" .. delimiter .. "]+)") do
+        table.insert(res, match)
+    end
+    return res
+end
+
+function power_mgmt_utils:get_bmc_time()
+    local date_time
+    client:ForeachTimeObjects(function (obj)
+        date_time = obj['DateTime']
+    end)
+    return date_time
 end
 
 power_mgmt_utils.cfgs = cfgs

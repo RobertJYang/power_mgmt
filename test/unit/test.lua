@@ -34,5 +34,7 @@ require 'test_log_serivce'
 require 'test_power_mgmt_utils'
 require 'test_lock_chip'
 require 'test_metric_collect'
+require 'test_init'
+require 'test_power_mgmt_app'
 
 os.exit(lu.LuaUnit.run())

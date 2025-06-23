@@ -14,7 +14,7 @@ local mdb = require 'mc.mdb'
 local Collector = {}
 
 ---@class Collector.GetRegisterValueRsp
----@field OutputData integer[]
+---@field OutData integer[]
 local TGetRegisterValueRsp = {}
 TGetRegisterValueRsp.__index = TGetRegisterValueRsp
 TGetRegisterValueRsp.group = {}
@@ -23,12 +23,12 @@ local function TGetRegisterValueRsp_from_obj(obj)
     return setmetatable(obj, TGetRegisterValueRsp)
 end
 
-function TGetRegisterValueRsp.new(OutputData)
-    return TGetRegisterValueRsp_from_obj({OutputData = OutputData})
+function TGetRegisterValueRsp.new(OutData)
+    return TGetRegisterValueRsp_from_obj({OutData = OutData})
 end
 ---@param obj Collector.GetRegisterValueRsp
 function TGetRegisterValueRsp:init_from_obj(obj)
-    self.OutputData = obj.OutputData
+    self.OutData = obj.OutData
 end
 
 function TGetRegisterValueRsp:remove_error_props(errs, obj)
@@ -37,16 +37,16 @@ end
 
 TGetRegisterValueRsp.from_obj = TGetRegisterValueRsp_from_obj
 
-TGetRegisterValueRsp.proto_property = {'OutputData'}
+TGetRegisterValueRsp.proto_property = {'OutData'}
 
 TGetRegisterValueRsp.default = {{}}
 
-TGetRegisterValueRsp.struct = {{name = 'OutputData', is_array = true, struct = nil}}
+TGetRegisterValueRsp.struct = {{name = 'OutData', is_array = true, struct = nil}}
 
 function TGetRegisterValueRsp:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.OptionalArray(prefix .. 'OutputData', self.OutputData, 'uint8', false, errs, need_convert)
+    validate.OptionalArray(prefix .. 'OutData', self.OutData, 'uint8', false, errs, need_convert)
 
     TGetRegisterValueRsp:remove_error_props(errs, self)
     validate.CheckUnknowProperty(self, TGetRegisterValueRsp.proto_property, errs, need_convert)
@@ -54,7 +54,7 @@ function TGetRegisterValueRsp:validate(prefix, errs, need_convert)
 end
 
 function TGetRegisterValueRsp:unpack(_)
-    return self.OutputData
+    return self.OutData
 end
 
 Collector.GetRegisterValueRsp = TGetRegisterValueRsp
@@ -89,7 +89,7 @@ TGetRegisterValueReq.proto_property = {'Cmd', 'Length'}
 
 TGetRegisterValueReq.default = {0, 0}
 
-TGetRegisterValueReq.descriptions = {[=[Power supply register address.]=], [=[Read length.]=]}
+TGetRegisterValueReq.descriptions = {[=[PSU register address.]=], [=[Read length.]=]}
 
 TGetRegisterValueReq.struct = {
     {name = 'Cmd', is_array = false, struct = nil}, {name = 'Length', is_array = false, struct = nil}
@@ -112,98 +112,102 @@ end
 
 Collector.GetRegisterValueReq = TGetRegisterValueReq
 
----@class Collector.GetActualFanSpeedRsp
+---@class Collector.GetFanSpeedRsp
 ---@field FanSpeed integer
-local TGetActualFanSpeedRsp = {}
-TGetActualFanSpeedRsp.__index = TGetActualFanSpeedRsp
-TGetActualFanSpeedRsp.group = {}
+local TGetFanSpeedRsp = {}
+TGetFanSpeedRsp.__index = TGetFanSpeedRsp
+TGetFanSpeedRsp.group = {}
 
-local function TGetActualFanSpeedRsp_from_obj(obj)
-    return setmetatable(obj, TGetActualFanSpeedRsp)
+local function TGetFanSpeedRsp_from_obj(obj)
+    return setmetatable(obj, TGetFanSpeedRsp)
 end
 
-function TGetActualFanSpeedRsp.new(FanSpeed)
-    return TGetActualFanSpeedRsp_from_obj({FanSpeed = FanSpeed})
+function TGetFanSpeedRsp.new(FanSpeed)
+    return TGetFanSpeedRsp_from_obj({FanSpeed = FanSpeed})
 end
----@param obj Collector.GetActualFanSpeedRsp
-function TGetActualFanSpeedRsp:init_from_obj(obj)
+---@param obj Collector.GetFanSpeedRsp
+function TGetFanSpeedRsp:init_from_obj(obj)
     self.FanSpeed = obj.FanSpeed
 end
 
-function TGetActualFanSpeedRsp:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TGetActualFanSpeedRsp.group)
+function TGetFanSpeedRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TGetFanSpeedRsp.group)
 end
 
-TGetActualFanSpeedRsp.from_obj = TGetActualFanSpeedRsp_from_obj
+TGetFanSpeedRsp.from_obj = TGetFanSpeedRsp_from_obj
 
-TGetActualFanSpeedRsp.proto_property = {'FanSpeed'}
+TGetFanSpeedRsp.proto_property = {'FanSpeed'}
 
-TGetActualFanSpeedRsp.default = {0}
+TGetFanSpeedRsp.default = {0}
 
-TGetActualFanSpeedRsp.struct = {{name = 'FanSpeed', is_array = false, struct = nil}}
+TGetFanSpeedRsp.struct = {{name = 'FanSpeed', is_array = false, struct = nil}}
 
-function TGetActualFanSpeedRsp:validate(prefix, errs, need_convert)
+function TGetFanSpeedRsp:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
     validate.Optional(prefix .. 'FanSpeed', self.FanSpeed, 'uint16', false, errs, need_convert)
 
-    TGetActualFanSpeedRsp:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TGetActualFanSpeedRsp.proto_property, errs, need_convert)
+    TGetFanSpeedRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TGetFanSpeedRsp.proto_property, errs, need_convert)
     return self
 end
 
-function TGetActualFanSpeedRsp:unpack(_)
+function TGetFanSpeedRsp:unpack(_)
     return self.FanSpeed
 end
 
-Collector.GetActualFanSpeedRsp = TGetActualFanSpeedRsp
+Collector.GetFanSpeedRsp = TGetFanSpeedRsp
 
----@class Collector.GetActualFanSpeedReq
-local TGetActualFanSpeedReq = {}
-TGetActualFanSpeedReq.__index = TGetActualFanSpeedReq
-TGetActualFanSpeedReq.group = {}
+---@class Collector.GetFanSpeedReq
+local TGetFanSpeedReq = {}
+TGetFanSpeedReq.__index = TGetFanSpeedReq
+TGetFanSpeedReq.group = {}
 
-local function TGetActualFanSpeedReq_from_obj(obj)
-    return setmetatable(obj, TGetActualFanSpeedReq)
+local function TGetFanSpeedReq_from_obj(obj)
+    return setmetatable(obj, TGetFanSpeedReq)
 end
 
-function TGetActualFanSpeedReq.new()
-    return TGetActualFanSpeedReq_from_obj({})
+function TGetFanSpeedReq.new()
+    return TGetFanSpeedReq_from_obj({})
 end
----@param obj Collector.GetActualFanSpeedReq
-function TGetActualFanSpeedReq:init_from_obj(obj)
+---@param obj Collector.GetFanSpeedReq
+function TGetFanSpeedReq:init_from_obj(obj)
 
-end
-
-function TGetActualFanSpeedReq:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TGetActualFanSpeedReq.group)
 end
 
-TGetActualFanSpeedReq.from_obj = TGetActualFanSpeedReq_from_obj
+function TGetFanSpeedReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TGetFanSpeedReq.group)
+end
 
-TGetActualFanSpeedReq.proto_property = {}
+TGetFanSpeedReq.from_obj = TGetFanSpeedReq_from_obj
 
-TGetActualFanSpeedReq.default = {}
+TGetFanSpeedReq.proto_property = {}
 
-TGetActualFanSpeedReq.struct = {}
+TGetFanSpeedReq.default = {}
 
-function TGetActualFanSpeedReq:validate(prefix, errs, need_convert)
+TGetFanSpeedReq.struct = {}
+
+function TGetFanSpeedReq:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    TGetActualFanSpeedReq:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TGetActualFanSpeedReq.proto_property, errs, need_convert)
+    TGetFanSpeedReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TGetFanSpeedReq.proto_property, errs, need_convert)
     return self
 end
 
-function TGetActualFanSpeedReq:unpack(_)
+function TGetFanSpeedReq:unpack(_)
 end
 
-Collector.GetActualFanSpeedReq = TGetActualFanSpeedReq
+Collector.GetFanSpeedReq = TGetFanSpeedReq
 
 Collector.interface = mdb.register_interface('bmc.kepler.Release.OnePower.Collector', {}, {
-    GetActualFanSpeed = {'a{ss}', 'q', TGetActualFanSpeedReq, TGetActualFanSpeedRsp, [=[Query the power fan speed.]=]},
+    GetFanSpeed = {
+        'a{ss}', 'q', TGetFanSpeedReq, TGetFanSpeedRsp,
+        [=[Get PSU fan speed. For example: getpsufanspeed OnePower_0_010109]=]
+    },
     GetRegisterValue = {
-        'a{ss}uu', 'ay', TGetRegisterValueReq, TGetRegisterValueRsp, [=[Query power register information.]=]
+        'a{ss}uu', 'ay', TGetRegisterValueReq, TGetRegisterValueRsp,
+        [=[Get PSU register value. For example: getpsureg OnePower_0_010109 144 2]=]
     }
 }, {})
 

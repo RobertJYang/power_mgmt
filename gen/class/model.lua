@@ -28,8 +28,8 @@ local temperatures_intf_types = require 'power_mgmt.json_types.Temperatures'
 local status_intf_types = require 'power_mgmt.json_types.Status'
 local efficiency_curve_intf_types = require 'power_mgmt.json_types.EfficiencyCurve'
 local metric_intf_types = require 'power_mgmt.json_types.Metric'
-local black_box_intf_types = require 'power_mgmt.json_types.BlackBox'
 local collector_intf_types = require 'power_mgmt.json_types.Collector'
+local black_box_intf_types = require 'power_mgmt.json_types.BlackBox'
 local manufacture_intf_types = require 'power_mgmt.json_types.Manufacture'
 
 local PowerSupplies = {
@@ -705,7 +705,6 @@ local OnePower = {
             }
         },
         ['bmc.kepler.Metric'] = {},
-        ['bmc.kepler.Debug.BlackBox'] = {},
         ['bmc.kepler.Release.OnePower.Collector'] = {},
         ['bmc.kepler.Object.Properties'] = {
             ['ClassName'] = {
@@ -806,30 +805,21 @@ local OnePower = {
                 ['rsp'] = {}
             }
         },
-        ['bmc.kepler.Debug.BlackBox'] = {
-            ['DumpPsuBlackbox'] = {
-                ['description'] = '收集电源黑匣子日志，异步则通过TaskId返回结果',
-                ['rsp'] = {{['baseType'] = 'U32', ['description'] = '任务Id', ['param'] = 'TaskId'}},
-                ['privilege'] = {'ReadOnly'},
-                ['displayDescription'] = 'Dump psu blackbox data.(File path: /var/log/ps_black_box.log)',
-                ['cmdName'] = 'dumppsublackbox'
-            }
-        },
         ['bmc.kepler.Release.OnePower.Collector'] = {
-            ['GetActualFanSpeed'] = {
+            ['GetFanSpeed'] = {
                 ['req'] = {},
                 ['rsp'] = {{['baseType'] = 'U16', ['description'] = '电源风扇转速', ['param'] = 'FanSpeed'}},
-                ['description'] = '查询电源风扇转速',
+                ['description'] = '获取电源风扇转速',
                 ['privilege'] = {'ReadOnly'},
-                ['displayDescription'] = 'Query the power fan speed.',
-                ['cmdName'] = 'getpsuactualfanspeed'
+                ['displayDescription'] = 'Get PSU fan speed. For example: getpsufanspeed OnePower_0_010109',
+                ['cmdName'] = 'getpsufanspeed'
             },
             ['GetRegisterValue'] = {
                 ['req'] = {
                     {
                         ['baseType'] = 'U32',
                         ['description'] = '电源寄存器地址',
-                        ['displayDescription'] = 'Power supply register address.',
+                        ['displayDescription'] = 'PSU register address.',
                         ['param'] = 'Cmd'
                     },
                     {
@@ -839,11 +829,11 @@ local OnePower = {
                         ['param'] = 'Length'
                     }
                 },
-                ['rsp'] = {{['baseType'] = 'U8[]', ['description'] = '寄存器读取结果', ['param'] = 'OutputData'}},
-                ['description'] = '查询电源寄存器信息',
+                ['rsp'] = {{['baseType'] = 'U8[]', ['description'] = '寄存器读取结果', ['param'] = 'OutData'}},
+                ['description'] = '获取电源寄存器信息',
                 ['privilege'] = {'ReadOnly'},
-                ['displayDescription'] = 'Query power register information.',
-                ['cmdName'] = 'getpsuregistervalue'
+                ['displayDescription'] = 'Get PSU register value. For example: getpsureg OnePower_0_010109 144 2',
+                ['cmdName'] = 'getpsureg'
             }
         },
         ['bmc.kepler.Object.Properties'] = {
@@ -976,16 +966,11 @@ local OnePower = {
             ['privileges'] = {['path'] = privilege.ReadOnly},
             ['interface_types'] = metric_intf_types
         },
-        ['bmc.kepler.Debug.BlackBox'] = {
-            ['property_defaults'] = {},
-            ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] = {['DumpPsuBlackbox'] = privilege.ReadOnly}},
-            ['interface_types'] = black_box_intf_types
-        },
         ['bmc.kepler.Release.OnePower.Collector'] = {
             ['property_defaults'] = {},
             ['privileges'] = {
                 ['path'] = privilege.ReadOnly,
-                ['methods'] = {['GetActualFanSpeed'] = privilege.ReadOnly, ['GetRegisterValue'] = privilege.ReadOnly}
+                ['methods'] = {['GetFanSpeed'] = privilege.ReadOnly, ['GetRegisterValue'] = privilege.ReadOnly}
             },
             ['interface_types'] = collector_intf_types
         },
@@ -2349,19 +2334,10 @@ function M.ImplOnePowerMetricSynDataAcquisitionEnable(cb)
 end
 
 -- The callback needs to be registered during app initialization
-function M.ImplOnePowerBlackBoxDumpPsuBlackbox(cb)
-    class('OnePower')['bmc.kepler.Debug.BlackBox'].DumpPsuBlackbox = function(obj, ctx, ...)
-        local req = black_box_intf_types.DumpPsuBlackboxReq.new(...):validate(nil, nil, true)
-        local rsp = black_box_intf_types.DumpPsuBlackboxRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
-end
-
--- The callback needs to be registered during app initialization
-function M.ImplOnePowerCollectorGetActualFanSpeed(cb)
-    class('OnePower')['bmc.kepler.Release.OnePower.Collector'].GetActualFanSpeed = function(obj, ctx, ...)
-        local req = collector_intf_types.GetActualFanSpeedReq.new(...):validate(nil, nil, true)
-        local rsp = collector_intf_types.GetActualFanSpeedRsp.new(cb(obj, ctx, req:unpack())):validate()
+function M.ImplOnePowerCollectorGetFanSpeed(cb)
+    class('OnePower')['bmc.kepler.Release.OnePower.Collector'].GetFanSpeed = function(obj, ctx, ...)
+        local req = collector_intf_types.GetFanSpeedReq.new(...):validate(nil, nil, true)
+        local rsp = collector_intf_types.GetFanSpeedRsp.new(cb(obj, ctx, req:unpack())):validate()
         return rsp:unpack(true)
     end
 end

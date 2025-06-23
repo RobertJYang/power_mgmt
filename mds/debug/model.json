@@ -1,0 +1,24 @@
+{
+    "OnePowerDebug": {
+        "path": "/bmc/kepler/Debug/Chassis/:ChassisId/PowerMgmt/:ID",
+        "interfaces": {
+            "bmc.kepler.Debug.BlackBox": {
+                "methods": {
+                    "DumpPsuBlackbox": {
+                        "privilege": [
+                            "ReadOnly"
+                        ],
+                        "cmdName": "dumppsublackbox",
+                        "displayDescription": "Dump PSU blackbox data. (file path: /var/log/ps_black_box.log). For example: dumppsublackbox OnePowerDebug_0_010109.",
+                        "req": {},
+                        "rsp": {
+                            "TaskId": {
+                                "displayDescription": "Task id"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

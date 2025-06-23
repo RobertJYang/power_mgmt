@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.54] - 2025-6-15
+修复在线调试命令资源协作接口路径
+
 ## [1.70.53] - 2025-6-21
 修复组件启动时写数据库失败导致启动失败
 
