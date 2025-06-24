@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.55] - 2025-6-24
+修复canbus电源升级固件版本不刷新
+
 ## [1.70.54] - 2025-6-15
 修复在线调试命令资源协作接口路径
 

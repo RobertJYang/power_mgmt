@@ -15,6 +15,7 @@ local bs = require 'mc.bitstring'
 local _, skynet = pcall(require, 'skynet')
 local utils = require 'power_mgmt_utils'
 local enums = require 'macros.power_mgmt_enums'
+local utils_vos = require 'utils.vos'
 
 local pmbus = {}
 pmbus.__index = pmbus
@@ -96,6 +97,7 @@ pmbus.cmd = {
     -- 读取电源砖黑匣子第i帧（init.lua使用）
     READ_FRAME_DATA     = 0xEB,
     -- LOAD_INFO_INQUIRY，查询电源砖固件信息，电源砖使用0xF8，pmbus电源使用0xFB
+    TIME_SERVICE        = 0xFA,
     LOAD_INFO_INQUIRY   = 0xF8,
     QB_VERSION          = 0xF3,    -- 电源砖新增命令字，查询电源砖信息
     LOAD_CTRL           = 0xFC,
@@ -542,6 +544,21 @@ function pmbus:get_event_log()
         return BLACK_BOX_MAX_LEN_POWERCONVERTER_PMBUS, ''
     else
         return BLACK_BOX_MAX_LEN_POWERCONVERTER_PMBUS, data
+    end
+end
+
+function pmbus:time_service()
+    local sys_time_second = utils_vos.vos_get_cur_time_stamp()
+    if sys_time_second >= 0xffffffff then
+        self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60, 'sys_time_second is error, psid %s', self.ps_id)
+        return
+    end
+    -- 这里使用小端序
+    local current_time = string.pack('<I4', sys_time_second)
+    local ok, resp = pcall(self.chip_blkwrite, self, self.cmd.TIME_SERVICE, current_time)
+    if not ok then
+        self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60,
+            'time service failed, psid: %s, error info: %s', self.ps_id, resp)
     end
 end
 
