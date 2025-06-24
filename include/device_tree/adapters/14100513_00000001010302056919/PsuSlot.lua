@@ -73,6 +73,7 @@ function psu_slot:ctor()
     self.monitor = false
     self.init_ok = false
     self.monitor_tasks = {}
+    self.physical_interface = false
 end
 
 function psu_slot:init()
@@ -150,7 +151,10 @@ function psu_slot:power_upgrade(upgrade_path, upgrade_process, para_tab)
     end)
     self:sleep_ms(self.read_interval * 10)
     self:get_power_supply_info('firmware_version')
-    self:update_health_event()
+    if self.physical_interface == 'canbus' then
+        self.monitor:get_firmware_version()
+    end
+    self.monitor:update_health_event()
     self:get_fru_data()
     self:power_monitor_start()
     self:sleep_ms(self.read_interval * 20)
@@ -182,6 +186,7 @@ function psu_slot:dal_refresh_property(prop, value)
 end
 
 function psu_slot:get_protocol(physical_interface)
+    self.physical_interface = physical_interface
     local protocol_name, req_protocol = protocol(physical_interface)
     if req_protocol then
         self.protocol = req_protocol.new(self, protocol_name)
