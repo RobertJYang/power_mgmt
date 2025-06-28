@@ -204,7 +204,7 @@ return function (obj)
         end
         while true do
             self:power_monitor()
-            self:sleep_ms(1500)
+            self:sleep_ms(15000)
         end
     end
 
@@ -215,23 +215,32 @@ return function (obj)
         while true do
             rsp, _ = self:get_dynamic_data('rate')
             ret = ret or rsp
+            self:sleep_ms(500)
             rsp, _ = self:get_dynamic_data('output_power_watts')
             ret = ret or rsp
+            self:sleep_ms(500)
             rsp, _ = self:get_dynamic_data('input_current_amps')
             ret = ret or rsp
+            self:sleep_ms(500)
             rsp, _ = self:get_dynamic_data('output_current_amps')
             ret = ret or rsp
+            self:sleep_ms(500)
 
             rsp, _ = self:get_dynamic_data('input_voltage')
             ret = ret or rsp
+            self:sleep_ms(500)
             rsp, _ = self:get_dynamic_data('output_voltage')
             ret = ret or rsp
+            self:sleep_ms(500)
             rsp, _ = self:get_dynamic_data('power_supply_type')
             ret = ret or rsp
+            self:sleep_ms(500)
             rsp, _ = self:get_dynamic_data('env_temperature_celsius')
             ret = ret or rsp
+            self:sleep_ms(500)
             rsp, _ = self:get_dynamic_data('primary_chip_temperature_celsius')
             ret = ret or rsp
+            self:sleep_ms(500)
             rsp, _ = self:get_dynamic_data('secondary_chip_temperature_celsius')
             ret = ret or rsp
 
@@ -247,7 +256,7 @@ return function (obj)
             end
             self:dal_refresh_property('scan_status', self.scan_status)
             ret = nil
-            self:sleep_ms(3000)
+            self:sleep_ms(15000)
         end
     end
 
