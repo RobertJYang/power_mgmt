@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.56] - 2025-6-29
+性能优化
+
 ## [1.70.55] - 2025-6-24
 修复canbus电源升级固件版本不刷新
 
