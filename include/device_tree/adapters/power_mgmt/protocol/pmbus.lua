@@ -20,6 +20,7 @@ local fw_def = require 'device_tree.adapters.power_mgmt.protocol.upgrade.fw_def'
 local skynet = require 'skynet'
 local utils_vos = require 'utils.vos'
 local custom_msg = require 'messages.custom'
+local os = require 'os'
 
 local pmbus = class()
 
@@ -792,6 +793,33 @@ function pmbus:get_read_event_log()
     return self:chip_blkread(self.cmd.READ_EVENT_LOG, ONE_BLACK_BOX_LEN)
 end
 
+local function date_to_timestamp(date)
+    local base_time = os.time({year = 1996, month = 1, day = 1, hour = 0, min = 0, sec = 0})
+    
+    local y, m, d = date:match("(%d+)-(%d+)-(%d+)")
+    if not y then
+        log:error("Invalid date format, expected YYYY-MM-DD")
+        return ""
+    end
+
+    local target_time = os.time({
+        year = tonumber(y), month = tonumber(m), day = tonumber(d), hour = 0, min = 0, sec = 0})
+    
+    local diff_seconds = os.difftime(target_time, base_time)
+    if diff_seconds < 0 then
+        log:error("Date cannot be earlier than 1996-01-01")
+        return ""
+    end
+
+    local minutes = math.floor(diff_seconds / 60)
+    if minutes > 0xFFFFFF then
+        log:error("Date exceeds maximum supported range")
+        return ""
+    end
+
+    return string.format("%02X%02X%02X", minutes % 256, (minutes // 256) % 256, minutes // 65536):lower()
+end
+
 function pmbus:get_fru_data(fru_config)
     local version_func
     if fru_config == 1 then
@@ -806,6 +834,7 @@ function pmbus:get_fru_data(fru_config)
         ProductDate = self:get_production_date(),
         ProductSerialNumber = self:get_serial_number(),
         ProductPartNumber = self:get_part_number(),
+        MfgDate = date_to_timestamp(self:get_production_date())
     }
 end
 
