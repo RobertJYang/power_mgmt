@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.57] - 2025-7-1
+修复电源FRU中制造时间异常
+
 ## [1.70.56] - 2025-6-29
 性能优化
 
