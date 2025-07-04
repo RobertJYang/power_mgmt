@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.58] - 2025-7-4
+修复公用设备树PSU升级失败问题
+
 ## [1.70.57] - 2025-7-1
 修复电源FRU中制造时间异常
 
