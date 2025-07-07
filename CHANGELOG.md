@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.60] - 2025-7-9
+新增PDC4000D12电源设备树
+
 ## [1.70.59] - 2025-7-7
 修复power_mgmt组件集成测试
 
