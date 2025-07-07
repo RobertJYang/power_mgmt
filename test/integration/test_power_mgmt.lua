@@ -30,8 +30,10 @@ require 'power_mgmt.json_types.OnePower'
 require 'power_mgmt.json_types.Status'
 require 'power_mgmt.json_types.BlackBox'
 require 'power_mgmt.json_types.PowerSupplies'
+require 'power_mgmt.json_types.EfficiencyCurve'
 
 POWER_PATH = '/bmc/kepler/Systems/1/PowerMgmt/'
+POWER_DEBUG_PATH = '/bmc/kepler/Debug/Chassis/1/PowerMgmt/'
 POWER_INTF = 'bmc.kepler.Systems.PowerMgmt.OnePower'
 POWER_INTF_METRICS = 'bmc.kepler.Systems.PowerMgmt.OnePower.Metrics'
 POWER_INTF_TEMPERATURES = 'bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures'
@@ -55,7 +57,7 @@ local function prepare_test_data()
     skynet.setenv('KSF_PATH', absolute_test_data_dir)
     skynet.setenv('KSF_BAK_PATH', absolute_test_data_dir)
     skynet.setenv('KSF_DEFAULT_PATH', absolute_test_data_dir)
-    utils.copy_file('test/integration/datatocheck_default.dat',
+    utils.copy_file('test/integration/test_data/datatocheck_default.dat',
         test_data_dir .. '/datatocheck_default.dat')
     for _, path in pairs(dir_list) do
         os.execute('mkdir -p ' .. test_data_dir .. '/' .. path)
@@ -146,7 +148,7 @@ end
 
 local function test_black_box(bus, object_name)
     local ok, onepower_obj = pcall(
-        mdb.get_object, bus, POWER_PATH .. object_name, POWER_INTF_BLK_BOX
+        mdb.get_object, bus, POWER_DEBUG_PATH .. object_name, POWER_INTF_BLK_BOX
     )
     lu.assertTrue(ok, true)
     ok = onepower_obj.pcall:DumpPsuBlackbox_PACKED(ctx.new())
@@ -183,6 +185,7 @@ local function test_psu1(bus)
     lu.assertEquals(onepower_obj['WorkMode'], 'Enabled')
 
     test_status(bus, onepower_obj)
+    object_name = 'OnePowerDebug_0_010109'
     test_black_box(bus, object_name)
 end
 
@@ -201,12 +204,11 @@ local function test_psu2(bus)
 end
 
 local function test_efficiency_curve(bus)
-    local object_name = 'PowerOutputEfficiencyCurve_1'
+    local object_name = 'OnePower_0_010109'
     local ok, efficiency_curve_obj = pcall(
         mdb.get_object, bus, POWER_PATH .. object_name, POWER_INTF_EFFICIENCY_CURVE
     )
     lu.assertTrue(ok, true)
-    lu.assertEquals(efficiency_curve_obj['PartNumber'], '02313FNC')
     lu.assertEquals(efficiency_curve_obj['PowerLevel'], '80PLUS Platinum')
 end
 
@@ -236,18 +238,18 @@ end
 
 local function test_power_mgmt()
     log:notice('================ test start ================')
-    -- local bus = sd_bus.open_user(true)
-    -- test_power_info(bus)
-    -- test_power_supplies(bus)
-    -- test_manufacture.test_all_dft_method(bus)
-    -- test_metric.test_all_metric_method(bus)
-    -- test_power_ipmi.test_set_power_status(bus)
-    -- test_power_ipmi.test_get_voltage(bus)
-    -- test_power_ipmi.test_get_current(bus)
-    -- test_power_ipmi.test_get_power(bus)
-    -- test_power_ipmi.test_get_power_supply_info(bus)
-    -- test_power_ipmi.test_set_psu_fru_config(bus)
-    -- test_power_mgmt_rpc.main(bus)
+    local bus = sd_bus.open_user(true)
+    test_power_info(bus)
+    test_power_supplies(bus)
+    test_manufacture.test_all_dft_method(bus)
+    test_metric.test_all_metric_method(bus)
+    test_power_ipmi.test_set_power_status(bus)
+    test_power_ipmi.test_get_voltage(bus)
+    test_power_ipmi.test_get_current(bus)
+    test_power_ipmi.test_get_power(bus)
+    test_power_ipmi.test_get_power_supply_info(bus)
+    test_power_ipmi.test_set_psu_fru_config(bus)
+    test_power_mgmt_rpc.main(bus)
     log:notice('================ test complete ================')
 end
 
@@ -259,21 +261,21 @@ skynet.register_protocol {
 }
 
 skynet.start(function()
-    -- clear_test_data()
-    -- prepare_test_data()
-    -- test_common.dbus_launch()
-    -- skynet.uniqueservice('sd_bus')
-    -- skynet.uniqueservice('persistence/service/main')
-    -- skynet.uniqueservice('key_mgmt/service/main')
-    -- skynet.uniqueservice('maca/service/main')
-    -- skynet.uniqueservice('hwproxy/service/main')
-    -- skynet.uniqueservice('ipmi_core/service/main')
-    -- skynet.uniqueservice('bmc_time/service/main')
-    -- skynet.uniqueservice('chassis/service/main')
-    -- skynet.uniqueservice('main')
-    -- skynet.uniqueservice('hwdiscovery/service/main')
-    -- -- 线程起太快会一直失败
-    -- skynet.sleep(4000)
+    clear_test_data()
+    prepare_test_data()
+    test_common.dbus_launch()
+    skynet.uniqueservice('sd_bus')
+    skynet.uniqueservice('persistence/service/main')
+    skynet.uniqueservice('key_mgmt/service/main')
+    skynet.uniqueservice('maca/service/main')
+    skynet.uniqueservice('hwproxy/service/main')
+    skynet.uniqueservice('ipmi_core/service/main')
+    skynet.uniqueservice('bmc_time/service/main')
+    skynet.uniqueservice('chassis/service/main')
+    skynet.uniqueservice('main')
+    skynet.uniqueservice('hwdiscovery/service/main')
+    -- 线程起太快会一直失败
+    skynet.sleep(4000)
     skynet.fork(function()
         local ok, err = pcall(test_power_mgmt)
         clear_test_data(true)

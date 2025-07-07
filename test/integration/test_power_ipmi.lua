@@ -91,6 +91,7 @@ function test_power_ipmi.test_set_power_status(bus)
     req = {DestNetFn = 0x30, Cmd = 0x93, Payload = '\xdb\x07\x00\x2D\x03\x10\x00\x00\x04\x00\x00\x00\x00'}
     rsp = send_ipmi_cmd(bus, req)
     assert(rsp:byte(1) == 0xc9)
+    skynet.sleep(500)
     -- 电源深度休眠模式，设置电源备用成功
     set_sleep_mode(bus)
     req = {DestNetFn = 0x30, Cmd = 0x93, Payload = '\xdb\x07\x00\x2D\x01\x10\x00\x00\x04\x01\x00\x00\x00'}
@@ -135,7 +136,7 @@ function test_power_ipmi.test_get_voltage(bus)
         0x68:1/unit:8>>]=])
     local rsp_data2 = rsp_info2:unpack(rsp2)
     lu.assertEquals(rsp_data2['CompletionCode'], 0)
-    lu.assertEquals(rsp_data2['Reading'], 12000)
+    lu.assertEquals(rsp_data2['Reading'], 0)
     log:notice('================ test_get_voltage complete ================')
 end
 

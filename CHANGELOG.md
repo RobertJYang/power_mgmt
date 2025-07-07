@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.59] - 2025-7-7
+修复power_mgmt组件集成测试
+
 ## [1.70.58] - 2025-7-4
 修复公用设备树PSU升级失败问题
 
