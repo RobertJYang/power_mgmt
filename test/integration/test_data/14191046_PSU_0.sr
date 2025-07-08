@@ -45,8 +45,9 @@
         },
         "PowerOutputEfficiencyCurve_1": {
             "Position": "",
-            "PartNumber": "02313FNC",
-            "PowerLevel": "80PLUS Platinum"
+            "PartNumber": "02312XWK",
+            "PowerLevel": "80PLUS Platinum",
+            "InputVoltage": 220
         }
     }
 }
