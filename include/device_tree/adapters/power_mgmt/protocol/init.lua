@@ -37,6 +37,8 @@ local protocol = {
     },
     -- 电源板，通过SMC协议获取电源信息
     smc = {'pmbus', require (base_content .. 'smc'), base_content .. 'monitor.pmbus'},
+    --tpsu电源砖canbus协议
+    canbus_tpsu = { 'canbus', require (base_content .. 'canbus_tpsu'), base_content .. 'monitor.canbus' },
     pmbus_PDC4000D12_LC = {'pmbus', require (base_content .. 'pmbus_PDC4000D12_LC'),
                             base_content .. 'monitor.pmbus_PDC4000D12_LC'}
 }

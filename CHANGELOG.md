@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.61] - 2025-7-10
+添加tpsu的canbus协议
+
 ## [1.70.60] - 2025-7-9
 新增PDC4000D12电源设备树
 

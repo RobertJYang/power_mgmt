@@ -35,10 +35,6 @@ local CAN_SET_UINT16_VALUE_INDEX <const> = 1 -- can协议设置2byte字节的数
 local CAN_OFFSET_UINT16 <const> = 1
 local CAN_SET_UINT32_VALUE_INDEX <const> = 3 -- can协议设置4byte字节的数据域位置
 local CAN_OFFSET_UINT32 <const> = 3
-local CANBUS_QUERY_DATA_SIZE <const> = 8
-local CAN_BATCH_QUERY_SIZE <const> = 12
-local BASIC_INFO_SIZE <const> = 6
-local TOTAL_BASIC_INFO_LEN <const> = 64
 local ALTERNATING_CURRENT <const> = 0
 local HIGH_VOLT_DIRECT_CURRENT <const> = 1
 local LOW_VOLT_DIRECT_CURRENT <const> = 2
@@ -66,7 +62,10 @@ canbus.cmd = {
     CMD_DOWNLOAD_ACK                    =  0xD5,    -- 在线加载过程中，达到滑窗帧数时，下发一帧确认帧
     CMD_DOWNLOAD_END                    =  0xD6,    -- 在线加载结束
     CMD_PSU_GET_BLACK_BOX               =  0xD9,    -- 获取黑匣子信息
+    CANBUS_CMD_MODULE_FETURES           =  0x1,    --模块特征值，返回8BYTE，有效信息48bit，40-43为多元化厂家信息
+    CANBUS_CMD_PSU_SET_FAN_SPEED        = 0x114,   -- 系统下发的电源风扇转速
     CANBUS_CMD_PSU_SET_TIME             =  0x117,  -- psu模块设置时间
+    CANBUS_CMD_PSU_GET_SUPPLYCHANNEL    =  0x12c,  -- 获取电源供电线路
     CANBUS_CMD_INPUT_VOLT_TYPE          =  0x12F,  -- 输入电压类型
     CANBUS_CMD_PS_RATE                  =  0x19E,  -- 模块的额定功率
     CANBUS_CMD_IOUT_RATE                =  0x188,  -- 模块额定输出电流
@@ -82,6 +81,17 @@ canbus.cmd = {
     CANBUS_CMD_OUTCURRENTAMPS           =  0x182,  -- 输出电流
     CANBUS_CMD_ALARM_STATUS             =  0x183,  -- 模块告警信息
     CANBUS_CMD_PRE_ALARM_STATUS         =  0x184,  -- 模块预告警信息
+    CANBUS_CMD_SWITCH_MS                =  0x19b,  --主备路输入切换
+    CANBUS_CMD_SET_SLEEP_MODE           =  0x1aa,  --设置电源休眠模式
+}
+
+--cabbus的协议信息
+canbus.protocol = {
+    CANBUS_FRAME_DATA_SIZE = 8, --canbus协议一帧内容8byte
+    CANBUS_BASIC_INFO_SIZE = 6,  --0x50的消息长度，8个命令字
+    CANBUS_QUERY_DATA_SIZE = 12, --0X40的消息长度， 12个命令字
+    CANBUS_BLACK_BOX_FRAME_SIZE = 0xb, --黑匣子一帧的长度
+    CANBUS_BLACK_START_ADDR = 1, --黑匣子内容起始地址，从黑匣子读出来内容后有效内容的起始地址
 }
 
 -- CAN读取读取多帧信息时的错误类型
@@ -127,6 +137,11 @@ local can_frame_data = bs.new([[<<
 >>]])
 
 function canbus:ctor(psu_slot, protocol_name)
+    if not psu_slot or not psu_slot['SlotNumber'] or not psu_slot['PsuChip'][enums.PSU_CHIP_OBJECT.BLOCKIO] or
+       not psu_slot['SlotI2cAddr'] or not protocol_name then
+        log:error('canbus:ctor param error') --升级时候会重新构造，但是没有入参，加校验
+        return
+    end
     self.ps_id = psu_slot['SlotNumber']
     self.psu_chip = psu_slot['PsuChip'][enums.PSU_CHIP_OBJECT.BLOCKIO]
     self.slot_addr = psu_slot['SlotI2cAddr']
@@ -287,8 +302,8 @@ function canbus:get_batch_query_data()
 
     local query_data = {}
     local valid_frame_count = 0
-    for i = 1, CAN_BATCH_QUERY_SIZE do
-        local candata = recv_data.canbus_data:sub((i - 1) * CANBUS_QUERY_DATA_SIZE + 1, i * CANBUS_QUERY_DATA_SIZE)
+    for i = 1, self.protocol.CANBUS_QUERY_DATA_SIZE do
+        local candata = recv_data.canbus_data:sub((i - 1) * self.protocol.CANBUS_FRAME_DATA_SIZE + 1, i * self.protocol.CANBUS_FRAME_DATA_SIZE)
         table.insert(
             query_data,
             can_frame_data:unpack(candata)
@@ -300,7 +315,7 @@ function canbus:get_batch_query_data()
             valid_frame_count = valid_frame_count + 1
         end
     end
-    if valid_frame_count ~= CAN_BATCH_QUERY_SIZE then
+    if valid_frame_count ~= self.protocol.CANBUS_QUERY_DATA_SIZE then
         log:info('get batch query data info failed, valid_frame_count is error, valid_frame_count %d, psid %d',
                  valid_frame_count, self.ps_id)
         return nil
@@ -309,37 +324,40 @@ function canbus:get_batch_query_data()
     return query_data
 end
 
---[[  
-    根据能源提供的PSU软件通信协议，canbus 0x40 批量查询数据，返回格式如下：
-    解析时需严格按照返回顺序，扩展时建议在最后追加：
-    模块总运行时间
-    电源模块的供电类型
-    输入功率
-    输入频率
-    输入电流
-    直流输出功率
-    直流输出电压测量值
-    相位号&综合输入电压
-    出风口温度
-    输出电流显示值
-    模块当前告警/状态
-    模块预告警信息
---]]
+function canbus:canbus_get_property_info()
+    --[[  
+        根据能源提供的PSU软件通信协议，canbus 0x40 批量查询数据，返回格式如下：
+        解析时需严格按照返回顺序，扩展时建议在最后追加：
+        模块总运行时间
+        电源模块的供电类型
+        输入功率
+        输入频率
+        输入电流
+        直流输出功率
+        直流输出电压测量值
+        相位号&综合输入电压
+        出风口温度
+        输出电流显示值
+        模块当前告警/状态
+        模块预告警信息
+    --]]
 
-local ps_property_info = {
-    [0x010E] = {'TotalRunningHours',       'int',    1   },
-    [0x012F] = {'PowerSupplyType',         'char',   255 },
-    [0x0170] = {'InputPowerWatts',         'int',    1024},
-    [0x0171] = {'InputFrequencyHz',        'double', 1024},
-    [0x0172] = {'InputCurrentAmps',        'double', 1024},
-    [0x0173] = {'OutputPowerWatts',        'double', 1024},
-    [0x0175] = {'OutputVoltage',           'int',    1024},
-    [0x0178] = {'InputVoltage',            'int',    1024},
-    [0x017F] = {'InnerTemperatureCelsius', 'double', 1024},
-    [0x0182] = {'OutputCurrentAmps',       'double', 1024},
-    [0x0183] = {'AlarmStatus',             'int',    1   },
-    [0x0184] = {'PreAlarmStatus',          'int',    1   }
-}
+    local property_info = {
+        [0x010E] = {'TotalRunningHours',       'int',    1   },
+        [0x012F] = {'PowerSupplyType',         'char',   255 },
+        [0x0170] = {'InputPowerWatts',         'int',    1024},
+        [0x0171] = {'InputFrequencyHz',        'double', 1024},
+        [0x0172] = {'InputCurrentAmps',        'double', 1024},
+        [0x0173] = {'OutputPowerWatts',        'double', 1024},
+        [0x0175] = {'OutputVoltage',           'int',    1024},
+        [0x0178] = {'InputVoltage',            'int',    1024},
+        [0x017F] = {'InnerTemperatureCelsius', 'double', 1024},
+        [0x0182] = {'OutputCurrentAmps',       'double', 1024},
+        [0x0183] = {'AlarmStatus',             'int',    1   },
+        [0x0184] = {'PreAlarmStatus',          'int',    1   }
+    }
+    return property_info
+end
 
 local function update_ps_property_info_by_canbus(ps_property_data, data)
     local switch = {
@@ -368,21 +386,26 @@ local function update_ps_property_info_by_canbus(ps_property_data, data)
     end
 end
 
+function canbus:canbus_get_powerSupplyChannel()
+    return --基类不支持该功能
+end
+
 function canbus:refresh_batch_query_info()
     local sigid
     log:info('refresh_canbus_batch_query_info start, psid %d', self.ps_id)
     local batch_query_data = self:get_batch_query_data()
+    local ps_property_info = self:canbus_get_property_info()
     if not batch_query_data then
         log:info('refresh_canbus_batch_query_info failed, psid %d', self.ps_id)
         error('refresh_canbus_batch_query_info failed')
     end
-    for i = 1, CAN_BATCH_QUERY_SIZE do
+    for i = 1, self.protocol.CANBUS_QUERY_DATA_SIZE do
         sigid = ((batch_query_data[i].sigid_and_error) & 0x0fff)
         if ps_property_info[sigid] then
             self.canbusinfo[ps_property_info[sigid][1]] = update_ps_property_info_by_canbus(ps_property_info[sigid], batch_query_data[i].data)
         end
     end
-
+    self:canbus_get_powerSupplyChannel()
     log:info('refresh canbus info, psid %d, TotalRunningHours %s PowerSupplyType %s InputPowerWatts %s ' ..
         'InputFrequencyHz %s InputCurrentAmps %s OutputPowerWatts %s OutputVoltage %s InputVoltage %s ' ..
         'InnerTemperatureCelsius %s OutputCurrentAmps %s AlarmStatus %s PreAlarmStatus %s',
@@ -548,8 +571,6 @@ function canbus:get_canbus_basic_info()
 end
 
 function canbus:refresh_basic_info()
-    local ver1 = 0
-    local ver2 = 0
     local cur_presence = 0
     log:info('refresh_basic_info start, psid %d', self.ps_id)
     local recv_data = self:get_canbus_basic_info()
@@ -557,43 +578,55 @@ function canbus:refresh_basic_info()
         log:info('refresh_basic_info failed, recv_data is nil, psid %d', self.ps_id)
         error('refresh_basic_info failed, recv_data is nil')
     else
-        cur_presence, ver1, ver2 = self:parse_canbus_basic_info(recv_data)
+        cur_presence = self:parse_canbus_basic_info(recv_data)
     end
 
     if cur_presence == 1 then
-        self:refresh_canbus_device_version_systime(ver1, ver2)
+        self:refresh_canbus_device_version_systime()
     end
     log:info('refresh_basic_info successed, psid %s', self.ps_id)
     return self.canbusinfo['FirmwareVersion']
 end
 
-function canbus:parse_canbus_basic_info(recv_data)
-    local presence = 0
+function canbus:canbus_set_firmware_version(query_data)
     local ver1 = 0
     local ver2 = 0
+    -- 未处于升级时，需要截取第五帧的数据获取版本信息
+    local version1 = query_data[5].data:sub(CAN_VERSION1_OFFSET, CAN_VERSION1_OFFSET + CAN_OFFSET_UINT16)
+    ver1 = self:can_data_swap_16(string.unpack('H', version1))
+    local version2 = query_data[5].data:sub(CAN_VERSION2_OFFSET, CAN_VERSION2_OFFSET + CAN_OFFSET_UINT16)
+    ver2 = self:can_data_swap_16(string.unpack('H', version2))
+    local version_format = string.format('DC:%02x PFC:%02x', ver1, ver2)
+    self.canbusinfo['FirmwareVersion'] = version_format
+    log:info('refresh_canbus_device_version_systime successed, psid %d, FirmwareVersion %s', self.ps_id,
+             self.canbusinfo['FirmwareVersion'])
+end
+
+function canbus:parse_canbus_basic_info(recv_data)
+    local presence = 0
     local query_data = {}
     if recv_data.canbus_data == nil then
         self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60,
             'parse_canbus_basic_info basic info data is nil, psid %s', self.ps_id)
-        return presence, ver1, ver2
+        return presence
     end
-    if #(recv_data.canbus_data) < TOTAL_BASIC_INFO_LEN then
+    if #(recv_data.canbus_data) < (self.protocol.CANBUS_BASIC_INFO_SIZE * self.protocol.CANBUS_FRAME_DATA_SIZE) then
         self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60,
             'parse_canbus_basic_info basic info len(%s) is wrong, psid %s', #(recv_data.canbus_data), self.ps_id)
-        return presence, ver1, ver2
+        return presence
     end
-    for i = 1, BASIC_INFO_SIZE do
+    for i = 1, self.protocol.CANBUS_BASIC_INFO_SIZE do
         -- canbus数据段为8字节
-        local candata = recv_data.canbus_data:sub((i - 1) * CANBUS_QUERY_DATA_SIZE + 1, i * CANBUS_QUERY_DATA_SIZE)
+        local candata = recv_data.canbus_data:sub((i - 1) * self.protocol.CANBUS_FRAME_DATA_SIZE + 1, i * self.protocol.CANBUS_FRAME_DATA_SIZE)
         table.insert(
             query_data,
             can_frame_data:unpack(candata)
         )
     end
-    if not query_data[1] or not query_data[5] then
+    if not query_data[self.protocol.CANBUS_BASIC_INFO_SIZE] then
         self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60,
             'parse_canbus_basic_info basic info query_data is nil, psid %s', self.ps_id)
-        return presence, ver1, ver2
+        return presence
     end
     local canbus_error = ((query_data[1].sigid_and_error) & 0xf000) >> 12
     local sigid = ((query_data[1].sigid_and_error) & 0x0fff)
@@ -604,16 +637,11 @@ function canbus:parse_canbus_basic_info(recv_data)
         presence = 0
         self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60,
             'parse_canbus_basic_info canbus_error: %s, psid %s', canbus_error, self.ps_id)
-        return presence, ver1, ver2
+        return presence
     end
     presence = 1
-    -- 未处于升级时，需要截取第五帧的数据获取版本信息
-    local version1 = query_data[5].data:sub(CAN_VERSION1_OFFSET, CAN_VERSION1_OFFSET + CAN_OFFSET_UINT16)
-    ver1 = self:can_data_swap_16(string.unpack('H', version1))
-    local version2 = query_data[5].data:sub(CAN_VERSION2_OFFSET, CAN_VERSION2_OFFSET + CAN_OFFSET_UINT16)
-    ver2 = self:can_data_swap_16(string.unpack('H', version2))
-    log:info('parse_canbus_basic_info successed, ver1 %02x ver2 %02x psid %d', ver1, ver2, self.ps_id)
-    return presence, ver1, ver2
+    self:canbus_set_firmware_version(query_data)
+    return presence
 end
 
 function canbus:can_data_swap_16(data)
@@ -630,7 +658,7 @@ function canbus:can_data_swap_32(data)
     return (data1 | data2 | data3 | data4)
 end
 
-function canbus:refresh_canbus_device_version_systime(ver1, ver2)
+function canbus:refresh_canbus_device_version_systime()
     local sys_time_second = utils_vos.vos_get_cur_time_stamp()
     local send_sys_time_second = 0
     local canbus_sigid = self.cmd.CANBUS_CMD_PSU_SET_TIME
@@ -647,11 +675,6 @@ function canbus:refresh_canbus_device_version_systime(ver1, ver2)
         self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60,
             'set_signal_data failed, psid: %d, error info: %s', self.ps_id, recv_data)
     end
-
-    local version_format = string.format('DC:%02x PFC:%02x', ver1, ver2)
-    self.canbusinfo['FirmwareVersion'] = version_format
-    log:info('refresh_canbus_device_version_systime successed, psid %d, FirmwareVersion %s', self.ps_id,
-             self.canbusinfo['FirmwareVersion'])
 end
 
 -- 自定义按canbus sigid配置
@@ -763,8 +786,8 @@ function canbus:update_elabel_info()
         for k, v in pairs(canbus_label_attr_num) do
             self.canbus_elable_info[canbus_label_attr_name[k]] = ''
         end
-        log:info('update_elabel_info failed, psid %d', self.ps_id)
-        error('update_elabel_info failed')
+        log:error('update_elabel_info failed, psid %d', self.ps_id)
+        return self.canbus_elable_info --电源板没有电子标签的时候，返回空表
     end
     for k, v in pairs(canbus_label_attr_num) do
         local elabel_value = self:parse_elabel_info_by_type(recv_buff, v)
@@ -844,19 +867,19 @@ function canbus:read_elabel_data_by_canbus()
         return recv_data
     end)
     if not ok or not recv_data then
-        log:info('read_elabel_data_by_canbus failed, ok %s recv_data %s, psid %d', ok, recv_data, self.ps_id)
+        log:error('read_elabel_data_by_canbus failed, ok %s recv_data %s, psid %d', ok, recv_data, self.ps_id)
         return nil
     end
-    local len = #(recv_data.canbus_data) / CANBUS_QUERY_DATA_SIZE
+    local len = #(recv_data.canbus_data) / self.protocol.CANBUS_FRAME_DATA_SIZE
     if len == 0 then
         return nil
     end
     for i = 1, len do
         -- canbus数据段为8字节
-        local data = recv_data.canbus_data:sub((i - 1) * CANBUS_QUERY_DATA_SIZE + 1, i * CANBUS_QUERY_DATA_SIZE)
+        local data = recv_data.canbus_data:sub((i - 1) * self.protocol.CANBUS_FRAME_DATA_SIZE + 1, i * self.protocol.CANBUS_FRAME_DATA_SIZE)
         local elabel_frame_data = can_frame_data:unpack(data)
         if elabel_frame_data == nil then
-            log:info('read elabel data failed, elabel_frame_data is nil')
+            log:error('read elabel data failed, elabel_frame_data is nil')
             return nil
         end
         local canbus_error = ((elabel_frame_data.sigid_and_error) & 0xf000) >> 12
@@ -864,12 +887,12 @@ function canbus:read_elabel_data_by_canbus()
         log:info('read elabel data recv_data sigid %s canbus_error %s, psid %d', sigid, canbus_error, self.ps_id)
         -- 验证帧的完整性
         if sigid ~= num then
-            log:info('read elabel data failed, sigid is wrong, sigid %d, num %d, psid %d', sigid, num, self.ps_id)
+            log:error('read elabel data failed, sigid is wrong, sigid %d, num %d, psid %d', sigid, num, self.ps_id)
             return nil
         end
         num = num + 1
         if canbus_error ~= canbus_response_error_code.CAN_RESP_CODE_OK then
-            log:info('read elabel data failed, canbus_error %d, psid %d', canbus_error, self.ps_id)
+            log:error('read elabel data failed, canbus_error %d, psid %d', canbus_error, self.ps_id)
             return nil
         end
         out_data = out_data .. elabel_frame_data.data
@@ -945,8 +968,6 @@ function canbus:get_production_date()
 end
 
 -- canbus 黑匣子接口
-local MAX_BLACK_BOX_FRAME_NUMBER_CANBUS <const> = 0x0B
-
 function canbus:get_black_box_data(block_id)
     local canbus_error = 0
     local canbus_sigid = 0
@@ -976,14 +997,14 @@ end
 
 function canbus:handle_black_box_block_data(recv_data)
     local out_data_table = {}
-    local num = 1
+    local num = self.protocol.CANBUS_BLACK_START_ADDR
     local data
     local frame_data
     local canbus_error
     local sigid
-    for i = 1, MAX_BLACK_BOX_FRAME_NUMBER_CANBUS do
+    for i = num, self.protocol.CANBUS_BLACK_BOX_FRAME_SIZE do
         -- canbus数据段为8字节
-        data = recv_data.canbus_data:sub((i - 1) * CANBUS_QUERY_DATA_SIZE + 1, i * CANBUS_QUERY_DATA_SIZE)
+        data = recv_data.canbus_data:sub((i - 1) * self.protocol.CANBUS_FRAME_DATA_SIZE + 1, i * self.protocol.CANBUS_FRAME_DATA_SIZE)
         frame_data = can_frame_data:unpack(data)
         if frame_data == nil then
             log:error('handle_black_box_block_data failed, frame_data is nil')
@@ -1033,9 +1054,34 @@ local can_upgrade_end_frame_info = bs.new([[<<
     reserve2:16/big
 >>]])
 
+local upgrade_dcdc_file = "PS_DCDC.bin"
+local upgrade_pfc_file = "PS_PFC.bin"
+local upgrade_qb_file = "PS_QB.bin"
+local CANBUS_UPGRADE_BIN_TOTAL_NUM <const> = 2
+local canbus_upgrade_bin_name = {
+    CANBUS_UPGRADE_DCDC_BIN    =  upgrade_dcdc_file,
+    CANBUS_UPGRADE_PFC_BIN     =  upgrade_pfc_file,
+}
+
+function canbus:canbus_get_upgrade_num()
+    local bin_count = 0
+    for _ in pairs(canbus_upgrade_bin_name) do
+        bin_count = bin_count + 1
+    end
+    return bin_count
+end
+
+function canbus:canbus_get_upgrade_bin_table()
+    return canbus_upgrade_bin_name
+end
+
+function canbus:canbus_upload_file_check(file_patch, name)
+    return E_OK --老板子无需校验
+end
+
 -- canbus升级写读接口
 function canbus:canbus_upgrade_chip_write_read(canbus_send_data)
-    log:notice('canbus_upgrade_chip_write_read start, psid %d', self.ps_id)
+    log:info('canbus_upgrade_chip_write_read start, psid %d', self.ps_id)
     for i = 1, CANBUS_RETRY_COUNT do
         -- write data
         local ok, value = pcall(function()
@@ -1045,8 +1091,9 @@ function canbus:canbus_upgrade_chip_write_read(canbus_send_data)
         if ok and value then
             return value
         end
-        log:notice('canbus_upgrade_chip_write_read failed, ok %s value %s retry_count %d psid %d', ok, value, i, self.ps_id)
-        skynet.sleep(15 * i)  -- 最长900ms
+        log:info('canbus_upgrade_chip_write_read failed, ok %s value %s retry_count %d psid %d',
+                                                                        ok, value, i, self.ps_id)
+        skynet.sleep(15 * i) -- 最长900ms
     end
     return nil
 end
@@ -1321,4 +1368,3 @@ function canbus:time_service()
 end
 
 return canbus
-
