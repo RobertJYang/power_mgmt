@@ -37,6 +37,8 @@ local protocol = {
     },
     -- 电源板，通过SMC协议获取电源信息
     smc = {'pmbus', require (base_content .. 'smc'), base_content .. 'monitor.pmbus'},
+    pmbus_PDC4000D12_LC = {'pmbus', require (base_content .. 'pmbus_PDC4000D12_LC'),
+                            base_content .. 'monitor.pmbus_PDC4000D12_LC'}
 }
 
 return function(physical_interface, manufacturer, model)
