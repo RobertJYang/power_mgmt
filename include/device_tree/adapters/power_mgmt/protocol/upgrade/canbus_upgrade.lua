@@ -20,18 +20,7 @@ local crc16 = require 'mc.crc16'
 
 local E_OK<const> = nil -- 函数执行成功返回nil
 local E_FAILED<const> = '' -- 空错误信息
-
-local upgrade_dcdc_file = "PS_DCDC.bin"
-local upgrade_pfc_file = "PS_PFC.bin"
-local upgrade_qb_file = "PS_QB.bin"
-
 local FRAME_DATA_LEN <const> = 0x08
-local CANBUS_UPGRADE_BIN_TOTAL_NUM <const> = 2
-local canbus_upgrade_bin_name = {
-    CANBUS_UPGRADE_DCDC_BIN    =  upgrade_dcdc_file,
-    CANBUS_UPGRADE_PFC_BIN     =  upgrade_pfc_file,
-}
-
 local canbus_upgrade = class()
 
 function canbus_upgrade:ctor(call_back, para_tab)
@@ -99,11 +88,17 @@ end
 
 function canbus_upgrade:process(upgrade_path)
     local ret
-    local app_percent = self:cal_percent_by_count(CANBUS_UPGRADE_BIN_TOTAL_NUM)
+    local app_percent = self:cal_percent_by_count(self:canbus_get_upgrade_num())
     local file_path
+    local canbus_upgrade_bin_name = self:canbus_get_upgrade_bin_table()
     for _, file_name in pairs(canbus_upgrade_bin_name) do
         local cur_percent = self.call_back:get_comp_percent()
         file_path = upgrade_path .. file_name
+        ret = self:canbus_upload_file_check(file_path, file_name)
+        if ret ~= E_OK then 
+            ret = E_OK --避免文件不存在或者是不需要加载多元化厂家导致加载失败
+            goto continue
+        end
         log:notice('start_canbus_download file_path %s', file_path)
         for retry = 1, 3 do  -- 重试3次
             ret = self:start_canbus_download(file_path)
@@ -118,6 +113,7 @@ function canbus_upgrade:process(upgrade_path)
             break
         end
         self.call_back:set_comp_percent(cur_percent + app_percent, self.para_tab)
+        ::continue::
     end
     self.call_back:set_comp_percent(self.call_back:get_step_progress(), self.para_tab)
     if ret ~= E_OK then

@@ -72,10 +72,10 @@ function psu_service:psm_get_black_box_info(psu_id)
     self:psm_monitor_stop()
     local ret, black_box_max_length, black_box_data
     c_psu_object.collection:fold(function (_, psu_obj)
-        log:notice("psm_get_black_box_info psu_id %s start", psu_id)
         if psu_id and psu_obj.ps_id ~= psu_id then
             return
         end
+        log:notice("psm_get_black_box_info psu_id %s start", psu_id)
         ret, black_box_max_length, black_box_data = psu_obj:get_black_box_data()
         if ret == E_OK then
             black_box_info[psu_obj.ps_id] = {

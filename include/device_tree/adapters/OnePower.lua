@@ -88,6 +88,8 @@ local onepower_properties = {
     'PrimaryChipTemperatureCelsius',
     'SecondaryChipTemperatureCelsius',
     'InnerTemperatureCelsius',
+    'InletTemperatureCelsius',
+    'PowerSupplyChannel',  --'电源供电电路，0:主路  1:备路',
     'InputVoltageStatus',
     'InputFrequencyHz',
     'TotalRunningHours',
