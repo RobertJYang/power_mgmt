@@ -861,6 +861,12 @@
                 "usage": ["ResetPer"],
                 "baseType": "U8",
                 "default": 0
+            },
+            "ShieldAclostEventRecord": {
+                "usage": ["PoweroffPer"],
+                "baseType": "U8",
+                "default": 255,
+                "description": "是否是升级CPLD导致的重启, 1:是,0:不是"
             }
         }
     },

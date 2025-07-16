@@ -122,7 +122,7 @@ local PowerSupplies = {
         ['bmc.kepler.Chassis.PowerSubsystem.PowerSupplies'] = {
             ['property_defaults'] = {['UpgradeStatus'] = 0},
             ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] =
-                {['SetPsusFanMinPWM'] = privilege.PowerMgmt}},
+            {['SetPsusFanMinPWM'] = privilege.PowerMgmt}},
             ['interface_types'] = power_supplies_intf_types
         },
         ['bmc.kepler.Object.Properties'] = {
@@ -699,7 +699,7 @@ local OnePower = {
                 ['readOnly'] = true,
                 ['default'] = 'N/A',
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '电源模块等级, 80PLUS:白牌；80PLUS Bronze:铜牌；80PLUS Silver:银牌；' ..	
+                ['description'] = '电源模块等级, 80PLUS:白牌；80PLUS Bronze:铜牌；80PLUS Silver:银牌；' .. 
                 '80PLUS Gold:金牌；80PLUS Platinum:白金牌；80PLUS Titanium:钛金牌；N/A：未知',
                 ['validator'] = efficiency_curve_intf_types.PowerLevel
             }
@@ -1760,13 +1760,21 @@ local AclostRecordTable = {
             ['baseType'] = 'U8',
             ['default'] = 0,
             ['validator'] = aclost_record_table_class_types.ResetFlag
+        },
+        ['ShieldAclostEventRecord'] = {
+            ['usage'] = {'PoweroffPer'},
+            ['baseType'] = 'U8',
+            ['default'] = 255,
+            ['description'] = '是否是升级CPLD导致的重启, 1:是,0:不是',
+            ['validator'] = aclost_record_table_class_types.ShieldAclostEventRecord
         }
     },
     ['default_props'] = {
         ['Id'] = aclost_record_table_class_types.Id.default[1],
         ['CurTime'] = aclost_record_table_class_types.CurTime.default[1],
         ['Flag'] = aclost_record_table_class_types.Flag.default[1],
-        ['ResetFlag'] = 0
+        ['ResetFlag'] = 0,
+        ['ShieldAclostEventRecord'] = 255
     }
 }
 

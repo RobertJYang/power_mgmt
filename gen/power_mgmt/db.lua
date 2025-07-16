@@ -96,6 +96,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field CurTime FieldBase
 ---@field Flag FieldBase
 ---@field ResetFlag FieldBase
+---@field ShieldAclostEventRecord FieldBase
 
 ---@class PowerConfigurationTable: Table
 ---@field SinglePsuSupport FieldBase
@@ -210,7 +211,9 @@ function Power_mgmtDBDatabase.new(path, datas)
         Id = Col.TextField():cid(1):primary_key():persistence_key('protect_power_off'),
         CurTime = Col.IntegerField():cid(2):persistence_key('protect_power_off'):null():max_length(32),
         Flag = Col.IntegerField():cid(3):persistence_key('protect_power_off'):null():max_length(32),
-        ResetFlag = Col.IntegerField():cid(4):persistence_key('protect_reset'):null():max_length(8):default(0)
+        ResetFlag = Col.IntegerField():cid(4):persistence_key('protect_reset'):null():max_length(8):default(0),
+        ShieldAclostEventRecord = Col.IntegerField():cid(5):persistence_key('protect_power_off'):null():max_length(8)
+            :default(255)
     }):create_if_not_exist(datas and datas['t_aclost_record'])
     obj.PowerConfiguration = db:Table('t_power_configuration', {
         SinglePsuSupport = Col.IntegerField():cid(1):null():max_length(8):default(0),
