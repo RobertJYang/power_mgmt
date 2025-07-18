@@ -97,8 +97,29 @@ function TestPowerUpgrade:test_signal()
     end)
     lu.assertTrue(ok)
 
+    local tmp = {
+        db = {
+            AclostRecordTable = function()
+                return{
+                    Id = "AclostRecord",
+                    ResetFlag = 1,
+                    Flag = 0,
+                    CurTime = 0
+                }
+            end
+        },
+        gpio_work = {
+            start_module = function(module)
+            end
+        },
+        get_ac_lost_flag = function()end,
+        aclost_int_task = function(aclost_record)end
+    }
+    local system_id= 1
+    COMP_CPLD_TYPE = 'Cpld'
+    signal.db = tmp.db
     ok = pcall(function ()
-        signal.upgrade_finish_callback()
+        signal.upgrade_finish_callback(tmp, system_id, COMP_CPLD_TYPE)
     end)
     lu.assertTrue(ok)
 end

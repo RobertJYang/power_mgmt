@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.63] - 2025-7-16
+升级cpld时屏蔽0X0300001F告警
+
 ## [1.70.62] - 2025-7-15
 新机型电源适配
 

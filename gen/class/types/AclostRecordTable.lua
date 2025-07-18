@@ -12,6 +12,53 @@ local utils = require 'mc.utils'
 
 local MAclostRecordTable = {}
 
+---@class MAclostRecordTable.ShieldAclostEventRecord
+---@field ShieldAclostEventRecord integer
+local TShieldAclostEventRecord = {}
+TShieldAclostEventRecord.__index = TShieldAclostEventRecord
+TShieldAclostEventRecord.group = {}
+
+local function TShieldAclostEventRecord_from_obj(obj)
+    return setmetatable(obj, TShieldAclostEventRecord)
+end
+
+function TShieldAclostEventRecord.new(ShieldAclostEventRecord)
+    return TShieldAclostEventRecord_from_obj({ShieldAclostEventRecord = ShieldAclostEventRecord or 255})
+end
+---@param obj MAclostRecordTable.ShieldAclostEventRecord
+function TShieldAclostEventRecord:init_from_obj(obj)
+    self.ShieldAclostEventRecord = obj.ShieldAclostEventRecord or 255
+end
+
+function TShieldAclostEventRecord:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TShieldAclostEventRecord.group)
+end
+
+TShieldAclostEventRecord.from_obj = TShieldAclostEventRecord_from_obj
+
+TShieldAclostEventRecord.proto_property = {'ShieldAclostEventRecord'}
+
+TShieldAclostEventRecord.default = {0}
+
+TShieldAclostEventRecord.struct = {{name = 'ShieldAclostEventRecord', is_array = false, struct = nil}}
+
+function TShieldAclostEventRecord:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'ShieldAclostEventRecord', self.ShieldAclostEventRecord, 'uint8', false, errs,
+        need_convert)
+
+    TShieldAclostEventRecord:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TShieldAclostEventRecord.proto_property, errs, need_convert)
+    return self
+end
+
+function TShieldAclostEventRecord:unpack(_)
+    return self.ShieldAclostEventRecord
+end
+
+MAclostRecordTable.ShieldAclostEventRecord = TShieldAclostEventRecord
+
 ---@class MAclostRecordTable.ResetFlag
 ---@field ResetFlag integer
 local TResetFlag = {}

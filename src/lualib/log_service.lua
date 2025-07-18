@@ -221,7 +221,7 @@ local function cal_ac_timestamps(aclost_record)
     return ac_time
 end
 
-local function aclost_int_task(aclost_record)
+function log_service:aclost_int_task(aclost_record)
     skynet.register_protocol {
         name = "gpio",
         id = 98,
@@ -325,6 +325,19 @@ function log_service:get_ac_lost_flag()
     if self.aclost_record.ResetFlag ~= 0 then
         return
     end
+    -- ResetFlag为0判断为AC，升级CPLD后，第一次AC起来，则清掉标志，不记录告警
+    if self.aclost_record.ShieldAclostEventRecord == 1 then
+        log:notice('upgrade cpld cause ac')
+        self.aclost_record.ShieldAclostEventRecord = 0
+ 
+        local ok, rsp = pcall(function ()
+            self.aclost_record:save()
+        end)
+        if not ok then
+            log:error('Failed to save Aclost data, err_msg: %s', rsp)
+        end
+        return
+    end
     self.aclost_record.Flag = log_def.PS_POWER_DROP_FLAG
 end
 
@@ -342,7 +355,7 @@ function log_service:init()
     self.aclost_record = self.db.AclostRecordTable({Id = 'AclostRecord'})
     self:get_ac_lost_flag()
     if self.aclost_record then
-        aclost_int_task(self.aclost_record)
+        self:aclost_int_task(self.aclost_record)
         self.gpio_work:start_module("gpio_drived")
         skynet.fork(
             function()

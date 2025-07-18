@@ -44,12 +44,26 @@ function TestLogService:test_init()
             start_module = function(module)
             end
         },
-        get_ac_lost_flag = function()end
+        get_ac_lost_flag = function()end,
+        aclost_int_task = function(aclost_record)end
     }
+
+    local tmp2= {
+        g_test_mode = 0,
+        aclost_record = {
+            ResetFlag = 0,
+            ShieldAclostEventRecord = 1
+        },
+        sync_reset_type = function() return 0 end
+    }
+
     local ok = pcall(function ()
         log_service.init(tmp)
     end)
     lu.assertTrue(ok)
+    log_service.g_test_mode = 0
+    log_service.aclost_int_task({})
+    log_service.get_ac_lost_flag(tmp2)
 end
 
 function TestLogService:test_aclost_check_task()
