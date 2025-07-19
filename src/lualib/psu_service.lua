@@ -38,6 +38,7 @@ function psu_service:ctor(bus)
     self.psu_obj = c_psu_object.collection.objects
     self.upgrade_flag = 0
     self.psu_slot = {}
+    self.power_latch = 0 --0：未锁存， 1：锁存
 end
 
 -- 依次下发每个电源风扇转速
@@ -220,7 +221,32 @@ function psu_service:dump_obj_infos(fp_w)
     fp_w:write('\n\n')
 end
 
+--支持功率锁存的板子在这个任务刷新功率
+function psu_service:set_power_latch()
+    local ret = E_OK
+    while true do
+        skynet.sleep(100) --一秒锁存一次，槽位号读取功率后自动解锁存
+        --遍历电源，第一个在位电源设置功率锁存
+        c_psu_object.collection:fold(function (_, psu_obj)
+            if self.power_latch == 1 then
+                return
+            end
+            self.power_latch = 1
+            ret = psu_obj:set_psu_power_latch() --只需要下发功率锁存，电源读取功率后会自动解锁存
+            if ret == E_FAILED then
+                return --正常功率多次不会返回错误，接口返回错误说明不支持锁存，任务退出
+            end
+        end)
+        self.power_latch = 0
+    end
+end
+
 function psu_service:init()
+    skynet.fork(
+        function()
+            self:set_power_latch()
+        end
+    )
 end
 
 return singleton(psu_service)

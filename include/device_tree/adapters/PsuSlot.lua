@@ -134,6 +134,15 @@ function psu_slot:get_psu_register_info(cmd, length)
     return self.protocol:get_psu_register_info(cmd, length)
 end
 
+function psu_slot:set_power_latch()
+    if not self.protocol.set_power_latch then
+        log:notice('ps%s not support PowerLatch', self.ps_id)
+        return E_FAILED
+    end
+    self.protocol:set_power_latch()
+    return E_OK
+end
+
 function psu_slot:stop_monitor_tasks()
     local ts = self.monitor_tasks
     self.monitor_tasks = {}

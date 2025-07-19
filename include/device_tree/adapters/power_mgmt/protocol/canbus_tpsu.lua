@@ -87,10 +87,10 @@ function canbus:canbus_get_property_info()
         [0x0171] = {'InputFrequencyHz',        'double', 1024},
         [0x0172] = {'InputCurrentAmps',        'double', 1024},
         [0x0173] = {'OutputPowerWatts',        'double', 1024},
-        [0x0175] = {'OutputVoltage',           'double', 1024},
+        [0x0175] = {'OutputVoltage',           'int',    1024},
         [0x0176] = {'OutputThrottling',        'double', 1024},
-        [0x0178] = {'InputVoltage',            'double', 1024},
-        [0x017F] = {'InnerTemperatureCelsius','double', 1024},
+        [0x0178] = {'InputVoltage',            'int',    1024},
+        [0x017F] = {'InnerTemperatureCelsius','double',  1024},
         [0x0180] = {'InletTemperatureCelsius', 'double', 1024},
         [0x0182] = {'OutputCurrentAmps',       'double', 1024},
         [0x0183] = {'AlarmStatus',             'int',    1   },
@@ -233,5 +233,17 @@ function canbus:canbus_get_powerSupplyChannel()
     log:info('refresh_canbus_device_version_systime successed, psid %d, PowerSupplyChannel %s',
     self.ps_id, self.canbusinfo['PowerSupplyChannel'])
     return
+end
+
+local power_latch_num = 0
+function canbus:set_power_latch()
+    local cmd = self.cmd.CMD_QUERY
+    local canbus_sigid = canbus.cmd.CANBUS_CMD_SET_POWER_LATCH
+    power_latch_num = power_latch_num + 1 --功率锁存需要下发锁存index
+    if power_latch_num > 1000 then
+        power_latch_num = 1
+    end
+    local canbus_req_data = string.pack('H', power_latch_num) .. string.rep(string.char(0), 4)
+    self:canbus_broadcast_cmd(canbus_sigid, canbus_req_data, cmd)
 end
 return canbus

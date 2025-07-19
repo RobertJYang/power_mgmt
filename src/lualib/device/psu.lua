@@ -138,6 +138,21 @@ function psu_manager:set_psu_fan_rpm(rpm)
     return E_OK
 end
 
+function psu_manager:set_psu_power_latch()
+    local ok, resp = pcall(function ()
+        if self.Power.methods.PowerLatch == nil then
+            log:notice('ps%s not support PowerLatch', self.ps_id)
+            return E_FAILED
+        end
+        return self.Power.methods.PowerLatch()
+    end)
+    if not ok then
+        log:error('set ps%s set_psu_power_latch failed, error: %s', self.ps_id, resp)
+        return E_FAILED
+    end
+    return resp
+end
+
 function psu_manager:get_psu_fan_rpm()
     local ok, resp = pcall(function ()
         return self.Cooling.methods.GetFanRPM()

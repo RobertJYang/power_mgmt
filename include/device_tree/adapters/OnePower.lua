@@ -162,6 +162,9 @@ function psu:register_methods()
     self:declare_method('Power', 'bmc.dev.psu', 'UpdatePowerSupplyInfo', function (...)
         return self:update_power_supply_info(...)
     end)
+    self:declare_method('Power', 'bmc.dev.psu', 'PowerLatch', function (...)
+        return self:set_power_latch(...)
+    end)
 end
 
 function psu:init()
@@ -182,6 +185,14 @@ function psu:init()
     else
         run_probe()
     end
+end
+
+function psu:set_power_latch()
+    if not self.psu_slot.set_power_latch then
+        log:notice('ps%s not support PowerLatch', self.ps_id)
+        return E_FAILED
+    end
+    return self.psu_slot:set_power_latch()
 end
 
 function psu:update_power_supply_info()
