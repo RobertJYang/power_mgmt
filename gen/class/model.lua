@@ -260,6 +260,12 @@ local OnePower = {
             ['baseType'] = 'U8[]',
             ['refInterface'] = 'bmc.kepler.Chip.BlockIO',
             ['validator'] = one_power_class_types.RefSMCChip
+        },
+        ['UpgradeSupported'] = {
+            ['usage'] = {'CSR'},
+            ['default'] = true,
+            ['baseType'] = 'Boolean',
+            ['validator'] = one_power_class_types.UpgradeSupported
         }
     },
     ['default_props'] = {
@@ -268,7 +274,8 @@ local OnePower = {
         ['UnsupportedProperties'] = one_power_class_types.UnsupportedProperties.default[1],
         ['AlarmStatus'] = one_power_class_types.AlarmStatus.default[1],
         ['PreAlarmStatus'] = one_power_class_types.PreAlarmStatus.default[1],
-        ['RefSMCChip'] = one_power_class_types.RefSMCChip.default[1]
+        ['RefSMCChip'] = one_power_class_types.RefSMCChip.default[1],
+        ['UpgradeSupported'] = true
     },
     ['mdb_prop_configs'] = {
         ['bmc.kepler.Systems.PowerMgmt.OnePower'] = {
@@ -679,6 +686,20 @@ local OnePower = {
                 ['readOnly'] = true,
                 ['description'] = '是否支持N+R(true:支持，false:不支持)',
                 ['validator'] = status_intf_types.NormalAndRedundancySupported
+            },
+            ['CMLStatus'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['description'] = '电源内部通信，存储，逻辑故障',
+                ['validator'] = status_intf_types.CMLStatus
+            },
+            ['OtherStatus'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['description'] = '电源剩余状态故障',
+                ['validator'] = status_intf_types.OtherStatus
             }
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve'] = {
@@ -948,7 +969,9 @@ local OnePower = {
                 ['EquipmentMode'] = 255,
                 ['Health'] = 255,
                 ['IsUpgrading'] = status_intf_types.IsUpgrading.default[1],
-                ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1]
+                ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1],
+                ['CMLStatus'] = status_intf_types.CMLStatus.default[1],
+                ['OtherStatus'] = status_intf_types.OtherStatus.default[1]
             },
             ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] = {['SetSleepMode'] = privilege.PowerMgmt}},
             ['interface_types'] = status_intf_types
@@ -1405,6 +1428,22 @@ local PowerConverter = {
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.ScanStatus
             },
+            ['CMLStatus'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['description'] = '电源内部通信，存储，逻辑故障',
+                ['usage'] = {'CSR'},
+                ['validator'] = status_intf_types.CMLStatus
+            },
+            ['OtherStatus'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['description'] = '电源剩余状态故障',
+                ['usage'] = {'CSR'},
+                ['validator'] = status_intf_types.OtherStatus
+            },
             ['Health'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
@@ -1650,6 +1689,8 @@ local PowerConverter = {
                 ['DeepSleepEnabled'] = status_intf_types.DeepSleepEnabled.default[1],
                 ['InputVoltageStatus'] = status_intf_types.InputVoltageStatus.default[1],
                 ['ScanStatus'] = status_intf_types.ScanStatus.default[1],
+                ['CMLStatus'] = status_intf_types.CMLStatus.default[1],
+                ['OtherStatus'] = status_intf_types.OtherStatus.default[1],
                 ['Health'] = 255,
                 ['IsUpgrading'] = status_intf_types.IsUpgrading.default[1],
                 ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1],
@@ -1977,9 +2018,16 @@ local PowerConfiguration = {
             ['primaryKey'] = true,
             ['default'] = 1,
             ['validator'] = power_configuration_class_types.Id
+        },
+        ['MinAllowedPSUCount4Upgrade'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'U8',
+            ['default'] = 255,
+            ['description'] = '升级需要的最小在位且健康的电源个数， 255:N+N冗余模式， 其余：指定需要在位的电源个数',
+            ['validator'] = power_configuration_class_types.MinAllowedPSUCount4Upgrade
         }
     },
-    ['default_props'] = {['SinglePsuSupport'] = 0, ['Id'] = 1}
+    ['default_props'] = {['SinglePsuSupport'] = 0, ['Id'] = 1, ['MinAllowedPSUCount4Upgrade'] = 255}
 }
 
 local SystemPower = {

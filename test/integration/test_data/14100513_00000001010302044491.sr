@@ -15,6 +15,8 @@
         }
     },
     "Objects": {
+        "PowerConfiguration": {
+        },
         "Connector_PowerSupply": {
             "Bom": "14191046",
             "Slot": 1,

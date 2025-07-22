@@ -81,7 +81,10 @@ function cpower_mgmt:on_add_object(class_name, object, position)
             object.Slot = tonumber(string.sub(position, -2)) -- 截取position后两位做为slot
         end,
         ['DftCanChannel'] = function ()
-        end
+        end,
+        ['PowerConfiguration'] = function ()
+            self.psu_service:add_psu_object(class_name, object)
+        end,
     })[class_name] or function() end)()
 end
 

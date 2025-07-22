@@ -71,6 +71,8 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field Health FieldBase
 ---@field IsUpgrading FieldBase
 ---@field NormalAndRedundancySupported FieldBase
+---@field CMLStatus FieldBase
+---@field OtherStatus FieldBase
 ---@field EfficiencyCurve FieldBase
 ---@field PowerLevel FieldBase
 ---@field PhysicalInterface FieldBase
@@ -79,6 +81,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field AlarmStatus FieldBase
 ---@field PreAlarmStatus FieldBase
 ---@field RefSMCChip FieldBase
+---@field UpgradeSupported FieldBase
 
 ---@class PsuSlotTable: Table
 ---@field SlotNumber FieldBase
@@ -101,6 +104,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@class PowerConfigurationTable: Table
 ---@field SinglePsuSupport FieldBase
 ---@field Id FieldBase
+---@field MinAllowedPSUCount4Upgrade FieldBase
 
 ---@class PowerOutputEfficiencyCurveTable: Table
 ---@field Position FieldBase
@@ -187,14 +191,17 @@ function Power_mgmtDBDatabase.new(path, datas)
         Health = Col.IntegerField():cid(52):null():max_length(8):default(255),
         IsUpgrading = Col.BooleandField():cid(53):null(),
         NormalAndRedundancySupported = Col.BooleandField():cid(54):null(),
-        EfficiencyCurve = Col.JsonField():cid(55):null(),
-        PowerLevel = Col.TextField():cid(56):null():default('\'N/A\''),
-        PhysicalInterface = Col.TextField():cid(57):null(),
-        RefFrudata = Col.JsonField():cid(58):null(),
-        UnsupportedProperties = Col.JsonField():cid(59):null(),
-        AlarmStatus = Col.IntegerField():cid(60):null():max_length(32),
-        PreAlarmStatus = Col.IntegerField():cid(61):null():max_length(32),
-        RefSMCChip = Col.JsonField():cid(62):null()
+        CMLStatus = Col.IntegerField():cid(55):null():max_length(8),
+        OtherStatus = Col.IntegerField():cid(56):null():max_length(8),
+        EfficiencyCurve = Col.JsonField():cid(57):null(),
+        PowerLevel = Col.TextField():cid(58):null():default('\'N/A\''),
+        PhysicalInterface = Col.TextField():cid(59):null(),
+        RefFrudata = Col.JsonField():cid(60):null(),
+        UnsupportedProperties = Col.JsonField():cid(61):null(),
+        AlarmStatus = Col.IntegerField():cid(62):null():max_length(32),
+        PreAlarmStatus = Col.IntegerField():cid(63):null():max_length(32),
+        RefSMCChip = Col.JsonField():cid(64):null(),
+        UpgradeSupported = Col.BooleandField():cid(65):null():default(true)
     }):create_if_not_exist(datas and datas['t_onepower'])
     obj.PsuSlot = db:Table('t_psu_slot', {
         SlotNumber = Col.IntegerField():cid(1):primary_key():max_length(8),
@@ -217,7 +224,8 @@ function Power_mgmtDBDatabase.new(path, datas)
     }):create_if_not_exist(datas and datas['t_aclost_record'])
     obj.PowerConfiguration = db:Table('t_power_configuration', {
         SinglePsuSupport = Col.IntegerField():cid(1):null():max_length(8):default(0),
-        Id = Col.IntegerField():cid(2):primary_key():max_length(8):default(1)
+        Id = Col.IntegerField():cid(2):primary_key():max_length(8):default(1),
+        MinAllowedPSUCount4Upgrade = Col.IntegerField():cid(3):null():max_length(8):default(255)
     }):create_if_not_exist(datas and datas['t_power_configuration'])
     obj.PowerOutputEfficiencyCurve = db:Table('t_power_efficiency_curve', {
         Position = Col.TextField():cid(1):primary_key(),

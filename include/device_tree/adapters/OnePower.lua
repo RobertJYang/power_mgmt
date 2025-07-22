@@ -31,7 +31,9 @@ local PS_HEALTH_EVENT<const> = {
     CML_STATUS    = 5, -- 命令的状态
     MFR_STATUS    = 6, -- 厂商自定义的状态
 
-    PS_MONITOR_END = 7
+    PS_MONITOR_END = 7,
+    DUAL_VIN_STATUS = 8,
+    OTHER_STATUS = 9
 }
 
 local DEBOUNCE<const> = {
@@ -315,20 +317,11 @@ function psu:handle_health_event(health_event)
     local input_loss = self.debounce.input_loss:get_debounced_val(health_event.event & get_pbit(4) > 0 and 1 or 0)
     self.LossOfInput = input_loss
 
-    if health_event.fan_fault ~= nil then
-        -- fan_fault:
-        -- bit2: Fan 2 Speed Override
-        -- bit4: Fan 2 Warning
-        -- bit6: Fan 2 Fault
-        local fan2_fault = self.debounce.fan2:get_debounced_val(health_event.fan_fault & get_pbit(6) > 0 and 1 or 0)
-        self.Fan2Fault = fan2_fault
-        -- bit3: Fan 1 Speed Override
-        -- bit5: Fan 1 Warning
-        -- bit7: Fan 1 Fault
-        local fan1_fault = self.debounce.fan1:get_debounced_val(health_event.fan_fault & get_pbit(7) > 0 and 1 or 0)
-        self.Fan1Fault = fan1_fault
-    end
+    self:check_input_output_fault(health_event)
+    self:check_internal_fault(health_event)
+end
 
+function psu:check_input_output_fault(health_event)
     if health_event.output_current_fault ~= nil then
         local output_current_fault = self.debounce.health_event[PS_HEALTH_EVENT.IOUT_STATUS]:get_debounced_val(
             health_event.output_current_fault)
@@ -344,6 +337,22 @@ function psu:handle_health_event(health_event)
             health_event.input_voltage_fault)
         self.InputVoltageFault = input_voltage_fault
     end
+end
+
+function psu:check_internal_fault(health_event)
+    if health_event.fan_fault ~= nil then
+        -- fan_fault:
+        -- bit2: Fan 2 Speed Override
+        -- bit4: Fan 2 Warning
+        -- bit6: Fan 2 Fault
+        local fan2_fault = self.debounce.fan2:get_debounced_val(health_event.fan_fault & get_pbit(6) > 0 and 1 or 0)
+        self.Fan2Fault = fan2_fault
+        -- bit3: Fan 1 Speed Override
+        -- bit5: Fan 1 Warning
+        -- bit7: Fan 1 Fault
+        local fan1_fault = self.debounce.fan1:get_debounced_val(health_event.fan_fault & get_pbit(7) > 0 and 1 or 0)
+        self.Fan1Fault = fan1_fault
+    end
     if health_event.fan_fault ~= nil then
         local fan_fault = self.debounce.health_event[PS_HEALTH_EVENT.FAN_STATUS]:get_debounced_val(
             health_event.fan_fault)
@@ -353,6 +362,16 @@ function psu:handle_health_event(health_event)
         local temper_fault = self.debounce.health_event[PS_HEALTH_EVENT.TEMPER_STATUS]:get_debounced_val(
             health_event.temper_fault)
         self.OverTemperature = temper_fault
+    end
+    if health_event.cml_fault ~= nil then
+        local cml_fault = self.debounce.health_event[PS_HEALTH_EVENT.CML_STATUS]:get_debounced_val(
+            health_event.cml_fault)
+        self.CMLStatus = cml_fault
+    end
+    if health_event.other_fault ~= nil then
+        local other_fault = self.debounce.health_event[PS_HEALTH_EVENT.OTHER_STATUS]:get_debounced_val(
+            health_event.other_fault)
+        self.OtherStatus = other_fault
     end
 end
 

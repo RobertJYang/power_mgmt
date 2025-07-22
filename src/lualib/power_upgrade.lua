@@ -213,7 +213,7 @@ local function upgrade_power_process(system_id, firmware_type, file_path, compon
     -- 计算电源升级进度
     local psu_objs = c_psu_object.collection:fetch(function (object)
         -- 获取协议和升级包匹配的电源
-        return COMPONENT_IDEX[object.Protocol] == component_idex
+        return COMPONENT_IDEX[object.Protocol] == component_idex and object.UpgradeSupported
     end)
 
     local count = #psu_objs
