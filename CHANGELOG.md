@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.63] - 2025-7-21
+新增功率锁存以及can协议预告警解析
+
 ## [1.70.63] - 2025-7-16
 升级cpld时屏蔽0X0300001F告警
 

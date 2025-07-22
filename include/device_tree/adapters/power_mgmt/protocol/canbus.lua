@@ -83,6 +83,7 @@ canbus.cmd = {
     CANBUS_CMD_PRE_ALARM_STATUS         =  0x184,  -- 模块预告警信息
     CANBUS_CMD_SWITCH_MS                =  0x19b,  --主备路输入切换
     CANBUS_CMD_SET_SLEEP_MODE           =  0x1aa,  --设置电源休眠模式
+    CANBUS_CMD_SET_POWER_LATCH          =  0x206,   -- 广播命令，设置功耗锁存
 }
 
 --cabbus的协议信息
@@ -171,6 +172,22 @@ function canbus:chip_write_read(canbus_send_data)
     local err_str = table.concat({ '[canbus]commad(0x', string.format('%02x', canbus_send_data.cmd), ') failed' })
     log:info(err_str)
     return nil
+end
+
+-- canbus广播命令下发
+function canbus:canbus_broadcast_cmd(canbus_sigid, canbus_req_data, cmd)
+    local canbus_error = 0
+    self:chip_write_read({
+        cnt = 0,
+        reserve = 0x0, --广播命令是0
+        ms = BIT_M_CNT,
+        cmd = cmd,
+        addr = 0x0, --广播命令是0
+        protocol = CAN_POWER_PROTOCOL,
+        frame_type = CAN_EXTENDED_FRAME,
+        sigid_and_error = canbus_sigid | (canbus_error << 12),
+        data = canbus_req_data,
+    })
 end
 
 -- 自定义根据canbus sigid查询

@@ -3,7 +3,7 @@ local c_psu_object = require 'device.psu'
 local client = require 'power_mgmt.client'
 local c_efficiency_curve_object = require 'efficiency_curve'
 local custom_msg = require 'messages.custom'
-
+local psu_service = require 'psu_service'
 local RET_OK <const> = 0
 local RET_ERR <const> = -1
 
@@ -147,4 +147,26 @@ function TestPsu:test_update_firmware()
     c_psu_object.FirmwareVersion = "DC:108 PFC:108"
     c_psu_object.update_firmware(c_psu_object)
     lu.assertEquals(c_psu_object.last_firmware_version, "DC:108 PFC:108")
+end
+
+function TestPsu:test_set_psu_power_latch_1()
+    c_psu_object.Power = {}
+    c_psu_object.Power.methods = {}
+    c_psu_object.Power.methods.PowerLatch = function ()
+        error('set failed')
+    end
+    local res = pcall(function ()
+        return c_psu_object.set_psu_power_latch()
+    end)
+    lu.assertEquals(res, false)
+end
+local E_FAILED <const> = '' -- 空错误信息
+function TestPsu:test_set_power_latch()
+    c_psu_object.collection.fold = function (...)
+        error('set failed')
+    end
+    local ok = pcall(function ()
+        psu_service:set_power_latch()
+    end)
+    lu.assertEquals(ok, false)
 end
