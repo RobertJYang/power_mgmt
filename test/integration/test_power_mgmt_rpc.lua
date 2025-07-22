@@ -199,12 +199,23 @@ local function test_one_power_temperatures_case(bus)
     log:notice('================ test one power temperatures case end ================')
 end
 
+local function test_set_power_reset(bus)
+    local object_name = 'OnePower_0_010109'
+    local _, onepower_obj = pcall(
+        mdb.get_object, bus, POWER_PATH .. object_name, POWER_INTF
+    )
+    lu.assertErrorMsgContains("ActionNotSupported", function ()
+        onepower_obj:Reset_PACKED(ctx.new(), "ForceRestart")
+    end)
+end
+
 function test_power_mgmt_rpc.main(bus)
     test_set_power_work_mode_case1(bus)
     test_set_power_work_mode_case2(bus)
     test_set_sleep_mode_case(bus)
     test_one_power_metrics_case(bus)
     test_one_power_temperatures_case(bus)
+    test_set_power_reset(bus)
 end
 
 return test_power_mgmt_rpc

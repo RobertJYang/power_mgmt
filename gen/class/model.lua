@@ -768,6 +768,19 @@ local OnePower = {
                     }
                 },
                 ['privilege'] = {'PowerMgmt'}
+            },
+            ['Reset'] = {
+                ['description'] = '电源复位设置',
+                ['req'] = {
+                    {
+                        ['baseType'] = 'String',
+                        ['enum'] = {'ForceRestart'},
+                        ['description'] = '复位类型',
+                        ['param'] = 'ResetType'
+                    }
+                },
+                ['rsp'] = {},
+                ['privilege'] = {'PowerMgmt'}
             }
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Status'] = {
@@ -920,7 +933,10 @@ local OnePower = {
                 ['RedundancyGroupId'] = one_power_intf_types.RedundancyGroupId.default[1],
                 ['InputVoltageType'] = one_power_intf_types.InputVoltageType.default[1]
             },
-            ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] = {['SetPowerWorkMode'] = privilege.PowerMgmt}},
+            ['privileges'] = {
+                ['path'] = privilege.ReadOnly,
+                ['methods'] = {['SetPowerWorkMode'] = privilege.PowerMgmt, ['Reset'] = privilege.PowerMgmt}
+            },
             ['interface_types'] = one_power_intf_types
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Metrics'] = {
@@ -1515,6 +1531,18 @@ local PowerConverter = {
                     }
                 },
                 ['privilege'] = {'PowerMgmt'}
+            },
+            ['Reset'] = {
+                ['description'] = '电源复位设置',
+                ['req'] = {
+                    {
+                        ['baseType'] = 'String',
+                        ['enum'] = {'ForceRestart'},
+                        ['description'] = '复位类型',
+                        ['param'] = 'ResetType'
+                    }
+                },
+                ['rsp'] = {}
             }
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Status'] = {
@@ -2354,6 +2382,15 @@ function M.ImplOnePowerOnePowerSetPowerWorkMode(cb)
 end
 
 -- The callback needs to be registered during app initialization
+function M.ImplOnePowerOnePowerReset(cb)
+    class('OnePower')['bmc.kepler.Systems.PowerMgmt.OnePower'].Reset = function(obj, ctx, ...)
+        local req = one_power_intf_types.ResetReq.new(...):validate(nil, nil, true)
+        local rsp = one_power_intf_types.ResetRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
 function M.ImplOnePowerStatusSetSleepMode(cb)
     class('OnePower')['bmc.kepler.Systems.PowerMgmt.OnePower.Status'].SetSleepMode = function(obj, ctx, ...)
         local req = status_intf_types.SetSleepModeReq.new(...):validate(nil, nil, true)
@@ -2430,6 +2467,15 @@ function M.ImplPowerConverterOnePowerSetPowerWorkMode(cb)
     class('PowerConverter')['bmc.kepler.Systems.PowerMgmt.OnePower'].SetPowerWorkMode = function(obj, ctx, ...)
         local req = one_power_intf_types.SetPowerWorkModeReq.new(...):validate(nil, nil, true)
         local rsp = one_power_intf_types.SetPowerWorkModeRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplPowerConverterOnePowerReset(cb)
+    class('PowerConverter')['bmc.kepler.Systems.PowerMgmt.OnePower'].Reset = function(obj, ctx, ...)
+        local req = one_power_intf_types.ResetReq.new(...):validate(nil, nil, true)
+        local rsp = one_power_intf_types.ResetRsp.new(cb(obj, ctx, req:unpack())):validate()
         return rsp:unpack(true)
     end
 end

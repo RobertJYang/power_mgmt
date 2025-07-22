@@ -150,6 +150,11 @@
                         "privilege": [
                             "PowerMgmt"
                         ]
+                    },
+                    "Reset": {
+                        "privilege": [
+                            "PowerMgmt"
+                        ]
                     }
                 }
             },

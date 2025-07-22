@@ -18,6 +18,8 @@ local org_freedesktop_dbus = require 'sd_bus.org_freedesktop_dbus'
 local protocol = require 'device_tree.adapters.power_mgmt.protocol'
 local match_rule = org_freedesktop_dbus.MatchRule
 local debounce = require 'mc.debounce.debounce'
+local base_msg = require 'messages.base'
+local custom_msg = require 'messages.custom'
 
 local REMOTE_POWER_MONITOR_SIG_PATH<const> = '/bmc/kepler/power_mgmt/psu'
 local is_utf8 = utils_core.utf8_validate
@@ -106,6 +108,22 @@ function psu_slot:sleep_time(upgrade_interval_time, time)
     else
         self:sleep_ms(time)
     end
+end
+
+function psu_slot:reset(reset_type)
+    if not self.protocol or not self.protocol.set_psu_lockout_protection then
+        return base_msg.ActionNotSupported('%ResetType')
+    end
+    if not self.monitor or not self.monitor.check_psu_lock_status or not self.monitor:check_psu_lock_status() then
+        return custom_msg.ResetOperationNotAllowed('%ResetType')
+    end
+    local ok, _ = pcall(function ()
+        self.protocol:set_psu_lockout_protection(reset_type == "ForceRestart" and 1 or 0)
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK
 end
 
 function psu_slot:set_sleep_mode(sleep_mode)

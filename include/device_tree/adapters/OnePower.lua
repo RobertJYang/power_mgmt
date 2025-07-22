@@ -13,6 +13,7 @@ local utils = require 'device_tree.adapters.power_mgmt.utils'
 local utils_core = require 'utils.core'
 local ctx = require 'mc.context'
 local debounce = require 'mc.debounce.debounce'
+local base_msg = require 'messages.base'
 
 local E_OK = nil -- 函数执行成功返回nil
 local E_FAILED = '' -- 空错误信息
@@ -167,6 +168,9 @@ function psu:register_methods()
     self:declare_method('Power', 'bmc.dev.psu', 'PowerLatch', function (...)
         return self:set_power_latch(...)
     end)
+    self:declare_method('Power', 'bmc.dev.psu', 'Reset', function (...)
+        return self:reset(...)
+    end)
 end
 
 function psu:init()
@@ -188,6 +192,14 @@ function psu:init()
         run_probe()
     end
 end
+
+function psu:reset(reset_type)
+    if not self.psu_slot or not self.psu_slot.reset then
+        return base_msg.ActionNotSupported('%ResetType')
+    end
+    return self.psu_slot:reset(reset_type)
+end
+
 
 function psu:set_power_latch()
     if not self.psu_slot.set_power_latch then

@@ -25,6 +25,8 @@ local canbus = class(canbus_base)
 
 local E_OK = nil -- 函数执行成功返回nil
 local E_FAILED = '' -- 空错误信息
+local NO_OPERATION<const> = 0
+local UNLOCK<const> = 1
 
 --cabbus的协议信息
 canbus.protocol = {
@@ -121,6 +123,20 @@ function canbus:get_psu_fan_speed_rpm()
         return 0
     end
     return self:can_data_swap_16(string.unpack('H', data:sub(1, 2)))
+end
+
+function canbus:set_psu_lockout_protection(lock_status)
+    if lock_status ~= UNLOCK and lock_status ~= NO_OPERATION then
+        log:error('Invalid lock status: %s', lock_status)
+        error('Invalid lock status')
+    end
+    local canbus_req_data = string.char(0) .. string.char(lock_status) .. string.rep(string.char(0), 4)
+    local ok, recv_data = pcall(self.set_signal_data, self, self.cmd.CANBUS_CMD_SET_LOCKOUT_PROTECTION,
+        canbus_req_data)
+    if not ok or recv_data == nil then
+        log:error('set psu lockout protection(%s) failed, psid: %s, error info: %s', lock_status, self.ps_id, recv_data)
+        error('set psu lockout protection failed')
+    end
 end
 
 local POWER_DEEP_SLEEP_MODE <const> = 'DeepSleep'

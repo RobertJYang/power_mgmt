@@ -17,7 +17,7 @@ local log = require 'mc.logging'
 local power_mgmt_utils = require 'power_mgmt_utils'
 local psu_def = require 'macros.psu_def'
 local fw_def = require 'macros.fw_def'
-local base_messages = require 'messages.base'
+local base_msg = require 'messages.base'
 
 local E_OK <const> = nil -- 函数执行成功返回nil
 local E_FAILED <const> = '' -- 空错误信息
@@ -148,6 +148,15 @@ function psu_service:set_power_sleep_mode(slot_id, deep_sleep_enable)
         return psu_obj:set_sleep_mode(deep_sleep_enable)
     end
     return E_FAILED
+end
+
+function psu_service:set_power_reset_type(slot_id, reset_type)
+    local psu_obj = c_psu_object.collection:find({SlotNumber = slot_id})
+    if psu_obj then
+        return psu_obj:reset(reset_type)
+    else
+        return base_msg.InternalError()
+    end
 end
 
 function psu_service:psm_monitor_stop()

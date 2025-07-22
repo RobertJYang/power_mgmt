@@ -66,6 +66,9 @@ function cpower_mgmt:register_rpc_methods()
     self:ImplOnePowerCollectorGetRegisterValue(function(obj, ctx, cmd, length, ...)
         return utils.get_instance():get_psu_register_info(c_psu_object, obj, cmd, length)
     end)
+    self:ImplOnePowerOnePowerReset(function(obj, ctx, ...)
+        return self:set_power_reset_type(ctx, obj, ...)
+    end)
 end
 
 function cpower_mgmt:on_add_object(class_name, object, position)
@@ -289,6 +292,15 @@ function cpower_mgmt:set_power_sleep_mode(ctx, obj, sleep_mode)
     end
     log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK, 'set slot%d sleep mode %s failed', psu_obj.ps_id, sleep_mode)
     return 1 -- 失败，返回1
+end
+
+function cpower_mgmt:set_power_reset_type(ctx, obj, reset_type)
+    local err_info = self.psu_service:set_power_reset_type(obj.SlotNumber, reset_type)
+    if err_info then
+        log_operation(ctx, 'Set psu%s reset failed', obj.SlotNumber)
+        error(err_info)
+    end
+    log_operation(ctx, 'Set psu%s reset(reset type: %s) successfully', reset_type, obj.SlotNumber)
 end
 
 return cpower_mgmt
