@@ -94,6 +94,19 @@ function psu_service:psm_get_black_box_info(psu_id)
     return black_box_info
 end
 
+function psu_service:get_min_supposed_ps_num()
+    -- 默认认为电源配置为N+N冗余，有N个电源就能保证整机的正常工作
+    -- 整机最大电源数目为psu_slot数
+    local tmp_supposed_ps_num = nil
+    c_power_configuration.collection:fold(function(_, obj)
+        tmp_supposed_ps_num = obj.MinAllowedPSUCount4Upgrade
+    end)
+    if tmp_supposed_ps_num and tmp_supposed_ps_num ~= 255 then
+        return tmp_supposed_ps_num
+    end
+    return math.ceil(#self.psu_slot / 2)
+end
+
 function psu_service:check_ps_num_exclude_ps(psu_objs)
     if not psu_objs then
         psu_objs = {}
@@ -102,17 +115,17 @@ function psu_service:check_ps_num_exclude_ps(psu_objs)
     if type(psu_objs) ~= 'table' then
         return false
     end
-    -- 默认认为电源配置为N+N冗余，有N个电源就能保证整机的正常工作
-    -- 整机最大电源数目为psu_slot数
+
     local ps_num = 0
-    local tmp_supposed_ps_num = #self.psu_slot
+    local tmp_supposed_ps_num = self:get_min_supposed_ps_num()
     c_psu_object.collection:fold(function (_, obj)
         if not psu_objs[obj.ps_id] and obj:is_healthy() and obj.WorkMode ~= 'StandbySpare' then
             -- 健康非备用的电源（休眠的电源显示备用）
             ps_num = ps_num + 1
         end
     end)
-    return ps_num * 2 >= tmp_supposed_ps_num
+    log:notice('current health power is%s, require %s', ps_num, tmp_supposed_ps_num)
+    return ps_num >= tmp_supposed_ps_num
 end
 
 -- set_power_work_mode 设置工作模式

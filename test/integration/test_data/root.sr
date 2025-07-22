@@ -54,7 +54,6 @@
             "ChassisId": "1",
             "SilkText": "exu",
             "IdentifyMode": 2
-        },
-        "PowerConfiguration": {}
+        }
     }
 }

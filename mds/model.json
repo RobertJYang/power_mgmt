@@ -431,6 +431,13 @@
                 ],
                 "baseType": "U8[]",
                 "refInterface": "bmc.kepler.Chip.BlockIO"
+            },
+            "UpgradeSupported": {
+                "usage": [
+                    "CSR"
+                ],
+                "default": true,
+                "baseType": "Boolean"
             }
         }
     },
@@ -704,6 +711,16 @@
                         "usage": [
                             "CSR"
                         ]
+                    },
+                    "CMLStatus": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "OtherStatus": {
+                        "usage": [
+                            "CSR"
+                        ]
                     }
                 },
                 "methods": {
@@ -921,6 +938,12 @@
                 "baseType": "U8",
                 "primaryKey": true,
                 "default": 1
+            },
+            "MinAllowedPSUCount4Upgrade": {
+                "usage": ["CSR"],
+                "baseType": "U8",
+                "default": 255,
+                "description": "升级需要的最小在位且健康的电源个数， 255:N+N冗余模式， 其余：指定需要在位的电源个数"
             }
         }
     },

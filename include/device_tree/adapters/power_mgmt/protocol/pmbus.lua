@@ -523,6 +523,10 @@ function pmbus:get_status_cml()
     return self:chip_byteread(self.cmd.STATUS_CML)
 end
 
+function pmbus:get_status_other()
+    return self:chip_byteread(self.cmd.STATUS_OTHER)
+end
+
 -- get_status_vin 输入电压状态
 function pmbus.get_status_vin()
     return pmbus:get_status_input()
@@ -595,6 +599,24 @@ function pmbus:update_status_iout(event, failed_flag)
     return event, failed_flag
 end
 
+function pmbus:update_status_cml()
+    local ok, cml_status = pcall(function()
+        return self:get_status_cml()
+    end)
+    if ok then
+        self.health_event.cml_fault = cml_status
+    end
+end
+ 
+function pmbus:update_status_other()
+    local ok, other_status = pcall(function()
+        return self:get_status_other()
+    end)
+    if ok then
+        self.health_event.other_fault = other_status
+    end
+end
+
 -- get_health_event 获取健康状态
 function pmbus:get_health_event()
     local event = 0
@@ -610,6 +632,8 @@ function pmbus:get_health_event()
     event, failed_flag = self:update_status_vout(event, failed_flag)
     -- 输出电流状态 7B
     event, failed_flag = self:update_status_iout(event, failed_flag)
+    self:update_status_cml()
+    self:update_status_other()
     self.health_event.event = event
     return self.health_event, failed_flag
 end

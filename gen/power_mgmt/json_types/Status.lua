@@ -13,6 +13,98 @@ local mdb = require 'mc.mdb'
 
 local Status = {}
 
+---@class Status.OtherStatus
+---@field OtherStatus integer
+local TOtherStatus = {}
+TOtherStatus.__index = TOtherStatus
+TOtherStatus.group = {}
+ 
+local function TOtherStatus_from_obj(obj)
+    return setmetatable(obj, TOtherStatus)
+end
+ 
+function TOtherStatus.new(OtherStatus)
+    return TOtherStatus_from_obj({OtherStatus = OtherStatus})
+end
+---@param obj Status.OtherStatus
+function TOtherStatus:init_from_obj(obj)
+    self.OtherStatus = obj.OtherStatus
+end
+ 
+function TOtherStatus:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TOtherStatus.group)
+end
+ 
+TOtherStatus.from_obj = TOtherStatus_from_obj
+ 
+TOtherStatus.proto_property = {'OtherStatus'}
+ 
+TOtherStatus.default = {0}
+ 
+TOtherStatus.struct = {{name = 'OtherStatus', is_array = false, struct = nil}}
+ 
+function TOtherStatus:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+ 
+    validate.Optional(prefix .. 'OtherStatus', self.OtherStatus, 'uint8', true, errs, need_convert)
+ 
+    TOtherStatus:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TOtherStatus.proto_property, errs, need_convert)
+    return self
+end
+ 
+function TOtherStatus:unpack(_)
+    return self.OtherStatus
+end
+ 
+Status.OtherStatus = TOtherStatus
+ 
+---@class Status.CMLStatus
+---@field CMLStatus integer
+local TCMLStatus = {}
+TCMLStatus.__index = TCMLStatus
+TCMLStatus.group = {}
+ 
+local function TCMLStatus_from_obj(obj)
+    return setmetatable(obj, TCMLStatus)
+end
+ 
+function TCMLStatus.new(CMLStatus)
+    return TCMLStatus_from_obj({CMLStatus = CMLStatus})
+end
+---@param obj Status.CMLStatus
+function TCMLStatus:init_from_obj(obj)
+    self.CMLStatus = obj.CMLStatus
+end
+ 
+function TCMLStatus:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TCMLStatus.group)
+end
+ 
+TCMLStatus.from_obj = TCMLStatus_from_obj
+ 
+TCMLStatus.proto_property = {'CMLStatus'}
+ 
+TCMLStatus.default = {0}
+ 
+TCMLStatus.struct = {{name = 'CMLStatus', is_array = false, struct = nil}}
+ 
+function TCMLStatus:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+ 
+    validate.Optional(prefix .. 'CMLStatus', self.CMLStatus, 'uint8', true, errs, need_convert)
+ 
+    TCMLStatus:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TCMLStatus.proto_property, errs, need_convert)
+    return self
+end
+ 
+function TCMLStatus:unpack(_)
+    return self.CMLStatus
+end
+ 
+Status.CMLStatus = TCMLStatus
+
 ---@class Status.NormalAndRedundancySupported
 ---@field NormalAndRedundancySupported boolean
 local TNormalAndRedundancySupported = {}
@@ -1000,6 +1092,8 @@ Status.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower
     DeepSleepEnabled = {'y', nil, true, nil, false},
     InputVoltageStatus = {'y', nil, true, nil, false},
     ScanStatus = {'y', nil, true, nil, false},
+    CMLStatus = {'y', {'EMIT_CHANGE'}, true, nil, false},
+    OtherStatus = {'y', {'EMIT_CHANGE'}, true, nil, false},
     Health = {'y', nil, true, 255, false},
     IsUpgrading = {'b', nil, true, nil, false},
     NormalAndRedundancySupported = {'b', nil, true, nil, false},

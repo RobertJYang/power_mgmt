@@ -12,6 +12,52 @@ local utils = require 'mc.utils'
 
 local MOnePower = {}
 
+---@class MOnePower.UpgradeSupported
+---@field UpgradeSupported boolean
+local TUpgradeSupported = {}
+TUpgradeSupported.__index = TUpgradeSupported
+TUpgradeSupported.group = {}
+
+local function TUpgradeSupported_from_obj(obj)
+    return setmetatable(obj, TUpgradeSupported)
+end
+
+function TUpgradeSupported.new(UpgradeSupported)
+    return TUpgradeSupported_from_obj({UpgradeSupported = UpgradeSupported == nil and true or UpgradeSupported})
+end
+---@param obj MOnePower.UpgradeSupported
+function TUpgradeSupported:init_from_obj(obj)
+    self.UpgradeSupported = obj.UpgradeSupported == nil and true or obj.UpgradeSupported
+end
+
+function TUpgradeSupported:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TUpgradeSupported.group)
+end
+
+TUpgradeSupported.from_obj = TUpgradeSupported_from_obj
+
+TUpgradeSupported.proto_property = {'UpgradeSupported'}
+
+TUpgradeSupported.default = {false}
+
+TUpgradeSupported.struct = {{name = 'UpgradeSupported', is_array = false, struct = nil}}
+
+function TUpgradeSupported:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'UpgradeSupported', self.UpgradeSupported, 'bool', false, errs, need_convert)
+
+    TUpgradeSupported:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TUpgradeSupported.proto_property, errs, need_convert)
+    return self
+end
+
+function TUpgradeSupported:unpack(_)
+    return self.UpgradeSupported
+end
+
+MOnePower.UpgradeSupported = TUpgradeSupported
+
 ---@class MOnePower.RefSMCChip
 ---@field RefSMCChip integer[]
 local TRefSMCChip = {}

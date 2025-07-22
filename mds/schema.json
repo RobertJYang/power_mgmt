@@ -438,6 +438,13 @@
                             "$ref": "base.json#/U8[]"
                         }
                     ]
+                },
+                "UpgradeSupported": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Boolean"
+                        }
+                    ]
                 }
             },
             "type": "object",
@@ -502,7 +509,9 @@
                     "EquipmentMode",
                     "Health",
                     "IsUpgrading",
-                    "NormalAndRedundancySupported"
+                    "NormalAndRedundancySupported",
+                    "CMLStatus",
+                    "OtherStatus"
                 ],
                 "bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve": [
                     "EfficiencyCurve",
@@ -861,6 +870,30 @@
                         }
                     ]
                 },
+                "CMLStatus": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "true"
+                            }
+                        }
+                    ]
+                },
+                "OtherStatus": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "true"
+                            }
+                        }
+                    ]
+                },
                 "PhysicalInterface": {
                     "allOf": [
                         {
@@ -951,6 +984,8 @@
                     "DeepSleepEnabled",
                     "InputVoltageStatus",
                     "ScanStatus",
+                    "CMLStatus",
+                    "OtherStatus",
                     "Health",
                     "IsUpgrading",
                     "NormalAndRedundancySupported",
@@ -1176,6 +1211,13 @@
                     ]
                 },
                 "Id": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "MinAllowedPSUCount4Upgrade": {
                     "allOf": [
                         {
                             "$ref": "base.json#/U8"
