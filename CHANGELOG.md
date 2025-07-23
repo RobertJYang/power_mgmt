@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.67] - 2025-7-23
+修改电源锁存操作日志
+
 ## [1.70.66] - 2025-7-22
 支持电源远程复位
 
