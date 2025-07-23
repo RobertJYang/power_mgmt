@@ -67,6 +67,7 @@ canbus.cmd = {
     CANBUS_CMD_PSU_SET_TIME             =  0x117,  -- psu模块设置时间
     CANBUS_CMD_PSU_GET_SUPPLYCHANNEL    =  0x12c,  -- 获取电源供电线路
     CANBUS_CMD_INPUT_VOLT_TYPE          =  0x12F,  -- 输入电压类型
+    CANBUS_CMD_SET_LOCKOUT_PROTECTION   =  0x1AD,  -- 输出保护软件解锁
     CANBUS_CMD_PS_RATE                  =  0x19E,  -- 模块的额定功率
     CANBUS_CMD_IOUT_RATE                =  0x188,  -- 模块额定输出电流
     CANBUS_CMD_INPUT_VOLTAGE_STATUS     =  0x12A,  -- 输入电压过欠压、掉电状态

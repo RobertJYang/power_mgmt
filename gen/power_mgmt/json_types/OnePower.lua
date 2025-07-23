@@ -991,6 +991,98 @@ end
 
 OnePower.SlotNumber = TSlotNumber
 
+---@class OnePower.ResetRsp
+local TResetRsp = {}
+TResetRsp.__index = TResetRsp
+TResetRsp.group = {}
+
+local function TResetRsp_from_obj(obj)
+    return setmetatable(obj, TResetRsp)
+end
+
+function TResetRsp.new()
+    return TResetRsp_from_obj({})
+end
+---@param obj OnePower.ResetRsp
+function TResetRsp:init_from_obj(obj)
+
+end
+
+function TResetRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TResetRsp.group)
+end
+
+TResetRsp.from_obj = TResetRsp_from_obj
+
+TResetRsp.proto_property = {}
+
+TResetRsp.default = {}
+
+TResetRsp.struct = {}
+
+function TResetRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    TResetRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TResetRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TResetRsp:unpack(_)
+end
+
+OnePower.ResetRsp = TResetRsp
+
+---@class OnePower.ResetReq
+---@field ResetType string
+local TResetReq = {}
+TResetReq.__index = TResetReq
+TResetReq.group = {}
+
+local function TResetReq_from_obj(obj)
+    return setmetatable(obj, TResetReq)
+end
+
+function TResetReq.new(ResetType)
+    return TResetReq_from_obj({ResetType = ResetType})
+end
+---@param obj OnePower.ResetReq
+function TResetReq:init_from_obj(obj)
+    self.ResetType = obj.ResetType
+end
+
+function TResetReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TResetReq.group)
+end
+
+TResetReq.from_obj = TResetReq_from_obj
+
+TResetReq.proto_property = {'ResetType'}
+
+TResetReq.default = {''}
+
+TResetReq.struct = {{name = 'ResetType', is_array = false, struct = nil}}
+
+function TResetReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'ResetType', self.ResetType, 'string', false, errs, need_convert)
+
+    if self.ResetType ~= nil then
+        validate.Enum(prefix .. 'ResetType', self.ResetType, '', {'ForceRestart'}, errs, need_convert)
+    end
+
+    TResetReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TResetReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TResetReq:unpack(_)
+    return self.ResetType
+end
+
+OnePower.ResetReq = TResetReq
+
 ---@class OnePower.SetPowerWorkModeRsp
 ---@field CmdResult integer
 local TSetPowerWorkModeRsp = {}
@@ -1105,6 +1197,9 @@ OnePower.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePow
     DMTFPowerSupplyType = {'y', nil, true, nil, false},
     SourceType = {'y', nil, true, nil, false},
     IsPartOfSysPower = {'b', {}, true, true, false}
-}, {SetPowerWorkMode = {'a{ss}y', 'y', TSetPowerWorkModeReq, TSetPowerWorkModeRsp}}, {})
+}, {
+    SetPowerWorkMode = {'a{ss}y', 'y', TSetPowerWorkModeReq, TSetPowerWorkModeRsp},
+    Reset = {'a{ss}s', '', TResetReq, TResetRsp}
+}, {})
 
 return OnePower

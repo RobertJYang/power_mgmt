@@ -136,6 +136,16 @@ return function (obj)
         return E_OK
     end
 
+    function psu_slot:check_psu_lock_status()
+        -- 电源锁死时，电源上报输出过压或者过流告警
+        if self.prop_value and self.prop_value.health_event and (
+            (self.prop_value.health_event.output_voltage_fault & get_pbit(7) ~= 0) or
+            (self.prop_value.health_event.output_current_fault & get_pbit(7) ~= 0)) then
+            return true
+        end
+        return false
+    end
+
     function psu_slot:update_communication_status()
         local read_fail_count = 0
         local ok, _

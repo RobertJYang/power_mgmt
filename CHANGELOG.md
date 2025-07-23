@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.66] - 2025-7-22
+支持电源远程复位
+
 ## [1.70.65] - 2025-7-22
 支持3kw电源授时和新增告警
 
