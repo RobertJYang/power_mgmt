@@ -70,3 +70,17 @@ function TestPowerMgmtApp:test_register_debug_rpc_methods()
     end)
     lu.assertEquals(ok, true)
 end
+
+function TestPowerMgmtApp:test_set_power_reset_type()
+    local power_mgmt_app = require 'power_mgmt_app'
+    lu.assertEquals(power_mgmt_app ~= nil, true)
+    power_mgmt_app.psu_service = {
+        set_power_reset_type = function (...)
+            return
+        end
+    }
+    local ok = pcall(function ()
+        power_mgmt_app:set_power_reset_type(nil, {SlotNumber = 1}, "ForceRestart")
+    end)
+    lu.assertEquals(ok, true)
+end

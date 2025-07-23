@@ -300,7 +300,7 @@ function cpower_mgmt:set_power_reset_type(ctx, obj, reset_type)
         log_operation(ctx, 'Set psu%s reset failed', obj.SlotNumber)
         error(err_info)
     end
-    log_operation(ctx, 'Set psu%s reset(reset type: %s) successfully', reset_type, obj.SlotNumber)
+    log_operation(ctx, 'Set psu%s reset(reset type: %s) successfully', obj.SlotNumber, reset_type)
 end
 
 return cpower_mgmt
