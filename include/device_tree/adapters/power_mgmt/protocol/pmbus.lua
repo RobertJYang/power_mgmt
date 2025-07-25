@@ -617,6 +617,15 @@ function pmbus:update_status_other()
     end
 end
 
+function pmbus:update_mfr_specific_status()
+    local ok, mfr_specific_status = pcall(function()
+        return self:get_specific()
+    end)
+    if ok then
+        self.health_event.mfr_specific_status = mfr_specific_status
+    end
+end
+
 -- get_health_event 获取健康状态
 function pmbus:get_health_event()
     local event = 0
@@ -632,6 +641,8 @@ function pmbus:get_health_event()
     event, failed_flag = self:update_status_vout(event, failed_flag)
     -- 输出电流状态 7B
     event, failed_flag = self:update_status_iout(event, failed_flag)
+    -- 厂商自定义状态
+    self:update_mfr_specific_status()
     self:update_status_cml()
     self:update_status_other()
     self.health_event.event = event

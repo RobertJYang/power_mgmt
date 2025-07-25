@@ -267,6 +267,7 @@ function psu:init_debounce()
     local health_event_debounce = {}
     for _, idx in pairs(PS_HEALTH_EVENT) do
         health_event_debounce[idx] = debounce['Cont'].new(DEBOUNCE.DBD_CONT.CONT_NUM, 0)
+        health_event_debounce[PS_HEALTH_EVENT.MFR_STATUS] = debounce['Cont'].new(DEBOUNCE.DBD_CONT.CONT_NUM, 255)
     end
     health_event_debounce[PS_HEALTH_EVENT.VIN_STATUS] =
                 debounce['Cont'].new(DEBOUNCE.DBD_CONT.CONT_NUM, 32768)
@@ -384,6 +385,11 @@ function psu:check_internal_fault(health_event)
         local other_fault = self.debounce.health_event[PS_HEALTH_EVENT.OTHER_STATUS]:get_debounced_val(
             health_event.other_fault)
         self.OtherStatus = other_fault
+    end
+    if health_event.mfr_specific_status ~= nil then 
+        local mfr_specific_status = self.debounce.health_event[PS_HEALTH_EVENT.MFR_STATUS]:get_debounced_val(
+            health_event.mfr_specific_status)
+        self.MfrSpecificStatus = mfr_specific_status
     end
 end
 

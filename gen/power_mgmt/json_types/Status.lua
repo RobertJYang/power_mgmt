@@ -18,11 +18,11 @@ local Status = {}
 local TOtherStatus = {}
 TOtherStatus.__index = TOtherStatus
 TOtherStatus.group = {}
- 
+
 local function TOtherStatus_from_obj(obj)
     return setmetatable(obj, TOtherStatus)
 end
- 
+
 function TOtherStatus.new(OtherStatus)
     return TOtherStatus_from_obj({OtherStatus = OtherStatus})
 end
@@ -30,45 +30,45 @@ end
 function TOtherStatus:init_from_obj(obj)
     self.OtherStatus = obj.OtherStatus
 end
- 
+
 function TOtherStatus:remove_error_props(errs, obj)
     utils.remove_obj_error_property(obj, errs, TOtherStatus.group)
 end
- 
+
 TOtherStatus.from_obj = TOtherStatus_from_obj
- 
+
 TOtherStatus.proto_property = {'OtherStatus'}
- 
+
 TOtherStatus.default = {0}
- 
+
 TOtherStatus.struct = {{name = 'OtherStatus', is_array = false, struct = nil}}
- 
+
 function TOtherStatus:validate(prefix, errs, need_convert)
     prefix = prefix or ''
- 
+
     validate.Optional(prefix .. 'OtherStatus', self.OtherStatus, 'uint8', true, errs, need_convert)
- 
+
     TOtherStatus:remove_error_props(errs, self)
     validate.CheckUnknowProperty(self, TOtherStatus.proto_property, errs, need_convert)
     return self
 end
- 
+
 function TOtherStatus:unpack(_)
     return self.OtherStatus
 end
- 
+
 Status.OtherStatus = TOtherStatus
- 
+
 ---@class Status.CMLStatus
 ---@field CMLStatus integer
 local TCMLStatus = {}
 TCMLStatus.__index = TCMLStatus
 TCMLStatus.group = {}
- 
+
 local function TCMLStatus_from_obj(obj)
     return setmetatable(obj, TCMLStatus)
 end
- 
+
 function TCMLStatus.new(CMLStatus)
     return TCMLStatus_from_obj({CMLStatus = CMLStatus})
 end
@@ -76,34 +76,80 @@ end
 function TCMLStatus:init_from_obj(obj)
     self.CMLStatus = obj.CMLStatus
 end
- 
+
 function TCMLStatus:remove_error_props(errs, obj)
     utils.remove_obj_error_property(obj, errs, TCMLStatus.group)
 end
- 
+
 TCMLStatus.from_obj = TCMLStatus_from_obj
- 
+
 TCMLStatus.proto_property = {'CMLStatus'}
- 
+
 TCMLStatus.default = {0}
- 
+
 TCMLStatus.struct = {{name = 'CMLStatus', is_array = false, struct = nil}}
- 
+
 function TCMLStatus:validate(prefix, errs, need_convert)
     prefix = prefix or ''
- 
+
     validate.Optional(prefix .. 'CMLStatus', self.CMLStatus, 'uint8', true, errs, need_convert)
- 
+
     TCMLStatus:remove_error_props(errs, self)
     validate.CheckUnknowProperty(self, TCMLStatus.proto_property, errs, need_convert)
     return self
 end
- 
+
 function TCMLStatus:unpack(_)
     return self.CMLStatus
 end
- 
+
 Status.CMLStatus = TCMLStatus
+
+---@class Status.MfrSpecificStatus
+---@field MfrSpecificStatus integer
+local TMfrSpecificStatus = {}
+TMfrSpecificStatus.__index = TMfrSpecificStatus
+TMfrSpecificStatus.group = {}
+
+local function TMfrSpecificStatus_from_obj(obj)
+    return setmetatable(obj, TMfrSpecificStatus)
+end
+
+function TMfrSpecificStatus.new(MfrSpecificStatus)
+    return TMfrSpecificStatus_from_obj({MfrSpecificStatus = MfrSpecificStatus or 255})
+end
+---@param obj Status.MfrSpecificStatus
+function TMfrSpecificStatus:init_from_obj(obj)
+    self.MfrSpecificStatus = obj.MfrSpecificStatus or 255
+end
+
+function TMfrSpecificStatus:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TMfrSpecificStatus.group)
+end
+
+TMfrSpecificStatus.from_obj = TMfrSpecificStatus_from_obj
+
+TMfrSpecificStatus.proto_property = {'MfrSpecificStatus'}
+
+TMfrSpecificStatus.default = {0}
+
+TMfrSpecificStatus.struct = {{name = 'MfrSpecificStatus', is_array = false, struct = nil}}
+
+function TMfrSpecificStatus:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'MfrSpecificStatus', self.MfrSpecificStatus, 'uint8', true, errs, need_convert)
+
+    TMfrSpecificStatus:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TMfrSpecificStatus.proto_property, errs, need_convert)
+    return self
+end
+
+function TMfrSpecificStatus:unpack(_)
+    return self.MfrSpecificStatus
+end
+
+Status.MfrSpecificStatus = TMfrSpecificStatus
 
 ---@class Status.NormalAndRedundancySupported
 ---@field NormalAndRedundancySupported boolean
@@ -1097,6 +1143,7 @@ Status.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower
     Health = {'y', nil, true, 255, false},
     IsUpgrading = {'b', nil, true, nil, false},
     NormalAndRedundancySupported = {'b', nil, true, nil, false},
+    MfrSpecificStatus = {'y', {'EMIT_CHANGE'}, true, 255, false},
     EquipmentMode = {'y', {'EMIT_CHANGE'}, true, 255, false}
 }, {SetSleepMode = {'a{ss}s', 'y', TSetSleepModeReq, TSetSleepModeRsp}}, {})
 
