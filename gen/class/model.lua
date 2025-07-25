@@ -687,6 +687,14 @@ local OnePower = {
                 ['description'] = '是否支持N+R(true:支持，false:不支持)',
                 ['validator'] = status_intf_types.NormalAndRedundancySupported
             },
+            ['MfrSpecificStatus'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['default'] = 255,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['description'] = '电源MfrStatus状态寄存器的值',
+                ['validator'] = status_intf_types.MfrSpecificStatus
+            },
             ['CMLStatus'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
@@ -721,7 +729,7 @@ local OnePower = {
                 ['default'] = 'N/A',
                 ['options'] = {['emitsChangedSignal'] = 'false'},
                 ['description'] = '电源模块等级, 80PLUS:白牌；80PLUS Bronze:铜牌；80PLUS Silver:银牌；' .. 
-                '80PLUS Gold:金牌；80PLUS Platinum:白金牌；80PLUS Titanium:钛金牌；N/A：未知',
+                    '80PLUS Gold:金牌；80PLUS Platinum:白金牌；80PLUS Titanium:钛金牌；N/A：未知',
                 ['validator'] = efficiency_curve_intf_types.PowerLevel
             }
         },
@@ -986,6 +994,7 @@ local OnePower = {
                 ['Health'] = 255,
                 ['IsUpgrading'] = status_intf_types.IsUpgrading.default[1],
                 ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1],
+                ['MfrSpecificStatus'] = 255,
                 ['CMLStatus'] = status_intf_types.CMLStatus.default[1],
                 ['OtherStatus'] = status_intf_types.OtherStatus.default[1]
             },
@@ -1479,6 +1488,14 @@ local PowerConverter = {
                 ['description'] = '是否支持N+R(true:支持，false:不支持)',
                 ['validator'] = status_intf_types.NormalAndRedundancySupported
             },
+            ['MfrSpecificStatus'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['default'] = 255,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['description'] = '电源MfrStatus状态寄存器的值',
+                ['validator'] = status_intf_types.MfrSpecificStatus
+            },
             ['EquipmentMode'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
@@ -1722,6 +1739,7 @@ local PowerConverter = {
                 ['Health'] = 255,
                 ['IsUpgrading'] = status_intf_types.IsUpgrading.default[1],
                 ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1],
+                ['MfrSpecificStatus'] = 255,
                 ['EquipmentMode'] = 255
             },
             ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] = {['SetSleepMode'] = privilege.PowerMgmt}},

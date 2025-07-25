@@ -726,6 +726,11 @@
                         "usage": [
                             "CSR"
                         ]
+                    },
+                    "MfrSpecificStatus": {
+                        "usage": [
+                            "CSR"
+                        ]
                     }
                 },
                 "methods": {

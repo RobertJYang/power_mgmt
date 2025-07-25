@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.68] - 2025-7-24
+新增电源接触不良告警
+
 ## [1.70.67] - 2025-7-23
 修改电源锁存操作日志
 

@@ -510,6 +510,7 @@
                     "Health",
                     "IsUpgrading",
                     "NormalAndRedundancySupported",
+                    "MfrSpecificStatus",
                     "CMLStatus",
                     "OtherStatus"
                 ],
@@ -989,6 +990,7 @@
                     "Health",
                     "IsUpgrading",
                     "NormalAndRedundancySupported",
+                    "MfrSpecificStatus",
                     "EquipmentMode"
                 ],
                 "bmc.kepler.Metric": [],
