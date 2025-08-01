@@ -171,6 +171,9 @@ function psu:register_methods()
     self:declare_method('Power', 'bmc.dev.psu', 'Reset', function (...)
         return self:reset(...)
     end)
+    self:declare_method('Power', 'bmc.dev.psu', 'SetAlarmLatch', function (...)
+        return self:set_alarm_latch(...)
+    end)
 end
 
 function psu:init()
@@ -207,6 +210,13 @@ function psu:set_power_latch()
         return E_FAILED
     end
     return self.psu_slot:set_power_latch()
+end
+
+function psu:set_alarm_latch(switch_status)
+    if not self.psu_slot or not self.psu_slot.set_alarm_latch then
+        return base_msg.ActionNotSupported('%SwitchStatus')
+    end
+    return self.psu_slot:set_alarm_latch(switch_status)
 end
 
 function psu:update_power_supply_info()

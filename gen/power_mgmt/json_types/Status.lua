@@ -1030,6 +1030,98 @@ end
 
 Status.OutputState = TOutputState
 
+---@class Status.SetAlarmLatchRsp
+local TSetAlarmLatchRsp = {}
+TSetAlarmLatchRsp.__index = TSetAlarmLatchRsp
+TSetAlarmLatchRsp.group = {}
+
+local function TSetAlarmLatchRsp_from_obj(obj)
+    return setmetatable(obj, TSetAlarmLatchRsp)
+end
+
+function TSetAlarmLatchRsp.new()
+    return TSetAlarmLatchRsp_from_obj({})
+end
+---@param obj Status.SetAlarmLatchRsp
+function TSetAlarmLatchRsp:init_from_obj(obj)
+
+end
+
+function TSetAlarmLatchRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TSetAlarmLatchRsp.group)
+end
+
+TSetAlarmLatchRsp.from_obj = TSetAlarmLatchRsp_from_obj
+
+TSetAlarmLatchRsp.proto_property = {}
+
+TSetAlarmLatchRsp.default = {}
+
+TSetAlarmLatchRsp.struct = {}
+
+function TSetAlarmLatchRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    TSetAlarmLatchRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TSetAlarmLatchRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TSetAlarmLatchRsp:unpack(_)
+end
+
+Status.SetAlarmLatchRsp = TSetAlarmLatchRsp
+
+---@class Status.SetAlarmLatchReq
+---@field SwitchStatus integer
+local TSetAlarmLatchReq = {}
+TSetAlarmLatchReq.__index = TSetAlarmLatchReq
+TSetAlarmLatchReq.group = {}
+
+local function TSetAlarmLatchReq_from_obj(obj)
+    return setmetatable(obj, TSetAlarmLatchReq)
+end
+
+function TSetAlarmLatchReq.new(SwitchStatus)
+    return TSetAlarmLatchReq_from_obj({SwitchStatus = SwitchStatus})
+end
+---@param obj Status.SetAlarmLatchReq
+function TSetAlarmLatchReq:init_from_obj(obj)
+    self.SwitchStatus = obj.SwitchStatus
+end
+
+function TSetAlarmLatchReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TSetAlarmLatchReq.group)
+end
+
+TSetAlarmLatchReq.from_obj = TSetAlarmLatchReq_from_obj
+
+TSetAlarmLatchReq.proto_property = {'SwitchStatus'}
+
+TSetAlarmLatchReq.default = {0}
+
+TSetAlarmLatchReq.struct = {{name = 'SwitchStatus', is_array = false, struct = nil}}
+
+function TSetAlarmLatchReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'SwitchStatus', self.SwitchStatus, 'uint8', false, errs, need_convert)
+
+    if self.SwitchStatus ~= nil then
+        validate.Enum(prefix .. 'SwitchStatus', self.SwitchStatus, '', {0, 1}, errs, need_convert)
+    end
+
+    TSetAlarmLatchReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TSetAlarmLatchReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TSetAlarmLatchReq:unpack(_)
+    return self.SwitchStatus
+end
+
+Status.SetAlarmLatchReq = TSetAlarmLatchReq
+
 ---@class Status.SetSleepModeRsp
 ---@field CmdResult integer
 local TSetSleepModeRsp = {}
@@ -1140,11 +1232,14 @@ Status.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower
     ScanStatus = {'y', nil, true, nil, false},
     CMLStatus = {'y', {'EMIT_CHANGE'}, true, nil, false},
     OtherStatus = {'y', {'EMIT_CHANGE'}, true, nil, false},
+    MfrSpecificStatus = {'y', {'EMIT_CHANGE'}, true, 255, false},
     Health = {'y', nil, true, 255, false},
     IsUpgrading = {'b', nil, true, nil, false},
     NormalAndRedundancySupported = {'b', nil, true, nil, false},
-    MfrSpecificStatus = {'y', {'EMIT_CHANGE'}, true, 255, false},
     EquipmentMode = {'y', {'EMIT_CHANGE'}, true, 255, false}
-}, {SetSleepMode = {'a{ss}s', 'y', TSetSleepModeReq, TSetSleepModeRsp}}, {})
+}, {
+    SetSleepMode = {'a{ss}s', 'y', TSetSleepModeReq, TSetSleepModeRsp},
+    SetAlarmLatch = {'a{ss}y', '', TSetAlarmLatchReq, TSetAlarmLatchRsp}
+}, {})
 
 return Status

@@ -159,6 +159,15 @@ function psu_service:set_power_reset_type(slot_id, reset_type)
     end
 end
 
+function psu_service:set_psu_alarm_latch(slot_id, switch_status)
+    local psu_obj = c_psu_object.collection:find({SlotNumber = slot_id})
+    if psu_obj then
+        return psu_obj:set_alarm_latch(switch_status)
+    else
+        return base_msg.InternalError()
+    end
+end
+
 function psu_service:psm_monitor_stop()
     log:info("psm_monitor_stop")
     c_psu_object.collection:fold(function (_, psu_obj)

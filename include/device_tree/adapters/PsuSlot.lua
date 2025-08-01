@@ -161,6 +161,19 @@ function psu_slot:set_power_latch()
     return E_OK
 end
 
+function psu_slot:set_alarm_latch(switch_status)
+    if not self.protocol or not self.protocol.set_alarm_latch then
+        return base_msg.ActionNotSupported('%SwitchStatus')
+    end
+    local ok, _ = pcall(function ()
+        self.protocol:set_alarm_latch(switch_status)
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK
+end
+
 function psu_slot:stop_monitor_tasks()
     local ts = self.monitor_tasks
     self.monitor_tasks = {}
