@@ -69,6 +69,9 @@ function cpower_mgmt:register_rpc_methods()
     self:ImplOnePowerOnePowerReset(function(obj, ctx, ...)
         return self:set_power_reset_type(ctx, obj, ...)
     end)
+    self:ImplOnePowerStatusSetAlarmLatch(function(obj, ctx, ...)
+        return self:set_psu_alarm_latch(ctx, obj, ...)
+    end)
 end
 
 function cpower_mgmt:on_add_object(class_name, object, position)
@@ -301,6 +304,20 @@ function cpower_mgmt:set_power_reset_type(ctx, obj, reset_type)
         error(err_info)
     end
     log_operation(ctx, 'Set psu%s reset(reset type: %s) successfully', obj.SlotNumber, reset_type)
+end
+
+function cpower_mgmt:set_psu_alarm_latch(ctx, obj, switch_status)
+    local psu_obj = c_psu_object.collection:find(function(object)
+        return object.path == obj.path
+    end)
+    local err_info = self.psu_service:set_psu_alarm_latch(psu_obj.SlotNumber, switch_status)
+    if err_info then
+        log_operation(ctx, '%s power supply %s alarm latch failed', switch_status == 1 and 'Enable' or
+            'Disable', psu_obj.SlotNumber)
+        error(err_info)
+    end
+    log_operation(ctx, '%s power supply %s alarm latch successfully', switch_status == 1 and 'Enable' or
+            'Disable', psu_obj.SlotNumber)
 end
 
 return cpower_mgmt

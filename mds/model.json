@@ -351,6 +351,11 @@
                         "privilege": [
                             "PowerMgmt"
                         ]
+                    },
+                    "SetAlarmLatch": {
+                        "privilege": [
+                            "PowerMgmt"
+                        ]
                     }
                 }
             },

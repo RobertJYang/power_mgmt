@@ -692,21 +692,24 @@ local OnePower = {
                 ['readOnly'] = true,
                 ['default'] = 255,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '电源MfrStatus状态寄存器的值',
+                ['description'] = '电源厂商自定义状态',
+                ['constraint'] = '取值定义与PMBUS规范中0x80寄存器的值保持一致',
                 ['validator'] = status_intf_types.MfrSpecificStatus
             },
             ['CMLStatus'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '电源内部通信，存储，逻辑故障',
+                ['description'] = '监测电源模块核心子系统健康状态：内部通信，存储，逻辑故障（bit0：非存储类逻辑错误，bit1：非标准通信异常，bit2：保留位，bit3：固件运行异常' ..
+                '，bit4：非易失性存储器故障，bit5：包校验失败，bit6：无效数据，bit7：无效命令；bit间不互斥）',
                 ['validator'] = status_intf_types.CMLStatus
             },
             ['OtherStatus'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '电源剩余状态故障',
+                ['description'] = '监测电源辅助子系统及环境异常：电气异常，热故障等特殊场景（bit0：保留位，bit1：输出OR-ing器件失效，bit2：输入B OR-ing器件失效，' ..
+                'bit3：输入A OR-ing器件失效，bit4：输入B 熔断器/断路器触发，bit5：输入A 熔断器/断路器触发，bit6：保留位，bit7：保留位；bit间不互斥）',
                 ['validator'] = status_intf_types.OtherStatus
             }
         },
@@ -808,6 +811,19 @@ local OnePower = {
                         ['param'] = 'CmdResult'
                     }
                 },
+                ['privilege'] = {'PowerMgmt'}
+            },
+            ['SetAlarmLatch'] = {
+                ['description'] = '设置电源告警锁存开关',
+                ['req'] = {
+                    {
+                        ['baseType'] = 'U8',
+                        ['enum'] = {0, 1},
+                        ['description'] = '电源告警锁存开关,0：告警不锁存, 1：告警锁存',
+                        ['param'] = 'SwitchStatus'
+                    }
+                },
+                ['rsp'] = {},
                 ['privilege'] = {'PowerMgmt'}
             }
         },
@@ -998,7 +1014,10 @@ local OnePower = {
                 ['CMLStatus'] = status_intf_types.CMLStatus.default[1],
                 ['OtherStatus'] = status_intf_types.OtherStatus.default[1]
             },
-            ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] = {['SetSleepMode'] = privilege.PowerMgmt}},
+            ['privileges'] = {
+                ['path'] = privilege.ReadOnly,
+                ['methods'] = {['SetSleepMode'] = privilege.PowerMgmt, ['SetAlarmLatch'] = privilege.PowerMgmt}
+            },
             ['interface_types'] = status_intf_types
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve'] = {
@@ -1457,7 +1476,8 @@ local PowerConverter = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '电源内部通信，存储，逻辑故障',
+                ['description'] = '监测电源模块核心子系统健康状态：内部通信，存储，逻辑故障（bit0：非存储类逻辑错误，bit1：非标准通信异常，bit2：保留位，bit3：固件运行异常，' ..
+                'bit4：非易失性存储器故障，bit5：包校验失败，bit6：无效数据，bit7：无效命令；bit间不互斥）',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.CMLStatus
             },
@@ -1465,9 +1485,20 @@ local PowerConverter = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '电源剩余状态故障',
+                ['description'] = '监测电源辅助子系统及环境异常：电气异常，热故障等特殊场景（bit0：保留位，bit1：输出OR-ing器件失效，bit2：输入B OR-ing器件失效，' ..
+                'bit3：输入A OR-ing器件失效，bit4：输入B 熔断器/断路器触发，bit5：输入A 熔断器/断路器触发，bit6：保留位，bit7：保留位；bit间不互斥）',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.OtherStatus
+            },
+            ['MfrSpecificStatus'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['default'] = 255,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['description'] = '电源厂商自定义状态',
+                ['constraint'] = '取值定义与PMBUS规范中0x80寄存器的值保持一致',
+                ['usage'] = {'CSR'},
+                ['validator'] = status_intf_types.MfrSpecificStatus
             },
             ['Health'] = {
                 ['baseType'] = 'U8',
@@ -1487,14 +1518,6 @@ local PowerConverter = {
                 ['readOnly'] = true,
                 ['description'] = '是否支持N+R(true:支持，false:不支持)',
                 ['validator'] = status_intf_types.NormalAndRedundancySupported
-            },
-            ['MfrSpecificStatus'] = {
-                ['baseType'] = 'U8',
-                ['readOnly'] = true,
-                ['default'] = 255,
-                ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '电源MfrStatus状态寄存器的值',
-                ['validator'] = status_intf_types.MfrSpecificStatus
             },
             ['EquipmentMode'] = {
                 ['baseType'] = 'U8',
@@ -1580,6 +1603,18 @@ local PowerConverter = {
                     }
                 },
                 ['privilege'] = {'PowerMgmt'}
+            },
+            ['SetAlarmLatch'] = {
+                ['description'] = '设置电源告警锁存开关',
+                ['req'] = {
+                    {
+                        ['baseType'] = 'U8',
+                        ['enum'] = {0, 1},
+                        ['description'] = '电源告警锁存开关,0：告警不锁存, 1：告警锁存',
+                        ['param'] = 'SwitchStatus'
+                    }
+                },
+                ['rsp'] = {}
             }
         },
         ['bmc.kepler.Metric'] = {
@@ -1736,10 +1771,10 @@ local PowerConverter = {
                 ['ScanStatus'] = status_intf_types.ScanStatus.default[1],
                 ['CMLStatus'] = status_intf_types.CMLStatus.default[1],
                 ['OtherStatus'] = status_intf_types.OtherStatus.default[1],
+                ['MfrSpecificStatus'] = 255,
                 ['Health'] = 255,
                 ['IsUpgrading'] = status_intf_types.IsUpgrading.default[1],
                 ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1],
-                ['MfrSpecificStatus'] = 255,
                 ['EquipmentMode'] = 255
             },
             ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] = {['SetSleepMode'] = privilege.PowerMgmt}},
@@ -2418,6 +2453,15 @@ function M.ImplOnePowerStatusSetSleepMode(cb)
 end
 
 -- The callback needs to be registered during app initialization
+function M.ImplOnePowerStatusSetAlarmLatch(cb)
+    class('OnePower')['bmc.kepler.Systems.PowerMgmt.OnePower.Status'].SetAlarmLatch = function(obj, ctx, ...)
+        local req = status_intf_types.SetAlarmLatchReq.new(...):validate(nil, nil, true)
+        local rsp = status_intf_types.SetAlarmLatchRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
 function M.ImplOnePowerMetricGetData(cb)
     class('OnePower')['bmc.kepler.Metric'].GetData = function(obj, ctx, ...)
         local req = metric_intf_types.GetDataReq.new(...):validate(nil, nil, true)
@@ -2503,6 +2547,15 @@ function M.ImplPowerConverterStatusSetSleepMode(cb)
     class('PowerConverter')['bmc.kepler.Systems.PowerMgmt.OnePower.Status'].SetSleepMode = function(obj, ctx, ...)
         local req = status_intf_types.SetSleepModeReq.new(...):validate(nil, nil, true)
         local rsp = status_intf_types.SetSleepModeRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplPowerConverterStatusSetAlarmLatch(cb)
+    class('PowerConverter')['bmc.kepler.Systems.PowerMgmt.OnePower.Status'].SetAlarmLatch = function(obj, ctx, ...)
+        local req = status_intf_types.SetAlarmLatchReq.new(...):validate(nil, nil, true)
+        local rsp = status_intf_types.SetAlarmLatchRsp.new(cb(obj, ctx, req:unpack())):validate()
         return rsp:unpack(true)
     end
 end

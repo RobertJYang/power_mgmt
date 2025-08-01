@@ -168,6 +168,10 @@ function power_mgmt_service:ImplOnePowerStatusSetSleepMode(cb)
     model.ImplOnePowerStatusSetSleepMode(cb)
 end
 
+function power_mgmt_service:ImplOnePowerStatusSetAlarmLatch(cb)
+    model.ImplOnePowerStatusSetAlarmLatch(cb)
+end
+
 function power_mgmt_service:ImplOnePowerMetricGetData(cb)
     model.ImplOnePowerMetricGetData(cb)
 end
@@ -206,6 +210,10 @@ end
 
 function power_mgmt_service:ImplPowerConverterStatusSetSleepMode(cb)
     model.ImplPowerConverterStatusSetSleepMode(cb)
+end
+
+function power_mgmt_service:ImplPowerConverterStatusSetAlarmLatch(cb)
+    model.ImplPowerConverterStatusSetAlarmLatch(cb)
 end
 
 function power_mgmt_service:ImplPowerConverterMetricGetData(cb)

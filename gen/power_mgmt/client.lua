@@ -543,6 +543,36 @@ function power_mgmt_client:PUpdateServiceUpdateServiceGetUpgradeStatus(ctx, Task
     end)
 end
 
+---@return UpdateService.GetUpdateProgressRsp
+function power_mgmt_client:UpdateServiceUpdateServiceGetUpdateProgress(ctx)
+    local obj = self:GetUpdateServiceUpdateServiceObject()
+
+    return UpdateService.GetUpdateProgressRsp.new(obj:GetUpdateProgress(ctx))
+end
+
+function power_mgmt_client:PUpdateServiceUpdateServiceGetUpdateProgress(ctx)
+    return pcall(function()
+        local obj = self:GetUpdateServiceUpdateServiceObject()
+
+        return UpdateService.GetUpdateProgressRsp.new(obj:GetUpdateProgress(ctx))
+    end)
+end
+
+---@return UpdateService.GetPendingFirmwareListRsp
+function power_mgmt_client:UpdateServiceUpdateServiceGetPendingFirmwareList(ctx)
+    local obj = self:GetUpdateServiceUpdateServiceObject()
+
+    return UpdateService.GetPendingFirmwareListRsp.new(obj:GetPendingFirmwareList(ctx))
+end
+
+function power_mgmt_client:PUpdateServiceUpdateServiceGetPendingFirmwareList(ctx)
+    return pcall(function()
+        local obj = self:GetUpdateServiceUpdateServiceObject()
+
+        return UpdateService.GetPendingFirmwareListRsp.new(obj:GetPendingFirmwareList(ctx))
+    end)
+end
+
 ---@param SystemId integer
 ---@param Id string
 ---@return UpdateService.RollbackRsp
@@ -657,6 +687,21 @@ function power_mgmt_client:PFirmwareInventoryFirmwareInventoryDelete(ctx, Id)
         local obj = self:GetFirmwareInventoryFirmwareInventoryObject()
 
         return FirmwareInventory.DeleteRsp.new(obj:Delete(ctx, req:unpack(true)))
+    end)
+end
+
+---@return FirmwareInventory.GetAllFirmwareInfoRsp
+function power_mgmt_client:FirmwareInventoryFirmwareInventoryGetAllFirmwareInfo(ctx)
+    local obj = self:GetFirmwareInventoryFirmwareInventoryObject()
+
+    return FirmwareInventory.GetAllFirmwareInfoRsp.new(obj:GetAllFirmwareInfo(ctx))
+end
+
+function power_mgmt_client:PFirmwareInventoryFirmwareInventoryGetAllFirmwareInfo(ctx)
+    return pcall(function()
+        local obj = self:GetFirmwareInventoryFirmwareInventoryObject()
+
+        return FirmwareInventory.GetAllFirmwareInfoRsp.new(obj:GetAllFirmwareInfo(ctx))
     end)
 end
 

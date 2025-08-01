@@ -164,6 +164,16 @@ function psu_manager:set_psu_power_latch()
     return resp
 end
 
+function psu_manager:set_alarm_latch(switch_status)
+    local ok, error_info = pcall(function ()
+        return self.Power.methods.SetAlarmLatch(switch_status)
+    end)
+    if not ok or error_info then
+        return error_info
+    end
+    return E_OK
+end
+
 function psu_manager:get_psu_fan_rpm()
     local ok, resp = pcall(function ()
         return self.Cooling.methods.GetFanRPM()

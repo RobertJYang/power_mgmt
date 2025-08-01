@@ -27,6 +27,8 @@ local E_OK = nil -- 函数执行成功返回nil
 local E_FAILED = '' -- 空错误信息
 local NO_OPERATION<const> = 0
 local UNLOCK<const> = 1
+local NO_LATCH<const> = 0
+local LATCH<const> = 1
 
 --cabbus的协议信息
 canbus.protocol = {
@@ -262,4 +264,19 @@ function canbus:set_power_latch()
     local canbus_req_data = string.pack('H', power_latch_num) .. string.rep(string.char(0), 4)
     self:canbus_broadcast_cmd(canbus_sigid, canbus_req_data, cmd)
 end
+
+function canbus:set_alarm_latch(switch_status)
+    if switch_status ~= LATCH and switch_status ~= NO_LATCH then
+        log:error('invalid switch status: %s', switch_status)
+        error('invalid switch status')
+    end
+    local canbus_req_data = string.char(0) .. string.char(switch_status) .. string.rep(string.char(0), 4)
+    local ok, recv_data = pcall(self.set_signal_data, self, self.cmd.CANBUS_CMD_SET_ALARM_LATCH,
+        canbus_req_data)
+    if not ok or recv_data == nil then
+        log:error('set alarm latch(%s) failed, psid: %s, error info: %s', switch_status, self.ps_id, recv_data)
+        error('set alarm latch failed')
+    end
+end
+
 return canbus
