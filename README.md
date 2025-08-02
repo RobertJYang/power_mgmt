@@ -28,17 +28,73 @@ Aclost告警，监控gpio的中断信号，ac之后检测上次掉电原因，�
 
 ## 对外接口
 
-### 资源树接口
-- OnePower
-    - Path: `/bmc/kepler/Systems/:SystemId/PowerMgmt/:ID` 
-    - Interface: `bmc.kepler.Systems.PowerMgmt.OnePower`
-        | 方法  | 描述  |
-        | :------------: | :------------: |
-        | SetPowerWorkMode | 设置电源工作模式，1：设置为备用，0：设置为主用 |
-    - Interface: `bmc.kepler.Systems.PowerMgmt.OnePower.Status` 
-        | 方法  | 描述  |
-        | :------------: | :------------: |
-        | SetSleepMode | 设置电源休眠模式，Normal或DeepSleep |
+### 资源协作接口
+
+#### `/bmc/kepler/Chassis/:ChassisId/PowerSubsystem/PowerSupplies` - `SetPsusFanMinPWM`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Chassis/:ChassisId/PowerSubsystem/PowerSupplies` | `bmc.kepler.Chassis.PowerSubsystem.PowerSupplies` | `SetPsusFanMinPWM` | `a{ss}y` | 不涉及 | 设置所有psu风扇最低转速 | 设置所有psu风扇最低转速（设置的最低转速高于电源风扇控制的转速时才生效） | 输入为百分比，即输入限制为0~100（对大于100的输入会以100处理） | 不涉及 | 不涉及 | 需已初始化 | 不涉及 | ChassisId唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/:SystemId/PowerMgmt/:ID` - `SetPowerWorkMode`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/:SystemId/PowerMgmt/:ID` | `bmc.kepler.Systems.PowerMgmt.OnePower` | `SetPowerWorkMode` | `a{ss}y` | `y` | 设置电源工作模式 | 控制电源工作模式，1：设置为备用，0：设置为主用 | Id需唯一且存在，主用电源数需不少于总电源数的一半 | 不涉及 | 主用电源数≥有效电源总数/2（向上取整）设置电源工作模式会退出深度休眠 | 需已初始化 | 不涉及 | Id在SystemId下唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/:SystemId/PowerMgmt/:ID` - `SetSleepMode`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/:SystemId/PowerMgmt/:ID` | `bmc.kepler.Systems.PowerMgmt.OnePower.Status` | `SetSleepMode` | `a{ss}s` | `y` | 设置电源休眠模式 | 设置电源休眠模式：Normal或DeepSleep | Id需唯一且存在 | 不涉及 | 不涉及 | 需已初始化 | 不涉及 | Id在SystemId下唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/:SystemId/PowerMgmt/:ID` - `GetFanSpeed`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/:SystemId/PowerMgmt/:ID` | `bmc.kepler.Release.OnePower.Collector` | `GetFanSpeed` | `a{ss}` | `q` | 获取电源风扇转速 | 获取电源风扇转速 | Id需唯一且存在 | r/min | 不涉及 | 需已初始化 | 不涉及 | Id在SystemId下唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/:SystemId/PowerMgmt/:ID` - `GetRegisterValue`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/:SystemId/PowerMgmt/:ID` | `bmc.kepler.Release.OnePower.Collector` | `GetRegisterValue` | `a{ss}uu` | `ay` | 获取电源寄存器信息 | 获取电源寄存器信息 | Id需唯一且存在 | 不涉及 | 不涉及 | 需已初始化 | 不涉及 | Id在SystemId下唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/:SystemId/PowerConverter/:ID` - `SetPowerWorkMode`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/:SystemId/PowerConverter/:ID` | `bmc.kepler.Systems.PowerMgmt.OnePower` | `SetPowerWorkMode` | `a{ss}y` | `y` | 设置电源工作模式 | 控制电源工作模式，1：设置为备用，0：设置为主用 | Id需唯一且存在，主用电源数需不少于总电源数的一半 | 不涉及 | 主用电源数≥有效电源总数/2（向上取整）设置电源工作模式会退出深度休眠 | 需已初始化 | 不涉及 | Id在SystemId下唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/:SystemId/PowerConverter/:ID` - `SetSleepMode`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/:SystemId/PowerConverter/:ID` | `bmc.kepler.Systems.PowerMgmt.OnePower.Status` | `SetSleepMode` | `a{ss}s` | `y` | 设置电源休眠模式 | 设置电源休眠模式：Normal或DeepSleep | Id需唯一且存在 | 不涉及 | 不涉及 | 需已初始化 | 不涉及 | Id在SystemId下唯一 | 不涉及 |
+
+---
+
+#### `/bmc/kepler/Systems/:SystemId/PowerConverter/:ID` - `DumpPsuBlackbox`
+
+| 接口路径（path） | 接口名称（interface） | 方法名（method） | 输入参数 | 输出参数 | 说明 | 业务作用 | 约束 | 单位 | 互斥关系 | 依赖关系 | 格式样例 | 唯一性要求 | 兼容性要求 |
+|----------|----------|--------|----------|----------|------|----------|------|------|----------|----------|----------|------------|------------|
+| `/bmc/kepler/Systems/:SystemId/PowerConverter/:ID` | `bmc.kepler.Systems.PowerMgmt.OnePower.Status` | `DumpPsuBlackbox` | `a{ss}` | `u` | 收集电源黑匣子日志 | 收集电源黑匣子日志，异步则通过TaskId返回结果 | Id需唯一且存在 | 不涉及 | 不涉及 | 需已初始化 | 不涉及 | Id在SystemId下唯一 | 不涉及 |
+
+---
+
+
 
 
 ### IPMI命令
