@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.71] - 2025-8-2
+支持电源输出调压
+
 ## [1.70.70] - 2025-8-2
 资料优化
 

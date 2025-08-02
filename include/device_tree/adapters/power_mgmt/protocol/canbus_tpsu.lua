@@ -29,6 +29,8 @@ local NO_OPERATION<const> = 0
 local UNLOCK<const> = 1
 local NO_LATCH<const> = 0
 local LATCH<const> = 1
+local VOLTAGE_UPPER_LIMIT<const> = 54.5
+local VOLTAGE_LOWER_LIMIT<const> = 54.5
 
 --cabbus的协议信息
 canbus.protocol = {
@@ -277,6 +279,37 @@ function canbus:set_alarm_latch(switch_status)
         log:error('set alarm latch(%s) failed, psid: %s, error info: %s', switch_status, self.ps_id, recv_data)
         error('set alarm latch failed')
     end
+end
+
+function canbus:get_output_voltage_set_value()
+    local data = self:get_signal_data(canbus.cmd.CANBUS_CMD_SET_PSU_VOLTAGE)
+    if not data then
+        log:error('get output voltage set value failed, psid %s', self.ps_id)
+        return
+    end
+    local voltage = string.unpack('>I4', data:sub(3, #data))
+    if not voltage then
+        log:error('parsing output voltage set value failed, psid %s', self.ps_id)
+        return
+    end
+    log:notice('get output voltage set value(%s) successfully, psid %s', voltage / 1024, self.ps_id)
+    return voltage / 1024
+end
+
+function canbus:set_output_voltage(voltage)
+    if voltage < VOLTAGE_LOWER_LIMIT and voltage > VOLTAGE_UPPER_LIMIT then
+        log:error('invalid output voltage: %s, voltage lower limit: %s, voltage upper limit: %s', voltage,
+            VOLTAGE_LOWER_LIMIT, VOLTAGE_UPPER_LIMIT)
+        error('invalid output voltage')
+    end
+    local canbus_req_data = string.rep(string.char(0), 2) .. string.pack('>I4', math.floor(voltage * 1024 + 0.5))
+    local ok, recv_data = pcall(self.set_signal_data, self, self.cmd.CANBUS_CMD_SET_PSU_VOLTAGE,
+        canbus_req_data)
+    if not ok or recv_data == nil then
+        log:error('set output voltage(%s) failed, psid: %s, error info: %s', voltage, self.ps_id, recv_data)
+        error('set output voltage failed')
+    end
+    log:notice('set output voltage(%s) successfully, psid: %s', voltage, self.ps_id)
 end
 
 return canbus

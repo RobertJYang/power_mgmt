@@ -174,6 +174,19 @@ function psu_slot:set_alarm_latch(switch_status)
     return E_OK
 end
 
+function psu_slot:set_output_voltage(voltage)
+    if not self.protocol or not self.protocol.set_output_voltage then
+        return base_msg.ActionNotSupported('voltage regulation')
+    end
+    local ok, _ = pcall(function ()
+        self.protocol:set_output_voltage(voltage)
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK
+end
+
 function psu_slot:stop_monitor_tasks()
     local ts = self.monitor_tasks
     self.monitor_tasks = {}
