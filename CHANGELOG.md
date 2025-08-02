@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.70] - 2025-8-2
+资料优化
+
 ## [1.70.69] - 2025-7-31
 支持电源告警锁存
 
