@@ -11,7 +11,8 @@ local log = require 'mc.logging'
 
 local E_OK = nil -- 函数执行成功返回nil
 local E_FAILED = '' -- 空错误信息
-
+local QUERY_INFO_OK<const> = 0
+local QUERY_INFO_FAIL<const> = 1
 local function get_pbit(val)
     return 1 << val
 end
@@ -35,7 +36,9 @@ return function (obj)
                 self:dal_refresh_property(prop, value)
             end
             self:health_check(batch_query_info_resp)
+            self.protocol:canbus_ms_channel_switch(QUERY_INFO_OK)
         else
+            self.protocol:canbus_ms_channel_switch(QUERY_INFO_FAIL)
             log:info('[power_mgmt]ps%s refresh_batch_query_info failed, response = %s', self.ps_id,
                         batch_query_info_resp)
         end
@@ -147,34 +150,39 @@ return function (obj)
     end
 
     function psu_slot:update_communication_status()
-        local read_fail_count = 0
         local ok, _
-        while true do
-            ok, _ = pcall(function()
-                return self.protocol:can_get_canbus_basic_info()
-            end)
-            if not ok then
-                if read_fail_count < 4 then
-                    read_fail_count = read_fail_count + 1
-                else
-                    self:dal_refresh_property('communication_status', 1)
-                end
+        if self.refresh_info_nums < 10 then
+            return
+        end
+        self.refresh_info_nums = 0
+        ok, _ = pcall(function()
+            return self.protocol:can_get_canbus_basic_info()
+        end)
+        if not ok then
+            if self.read_fail_count < 4 then
+                self.read_fail_count = self.read_fail_count + 1
             else
-                self:dal_refresh_property('communication_status', 0)
+                self:dal_refresh_property('communication_status', 1)
             end
-            self:sleep_time(15000, 15000)
+        else
+            self.read_fail_count = 0
+            self:dal_refresh_property('communication_status', 0)
         end
     end
-    
+
     local PS_TRY_CNT = 30 -- 重试次数
     function psu_slot:power_monitor_entry()
         self:get_dynamic_data('rate', PS_TRY_CNT)
+        self.refresh_info_nums = 0
+        self.read_fail_count = 0
         self:add_monitor_tasks(function()
             while true do
                 self:refresh_batch_query_info()
                 self.scan_status = self.scan_status | get_pbit(2) | get_pbit(1)
                 self:dal_refresh_property('scan_status', self.scan_status)
                 self:sleep_time(1000, 1000)
+                self.refresh_info_nums = self.refresh_info_nums + 1
+                self:update_communication_status()
             end
         end)
         self:add_monitor_tasks(
@@ -184,12 +192,14 @@ return function (obj)
         )
         self:add_monitor_tasks(
             function()
-                self:update_communication_status()
+                while true do
+                    self.protocol:canbus_recover_to_main_channel()
+                    self:sleep_time(30000, 30000)
+                end
             end
         )
         self.scan_status = self.scan_status | get_pbit(3)
         self:dal_refresh_property('scan_status', self.scan_status)
     end
-
     return psu_slot
 end

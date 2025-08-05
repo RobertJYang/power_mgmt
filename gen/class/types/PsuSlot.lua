@@ -154,6 +154,52 @@ end
 
 MPsuSlot.FruChip = TFruChip
 
+---@class MPsuSlot.PsuBackupChip
+---@field PsuBackupChip integer[]
+local TPsuBackupChip = {}
+TPsuBackupChip.__index = TPsuBackupChip
+TPsuBackupChip.group = {}
+
+local function TPsuBackupChip_from_obj(obj)
+    return setmetatable(obj, TPsuBackupChip)
+end
+
+function TPsuBackupChip.new(PsuBackupChip)
+    return TPsuBackupChip_from_obj({PsuBackupChip = PsuBackupChip})
+end
+---@param obj MPsuSlot.PsuBackupChip
+function TPsuBackupChip:init_from_obj(obj)
+    self.PsuBackupChip = obj.PsuBackupChip
+end
+
+function TPsuBackupChip:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TPsuBackupChip.group)
+end
+
+TPsuBackupChip.from_obj = TPsuBackupChip_from_obj
+
+TPsuBackupChip.proto_property = {'PsuBackupChip'}
+
+TPsuBackupChip.default = {{}}
+
+TPsuBackupChip.struct = {{name = 'PsuBackupChip', is_array = true, struct = nil}}
+
+function TPsuBackupChip:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.OptionalArray(prefix .. 'PsuBackupChip', self.PsuBackupChip, 'uint8', false, errs, need_convert)
+
+    TPsuBackupChip:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TPsuBackupChip.proto_property, errs, need_convert)
+    return self
+end
+
+function TPsuBackupChip:unpack(_)
+    return self.PsuBackupChip
+end
+
+MPsuSlot.PsuBackupChip = TPsuBackupChip
+
 ---@class MPsuSlot.PsuChip
 ---@field PsuChip integer[]
 local TPsuChip = {}

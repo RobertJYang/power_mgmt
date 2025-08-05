@@ -1831,6 +1831,12 @@ local PsuSlot = {
             ['refInterfaces'] = {'bmc.kepler.Chip', 'bmc.kepler.Chip.BlockIO'},
             ['validator'] = psu_slot_class_types.PsuChip
         },
+        ['PsuBackupChip'] = {
+            ['usage'] = {'CSR'},
+            ['baseType'] = 'U8[]',
+            ['refInterfaces'] = {'bmc.kepler.Chip', 'bmc.kepler.Chip.BlockIO'},
+            ['validator'] = psu_slot_class_types.PsuBackupChip
+        },
         ['FruChip'] = {
             ['usage'] = {'CSR'},
             ['baseType'] = 'U8[]',
@@ -1852,6 +1858,7 @@ local PsuSlot = {
         ['Presence'] = 255,
         ['I2cChip'] = psu_slot_class_types.I2cChip.default[1],
         ['PsuChip'] = psu_slot_class_types.PsuChip.default[1],
+        ['PsuBackupChip'] = psu_slot_class_types.PsuBackupChip.default[1],
         ['FruChip'] = psu_slot_class_types.FruChip.default[1],
         ['OutputState'] = psu_slot_class_types.OutputState.default[1],
         ['FruSource'] = psu_slot_class_types.FruSource.default[1]

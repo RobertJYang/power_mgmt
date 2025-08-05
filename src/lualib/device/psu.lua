@@ -151,7 +151,7 @@ end
 
 function psu_manager:set_psu_power_latch()
     local ok, resp = pcall(function ()
-        if self.Power.methods.PowerLatch == nil then
+        if not self.Power.methods.PowerLatch then
             log:notice('ps%s not support PowerLatch', self.ps_id)
             return E_FAILED
         end
@@ -172,6 +172,51 @@ function psu_manager:set_alarm_latch(switch_status)
         return error_info
     end
     return E_OK
+end
+
+function psu_manager:get_upgrade_channel()
+    local ok, resp = pcall(function ()
+        if not self.Upgrade.methods.GetUpgradeChannel then
+            log:notice('ps%s not support GetUpgradeChannel', self.ps_id)
+            return E_FAILED
+        end
+        return self.Upgrade.methods.GetUpgradeChannel()
+    end)
+    if not ok then
+        resp = E_FAILED
+        log:error('set ps%s get_upgrade_channel failed, error: %s', self.ps_id, resp)
+    end
+    return resp
+end
+
+function psu_manager:change_polling_channel(upgrade_channel)
+    local ok, resp = pcall(function ()
+        if not self.Upgrade.methods.ChangePollingChannel then
+            log:notice('ps%s not support ChangePollingChannel', self.ps_id)
+            return E_FAILED
+        end
+        return self.Upgrade.methods.ChangePollingChannel(upgrade_channel)
+    end)
+    if not ok then
+        resp = E_FAILED
+        log:error('set ps%s change_polling_channel failed, error: %s', self.ps_id, resp)
+    end
+    return resp
+end
+
+function psu_manager:recover_polling_channel()
+    local ok, resp = pcall(function ()
+        if not self.Upgrade.methods.RecoverPollingChannel then
+            log:notice('ps%s not support RecoverPollingChannel', self.ps_id)
+            return E_FAILED
+        end
+        return self.Upgrade.methods.RecoverPollingChannel()
+    end)
+    if not ok then
+        resp = E_FAILED
+        log:error('set ps%s recover_polling_channel failed, error: %s', self.ps_id, resp)
+    end
+    return resp
 end
 
 function psu_manager:get_psu_fan_rpm()

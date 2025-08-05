@@ -17,6 +17,8 @@ local c_power_configuration = require 'device.power_configuration'
 local signal = require 'signal'
 local client = require 'power_mgmt.client'
 local c_power_supplies_object = require 'device.power_supplies'
+local E_OK <const> = nil -- 函数执行成功返回nil
+local E_FAILED <const> = '' -- 空错误信息
 
 TestPowerUpgrade = {}
 utils.cfgs.cfgs = {{component_idex = 2}}
@@ -73,6 +75,47 @@ function TestPowerUpgrade:test_finish()
         power_upgrade.finish_upgrade(1, 'Power', {})
     end)
     lu.assertTrue(ok)
+end
+
+function TestPowerUpgrade:test_upgrade_set_psu_channle_1()
+    local psj = {}
+    psj.get_upgrade_channel = function ()
+        return E_FAILED
+    end
+    local res = power_upgrade.upgrade_set_psu_channle(psj)
+    lu.assertEquals(res, E_FAILED)
+end
+
+function TestPowerUpgrade:test_upgrade_set_psu_channle_2()
+    local psj = {}
+    psj.get_upgrade_channel = function ()
+        return 1
+    end
+    c_psu_object.collection.fold = function (...)
+        return E_OK
+    end
+    local res = power_upgrade.upgrade_set_psu_channle(psj)
+    lu.assertEquals(res, E_OK)
+end
+
+function TestPowerUpgrade:test_upgrade_recover_psu_channle_1()
+    c_psu_object.collection.fold = function (...)
+        return E_OK
+    end
+    local psj = {}
+    local res1 = E_OK
+    local res = power_upgrade.upgrade_recover_psu_channle(psj, res1)
+    lu.assertEquals(res, E_OK)
+end
+
+function TestPowerUpgrade:test_upgrade_recover_psu_channle_2()
+    c_psu_object.collection.fold = function (...)
+        return E_OK
+    end
+    local psj = {}
+    local res1 = E_FAILED
+    local res = power_upgrade.upgrade_recover_psu_channle(psj, res1)
+    lu.assertEquals(res, E_OK)
 end
 
 function TestPowerUpgrade:test_upgrade_check()

@@ -155,6 +155,7 @@ function canbus:ctor(psu_slot, protocol_name)
     self.canbus_elable_info = {}
     self.utils = utils.get_instance()
     self.protocol_name = protocol_name
+    self.upgrade_flag = 0
 end
 
 function canbus:chip_write_read(canbus_send_data)

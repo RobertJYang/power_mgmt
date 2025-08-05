@@ -91,6 +91,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field Presence FieldBase
 ---@field I2cChip FieldBase
 ---@field PsuChip FieldBase
+---@field PsuBackupChip FieldBase
 ---@field FruChip FieldBase
 ---@field OutputState FieldBase
 ---@field FruSource FieldBase
@@ -212,9 +213,10 @@ function Power_mgmtDBDatabase.new(path, datas)
         Presence = Col.IntegerField():cid(4):null():max_length(8):default(255),
         I2cChip = Col.JsonField():cid(5):null(),
         PsuChip = Col.JsonField():cid(6):null(),
-        FruChip = Col.JsonField():cid(7):null(),
-        OutputState = Col.IntegerField():cid(8):null():max_length(8),
-        FruSource = Col.IntegerField():cid(9):null():max_length(8)
+        PsuBackupChip = Col.JsonField():cid(7):null(),
+        FruChip = Col.JsonField():cid(8):null(),
+        OutputState = Col.IntegerField():cid(9):null():max_length(8),
+        FruSource = Col.IntegerField():cid(10):null():max_length(8)
     }):create_if_not_exist(datas and datas['t_psu_slot'])
     obj.AclostRecordTable = db:Table('t_aclost_record', {
         Id = Col.TextField():cid(1):primary_key():persistence_key('protect_power_off'),

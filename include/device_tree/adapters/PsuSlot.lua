@@ -152,6 +152,32 @@ function psu_slot:get_psu_register_info(cmd, length)
     return self.protocol:get_psu_register_info(cmd, length)
 end
 
+function psu_slot:get_upgrade_channel()
+    if not self.protocol.get_upgrade_channel then
+        log:notice('ps%s not support get upgrade channel', self.ps_id)
+        return E_FAILED
+    end
+    return self.protocol:get_upgrade_channel()
+end
+
+function psu_slot:change_polling_channel(upgrade_channel)
+    if not self.protocol.change_polling_channel then
+        log:notice('ps%s not support change polling channel', self.ps_id)
+        return E_FAILED
+    end
+    self.protocol:change_polling_channel(upgrade_channel)
+    return E_OK
+end
+
+function psu_slot:recover_polling_channel()
+    if not self.protocol.recover_polling_channel then
+        log:notice('ps%s not support recover polling channel', self.ps_id)
+        return E_FAILED
+    end
+    self.protocol:recover_polling_channel()
+    return E_OK
+end
+
 function psu_slot:set_power_latch()
     if not self.protocol.set_power_latch then
         log:notice('ps%s not support PowerLatch', self.ps_id)
