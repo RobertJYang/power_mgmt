@@ -255,6 +255,7 @@ end
 --支持功率锁存的板子在这个任务刷新功率
 function psu_service:set_power_latch()
     local ret = E_OK
+    local exit_flag = 0
     while true do
         skynet.sleep(100) --一秒锁存一次，槽位号读取功率后自动解锁存
         --遍历电源，第一个在位电源设置功率锁存
@@ -265,10 +266,13 @@ function psu_service:set_power_latch()
             self.power_latch = 1
             ret = psu_obj:set_psu_power_latch() --只需要下发功率锁存，电源读取功率后会自动解锁存
             if ret == E_FAILED then
-                return --正常功率多次不会返回错误，接口返回错误说明不支持锁存，任务退出
+                exit_flag = 1 --正常功率多次不会返回错误，接口返回错误说明不支持锁存，任务退出
             end
         end)
         self.power_latch = 0
+        if exit_flag == 1 then
+            return
+        end
     end
 end
 

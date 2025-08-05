@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.72] - 2025-8-4
+canbus协议新增双路备份功能
+
 ## [1.70.71] - 2025-8-2
 支持电源输出调压
 

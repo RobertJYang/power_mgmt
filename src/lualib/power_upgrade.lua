@@ -28,7 +28,7 @@ local c_power_supplies = require 'device.power_supplies'
 
 local RET_ERR<const> = -1
 local RET_UPGRADE_EXIST<const> = 36
-
+local E_FAILED <const> = '' -- 空错误信息
 local UPGRADE_PERCENT_INIT<const> = 8
 local UPGRADE_PERCENT_AFTER_LOAD <const> = 98 -- 电源升级完成的总进度设置为98%,防止在100%时长时间等待
 local COMP_POWER_TYPE <const> = 'Power'
@@ -160,6 +160,35 @@ local function upgrade_one_psu(upgrade_path, psu_obj, pro_percent, para_tab)
     return true, upgrade_result
 end
 
+--支持双通道的电源需要再升级前设置其余电源的轮询通道，不支持则直接返回
+local function upgrade_set_psu_channle(psu_obj)
+    local upgrade_channel = psu_obj:get_upgrade_channel()
+    if upgrade_channel == E_FAILED then --返回E_FAILED说明不支持双通道功能，不用切换备用通道
+        return E_FAILED
+    end
+    c_psu_object.collection:fold(function (_, psus_obj)
+        if psus_obj == psu_obj then
+            return --升级板子无须切换通道
+        end
+        psus_obj:change_polling_channel(upgrade_channel)
+    end)
+    return nil -- 函数执行成功返回nil
+end
+
+--升级完恢复电源轮询通道
+local function upgrade_recover_psu_channle(psu_obj, res1)
+    if res1 == E_FAILED then
+        return nil --res1 为 E_FAILED说明不支持双通道功能，不用切换备用通道
+    end
+    c_psu_object.collection:fold(function (_, psus_obj)
+        if psus_obj == psu_obj then
+            return --升级板子无须恢复通道
+        end
+        psus_obj:recover_polling_channel()
+    end)
+    return nil -- 函数执行成功返回nil
+end
+
 -- 依次升级每个psu
 local function upgrade_each_psu(file_path, psu_objs, pro_percent, para_tab)
     local upgrade_result = fw_def.ERROR_CODE.CommonFinish
@@ -169,9 +198,11 @@ local function upgrade_each_psu(file_path, psu_objs, pro_percent, para_tab)
         upgrade_result = fw_def.ERROR_CODE.InvalidFirmwarePackage
         return upgrade_result
     end
-    local res
+    local res, res1
     for _, psu_obj in ipairs(psu_objs) do
+        res1 = upgrade_set_psu_channle(psu_obj)
         res, upgrade_result = upgrade_one_psu(upgrade_path, psu_obj, pro_percent, para_tab)
+        upgrade_recover_psu_channle(psu_obj, res1)
         if res == false then
             utils.get_instance():set_upgrade_flag(false)
             utils.operation_log(nil, 'Upgrade psu(%s) failed', psu_obj.ps_id)
@@ -380,6 +411,8 @@ power_upgrade.prepare_upgrade = prepare_upgrade
 power_upgrade.process_upgrade = process_upgrade
 power_upgrade.finish_upgrade = finish_upgrade
 power_upgrade.upgrade_power_process = upgrade_power_process
+power_upgrade.upgrade_set_psu_channle = upgrade_set_psu_channle
+power_upgrade.upgrade_recover_psu_channle = upgrade_recover_psu_channle
 
 function power_upgrade:ctor()
     signal.register_callback('upgrade_prepare_callback', nil, prepare_upgrade)

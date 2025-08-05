@@ -31,6 +31,20 @@ local NO_LATCH<const> = 0
 local LATCH<const> = 1
 local VOLTAGE_UPPER_LIMIT<const> = 54.5
 local VOLTAGE_LOWER_LIMIT<const> = 54.5
+local CANBUS_CAN0_CHANNEL <const>  = 0
+local CANBUS_CAN1_CHANNEL <const> = 1
+local CANBUS_RETRY_COUNT <const> = 3
+local can_data_info = bs.new([[<<
+    cnt:1,
+    reserve:6,
+    ms:1,
+    cmd:8,
+    addr:7,
+    protocol:6,
+    frame_type:3,
+    sigid_and_error:16/big,
+    data/string
+>>]])
 
 --cabbus的协议信息
 canbus.protocol = {
@@ -40,6 +54,174 @@ canbus.protocol = {
     CANBUS_BLACK_BOX_FRAME_SIZE = 0x15, --黑匣子一帧的长度
     CANBUS_BLACK_START_ADDR = 2, --黑匣子内容起始地址，从黑匣子读出来内容后有效内容的起始地址
 }
+
+function canbus:ctor(psu_slot, protocol_name)
+    if not psu_slot['PsuChip'][enums.PSU_CHIP_OBJECT.BLOCKIO] or
+       not psu_slot['PsuBackupChip'][enums.PSU_CHIP_OBJECT.BLOCKIO] then
+        log:error('canbus:ctor PsuChip error') --主备路都需要配置
+        return
+    end
+    self.canbus_chip = {
+        current_channel = (self.ps_id % 2 == 0) and CANBUS_CAN1_CHANNEL or CANBUS_CAN0_CHANNEL,--奇数槽是使用can0，偶数槽使用can1
+        main_channle_fail_nums = 0, --主通道访问失败次数
+        upgrade_channel_switch_flag = 0, --非升级槽位在升级槽位升级期间是否发送通道切换
+        can0_chip = psu_slot['PsuChip'][enums.PSU_CHIP_OBJECT.BLOCKIO], --can0设备句柄存储
+        can1_chip = psu_slot['PsuBackupChip'][enums.PSU_CHIP_OBJECT.BLOCKIO], --can1设备句柄存储
+        upgrading_channle_fail_nums = 0, --正在升级通道的失败次数。
+        upgrading_change_channel_flag = 0, --指示升级过程中是否发生过通道切换
+    }
+    self.canbus_chip.main_channel = self.canbus_chip.current_channel --初始化阶段和current_channel一致
+    self.canbus_chip.psu_chip = (self.canbus_chip.main_channel == CANBUS_CAN1_CHANNEL) and
+                                    self.canbus_chip.can1_chip or self.canbus_chip.can0_chip --psu_chip存储当前使用的can设备句柄
+    self.canbus_chip.upgrade_channle = (self.canbus_chip.main_channel == CANBUS_CAN1_CHANNEL) and
+                                CANBUS_CAN0_CHANNEL or CANBUS_CAN1_CHANNEL --默认的升级通道和主通道相反
+    self.canbus_chip.upgrade_chip = (self.canbus_chip.main_channel == CANBUS_CAN1_CHANNEL) and
+                                                self.canbus_chip.can0_chip or self.canbus_chip.can1_chip
+    log:notice('psid: %s main_channel %s', self.ps_id, self.canbus_chip.main_channel)
+end
+
+function canbus:canbus_ms_channel_switch(flag)
+    if flag == 0 then --flag定义同 QUERY_INFO_OK
+        self.canbus_chip.main_channle_fail_nums = 0 --本次轮询访问成功，失败次数清0
+        return
+    end
+    self.canbus_chip.main_channle_fail_nums = self.canbus_chip.main_channle_fail_nums + 1
+    self.utils:frequency_limit_log(enums.LOG_LEVEL.NOTICE, 60,
+            'psid %s canbus_ms_channel_switch %s', self.ps_id, self.canbus_chip.main_channle_fail_nums)
+    if self.canbus_chip.main_channle_fail_nums <= 12 then
+        return --失败次数小于13次，不处理,TPSU10秒钟会自愈一次，BMC这里处理大于10秒就行
+    end
+    if self.canbus_chip.current_channel ~= self.canbus_chip.main_channel then
+        return --通道已经切换到备用通道不处理
+    end
+    self.canbus_chip.current_channel = (self.canbus_chip.main_channel == CANBUS_CAN0_CHANNEL) and
+                                                            CANBUS_CAN1_CHANNEL or CANBUS_CAN0_CHANNEL
+    log:notice('psid: %s change channel to %s', self.ps_id, self.canbus_chip.current_channel)
+    return
+end
+
+function canbus:canbus_check_ms_cahnnel(channel)
+    local canbus_send_data = {
+        cnt = 0,
+        reserve = self.slot_addr,
+        ms = 1,
+        cmd = self.cmd.CMD_QUERY,
+        addr = self.slot_addr,
+        protocol = 0x3f,
+        frame_type = 4,
+        sigid_and_error = 0x5 | (0 << 12), --固件查询0x5版本号
+        data = string.rep(string.char(0), 6),
+    }
+    for i = 1, CANBUS_RETRY_COUNT do
+        -- write data
+        local ok, value = pcall(function()
+            if channel == CANBUS_CAN0_CHANNEL then
+                return self.canbus_chip.can0_chip:WriteRead(ctx.new(), can_data_info:pack(canbus_send_data), 0)
+            end
+            return self.canbus_chip.can1_chip:WriteRead(ctx.new(), can_data_info:pack(canbus_send_data), 0)
+        end)
+        -- read data
+        if ok and value then
+            return E_OK
+        end
+        skynet.sleep(10 * i)  -- 最长600ms
+    end
+    return E_FAILED
+end
+
+function canbus:canbus_recover_to_main_channel()
+    if self.upgrade_flag == 1 then
+        return --有板子升级固件期间，该任务停止。避免该板子住通道通信回复，切换到该通道使用升级通道
+    end
+    if self.canbus_chip.current_channel == self.canbus_chip.main_channel then
+        return
+    end
+    if self:canbus_check_ms_cahnnel(self.canbus_chip.main_channel) == E_OK then
+        self.canbus_chip.current_channel = self.canbus_chip.main_channel
+        self.canbus_chip.main_channle_fail_nums = 0
+        log:notice('psid: %s recover to main channel %s', self.ps_id, self.canbus_chip.current_channel)
+    end
+    return
+end
+
+--升级板子获取升级通道
+function canbus:get_upgrade_channel()
+    local upgrade_channel = self.canbus_chip.current_channel
+    self.canbus_chip.upgrading_channle_fail_nums = 0 --正在升级通道的失败次数清空
+    self.canbus_chip.upgrading_change_channel_flag = 0
+    if self.canbus_chip.current_channel == self.canbus_chip.main_channel then
+        local slave_channel = (self.canbus_chip.main_channel == CANBUS_CAN0_CHANNEL) and
+                                                    CANBUS_CAN1_CHANNEL or CANBUS_CAN0_CHANNEL
+        if self:canbus_check_ms_cahnnel(slave_channel) == E_OK then
+            upgrade_channel = slave_channel --备用通道可用，则使用备用通道作为升级通道
+        end
+    end
+    log:notice('psid: %s cur_channel:%s upgrade_channel:%s',
+                self.ps_id, self.canbus_chip.current_channel, upgrade_channel)
+    self.canbus_chip.upgrade_channle = upgrade_channel
+    self.canbus_chip.upgrade_chip = (upgrade_channel == CANBUS_CAN1_CHANNEL) and
+                        self.canbus_chip.can1_chip or self.canbus_chip.can0_chip
+    return upgrade_channel
+end
+
+--非升级板子根据当前升级板子切换轮询通道到非升级通道
+function canbus:change_polling_channel(upgrade_channel)
+    self.canbus_chip.upgrade_channel_switch_flag = 0
+    self.upgrade_flag = 1 --非升级板子置上有板子正在升级标记
+    if self.canbus_chip.current_channel ~= upgrade_channel then
+       return --当前使用通道和升级通道不一致，无须切换
+    end
+    if self.canbus_chip.current_channel ~= self.canbus_chip.main_channel then
+        return --当前通道为备用通道，说明主用通道已经损坏，无须切换
+    end
+    local slave_channel = (self.canbus_chip.current_channel == CANBUS_CAN0_CHANNEL) and
+                                                CANBUS_CAN1_CHANNEL or CANBUS_CAN0_CHANNEL
+    if self:canbus_check_ms_cahnnel(slave_channel) == E_OK then
+        log:notice('psid: %s cur_channel:%s change polling channel:%s',
+                    self.ps_id, self.canbus_chip.current_channel, slave_channel)
+        self.canbus_chip.current_channel = slave_channel --备用通道可用，则使用备用通道作为轮询
+        self.canbus_chip.upgrade_channel_switch_flag = 1
+        self.canbus_chip.main_channle_fail_nums = 0
+    end
+    return
+end
+
+--非升级板子在升级后恢复原来轮询通道
+function canbus:recover_polling_channel()
+    self.upgrade_flag = 0 --非升级板子取消有板子正在升级标记
+    if self.canbus_chip.upgrade_channel_switch_flag == 0 then
+        return
+    end
+    self.canbus_chip.current_channel = (self.canbus_chip.current_channel == CANBUS_CAN0_CHANNEL) and
+                                                                CANBUS_CAN1_CHANNEL or CANBUS_CAN0_CHANNEL
+    log:notice('psid: %s recover_polling_channel %s', self.ps_id, self.canbus_chip.current_channel)
+    return
+end
+
+function canbus:chip_write_read(canbus_send_data)
+    log:info('chip_write_read start, cmd %d, sigid_and_error %d, psid: %s', canbus_send_data.cmd,
+             canbus_send_data.sigid_and_error, self.ps_id)
+    self.canbus_chip.psu_chip = (self.canbus_chip.current_channel == CANBUS_CAN1_CHANNEL) and
+                                    self.canbus_chip.can1_chip or self.canbus_chip.can0_chip
+    if self.canbus_chip.psu_chip == nil then
+        return nil
+    end
+    for i = 1, CANBUS_RETRY_COUNT do
+        -- write data
+        local ok, value = pcall(function()
+            return self.canbus_chip.psu_chip:WriteRead(ctx.new(), can_data_info:pack(canbus_send_data), 0)
+        end)
+        -- read data
+        if ok and value then
+            return value
+        end
+        log:info('chip_write_read ok %s value %s retry_count %d psid: %s', ok, value, i, self.ps_id)
+        skynet.sleep(10 * i)  -- 最长600ms
+    end
+    local err_str = table.concat({ '[canbus]commad(0x', string.format('%02x', canbus_send_data.cmd), ') failed' })
+    log:info(err_str)
+    return nil
+end
 
 function canbus:canbus_set_firmware_version(query_data)
     --canbus协议电源DC的版本号位于0x5命令字的byte4~byte5,byte4是第5个字节，前面解析时候已经将前面两个特征值去掉，所以起始地址是3
@@ -60,7 +242,7 @@ function canbus:canbus_set_firmware_version(query_data)
     local version_format = string.format('DC:%02x PFC:%02x TURBO_MODEL:%02x CAN:%02x TURBO_CHIP:%02x',
                                                 ver_dc, ver_pfc, ver_turbo_model, ver_can, ver_turbo_chip)
     self.canbusinfo['FirmwareVersion'] = version_format
-    log:info('refresh_canbus_device_version_systime successed, psid %d, FirmwareVersion %s',
+    log:info('refresh_canbus_device_version_systime successed, psid: %s, FirmwareVersion %s',
                                                                 self.ps_id, self.canbusinfo['FirmwareVersion'])
 end
 
@@ -89,10 +271,10 @@ function canbus:canbus_get_property_info()
     local property_tpsu_info = {
         [0x010E] = {'TotalRunningHours',       'int',    1   },
         [0x012F] = {'PowerSupplyType',         'char',   255 },
-        [0x0170] = {'InputPowerWatts',         'double', 1024},
+        [0x0170] = {'InputPowerWatts',         'int',    1024},
         [0x0171] = {'InputFrequencyHz',        'double', 1024},
         [0x0172] = {'InputCurrentAmps',        'double', 1024},
-        [0x0173] = {'OutputPowerWatts',        'double', 1024},
+        [0x0173] = {'OutputPowerWatts',        'int',    1024},
         [0x0175] = {'OutputVoltage',           'int',    1024},
         [0x0176] = {'OutputThrottling',        'double', 1024},
         [0x0178] = {'InputVoltage',            'int',    1024},
@@ -100,8 +282,8 @@ function canbus:canbus_get_property_info()
         [0x0180] = {'InletTemperatureCelsius', 'double', 1024},
         [0x0182] = {'OutputCurrentAmps',       'double', 1024},
         [0x0183] = {'AlarmStatus',             'int',    1   },
-        [0x019c] = {'AInputVoltage',           'double', 1024},
-        [0x019d] = {'BInputVoltage',           'double', 1024},
+        [0x019c] = {'AInputVoltage',           'int',    1024},
+        [0x019d] = {'BInputVoltage',           'int',    1024},
         [0x0510] = {'TruboMoni',               'double', 1024},
         [0x0520] = {'PreAlarmStatus',          'int',    1   }
     }
@@ -114,7 +296,7 @@ function canbus:set_psu_fan_speed_rpm(speed_rpm)
     local canbus_req_data = string.pack('H', speed) .. string.rep(string.char(0), 4)
     local ok, recv_data = pcall(self.set_signal_data, self, self.cmd.CANBUS_CMD_PSU_SET_FAN_SPEED, canbus_req_data)
     if not ok or recv_data == nil then
-        log:error('set_psu_fan_speed_rpm failed, psid: %d, error info: %s', self.ps_id, recv_data)
+        log:error('set_psu_fan_speed_rpm failed, psid: %s, error info: %s', self.ps_id, recv_data)
         error('set psu fan speed rpm failed')
     end
 end
@@ -123,7 +305,7 @@ function canbus:get_psu_fan_speed_rpm()
     local canbus_sigid = canbus.cmd.CANBUS_CMD_PSU_SET_FAN_SPEED
     local data = self:get_signal_data(canbus_sigid)
     if not data then
-        log:error('get_psu_fan_speed_rpm, psid %d', self.ps_id)
+        log:error('get_psu_fan_speed_rpm, psid: %s', self.ps_id)
         return 0
     end
     return self:can_data_swap_16(string.unpack('H', data:sub(1, 2)))
@@ -158,7 +340,7 @@ function canbus:set_sleep_mode(sleep_mode)
     local canbus_req_data = string.char(0) .. string.char(control) .. string.rep(string.char(0), 4)
     local ok, recv_data = pcall(self.set_signal_data, self, self.cmd.CANBUS_CMD_SET_SLEEP_MODE, canbus_req_data)
     if not ok or recv_data == nil then
-        log:error('set_sleep_mode failed, psid: %d, error info: %s', self.ps_id, recv_data)
+        log:error('set_sleep_mode failed, psid: %s, error info: %s', self.ps_id, recv_data)
         error('set sleep mode failed')
     end
 end
@@ -178,7 +360,7 @@ function canbus:set_power_mode(mode)
     local ok, recv_data = pcall(self.set_signal_data, self, self.cmd.CANBUS_CMD_SWITCH_MS, canbus_req_data)
     if not ok or recv_data == nil then
         -- 两路输入带载能力不相同时，电源不执行切换指令，会失败
-        log:error('set_power_mode failed, psid: %d, error info: %s', self.ps_id, recv_data)
+        log:error('set_power_mode failed, psid: %s, error info: %s', self.ps_id, recv_data)
         error('set power mode failed')
     end
 end
@@ -209,16 +391,69 @@ function canbus:canbus_get_upgrade_bin_table()
     return canbus_upgrade_tpsu_bin_table
 end
 
+function canbus:canbus_change_upgrading_channle()
+    self.canbus_chip.upgrading_channle_fail_nums = self.canbus_chip.upgrading_channle_fail_nums + 1
+    if self.canbus_chip.upgrading_channle_fail_nums <= 7 then --连续失败3次才进来1次，所以是连续失败21次才有问题
+        log:notice('upgrading channel fail ps:%s, count:%s',
+                self.ps_id, self.canbus_chip.upgrading_channle_fail_nums)
+        return
+    end
+    if self.canbus_chip.upgrade_channle == self.canbus_chip.current_channel then
+        return --如果升级通道和当前通道一致，另外一路已经损坏，不再切换
+    end
+    if self.canbus_chip.upgrading_change_channel_flag == 1 then
+        return --已经切换过通道
+    end
+    self.canbus_chip.upgrading_channle_fail_nums = 0
+    self.canbus_chip.upgrading_change_channel_flag = 1
+    log:notice('upgrading channel change ps:%s, cur_channel:%s change to channel:%s',
+                self.ps_id, self.canbus_chip.upgrade_channle, self.canbus_chip.current_channel)
+    self.canbus_chip.upgrade_channle = (self.canbus_chip.upgrade_channle == CANBUS_CAN1_CHANNEL) and
+                                CANBUS_CAN0_CHANNEL or CANBUS_CAN1_CHANNEL --默认的升级通道和主通道相反
+    self.canbus_chip.upgrade_chip = (self.canbus_chip.upgrade_channle == CANBUS_CAN1_CHANNEL) and
+                                                self.canbus_chip.can1_chip or self.canbus_chip.can0_chip
+    return
+end
+
+-- canbus升级写读接口
+function canbus:canbus_upgrade_chip_write_read(canbus_send_data)
+    log:info('canbus_upgrade_chip_write_read start, psid: %s', self.ps_id)
+    for i = 1, CANBUS_RETRY_COUNT do
+        -- write data
+        local ok, value = pcall(function()
+            return self.canbus_chip.upgrade_chip:WriteRead(ctx.new(), canbus_send_data, 0)
+        end)
+        -- read data
+        if ok and value then
+            self.canbus_chip.upgrading_channle_fail_nums = 0
+            return value
+        end
+        log:info('canbus_upgrade_chip_write_read failed, ok %s value %s retry_count %d psid: %s',
+                                                                        ok, value, i, self.ps_id)
+        skynet.sleep(15 * i) -- 最长900ms
+    end
+    self:canbus_change_upgrading_channle()
+    return nil
+end
+
+function canbus:canbus_load_firmware_by_frame_plugin(block_id, frame_num, block_data, len)
+    local context = ctx.new()
+    -- 设置超时时间20s
+    context.Timeout = 20
+    self.canbus_chip.upgrade_chip:PluginRequest(context, 'power_mgmt', 'canbus_load_firmware_by_frame',
+        skynet.packstring(block_id, frame_num, block_data, len, self.slot_addr))
+end
+
 function canbus:canbus_get_factory_type()
     local canbus_sigid = canbus.cmd.CANBUS_CMD_MODULE_FETURES
     local data = self:get_signal_data(canbus_sigid)
     if not data then
-        log:error('canbus_get_factory_type failed, psid %d', self.ps_id)
+        log:error('canbus_get_factory_type failed, psid: %s', self.ps_id)
         return E_FAILED, -1
     end
     --40-43为多元化场景bit域
-    local version1 = data:sub(6, 6)
-    local ver2 = self:can_data_swap_16(string.unpack('B', version1))
+    local version1 = data:sub(2, 2)  --对应协议的byte2的低4bit
+    local ver2 = string.unpack('B', version1)
     return E_OK, (ver2 & 0xf)
 end
 
@@ -244,13 +479,13 @@ function canbus:canbus_get_powerSupplyChannel()
     local canbus_sigid = canbus.cmd.CANBUS_CMD_PSU_GET_SUPPLYCHANNEL
     local data = self:get_signal_data(canbus_sigid)
     if not data then
-        log:error('canbus get powerSupplyChannel fail, psid %d', self.ps_id)
+        log:error('canbus get powerSupplyChannel fail, psid: %s', self.ps_id)
         self.canbusinfo['PowerSupplyChannel'] = 0 --获取失败默认为主线路
         return
     end
     local channel = string.unpack('B', data:sub(2, 2)) --1byte位于第2个位置
     self.canbusinfo['PowerSupplyChannel'] = channel
-    log:info('refresh_canbus_device_version_systime successed, psid %d, PowerSupplyChannel %s',
+    log:info('refresh_canbus_device_version_systime successed, psid: %s, PowerSupplyChannel %s',
     self.ps_id, self.canbusinfo['PowerSupplyChannel'])
     return
 end

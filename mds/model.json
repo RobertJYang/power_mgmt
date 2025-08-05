@@ -841,6 +841,16 @@
                     "bmc.kepler.Chip.BlockIO"
                 ]
             },
+            "PsuBackupChip": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8[]",
+                "refInterfaces": [
+                    "bmc.kepler.Chip",
+                    "bmc.kepler.Chip.BlockIO"
+                ]
+            },
             "FruChip": {
                 "usage": [
                     "CSR"

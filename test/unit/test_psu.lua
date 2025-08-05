@@ -160,6 +160,8 @@ function TestPsu:test_set_psu_power_latch_1()
     end)
     lu.assertEquals(res, false)
 end
+
+local E_OK <const> = nil -- 函数执行成功返回nil
 local E_FAILED <const> = '' -- 空错误信息
 function TestPsu:test_set_power_latch()
     c_psu_object.collection.fold = function (...)
@@ -169,4 +171,94 @@ function TestPsu:test_set_power_latch()
         psu_service:set_power_latch()
     end)
     lu.assertEquals(ok, false)
+end
+
+function TestPsu:test_get_upgrade_channel_1()
+    c_psu_object.Upgrade = {}
+    c_psu_object.Upgrade.methods = {}
+    c_psu_object.Upgrade.methods.GetUpgradeChannel = function ()
+        error('set failed')
+    end
+    local res = pcall(function ()
+        return c_psu_object.get_upgrade_channel()
+    end)
+    lu.assertEquals(res, false)
+end
+
+function TestPsu:test_get_upgrade_channel_2()
+    c_psu_object.Upgrade = {}
+    c_psu_object.Upgrade.methods = {}
+    c_psu_object.Upgrade.methods.GetUpgradeChannel = function ()
+        return 1
+    end
+    local res = c_psu_object.get_upgrade_channel(c_psu_object)
+    lu.assertEquals(res, 1)
+end
+
+function TestPsu:test_get_upgrade_channel_3()
+    c_psu_object.Upgrade = {}
+    c_psu_object.Upgrade.methods = {}
+    c_psu_object.Upgrade.methods.GetUpgradeChannel = nil
+    local res = c_psu_object.get_upgrade_channel(c_psu_object)
+    lu.assertEquals(res, E_FAILED)
+end
+
+function TestPsu:test_change_polling_channel_1()
+    c_psu_object.Upgrade = {}
+    c_psu_object.Upgrade.methods = {}
+    c_psu_object.Upgrade.methods.ChangePollingChannel = function ()
+        error('set failed')
+    end
+    local res = pcall(function ()
+        return c_psu_object.change_polling_channel()
+    end)
+    lu.assertEquals(res, false)
+end
+
+function TestPsu:test_change_polling_channel_2()
+    c_psu_object.Upgrade = {}
+    c_psu_object.Upgrade.methods = {}
+    c_psu_object.Upgrade.methods.ChangePollingChannel = function ()
+        return E_OK
+    end
+    local res = c_psu_object.change_polling_channel(c_psu_object)
+    lu.assertEquals(res, E_OK)
+end
+
+function TestPsu:test_change_polling_channel_3()
+    c_psu_object.Upgrade = {}
+    c_psu_object.Upgrade.methods = {}
+    c_psu_object.Upgrade.methods.ChangePollingChannel = nil
+    local res = c_psu_object.change_polling_channel(c_psu_object)
+    lu.assertEquals(res, E_FAILED)
+end
+
+function TestPsu:test_recover_polling_channel_1()
+    c_psu_object.Upgrade = {}
+    c_psu_object.Upgrade.methods = {}
+    c_psu_object.Upgrade.methods.RecoverPollingChannel = function ()
+        error('set failed')
+    end
+    local res = pcall(function ()
+        return c_psu_object.recover_polling_channel()
+    end)
+    lu.assertEquals(res, false)
+end
+
+function TestPsu:test_recover_polling_channel_2()
+    c_psu_object.Upgrade = {}
+    c_psu_object.Upgrade.methods = {}
+    c_psu_object.Upgrade.methods.RecoverPollingChannel = function ()
+        return E_OK
+    end
+    local res = c_psu_object.recover_polling_channel(c_psu_object)
+    lu.assertEquals(res, E_OK)
+end
+
+function TestPsu:test_recover_polling_channel_3()
+    c_psu_object.Upgrade = {}
+    c_psu_object.Upgrade.methods = {}
+    c_psu_object.Upgrade.methods.RecoverPollingChannel = nil
+    local res = c_psu_object.recover_polling_channel(c_psu_object)
+    lu.assertEquals(res, E_FAILED)
 end
