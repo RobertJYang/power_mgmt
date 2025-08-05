@@ -376,8 +376,6 @@ function psu_slot:psm_task_v_i()
     local ret, rsp, _
     local read_fail_count = 0
     while true do
-        rsp, _ = self:get_dynamic_data('rate')
-        ret = ret or rsp
         rsp, _ = self:get_dynamic_data('output_power_watts')
         ret = ret or rsp
         rsp, _ = self:get_dynamic_data('input_current_amps')
@@ -386,6 +384,9 @@ function psu_slot:psm_task_v_i()
         ret = ret or rsp
 
         rsp, _ = self:get_dynamic_data('input_voltage')
+        ret = ret or rsp
+        -- 应将获取额定功率放置在获取输入电压后面
+        rsp, _ = self:get_dynamic_data('rate')
         ret = ret or rsp
         rsp, _ = self:get_dynamic_data('output_voltage')
         ret = ret or rsp
