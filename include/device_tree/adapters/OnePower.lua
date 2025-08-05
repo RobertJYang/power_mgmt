@@ -174,6 +174,9 @@ function psu:register_methods()
     self:declare_method('Power', 'bmc.dev.psu', 'SetAlarmLatch', function (...)
         return self:set_alarm_latch(...)
     end)
+    self:declare_method('Power', 'bmc.dev.psu', 'SetOutputVoltage', function (...)
+        return self:set_output_voltage(...)
+    end)
 end
 
 function psu:init()
@@ -203,6 +206,12 @@ function psu:reset(reset_type)
     return self.psu_slot:reset(reset_type)
 end
 
+function psu:set_output_voltage()
+    if not self.psu_slot or not self.psu_slot.set_output_voltage then
+        return base_msg.ActionNotSupported('voltage regulation')
+    end
+    return self.psu_slot:set_output_voltage(reset_type)
+end
 
 function psu:set_power_latch()
     if not self.psu_slot.set_power_latch then

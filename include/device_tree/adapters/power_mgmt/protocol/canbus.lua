@@ -63,7 +63,7 @@ canbus.cmd = {
     CMD_DOWNLOAD_END                    =  0xD6,    -- 在线加载结束
     CMD_PSU_GET_BLACK_BOX               =  0xD9,    -- 获取黑匣子信息
     CANBUS_CMD_MODULE_FETURES           =  0x1,    --模块特征值，返回8BYTE，有效信息48bit，40-43为多元化厂家信息
-    CANBUS_CMD_PSU_SET_FAN_SPEED        = 0x114,   -- 系统下发的电源风扇转速
+    CANBUS_CMD_PSU_SET_FAN_SPEED        =  0x114,   -- 系统下发的电源风扇转速
     CANBUS_CMD_PSU_SET_TIME             =  0x117,  -- psu模块设置时间
     CANBUS_CMD_PSU_GET_SUPPLYCHANNEL    =  0x12c,  -- 获取电源供电线路
     CANBUS_CMD_INPUT_VOLT_TYPE          =  0x12F,  -- 输入电压类型
@@ -85,7 +85,8 @@ canbus.cmd = {
     CANBUS_CMD_SWITCH_MS                =  0x19b,  --主备路输入切换
     CANBUS_CMD_SET_SLEEP_MODE           =  0x1aa,  --设置电源休眠模式
     CANBUS_CMD_SET_POWER_LATCH          =  0x206,   -- 广播命令，设置功耗锁存
-    CANBUS_CMD_SET_ALARM_LATCH          =  0x1AE   -- 设置告警锁存
+    CANBUS_CMD_SET_ALARM_LATCH          =  0x1AE,   -- 设置告警锁存
+    CANBUS_CMD_SET_PSU_VOLTAGE          =  0x100   -- 设置电源电压
 }
 
 --cabbus的协议信息
