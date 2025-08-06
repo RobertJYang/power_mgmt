@@ -2,6 +2,9 @@
     "FormatVersion": 1.0,
     "DataVersion": 1.0,
     "Objects": {
-        "IpmiCore": {}
+        "IpmiCore": {},
+        "BMC": {
+            "SoftwareType": 0
+        }
     }
 }

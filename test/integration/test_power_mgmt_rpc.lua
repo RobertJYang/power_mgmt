@@ -165,6 +165,19 @@ local function test_set_sleep_mode_case(bus)
     log:notice('================ test set sleep mode case end ================')
 end
 
+local function test_set_sleep_mode_case_1(bus)
+    log:notice('================ test set sleep mode case 1 start ================')
+    local ok, rsp, status_obj
+    ok, status_obj = pcall(
+        mdb.get_object, bus, POWER_PATH .. 'OnePower_0_010109', POWER_INTF_STATUS
+    )
+    lu.assertEquals(ok, true)
+    -- 设置电源深度休眠模式为Normal和DeepSleep外的值
+    ok, rsp = status_obj.pcall:SetSleepMode(ctx.new(), 'XXX')
+    lu.assertEquals(ok, false)
+    lu.assertEquals(rsp.name, custom_msg.PropertyValueOutOfRangeMessage.Name)
+end
+
 local function test_one_power_metrics_case(bus)
     log:notice('================ test one power metrices case start ================')
     local object_name = 'OnePower_0_010109'
@@ -229,6 +242,7 @@ function test_power_mgmt_rpc.main(bus)
     test_set_power_work_mode_case1(bus)
     test_set_power_work_mode_case2(bus)
     test_set_sleep_mode_case(bus)
+    test_set_sleep_mode_case_1(bus)
     test_one_power_metrics_case(bus)
     test_one_power_temperatures_case(bus)
     test_set_power_reset(bus)

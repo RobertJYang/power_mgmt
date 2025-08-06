@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.74] - 2025-8-6
+支持IPMI设置和查询电源休眠模式
+
 ## [1.70.73] - 2025-8-5
 支持电源额定功率变化记录维护日志
 

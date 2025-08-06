@@ -170,6 +170,46 @@ return function (obj)
         end
     end
 
+    function psu_slot:psm_task_power_mode()
+        local ret, rsp, _
+        local read_fail_count = 0
+        while true do
+            rsp, _ = self:get_dynamic_data('sleep_mode')
+            ret = ret or rsp
+            if ret ~= E_OK then
+                if read_fail_count < 3 then
+                    read_fail_count = read_fail_count + 1
+                else
+                    self.scan_status = self.scan_status & ~get_pbit(3)
+                end
+            else
+                read_fail_count = 0
+                self.scan_status = self.scan_status | get_pbit(3)
+            end
+            self:dal_refresh_property('scan_status', self.scan_status)
+            ret = nil
+            self:sleep_ms(2000)
+        end
+    end
+
+    function psu_slot:psm_task_send_heart_beat()
+        local ok
+        while true do
+            if not self.protocol or not self.protocol.send_heart_beat then
+                goto continue
+            end
+            for _ = 1, 3 do
+                ok = pcall(self.protocol.send_heart_beat, self.protocol)
+                if ok then
+                    goto continue
+                end
+                self:sleep_ms(100)
+            end
+            ::continue::
+            self:sleep_ms(10000)
+        end
+    end
+    
     local PS_TRY_CNT = 30 -- 重试次数
     function psu_slot:power_monitor_entry()
         self:get_dynamic_data('rate', PS_TRY_CNT)
@@ -198,6 +238,17 @@ return function (obj)
                 end
             end
         )
+        self:add_monitor_tasks(
+            function ()
+                self:psm_task_power_mode()
+            end
+        )
+        self:add_monitor_tasks(
+            function ()
+                self:psm_task_send_heart_beat()
+            end
+        )
+
         self.scan_status = self.scan_status | get_pbit(3)
         self:dal_refresh_property('scan_status', self.scan_status)
     end

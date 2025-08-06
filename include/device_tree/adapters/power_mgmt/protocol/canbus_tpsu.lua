@@ -45,6 +45,10 @@ local can_data_info = bs.new([[<<
     sigid_and_error:16/big,
     data/string
 >>]])
+local SLEEP_MODE_VALUE = {
+    [0x55] = 'DeepSleep',
+    [0xAA] = 'Normal'
+}
 
 --cabbus的协议信息
 canbus.protocol = {
@@ -331,10 +335,10 @@ local POWER_NORMAL_MODE <const> = 'Normal'
 function canbus:set_sleep_mode(sleep_mode)
     local control
     if sleep_mode == POWER_DEEP_SLEEP_MODE then
-        log:notice('Power Mode will change to DeepSleep')
+        log:notice('Power%s Mode will change to DeepSleep', self.ps_id)
         control = 0x55
     elseif sleep_mode == POWER_NORMAL_MODE then
-        log:notice('Power will change to Normal')
+        log:notice('Power%s will change to Normal', self.ps_id)
         control = 0xaa
     end
     local canbus_req_data = string.char(0) .. string.char(control) .. string.rep(string.char(0), 4)
@@ -342,6 +346,26 @@ function canbus:set_sleep_mode(sleep_mode)
     if not ok or recv_data == nil then
         log:error('set_sleep_mode failed, psid: %s, error info: %s', self.ps_id, recv_data)
         error('set sleep mode failed')
+    end
+end
+
+function canbus:get_sleep_mode()
+    local canbus_sigid = canbus.cmd.CANBUS_CMD_SET_SLEEP_MODE
+    local data = self:get_signal_data(canbus_sigid)
+    if not data then
+        log:error('canbus get sleep mode failed, psid %s', self.ps_id)
+        self.canbusinfo['SleepMode'] = ''
+    else
+        self.canbusinfo['SleepMode'] = SLEEP_MODE_VALUE[string.byte(data, 2)] or ''
+    end
+    return self.canbusinfo['SleepMode']
+end
+
+function canbus:send_heart_beat()
+    local canbus_sigid = canbus.cmd.CANBUS_CMD_HEART_BEAT
+    local data = self:get_signal_data(canbus_sigid)
+    if not data then
+        log:error('canbus send heart beat failed, psid %s', self.ps_id)
     end
 end
 

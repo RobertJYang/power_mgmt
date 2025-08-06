@@ -52,7 +52,7 @@ local function prepare_test_data()
     local test_data_dir = skynet.getenv('TEST_DATA_DIR')
     os.execute('mkdir -p ' .. test_data_dir)
     local dir_list = { 'apps/power_mgmt/mds', 'apps/hwproxy/mds', 'apps/hwdiscovery/mds', 'apps/bmc_time/mds', 'sr',
-        'data', 'usr/lib64', 'apps/chassis/mds', 'apps/ipmi_core/mds' }
+        'data', 'usr/lib64', 'apps/chassis/mds', 'apps/ipmi_core/mds', 'apps/product_mgmt/mds' }
     local absolute_test_data_dir = os.getenv('PROJECT_DIR') .. '/test/integration/.test_temp_data/'
     skynet.setenv('KSF_PATH', absolute_test_data_dir)
     skynet.setenv('KSF_BAK_PATH', absolute_test_data_dir)
@@ -85,6 +85,8 @@ local function prepare_test_data()
         test_data_dir .. '/apps/hwdiscovery/mds/schema.json')
     utils.copy_file('temp/opt/bmc/apps/hwproxy/mds/schema.json',
         test_data_dir .. '/apps/hwproxy/mds/schema.json')
+        utils.copy_file('temp/opt/bmc/apps/product_mgmt/mds/schema.json',
+        test_data_dir .. '/apps/product_mgmt/mds/schema.json')
     utils.copy_file('temp/opt/bmc/apps/bmc_time/mds/schema.json',
         test_data_dir .. '/apps/bmc_time/mds/schema.json')
     utils.copy_file('temp/opt/bmc/apps/ipmi_core/mds/schema.json',
@@ -249,6 +251,8 @@ local function test_power_mgmt()
     test_power_ipmi.test_get_power(bus)
     test_power_ipmi.test_get_power_supply_info(bus)
     test_power_ipmi.test_set_psu_fru_config(bus)
+    test_power_ipmi.test_power_sleep_mode_1(bus)
+    test_power_ipmi.test_power_sleep_mode_2(bus)
     test_power_mgmt_rpc.main(bus)
     log:notice('================ test complete ================')
 end
@@ -269,6 +273,7 @@ skynet.start(function()
     skynet.uniqueservice('key_mgmt/service/main')
     skynet.uniqueservice('maca/service/main')
     skynet.uniqueservice('hwproxy/service/main')
+    skynet.uniqueservice('product_mgmt/service/main')
     skynet.uniqueservice('ipmi_core/service/main')
     skynet.uniqueservice('bmc_time/service/main')
     skynet.uniqueservice('chassis/service/main')

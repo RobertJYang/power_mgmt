@@ -284,6 +284,25 @@ function power_mgmt_utils:get_bmc_time()
     return date_time
 end
 
+function power_mgmt_utils:get_bmc_software_type()
+    local software_type = nil
+    client:ForeachBMCObjects(function (obj)
+        software_type = obj['SoftwareType']
+    end)
+    return software_type
+end
+
+function power_mgmt_utils:sum(t)
+    local sum = 0
+    for _, value in pairs(t) do
+        if type(value) ~= "number" then
+            return false
+        end
+        sum = sum + value
+    end
+    return sum
+end
+
 power_mgmt_utils.cfgs = cfgs
 
 return singleton(power_mgmt_utils)

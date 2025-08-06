@@ -17,6 +17,7 @@ local log = require 'mc.logging'
 local org_freedesktop_dbus = require 'sd_bus.org_freedesktop_dbus'
 local protocol = require 'device_tree.adapters.power_mgmt.protocol'
 local match_rule = org_freedesktop_dbus.MatchRule
+local base_msg = require 'messages.base'
 
 local is_utf8 = utils_core.utf8_validate
 
@@ -103,7 +104,7 @@ end
 
 function psu_slot:set_sleep_mode(sleep_mode)
     -- 不支持休眠模式，直接返回
-    return
+    error(base_msg.ActionNotSupported('%SetSleepMode'))
 end
 
 function psu_slot:set_work_mode(mode)
