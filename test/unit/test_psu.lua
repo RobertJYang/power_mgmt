@@ -149,6 +149,17 @@ function TestPsu:test_update_firmware()
     lu.assertEquals(c_psu_object.last_firmware_version, "DC:108 PFC:108")
 end
 
+function TestPsu:test_update_rate()
+    c_psu_object.ps_id = 1
+    c_psu_object.last_rate = 2000
+    c_psu_object.Rate = 1800
+    c_psu_object.last_input_voltage = 220
+    c_psu_object.InputVoltage = 180
+    c_psu_object.update_rate(c_psu_object)
+    lu.assertEquals(c_psu_object.last_rate, 1800)
+    lu.assertEquals(c_psu_object.last_input_voltage, 180)
+end
+
 function TestPsu:test_set_psu_power_latch_1()
     c_psu_object.Power = {}
     c_psu_object.Power.methods = {}

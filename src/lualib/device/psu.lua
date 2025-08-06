@@ -28,6 +28,7 @@ local E_OK <const> = nil -- 函数执行成功返回nil
 local E_FAILED <const> = '' -- 空错误信息
 
 local INPUT_ERROR_BIT <const> = 6
+local DEFAULT <const> = -1
 
 local psu_manager = c_object('OnePower')
 
@@ -39,6 +40,8 @@ function psu_manager:ctor()
     self.power_mgmt_instance = power_mgmt.get_instance()
     self.last_comm_status = 0
     self.last_firmware_version = ''
+    self.last_rate = DEFAULT
+    self.last_input_voltage = DEFAULT
 end
 
 function psu_manager:dtor()
@@ -390,6 +393,16 @@ function psu_manager:update_firmware()
     self.last_firmware_version = self.FirmwareVersion
 end
 
+function psu_manager:update_rate()
+    if self.last_rate ~= DEFAULT then
+        log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK, 
+            'The rate of PSU%s changes from %s to %s, and the input voltage changes from %s to %s',
+            self.ps_id, self.last_rate, self.Rate, self.last_input_voltage, self.InputVoltage)
+    end
+    self.last_rate = self.Rate
+    self.last_input_voltage = self.InputVoltage
+end
+
 function psu_manager:prop_listening_register()
     self:listen('CommunicationStatus', function ()
         log:notice('The commuinication status of PSU%s changes from %s to %s', self.ps_id,
@@ -403,6 +416,7 @@ function psu_manager:prop_listening_register()
         self.last_comm_status = self.CommunicationStatus
     end)
     self:listen('FirmwareVersion', function() self:update_firmware() end)
+    self:listen('Rate', function() self:update_rate() end)
 end
 
 function psu_manager:init()
