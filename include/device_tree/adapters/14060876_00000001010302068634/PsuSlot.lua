@@ -20,6 +20,7 @@ local fw_def = require 'device_tree.adapters.power_mgmt.protocol.upgrade.fw_def'
 local match_rule = org_freedesktop_dbus.MatchRule
 local debounce = require 'mc.debounce.debounce'
 local enums = require 'macros.power_mgmt_enums'
+local base_msg = require 'messages.base'
 
 local REMOTE_POWER_MONITOR_SIG_PATH<const> = '/bmc/kepler/power_mgmt/psu'
 local is_utf8 = utils_core.utf8_validate
@@ -105,7 +106,7 @@ end
 
 function psu_slot:set_sleep_mode(sleep_mode)
     -- 不支持休眠模式，直接返回
-    return
+    error(base_msg.ActionNotSupported('%SetSleepMode'))
 end
 
 function psu_slot:set_work_mode(mode)

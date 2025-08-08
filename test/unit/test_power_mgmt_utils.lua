@@ -250,3 +250,12 @@ function TestPowerMgmtUtils:test_dump_psu_blackbox_4()
     end)
     lu.assertEquals(res, true)
 end
+
+function TestPowerMgmtUtils:test_sum()
+    local t = {1, 2, 3, 4}
+    local res = utils.sum(utils, t)
+    lu.assertEquals(res, 10)
+    t = {1, 's', 2}
+    res = utils.sum(utils, t)
+    lu.assertEquals(res, false)
+end

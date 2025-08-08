@@ -22,6 +22,7 @@ local power_mgmt = require 'device.power_mgmt'
 local custom_msg = require 'messages.custom'
 local FWINVENTORY_PATH = '/bmc/kepler/UpdateService/FirmwareInventory/'
 local FWINFO_INTERFACE = 'bmc.kepler.UpdateService.FirmwareInfo'
+local enums = require 'macros.power_mgmt_enums'
 local base_msg = require 'messages.base'
 
 local E_OK <const> = nil -- 函数执行成功返回nil
@@ -126,7 +127,11 @@ function psu_manager:set_sleep_mode(sleep_mode)
     end)
     if not ok then
         log:error('set ps%u sleep_mode to %s failed: %s', self.ps_id, sleep_mode, resp)
-        return E_FAILED
+        if resp.name == base_msg.ActionNotSupportedMessage.Name then
+            return enums.SLEEP_MODE_RELATED_ERROR.ACTION_NOT_SUPPORTED
+        else
+            return enums.SLEEP_MODE_RELATED_ERROR.OPERATION_FAILED
+        end
     end
     return E_OK
 end

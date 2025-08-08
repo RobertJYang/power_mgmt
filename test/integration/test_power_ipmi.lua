@@ -11,10 +11,11 @@ local bs = require 'mc.bitstring'
 local ipmi = require 'ipmi'
 local mdb = require 'mc.mdb'
 require 'ipmi'
+require 'json_types.BMC'
 local context = require 'mc.context'
 local lu = require 'luaunit'
-local custom_msg = require 'messages.custom'
-local comp_code = ipmi.types.Cc
+local core = require 'dbus.core'
+local DBusVariant = core.DBusVariant
 local log = require 'mc.logging'
 local utils = require 'mc.utils'
 local json = require 'cjson'
@@ -25,6 +26,13 @@ local channel_type = enums.ChannelType
 
 POWER_PATH = '/bmc/kepler/Systems/1/PowerMgmt/'
 POWER_INTF_STATUS = 'bmc.kepler.Systems.PowerMgmt.OnePower.Status'
+
+local BMC_PATH<const> = '/bmc/kepler/Managers/1/BMC'
+local BMC_INTF<const> = 'bmc.kepler.Managers.BMC'
+local BMC_SERVICE<const> = 'bmc.kepler.product_mgmt'
+local CUST_PROPERTIES_INTF<const> = 'bmc.kepler.Object.Properties'
+local SETWITHCTX_METHOD <const> = 'SetWithContext'
+
 local test_power_ipmi = {}
 
 -- 测试发送ipmi命令
@@ -436,6 +444,73 @@ function test_power_ipmi.test_set_psu_fru_config(bus)
     lu.assertEquals(data.ConfigValue, 1)
 
     log:notice('================ test_set_psu_fru_config complete ================')
+end
+
+function test_power_ipmi.test_power_sleep_mode_1(bus)
+    local ok, req, rsp, data
+    local get_resp_info_number = bs.new([=[<<
+        CompletionCode:1/unit:8,
+        0x0007DB:3/unit:8,
+        EndOfList:1/unit:8,
+        Data:1/unit:8>>]=])
+    local set_resp_info_number = bs.new([=[<<
+        CompletionCode:1/unit:8,
+        0x0007DB:3/unit:8>>]=])
+    local setprop_ctx = context.new()
+    setprop_ctx.OverrideMode = 'set'
+    bus:call(BMC_SERVICE, BMC_PATH, CUST_PROPERTIES_INTF, SETWITHCTX_METHOD, 'a{ss}ssv',
+        setprop_ctx, BMC_INTF, 'SoftwareType', DBusVariant.new('y', 96))
+    req = { DestNetFn = 0x30, Cmd = 0x93, Payload = '\xdb\x07\x00\x1e\x01\x18\x00\x01\x00' }
+    ok, rsp = ipmi_test_tool(bus, req)
+    lu.assertEquals(ok, true)
+    data = get_resp_info_number:unpack(rsp)
+    lu.assertEquals(data.CompletionCode, 0)
+    lu.assertEquals(data.Data, 0)
+    -- 设置休眠模式为DeepSleep，设置失败
+    req = { DestNetFn = 0x30, Cmd = 0x93, Payload = '\xdb\x07\x00\x2d\x01\x18\x00\x00\x01\x01\x00' }
+    ok, rsp = ipmi_test_tool(bus, req)
+    lu.assertEquals(ok, true)
+    data = set_resp_info_number:unpack(rsp)
+    lu.assertEquals(data.CompletionCode, 0x80)
+    -- 设置非0和非1值
+    req = { DestNetFn = 0x30, Cmd = 0x93, Payload = '\xdb\x07\x00\x2d\x01\x18\x00\x00\x01\x02\x00' }
+    ok, rsp = ipmi_test_tool(bus, req)
+    lu.assertEquals(ok, true)
+    data = set_resp_info_number:unpack(rsp)
+    lu.assertEquals(data.CompletionCode, 0xc9)
+    -- 设置长度不为1
+    req = { DestNetFn = 0x30, Cmd = 0x93, Payload = '\xdb\x07\x00\x2d\x01\x18\x00\x00\x02\x01\x00' }
+    ok, rsp = ipmi_test_tool(bus, req)
+    lu.assertEquals(ok, true)
+    data = set_resp_info_number:unpack(rsp)
+    lu.assertEquals(data.CompletionCode, 0xc9)
+    -- 设置不存在的slotId
+    req = { DestNetFn = 0x30, Cmd = 0x93, Payload = '\xdb\x07\x00\x2d\x03\x18\x00\x00\x01\x01\x00' }
+    ok, rsp = ipmi_test_tool(bus, req)
+    lu.assertEquals(ok, true)
+    data = set_resp_info_number:unpack(rsp)
+    lu.assertEquals(data.CompletionCode, 0xc9)
+    -- 查询命令错误，Length不为1
+    req = { DestNetFn = 0x30, Cmd = 0x93, Payload = '\xdb\x07\x00\x1e\x01\x18\x00\x02\x00' }
+    ok, rsp = ipmi_test_tool(bus, req)
+    lu.assertEquals(ok, true)
+    data = get_resp_info_number:unpack(rsp)
+    lu.assertEquals(data.CompletionCode, 0xc9)
+    bus:call(BMC_SERVICE, BMC_PATH, CUST_PROPERTIES_INTF, SETWITHCTX_METHOD, 'a{ss}ssv',
+        setprop_ctx, BMC_INTF, 'SoftwareType', DBusVariant.new('y', 0))
+end
+
+function test_power_ipmi.test_power_sleep_mode_2(bus)
+    local ok, req, rsp, data
+    local set_resp_info_number = bs.new([=[<<
+        CompletionCode:1/unit:8,
+        0x0007DB:3/unit:8>>]=])
+    -- SoftwareType为非96时，不支持设置休眠模式
+    req = { DestNetFn = 0x30, Cmd = 0x93, Payload = '\xdb\x07\x00\x2d\x01\x18\x00\x00\x01\x01\x00' }
+    ok, rsp = ipmi_test_tool(bus, req)
+    lu.assertEquals(ok, true)
+    data = set_resp_info_number:unpack(rsp)
+    lu.assertEquals(data.CompletionCode, 0xc1)
 end
 
 return test_power_ipmi

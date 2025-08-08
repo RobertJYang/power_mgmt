@@ -15,6 +15,7 @@
 local device_object = require 'mc.mdb.device_tree.device_object'
 local log = require 'mc.logging'
 local fw_def = require 'device_tree.adapters.power_mgmt.protocol.upgrade.fw_def'
+local base_msg = require 'messages.base'
 
 local psu_slot = device_object('PsuSlot')
 
@@ -36,7 +37,7 @@ end
 
 function psu_slot:set_sleep_mode(sleep_mode)
     -- 不支持休眠模式，直接返回
-    return
+    error(base_msg.ActionNotSupported('%SetSleepMode'))
 end
 
 function psu_slot:set_work_mode(mode)

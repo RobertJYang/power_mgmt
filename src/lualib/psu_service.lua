@@ -18,6 +18,7 @@ local power_mgmt_utils = require 'power_mgmt_utils'
 local psu_def = require 'macros.psu_def'
 local fw_def = require 'macros.fw_def'
 local base_msg = require 'messages.base'
+local enums = require 'macros.power_mgmt_enums'
 
 local E_OK <const> = nil -- 函数执行成功返回nil
 local E_FAILED <const> = '' -- 空错误信息
@@ -137,17 +138,66 @@ function psu_service:set_power_work_mode(slot_id, work_mode)
     return E_FAILED
 end
 
+function psu_service:is_support_cabinet_sleep_mode(ps_id)
+    local input_power_watts_consumption = 0 -- 所有非休眠模式电源的输入功耗总和
+    local input_rated_power_watts_list = {} -- 所有剩余非休眠模式额定功耗列表
+    c_psu_object.collection:fold(function (_, psu_obj)
+        if psu_obj.SleepMode == enums.SLEEP_MODE.NORMAL_STR then -- 非休眠模式电源进行计算
+            if psu_obj.ps_id ~= ps_id then
+                table.insert(input_rated_power_watts_list, psu_obj.Rate)
+            end
+            input_power_watts_consumption = input_power_watts_consumption + psu_obj.InputPowerWatts
+        end
+    end)
+    if input_power_watts_consumption == 0 or not next(input_rated_power_watts_list) or
+        #input_rated_power_watts_list <= enums.MIN_NUM_OF_PSU_FOR_POWER_SUPPLY then
+        return false
+    end
+    -- 剩余非休眠模式额定功耗列表中去掉2个最大的额定功耗
+    table.sort(input_rated_power_watts_list, function(a, b)
+        return a > b
+    end)
+    table.remove(input_rated_power_watts_list, 1)
+    table.remove(input_rated_power_watts_list, 1)
+    local input_rated_power_watts_consumption = power_mgmt_utils.get_instance():sum(input_rated_power_watts_list)
+    if input_rated_power_watts_consumption and input_rated_power_watts_consumption >= input_power_watts_consumption then
+        return true
+    end
+    return false
+end
 -- set_power_sleep_mode 设置睡眠模式
 function psu_service:set_power_sleep_mode(slot_id, deep_sleep_enable)
-    -- 当前场景是否支持休眠，先按整机正常工作的电源数判断
-    if deep_sleep_enable ~= 'Normal' and not self:check_ps_num_exclude_ps({[slot_id] = 1}) then
-        return E_FAILED
+    if deep_sleep_enable ~= enums.SLEEP_MODE.DEEP_SLEEP_STR and deep_sleep_enable ~= enums.SLEEP_MODE.NORMAL_STR then
+        return enums.SLEEP_MODE_RELATED_ERROR.PROPERTY_VALUE_OUT_OF_RANGE
     end
     local psu_obj = c_psu_object.collection:find({SlotNumber = slot_id})
-    if self.upgrade_flag ~= 1 and psu_obj then
+    if not psu_obj then
+        return enums.SLEEP_MODE_RELATED_ERROR.PROPERTY_VALUE_OUT_OF_RANGE
+    end
+    local software_type = power_mgmt_utils.get_instance():get_bmc_software_type()
+    local is_support_set_sleep_mode = true
+    if not software_type then
+        log:error('Get software type failed')
+        return enums.SLEEP_MODE_RELATED_ERROR.OPERATION_FAILED
+    elseif software_type == enums.SOFTWARE_TYPE.CABINET then
+        if deep_sleep_enable == psu_obj.SleepMode then
+            return E_OK
+        end
+        is_support_set_sleep_mode = deep_sleep_enable == enums.SLEEP_MODE.NORMAL_STR and true or
+            self:is_support_cabinet_sleep_mode()
+    else
+        -- 通用场景是否支持休眠，先按整机正常工作的电源数判断
+        if deep_sleep_enable ~= 'Normal' and not self:check_ps_num_exclude_ps({[slot_id] = 1}) then
+            is_support_set_sleep_mode = false
+        end
+    end
+    if not is_support_set_sleep_mode then
+        return enums.SLEEP_MODE_RELATED_ERROR.ACTION_NOT_SUPPORTED
+    end
+    if self.upgrade_flag ~= 1 then
         return psu_obj:set_sleep_mode(deep_sleep_enable)
     end
-    return E_FAILED
+    return enums.SLEEP_MODE_RELATED_ERROR.OPERATION_FAILED
 end
 
 function psu_service:set_power_reset_type(slot_id, reset_type)

@@ -34,5 +34,27 @@ return {
     LOCK_PROPERTY = {
         RETRY_COUNT = 60,
         LOCK_TIME = 300 -- 默认加锁时间为5分钟
+    },
+    SLEEP_MODE = {
+        Normal = 0,
+        DeepSleep = 1,
+        NORMAL_STR = 'Normal',
+        DEEP_SLEEP_STR = 'DeepSleep'
+    },
+    SLEEP_MODE_NUM = {
+        [0] = 'Normal',
+        [1] = 'DeepSleep'
+    },
+    SOFTWARE_TYPE = {
+        CABINET = 0X60
+    },
+    SLEEP_MODE_RELATED_ERROR = {
+        ACTION_NOT_SUPPORTED = 'ACTION_NOT_SUPPORTED',
+        OPERATION_FAILED = 'OPERATION_FAILED',
+        PROPERTY_VALUE_OUT_OF_RANGE = 'PROPERTY_VALUE_OUT_OF_RANGE'
+    },
+    MIN_NUM_OF_PSU_FOR_POWER_SUPPLY = 2,
+    POWER_SUPPLY_INFO_TYPE = {
+        SET_GET_POWER_SUPPLY_DEEP_SLEEP_ENABLED_STATUS = 24
     }
 }

@@ -39,6 +39,9 @@ local should_use_debug_service, debug_service = pcall(require, 'power_mgmt.debug
 local power_mgmt_ok, power_mgmt_mock = pcall(require, 'power_mgmt.lualib.power_mgmt_mock')
 local power_mgmt = require 'device.power_mgmt'
 local base_service = require 'power_mgmt.service'
+local enums = require 'macros.power_mgmt_enums'
+local custom_msg = require 'messages.custom'
+local base_msg = require 'messages.base'
 local starter_ok, starter = pcall(require, 'mc.mem_collect.starter')
 
 local E_OK <const> = nil -- 函数执行成功返回nil
@@ -288,13 +291,21 @@ function cpower_mgmt:set_power_sleep_mode(ctx, obj, sleep_mode)
         return object.path == obj.path
     end)
     log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK, 'set ps%d sleep mode %s', psu_obj.ps_id, sleep_mode)
-
-    if self.psu_service:set_power_sleep_mode(psu_obj.ps_id, sleep_mode) == E_OK then
+    local ret = self.psu_service:set_power_sleep_mode(psu_obj.ps_id, sleep_mode)
+    if ret == E_OK then
         log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK, 'set ps%d sleep mode %s success', psu_obj.ps_id, sleep_mode)
+        log_operation(ctx, 'Set ps%s sleep mode to %s successfully', psu_obj.ps_id, sleep_mode)
         return 0 -- 成功，返回0
     end
     log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK, 'set slot%d sleep mode %s failed', psu_obj.ps_id, sleep_mode)
-    return 1 -- 失败，返回1
+    log_operation(ctx, 'Set ps%s sleep mode failed', psu_obj.ps_id)
+    if ret == enums.SLEEP_MODE_RELATED_ERROR.OPERATION_FAILED then
+        error(custom_msg.OperationFailed())
+    elseif ret == enums.SLEEP_MODE_RELATED_ERROR.ACTION_NOT_SUPPORTED then
+        error(base_msg.ActionNotSupported('%SetSleepMode'))
+    elseif ret == enums.SLEEP_MODE_RELATED_ERROR.PROPERTY_VALUE_OUT_OF_RANGE then
+        error(custom_msg.PropertyValueOutOfRange(sleep_mode, "%SleepMode"))
+    end
 end
 
 function cpower_mgmt:set_power_reset_type(ctx, obj, reset_type)

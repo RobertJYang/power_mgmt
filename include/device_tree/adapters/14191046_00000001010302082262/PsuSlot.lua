@@ -18,6 +18,7 @@ local org_freedesktop_dbus = require 'sd_bus.org_freedesktop_dbus'
 local protocol = require 'device_tree.adapters.power_mgmt.protocol'
 local match_rule = org_freedesktop_dbus.MatchRule
 local debounce = require 'mc.debounce.debounce'
+local base_msg = require 'messages.base'
 
 local REMOTE_POWER_MONITOR_SIG_PATH<const> = '/bmc/kepler/power_mgmt/psu'
 local is_utf8 = utils_core.utf8_validate
@@ -109,7 +110,7 @@ function psu_slot:sleep_time(upgrade_interval_time, time)
 end
 
 function psu_slot:set_sleep_mode(sleep_mode)
-    return
+    error(base_msg.ActionNotSupported('%SetSleepMode'))
 end
 
 function psu_slot:set_work_mode(mode)
