@@ -41,6 +41,11 @@ end
 function skynet.register_protocol(...)
 end
 
+skynet.timer = {
+    new = {},
+    stop = {}
+}
+
 function skynet.dispatch(...)
 end
 

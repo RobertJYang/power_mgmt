@@ -491,6 +491,38 @@ function cmds.canbus_load_firmware_by_frame(chip, block_id, frame_num, block_dat
     return E_OK
 end
 
+-- canbus电源升级，电源固件滑窗frame帧发送
+function cmds.canbus_load_firmware_by_frame_tpsu(chip, block_id, frame_num, block_data, len, slot_addr)
+    for frame_id = 0, frame_num - 1 do
+        log:info('canbus_load_firmware_by_frame %dth frame start', frame_id)
+        local offset = block_id * INIT_SLIDE_WIN_LEN + frame_id  -- 当前已发送总帧数
+        if offset * FRAME_DATA_LEN > len then
+            log:error('canbus_load_firmware_by_frame, len is error')
+            return E_FAILED
+        end
+        -- 最后一帧，置结尾标识
+        local is_continue  -- 0代表最后一帧，1代表非最后一帧
+        if frame_id == frame_num - 1 then
+            is_continue = 0
+        else
+            is_continue = 1
+        end
+        -- 当文件大小不是8的整数倍，传输剩余的byte， 其他byte初始化为0
+        local real_send_len  -- 实际每帧传送的字节数
+        if ((offset + 1) * FRAME_DATA_LEN - len) > 0 then
+            real_send_len = len - offset * FRAME_DATA_LEN
+        else
+            real_send_len = FRAME_DATA_LEN
+        end
+        local ret = send_download_frame(chip, block_data, real_send_len, is_continue, frame_id, slot_addr)
+        if ret ~= E_OK then
+            log:error('send_download_frame, write %dth frame failed', frame_id)  -- 此处不退出，继续发送
+        end
+        utils.msleep(2)
+    end
+    return E_OK
+end
+
 -- chip_read 读取指定长的数据
 local function pmbus_chip_read(chip, cmd, len, slot_i2c_addr)
     local err_str = ''

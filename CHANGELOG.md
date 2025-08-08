@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.75] - 2025-8-8
+canbus升级时间优化
+
 ## [1.70.74] - 2025-8-6
 支持IPMI设置和查询电源休眠模式
 
