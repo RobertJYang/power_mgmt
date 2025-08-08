@@ -1259,11 +1259,11 @@ function canbus:can_load_firmware_by_window(block_id, block_num, can_window_size
     sended_frame = sended_frame + frame_num
     skynet.sleep(2)  -- 延时20ms
     local frame_data
-    for retry = 1, 10 do  -- 电源回复ack报文较慢，特别第一次发送ack报文以后，电源会重启需要8秒左右，重试10次
+    for retry = 1, 20 do  -- 电源回复ack报文较慢，特别第一次发送ack报文以后，电源会重启需要8秒左右，重试20次
         frame_data = self:send_download_ack_frame(window_crc, sended_frame)
         if frame_data == nil then
             log:notice('send_download_ack_frame failed, retry %d', retry)
-            skynet.sleep(100) -- 间隔1s
+            skynet.sleep(50) -- 间隔500ms
             goto continue
         end
         break

@@ -464,7 +464,7 @@ function canbus:canbus_load_firmware_by_frame_plugin(block_id, frame_num, block_
     local context = ctx.new()
     -- 设置超时时间20s
     context.Timeout = 20
-    self.canbus_chip.upgrade_chip:PluginRequest(context, 'power_mgmt', 'canbus_load_firmware_by_frame',
+    self.canbus_chip.upgrade_chip:PluginRequest(context, 'power_mgmt', 'canbus_load_firmware_by_frame_tpsu',
         skynet.packstring(block_id, frame_num, block_data, len, self.slot_addr))
 end
 
@@ -476,7 +476,7 @@ function canbus:canbus_get_factory_type()
         return E_FAILED, -1
     end
     --40-43为多元化场景bit域
-    local version1 = data:sub(2, 2)  --对应协议的byte2的低4bit
+    local version1 = data:sub(1, 1)  --对应协议的byte2的低4bit，byte0-byte1解包时已经去掉
     local ver2 = string.unpack('B', version1)
     return E_OK, (ver2 & 0xf)
 end

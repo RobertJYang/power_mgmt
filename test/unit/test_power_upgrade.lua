@@ -17,6 +17,7 @@ local c_power_configuration = require 'device.power_configuration'
 local signal = require 'signal'
 local client = require 'power_mgmt.client'
 local c_power_supplies_object = require 'device.power_supplies'
+local plugin = require 'hwproxy.plugins.power_mgmt.init'
 local E_OK <const> = nil -- 函数执行成功返回nil
 local E_FAILED <const> = '' -- 空错误信息
 
@@ -117,6 +118,24 @@ function TestPowerUpgrade:test_upgrade_recover_psu_channle_2()
     local res = power_upgrade.upgrade_recover_psu_channle(psj, res1)
     lu.assertEquals(res, E_OK)
 end
+
+function TestPowerUpgrade:test_upgrade_plugin_canbus_tpsu_1()
+   local chip, block_id, block_data, len, slot_addr
+   local frame_num = 0
+   local res = plugin:run_cmd(chip, 'canbus_load_firmware_by_frame_tpsu', block_id, frame_num,
+                                                                    block_data, len, slot_addr)
+   lu.assertEquals(res, E_OK)
+end
+
+function TestPowerUpgrade:test_upgrade_plugin_canbus_tpsu_2()
+    local chip, block_data, slot_addr
+    local frame_num = 1
+    local len = 1
+    local block_id = 1
+    local res = plugin:run_cmd(chip, 'canbus_load_firmware_by_frame_tpsu', block_id, frame_num,
+                                                                        block_data, len, slot_addr)
+    lu.assertEquals(res, E_FAILED)
+ end
 
 function TestPowerUpgrade:test_upgrade_check()
     local ok = pcall(function ()
