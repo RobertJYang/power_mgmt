@@ -396,12 +396,12 @@ local upgrade_turbo_sample_file = "PS_TURBOSAMPLE.bin"
 local upgrade_hd_file = "PS_HD.bin"
 local upgrade_zy_file = "PS_ZY.bin"
 local canbus_upgrade_tpsu_bin_table = {
-    CANBUS_UPGRADE_DCDC_BIN    =  upgrade_dcdc_file,
-    CANBUS_UPGRADE_PFC_BIN     =  upgrade_pfc_file,
-    CANBUS_UPGRADE_TURBO_BIN     =  upgrade_turbo_file,
-    CANBUS_UPGRADE_TURBO_SAMPLE_BIN    =  upgrade_turbo_sample_file,
-    CANBUS_UPGRADE_HD_BIN     =  upgrade_hd_file,
-    CANBUS_UPGRADE_ZY_BIN     =  upgrade_zy_file,
+    upgrade_hd_file,
+    upgrade_zy_file,
+    upgrade_dcdc_file,
+    upgrade_pfc_file,
+    upgrade_turbo_file,
+    upgrade_turbo_sample_file,
 }
 function canbus:canbus_get_upgrade_num()
     local bin_count = 0

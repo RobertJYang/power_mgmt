@@ -18,6 +18,7 @@ local signal = require 'signal'
 local client = require 'power_mgmt.client'
 local c_power_supplies_object = require 'device.power_supplies'
 local plugin = require 'hwproxy.plugins.power_mgmt.init'
+local canbus_tpsu = require 'device_tree.adapters.power_mgmt.protocol.canbus_tpsu'
 local E_OK <const> = nil -- 函数执行成功返回nil
 local E_FAILED <const> = '' -- 空错误信息
 
@@ -136,6 +137,23 @@ function TestPowerUpgrade:test_upgrade_plugin_canbus_tpsu_2()
                                                                         block_data, len, slot_addr)
     lu.assertEquals(res, E_FAILED)
  end
+
+ function TestPowerUpgrade:test_canbus_tpsu_upgrade_file_check()
+    local canbus_upgrade_tpsu_bin_table_test = {
+        "PS_HD.bin",
+        "PS_ZY.bin",
+        "PS_DCDC.bin",
+        "PS_PFC.bin",
+        "PS_TURBO.bin",
+        "PS_TURBOSAMPLE.bin",
+    }
+    local i = 1
+    local canbus_upgrade_bin_name = canbus_tpsu:canbus_get_upgrade_bin_table()
+    for _, file_name in ipairs(canbus_upgrade_bin_name) do
+        lu.assertEquals(file_name, canbus_upgrade_tpsu_bin_table_test[i])
+        i = i + 1
+    end
+end
 
 function TestPowerUpgrade:test_upgrade_check()
     local ok = pcall(function ()

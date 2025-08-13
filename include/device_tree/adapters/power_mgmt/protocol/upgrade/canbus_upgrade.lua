@@ -91,7 +91,7 @@ function canbus_upgrade:process(upgrade_path)
     local app_percent = self:cal_percent_by_count(self:canbus_get_upgrade_num())
     local file_path
     local canbus_upgrade_bin_name = self:canbus_get_upgrade_bin_table()
-    for _, file_name in pairs(canbus_upgrade_bin_name) do
+    for _, file_name in ipairs(canbus_upgrade_bin_name) do
         local cur_percent = self.call_back:get_comp_percent()
         file_path = upgrade_path .. file_name
         ret = self:canbus_upload_file_check(file_path, file_name)
