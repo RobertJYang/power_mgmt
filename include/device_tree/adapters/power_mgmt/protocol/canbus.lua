@@ -1081,8 +1081,8 @@ local upgrade_pfc_file = "PS_PFC.bin"
 local upgrade_qb_file = "PS_QB.bin"
 local CANBUS_UPGRADE_BIN_TOTAL_NUM <const> = 2
 local canbus_upgrade_bin_name = {
-    CANBUS_UPGRADE_DCDC_BIN    =  upgrade_dcdc_file,
-    CANBUS_UPGRADE_PFC_BIN     =  upgrade_pfc_file,
+    upgrade_dcdc_file,
+    upgrade_pfc_file,
 }
 
 function canbus:canbus_get_upgrade_num()

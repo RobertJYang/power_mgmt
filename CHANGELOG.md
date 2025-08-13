@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.76] - 2025-8-13
+canbus电源升级顺序调整
+
 ## [1.70.75] - 2025-8-8
 canbus升级时间优化
 
