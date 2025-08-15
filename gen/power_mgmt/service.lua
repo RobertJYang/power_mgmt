@@ -164,6 +164,10 @@ function power_mgmt_service:ImplOnePowerOnePowerReset(cb)
     model.ImplOnePowerOnePowerReset(cb)
 end
 
+function power_mgmt_service:ImplOnePowerOnePowerSetPowerSupplyChannel(cb)
+    model.ImplOnePowerOnePowerSetPowerSupplyChannel(cb)
+end
+
 function power_mgmt_service:ImplOnePowerStatusSetSleepMode(cb)
     model.ImplOnePowerStatusSetSleepMode(cb)
 end
@@ -206,6 +210,10 @@ end
 
 function power_mgmt_service:ImplPowerConverterOnePowerReset(cb)
     model.ImplPowerConverterOnePowerReset(cb)
+end
+
+function power_mgmt_service:ImplPowerConverterOnePowerSetPowerSupplyChannel(cb)
+    model.ImplPowerConverterOnePowerSetPowerSupplyChannel(cb)
 end
 
 function power_mgmt_service:ImplPowerConverterStatusSetSleepMode(cb)

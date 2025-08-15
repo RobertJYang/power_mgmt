@@ -238,6 +238,22 @@ local function test_set_psu_alarm_latch(bus)
     end)
 end
 
+local function test_set_power_supply_channel(bus)
+    local object_name = 'OnePower_0_010109'
+    local _, onepower_obj = pcall(
+        mdb.get_object, bus, POWER_PATH .. object_name, POWER_INTF
+    )
+    lu.assertErrorMsgContains("ActionNotSupported", function ()
+        onepower_obj:SetPowerSupplyChannel_PACKED(ctx.new(), 0)
+    end)
+    lu.assertErrorMsgContains("ActionNotSupported", function ()
+        onepower_obj:SetPowerSupplyChannel_PACKED(ctx.new(), 1)
+    end)
+    lu.assertErrorMsgContains("PropertyValueNotInList", function ()
+        onepower_obj:SetPowerSupplyChannel_PACKED(ctx.new(), 3)
+    end)
+end
+
 function test_power_mgmt_rpc.main(bus)
     test_set_power_work_mode_case1(bus)
     test_set_power_work_mode_case2(bus)
@@ -247,6 +263,7 @@ function test_power_mgmt_rpc.main(bus)
     test_one_power_temperatures_case(bus)
     test_set_power_reset(bus)
     test_set_psu_alarm_latch(bus)
+    test_set_power_supply_channel(bus)
 end
 
 return test_power_mgmt_rpc

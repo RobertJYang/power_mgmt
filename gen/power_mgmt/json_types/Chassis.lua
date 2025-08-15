@@ -13,6 +13,61 @@ local mdb = require 'mc.mdb'
 
 local Chassis = {}
 
+---@class Chassis.DeviceSpecification
+---@field DeviceName string
+---@field MaximumNum integer
+---@field DeviceSlots integer[]
+local TDeviceSpecification = {}
+TDeviceSpecification.__index = TDeviceSpecification
+TDeviceSpecification.group = {}
+
+local function TDeviceSpecification_from_obj(obj)
+    return setmetatable(obj, TDeviceSpecification)
+end
+
+function TDeviceSpecification.new(DeviceName, MaximumNum, DeviceSlots)
+    return TDeviceSpecification_from_obj({DeviceName = DeviceName, MaximumNum = MaximumNum, DeviceSlots = DeviceSlots})
+end
+---@param obj Chassis.DeviceSpecification
+function TDeviceSpecification:init_from_obj(obj)
+    self.DeviceName = obj.DeviceName
+    self.MaximumNum = obj.MaximumNum
+    self.DeviceSlots = obj.DeviceSlots
+end
+
+function TDeviceSpecification:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TDeviceSpecification.group)
+end
+
+TDeviceSpecification.from_obj = TDeviceSpecification_from_obj
+
+TDeviceSpecification.proto_property = {'DeviceName', 'MaximumNum', 'DeviceSlots'}
+
+TDeviceSpecification.default = {'', 0, {}}
+
+TDeviceSpecification.struct = {
+    {name = 'DeviceName', is_array = false, struct = nil}, {name = 'MaximumNum', is_array = false, struct = nil},
+    {name = 'DeviceSlots', is_array = true, struct = nil}
+}
+
+function TDeviceSpecification:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'DeviceName', self.DeviceName, 'string', false, errs, need_convert)
+    validate.Optional(prefix .. 'MaximumNum', self.MaximumNum, 'uint8', false, errs, need_convert)
+    validate.OptionalArray(prefix .. 'DeviceSlots', self.DeviceSlots, 'uint8', false, errs, need_convert)
+
+    TDeviceSpecification:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TDeviceSpecification.proto_property, errs, need_convert)
+    return self
+end
+
+function TDeviceSpecification:unpack(_)
+    return self.DeviceName, self.MaximumNum, self.DeviceSlots
+end
+
+Chassis.DeviceSpecification = TDeviceSpecification
+
 ---@class Chassis.DeviceMaxCount
 ---@field DeviceName string
 ---@field MaximumNum integer
@@ -111,13 +166,13 @@ end
 Chassis.TopologyConfigId = TTopologyConfigId
 
 ---@class Chassis.DeviceSpecication
----@field DeviceSpecication Chassis.DeviceMaxCount[]
+---@field DeviceSpecication Chassis.DeviceSpecification[]
 local TDeviceSpecication = {}
 TDeviceSpecication.__index = TDeviceSpecication
 TDeviceSpecication.group = {}
 
 local function TDeviceSpecication_from_obj(obj)
-    obj.DeviceSpecication = utils.from_obj(Chassis.DeviceMaxCount, obj.DeviceSpecication, true)
+    obj.DeviceSpecication = utils.from_obj(Chassis.DeviceSpecification, obj.DeviceSpecication, true)
     return setmetatable(obj, TDeviceSpecication)
 end
 
@@ -139,13 +194,13 @@ TDeviceSpecication.proto_property = {'DeviceSpecication'}
 
 TDeviceSpecication.default = {{}}
 
-TDeviceSpecication.struct = {{name = 'DeviceSpecication', is_array = true, struct = Chassis.DeviceMaxCount.struct}}
+TDeviceSpecication.struct = {{name = 'DeviceSpecication', is_array = true, struct = Chassis.DeviceSpecification.struct}}
 
 function TDeviceSpecication:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
     for _, v in pairs(self.DeviceSpecication) do
-        Chassis.DeviceMaxCount.new(v.DeviceName, v.MaximumNum):validate(prefix, errs, need_convert)
+        Chassis.DeviceSpecification.new(v.DeviceName, v.MaximumNum, v.DeviceSlots):validate(prefix, errs, need_convert)
     end
 
     TDeviceSpecication:remove_error_props(errs, self)
@@ -442,7 +497,7 @@ Chassis.interface = mdb.register_interface('bmc.kepler.Chassis', {
     UidButtonLongPressed = {'y', nil, true, nil, false},
     ChassisType = {'y', nil, true, nil, false},
     Location = {'s', nil, false, nil, false},
-    DeviceSpecication = {'a(sy)', nil, true, nil, false},
+    DeviceSpecication = {'a(syay)', nil, true, nil, false},
     TopologyConfigId = {'q', {}, true, 65535, false}
 }, {}, {})
 

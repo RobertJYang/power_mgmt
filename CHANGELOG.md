@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.77] - 2025-8-15
+支持电源供电线路切换
+
 ## [1.70.76] - 2025-8-13
 canbus电源升级顺序调整
 

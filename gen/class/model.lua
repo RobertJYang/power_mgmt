@@ -668,6 +668,24 @@ local OnePower = {
                 ['description'] = '电源装备模式, 0: 装备模式, 1: 非装备模式, 255: 未知（默认）',
                 ['validator'] = status_intf_types.EquipmentMode
             },
+            ['InputChannelAStatus'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['description'] = '电源A路供电的输入状态， 取值：0:输入正常，1：输入过压2：输入欠压，3：输入掉电，255：未知状态',
+                ['usage'] = {'CSR'},
+                ['default'] = 255,
+                ['validator'] = status_intf_types.InputChannelAStatus
+            },
+            ['InputChannelBStatus'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['description'] = '电源B路供电的输入状态， 取值：0:输入正常，1：输入过压2：输入欠压，3：输入掉电，255：未知状态',
+                ['usage'] = {'CSR'},
+                ['default'] = 255,
+                ['validator'] = status_intf_types.InputChannelBStatus
+            },
             ['Health'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
@@ -788,6 +806,19 @@ local OnePower = {
                         ['enum'] = {'ForceRestart'},
                         ['description'] = '复位类型',
                         ['param'] = 'ResetType'
+                    }
+                },
+                ['rsp'] = {},
+                ['privilege'] = {'PowerMgmt'}
+            },
+            ['SetPowerSupplyChannel'] = {
+                ['description'] = '设置电源供电线路',
+                ['req'] = {
+                    {
+                        ['baseType'] = 'U8',
+                        ['enum'] = {0, 1},
+                        ['description'] = '供电线路，0：主电路供电、1：备电路供电',
+                        ['param'] = 'PowerSupplyChannel'
                     }
                 },
                 ['rsp'] = {},
@@ -959,7 +990,11 @@ local OnePower = {
             },
             ['privileges'] = {
                 ['path'] = privilege.ReadOnly,
-                ['methods'] = {['SetPowerWorkMode'] = privilege.PowerMgmt, ['Reset'] = privilege.PowerMgmt}
+                ['methods'] = {
+                    ['SetPowerWorkMode'] = privilege.PowerMgmt,
+                    ['Reset'] = privilege.PowerMgmt,
+                    ['SetPowerSupplyChannel'] = privilege.PowerMgmt
+                }
             },
             ['interface_types'] = one_power_intf_types
         },
@@ -1007,6 +1042,8 @@ local OnePower = {
                 ['InputVoltageStatus'] = status_intf_types.InputVoltageStatus.default[1],
                 ['ScanStatus'] = status_intf_types.ScanStatus.default[1],
                 ['EquipmentMode'] = 255,
+                ['InputChannelAStatus'] = 255,
+                ['InputChannelBStatus'] = 255,
                 ['Health'] = 255,
                 ['IsUpgrading'] = status_intf_types.IsUpgrading.default[1],
                 ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1],
@@ -1526,6 +1563,20 @@ local PowerConverter = {
                 ['options'] = {['emitsChangedSignal'] = 'true'},
                 ['description'] = '电源装备模式, 0: 装备模式, 1: 非装备模式, 255: 未知（默认）',
                 ['validator'] = status_intf_types.EquipmentMode
+            },
+            ['InputChannelAStatus'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['description'] = '电源A路供电的输入状态， 取值：0:输入正常，1：输入过压2：输入欠压，3：输入掉电，255：未知状态',
+                ['validator'] = status_intf_types.InputChannelAStatus
+            },
+            ['InputChannelBStatus'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['description'] = '电源B路供电的输入状态， 取值：0:输入正常，1：输入过压2：输入欠压，3：输入掉电，255：未知状态',
+                ['validator'] = status_intf_types.InputChannelBStatus
             }
         },
         ['bmc.kepler.Metric'] = {},
@@ -1580,6 +1631,18 @@ local PowerConverter = {
                         ['enum'] = {'ForceRestart'},
                         ['description'] = '复位类型',
                         ['param'] = 'ResetType'
+                    }
+                },
+                ['rsp'] = {}
+            },
+            ['SetPowerSupplyChannel'] = {
+                ['description'] = '设置电源供电线路',
+                ['req'] = {
+                    {
+                        ['baseType'] = 'U8',
+                        ['enum'] = {0, 1},
+                        ['description'] = '供电线路，0：主电路供电、1：备电路供电',
+                        ['param'] = 'PowerSupplyChannel'
                     }
                 },
                 ['rsp'] = {}
@@ -1775,7 +1838,9 @@ local PowerConverter = {
                 ['Health'] = 255,
                 ['IsUpgrading'] = status_intf_types.IsUpgrading.default[1],
                 ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1],
-                ['EquipmentMode'] = 255
+                ['EquipmentMode'] = 255,
+                ['InputChannelAStatus'] = status_intf_types.InputChannelAStatus.default[1],
+                ['InputChannelBStatus'] = status_intf_types.InputChannelBStatus.default[1]
             },
             ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] = {['SetSleepMode'] = privilege.PowerMgmt}},
             ['interface_types'] = status_intf_types
@@ -2451,6 +2516,15 @@ function M.ImplOnePowerOnePowerReset(cb)
 end
 
 -- The callback needs to be registered during app initialization
+function M.ImplOnePowerOnePowerSetPowerSupplyChannel(cb)
+    class('OnePower')['bmc.kepler.Systems.PowerMgmt.OnePower'].SetPowerSupplyChannel = function(obj, ctx, ...)
+        local req = one_power_intf_types.SetPowerSupplyChannelReq.new(...):validate(nil, nil, true)
+        local rsp = one_power_intf_types.SetPowerSupplyChannelRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
 function M.ImplOnePowerStatusSetSleepMode(cb)
     class('OnePower')['bmc.kepler.Systems.PowerMgmt.OnePower.Status'].SetSleepMode = function(obj, ctx, ...)
         local req = status_intf_types.SetSleepModeReq.new(...):validate(nil, nil, true)
@@ -2545,6 +2619,15 @@ function M.ImplPowerConverterOnePowerReset(cb)
     class('PowerConverter')['bmc.kepler.Systems.PowerMgmt.OnePower'].Reset = function(obj, ctx, ...)
         local req = one_power_intf_types.ResetReq.new(...):validate(nil, nil, true)
         local rsp = one_power_intf_types.ResetRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplPowerConverterOnePowerSetPowerSupplyChannel(cb)
+    class('PowerConverter')['bmc.kepler.Systems.PowerMgmt.OnePower'].SetPowerSupplyChannel = function(obj, ctx, ...)
+        local req = one_power_intf_types.SetPowerSupplyChannelReq.new(...):validate(nil, nil, true)
+        local rsp = one_power_intf_types.SetPowerSupplyChannelRsp.new(cb(obj, ctx, req:unpack())):validate()
         return rsp:unpack(true)
     end
 end

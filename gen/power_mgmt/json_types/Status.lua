@@ -290,6 +290,98 @@ end
 
 Status.Health = THealth
 
+---@class Status.InputChannelBStatus
+---@field InputChannelBStatus integer
+local TInputChannelBStatus = {}
+TInputChannelBStatus.__index = TInputChannelBStatus
+TInputChannelBStatus.group = {}
+
+local function TInputChannelBStatus_from_obj(obj)
+    return setmetatable(obj, TInputChannelBStatus)
+end
+
+function TInputChannelBStatus.new(InputChannelBStatus)
+    return TInputChannelBStatus_from_obj({InputChannelBStatus = InputChannelBStatus or 255})
+end
+---@param obj Status.InputChannelBStatus
+function TInputChannelBStatus:init_from_obj(obj)
+    self.InputChannelBStatus = obj.InputChannelBStatus or 255
+end
+
+function TInputChannelBStatus:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TInputChannelBStatus.group)
+end
+
+TInputChannelBStatus.from_obj = TInputChannelBStatus_from_obj
+
+TInputChannelBStatus.proto_property = {'InputChannelBStatus'}
+
+TInputChannelBStatus.default = {0}
+
+TInputChannelBStatus.struct = {{name = 'InputChannelBStatus', is_array = false, struct = nil}}
+
+function TInputChannelBStatus:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'InputChannelBStatus', self.InputChannelBStatus, 'uint8', true, errs, need_convert)
+
+    TInputChannelBStatus:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TInputChannelBStatus.proto_property, errs, need_convert)
+    return self
+end
+
+function TInputChannelBStatus:unpack(_)
+    return self.InputChannelBStatus
+end
+
+Status.InputChannelBStatus = TInputChannelBStatus
+
+---@class Status.InputChannelAStatus
+---@field InputChannelAStatus integer
+local TInputChannelAStatus = {}
+TInputChannelAStatus.__index = TInputChannelAStatus
+TInputChannelAStatus.group = {}
+
+local function TInputChannelAStatus_from_obj(obj)
+    return setmetatable(obj, TInputChannelAStatus)
+end
+
+function TInputChannelAStatus.new(InputChannelAStatus)
+    return TInputChannelAStatus_from_obj({InputChannelAStatus = InputChannelAStatus or 255})
+end
+---@param obj Status.InputChannelAStatus
+function TInputChannelAStatus:init_from_obj(obj)
+    self.InputChannelAStatus = obj.InputChannelAStatus or 255
+end
+
+function TInputChannelAStatus:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TInputChannelAStatus.group)
+end
+
+TInputChannelAStatus.from_obj = TInputChannelAStatus_from_obj
+
+TInputChannelAStatus.proto_property = {'InputChannelAStatus'}
+
+TInputChannelAStatus.default = {0}
+
+TInputChannelAStatus.struct = {{name = 'InputChannelAStatus', is_array = false, struct = nil}}
+
+function TInputChannelAStatus:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'InputChannelAStatus', self.InputChannelAStatus, 'uint8', true, errs, need_convert)
+
+    TInputChannelAStatus:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TInputChannelAStatus.proto_property, errs, need_convert)
+    return self
+end
+
+function TInputChannelAStatus:unpack(_)
+    return self.InputChannelAStatus
+end
+
+Status.InputChannelAStatus = TInputChannelAStatus
+
 ---@class Status.EquipmentMode
 ---@field EquipmentMode integer
 local TEquipmentMode = {}
@@ -1236,7 +1328,9 @@ Status.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower
     Health = {'y', nil, true, 255, false},
     IsUpgrading = {'b', nil, true, nil, false},
     NormalAndRedundancySupported = {'b', nil, true, nil, false},
-    EquipmentMode = {'y', {'EMIT_CHANGE'}, true, 255, false}
+    EquipmentMode = {'y', {'EMIT_CHANGE'}, true, 255, false},
+    InputChannelAStatus = {'y', {'EMIT_CHANGE'}, true, nil, false},
+    InputChannelBStatus = {'y', {'EMIT_CHANGE'}, true, nil, false}
 }, {
     SetSleepMode = {'a{ss}s', 'y', TSetSleepModeReq, TSetSleepModeRsp},
     SetAlarmLatch = {'a{ss}y', '', TSetAlarmLatchReq, TSetAlarmLatchRsp}
