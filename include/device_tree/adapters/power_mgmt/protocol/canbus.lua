@@ -85,9 +85,11 @@ canbus.cmd = {
     CANBUS_CMD_SWITCH_MS                =  0x19b,  --主备路输入切换
     CANBUS_CMD_SET_SLEEP_MODE           =  0x1aa,  --设置电源休眠模式
     CANBUS_CMD_HEART_BEAT               =  0x202,  -- 电源心跳命令
-    CANBUS_CMD_SET_POWER_LATCH          =  0x206,   -- 广播命令，设置功耗锁存
-    CANBUS_CMD_SET_ALARM_LATCH          =  0x1AE,   -- 设置告警锁存
-    CANBUS_CMD_SET_PSU_VOLTAGE          =  0x100   -- 设置电源电压
+    CANBUS_CMD_SET_POWER_LATCH          =  0x206,  -- 广播命令，设置功耗锁存
+    CANBUS_CMD_SET_ALARM_LATCH          =  0x1AE,  -- 设置告警锁存
+    CANBUS_CMD_SET_SUPPLYCHANNEL        =  0x19B,  -- 设置电源供电线路
+    CANBUS_CMD_CHANNEL_A_STATUS         =  0x12A,  -- A路输入电压状态
+    CANBUS_CMD_CHANNEL_B_STATUS         =  0x12B   -- B路输入电压状态
 }
 
 --cabbus的协议信息

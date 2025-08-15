@@ -186,6 +186,9 @@ function psu:register_methods()
     self:declare_method('Power', 'bmc.dev.psu', 'SetOutputVoltage', function (...)
         return self:set_output_voltage(...)
     end)
+    self:declare_method('Power', 'bmc.dev.psu', 'SetPowerSupplyChannel', function (...)
+        return self:set_power_supply_channel(...)
+    end)
 end
 
 function psu:init()
@@ -215,11 +218,18 @@ function psu:reset(reset_type)
     return self.psu_slot:reset(reset_type)
 end
 
-function psu:set_output_voltage()
+function psu:set_output_voltage(voltage)
     if not self.psu_slot or not self.psu_slot.set_output_voltage then
         return base_msg.ActionNotSupported('voltage regulation')
     end
-    return self.psu_slot:set_output_voltage(reset_type)
+    return self.psu_slot:set_output_voltage(voltage)
+end
+
+function psu:set_power_supply_channel(channel)
+    if not self.psu_slot or not self.psu_slot.set_power_supply_channel then
+        return base_msg.ActionNotSupported('%PowerSupplyChannel')
+    end
+    return self.psu_slot:set_power_supply_channel(channel)
 end
 
 function psu:set_power_latch()
@@ -288,6 +298,18 @@ function psu:fetch_property()
     end)
     self.psu_slot:fetch_property('PartNumber', function(value)
         self:handle_part_number(value)
+    end)
+    self.psu_slot:fetch_property('input_channel_a_status', function (value)
+        self:set_resource('InputChannelAStatus', value)
+    end)
+    self.psu_slot:fetch_property('InputChannelAStatus', function (value)
+        self:set_resource('InputChannelAStatus', value)
+    end)
+    self.psu_slot:fetch_property('input_channel_b_status', function (value)
+        self:set_resource('InputChannelBStatus', value)
+    end)
+    self.psu_slot:fetch_property('InputChannelBStatus', function (value)
+        self:set_resource('InputChannelBStatus', value)
     end)
 end
 

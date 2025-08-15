@@ -75,6 +75,9 @@ function cpower_mgmt:register_rpc_methods()
     self:ImplOnePowerStatusSetAlarmLatch(function(obj, ctx, ...)
         return self:set_psu_alarm_latch(ctx, obj, ...)
     end)
+    self:ImplOnePowerOnePowerSetPowerSupplyChannel(function(obj, ctx, ...)
+        return self:set_power_supply_channel(ctx, obj, ...)
+    end)
 end
 
 function cpower_mgmt:on_add_object(class_name, object, position)
@@ -329,6 +332,17 @@ function cpower_mgmt:set_psu_alarm_latch(ctx, obj, switch_status)
     end
     log_operation(ctx, '%s power supply %s alarm latch successfully', switch_status == 1 and 'Enable' or
             'Disable', psu_obj.SlotNumber)
+end
+
+function cpower_mgmt:set_power_supply_channel(ctx, obj, channel)
+    local err_info = self.psu_service:set_power_supply_channel(obj.SlotNumber, channel)
+    if err_info then
+        log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK, 'Set power supply %s channel to %s circuit failed',
+            obj.SlotNumber, channel == 0 and 'main' or 'backup')
+        error(err_info)
+    end
+    log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK, 'Set power supply %s channel to %s circuit successfully',
+        obj.SlotNumber, channel == 0 and 'main' or 'backup')
 end
 
 return cpower_mgmt

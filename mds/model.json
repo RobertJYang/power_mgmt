@@ -155,6 +155,11 @@
                         "privilege": [
                             "PowerMgmt"
                         ]
+                    },
+                    "SetPowerSupplyChannel": {
+                        "privilege": [
+                            "PowerMgmt"
+                        ]
                     }
                 }
             },
@@ -344,6 +349,18 @@
                     },
                     "EquipmentMode": {
                         "usage": []
+                    },
+                    "InputChannelAStatus": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "default": 255
+                    },
+                    "InputChannelBStatus": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "default": 255
                     }
                 },
                 "methods": {

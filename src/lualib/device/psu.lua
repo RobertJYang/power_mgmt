@@ -182,6 +182,16 @@ function psu_manager:set_alarm_latch(switch_status)
     return E_OK
 end
 
+function psu_manager:set_power_supply_channel(switch_status)
+    local ok, error_info = pcall(function ()
+        return self.Power.methods.SetPowerSupplyChannel(switch_status)
+    end)
+    if not ok or error_info then
+        return error_info
+    end
+    return E_OK
+end
+
 function psu_manager:get_upgrade_channel()
     local ok, resp = pcall(function ()
         if not self.Upgrade.methods.GetUpgradeChannel then

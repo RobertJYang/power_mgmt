@@ -220,6 +220,8 @@ return function (obj)
                 self:refresh_batch_query_info()
                 self.scan_status = self.scan_status | get_pbit(2) | get_pbit(1)
                 self:dal_refresh_property('scan_status', self.scan_status)
+                self:get_dynamic_data('input_channel_a_status')
+                self:get_dynamic_data('input_channel_b_status')
                 self:sleep_time(1000, 1000)
                 self.refresh_info_nums = self.refresh_info_nums + 1
                 self:update_communication_status()

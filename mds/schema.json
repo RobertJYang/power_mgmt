@@ -409,6 +409,30 @@
                         }
                     ]
                 },
+                "InputChannelAStatus": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "true"
+                            }
+                        }
+                    ]
+                },
+                "InputChannelBStatus": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "true"
+                            }
+                        }
+                    ]
+                },
                 "PhysicalInterface": {
                     "allOf": [
                         {
@@ -507,6 +531,8 @@
                     "InputVoltageStatus",
                     "ScanStatus",
                     "EquipmentMode",
+                    "InputChannelAStatus",
+                    "InputChannelBStatus",
                     "Health",
                     "IsUpgrading",
                     "NormalAndRedundancySupported",
@@ -1004,7 +1030,9 @@
                     "Health",
                     "IsUpgrading",
                     "NormalAndRedundancySupported",
-                    "EquipmentMode"
+                    "EquipmentMode",
+                    "InputChannelAStatus",
+                    "InputChannelBStatus"
                 ],
                 "bmc.kepler.Metric": [],
                 "bmc.kepler.Debug.BlackBox": [],
