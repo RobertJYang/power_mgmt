@@ -209,6 +209,13 @@ return function (obj)
             self:sleep_ms(10000)
         end
     end
+
+    function psu_slot:psm_task_refresh_capacitor_info()
+        while true do
+            self:get_dynamic_data('capacitor_hardware_version')
+            self:sleep_ms(60000) -- 1分钟刷新一次电容相关信息
+        end
+    end
     
     local PS_TRY_CNT = 30 -- 重试次数
     function psu_slot:power_monitor_entry()
@@ -250,7 +257,11 @@ return function (obj)
                 self:psm_task_send_heart_beat()
             end
         )
-
+        self:add_monitor_tasks(
+            function ()
+                self:psm_task_refresh_capacitor_info()
+            end
+        )
         self.scan_status = self.scan_status | get_pbit(3)
         self:dal_refresh_property('scan_status', self.scan_status)
     end

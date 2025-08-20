@@ -103,7 +103,8 @@ local onepower_properties = {
     'WorkMode',
     'NormalAndRedundancySupported',
     'CommunicationStatus',
-    "EquipmentMode"
+    "EquipmentMode",
+    "HardwareVersion" -- 电容硬件版本号
 }
 
 function psu:dtor()

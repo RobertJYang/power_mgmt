@@ -546,6 +546,9 @@
                 ],
                 "bmc.kepler.Metric": [],
                 "bmc.kepler.Release.OnePower.Collector": [],
+                "bmc.kepler.Chassis.PowerSubsystem.Capacitor": [
+                    "HardwareVersion"
+                ],
                 "bmc.kepler.Object.Properties": []
             },
             "path": "/bmc/kepler/Systems/${SystemId}/PowerMgmt/${ID}",
