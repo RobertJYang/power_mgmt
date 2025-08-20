@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.87] - 2025-8-26
+支持fp1600电压获取
+
 ## [1.70.86] - 2025-8-23
 支持适配PSU的PositionId
 

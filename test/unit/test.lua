@@ -36,5 +36,6 @@ require 'test_lock_chip'
 require 'test_metric_collect'
 require 'test_init'
 require 'test_power_mgmt_app'
+require 'test_fp1600'
 
 os.exit(lu.LuaUnit.run())
