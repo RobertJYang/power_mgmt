@@ -29,6 +29,7 @@ local status_intf_types = require 'power_mgmt.json_types.Status'
 local efficiency_curve_intf_types = require 'power_mgmt.json_types.EfficiencyCurve'
 local metric_intf_types = require 'power_mgmt.json_types.Metric'
 local collector_intf_types = require 'power_mgmt.json_types.Collector'
+local capacitor_intf_types = require 'power_mgmt.json_types.Capacitor'
 local black_box_intf_types = require 'power_mgmt.json_types.BlackBox'
 local manufacture_intf_types = require 'power_mgmt.json_types.Manufacture'
 
@@ -45,7 +46,6 @@ local PowerSupplies = {
                 ['readOnly'] = true,
                 ['default'] = 0,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '电源升级状态。0表示不在升级状态；1表示在升级前准备；2表示升级准备完成，开始升级。',
                 ['usage'] = {'CSR'},
                 ['validator'] = power_supplies_intf_types.UpgradeStatus
             }
@@ -54,20 +54,17 @@ local PowerSupplies = {
             ['ClassName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '对象类名',
                 ['validator'] = properties_intf_types.ClassName
             },
             ['ObjectName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '对象名',
                 ['validator'] = properties_intf_types.ObjectName
             },
             ['ObjectIdentifier'] = {
                 ['baseType'] = 'Struct',
                 ['$ref'] = '#/defs/StructIdentifier',
                 ['readOnly'] = true,
-                ['description'] = '对象标志符',
                 ['validator'] = properties_intf_types.ObjectIdentifier
             }
         }
@@ -76,44 +73,8 @@ local PowerSupplies = {
         ['bmc.kepler.Chassis.PowerSubsystem.PowerSupplies'] = {
             ['SetPsusFanMinPWM'] = {
                 ['privilege'] = {'PowerMgmt'},
-                ['description'] = '设置所有psu风扇最低转速（如果设置的最低转速高于电源风扇控制的转速时才生效）',
-                ['req'] = {
-                    {
-                        ['baseType'] = 'U8',
-                        ['description'] = '所有psu风扇的转速百分比',
-                        ['param'] = 'FanMinPWM'
-                    }
-                },
+                ['req'] = {{['baseType'] = 'U8', ['param'] = 'FanMinPWM'}},
                 ['rsp'] = {}
-            }
-        },
-        ['bmc.kepler.Object.Properties'] = {
-            ['GetOptions'] = {
-                ['req'] = {
-                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'},
-                    {['baseType'] = 'String', ['description'] = '属性名', ['param'] = 'Property'}
-                },
-                ['rsp'] = {
-                    {
-                        ['baseType'] = 'Struct',
-                        ['$ref'] = '#/defs/Options',
-                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
-                        ['param'] = 'Options'
-                    }
-                },
-                ['description'] = '按接口名和属性名查询属性的能力选项'
-            },
-            ['GetPropertiesByOptions'] = {
-                ['req'] = {
-                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'}, {
-                        ['baseType'] = 'Struct',
-                        ['$ref'] = '#/defs/Options',
-                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
-                        ['param'] = 'Options'
-                    }
-                },
-                ['rsp'] = {{['baseType'] = 'String[]', ['description'] = '属性名列表', ['param'] = 'Properties'}},
-                ['description'] = '按接口名和能力选项查询符合条件的所有属性'
             }
         }
     },
@@ -144,14 +105,12 @@ local PowerMgmt = {
                 ['baseType'] = 'Boolean',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '服务器多个输入电源模块的厂商是否一致匹配',
                 ['validator'] = power_mgmt_intf_types.IsManufacturerMismatch
             },
             ['IsModelMismatch'] = {
                 ['baseType'] = 'Boolean',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '服务器多个输入电源模块的型号是否一致匹配',
                 ['validator'] = power_mgmt_intf_types.IsModelMismatch
             }
         },
@@ -159,52 +118,18 @@ local PowerMgmt = {
             ['ClassName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '对象类名',
                 ['validator'] = properties_intf_types.ClassName
             },
             ['ObjectName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '对象名',
                 ['validator'] = properties_intf_types.ObjectName
             },
             ['ObjectIdentifier'] = {
                 ['baseType'] = 'Struct',
                 ['$ref'] = '#/defs/StructIdentifier',
                 ['readOnly'] = true,
-                ['description'] = '对象标志符',
                 ['validator'] = properties_intf_types.ObjectIdentifier
-            }
-        }
-    },
-    ['mdb_method_configs'] = {
-        ['bmc.kepler.Object.Properties'] = {
-            ['GetOptions'] = {
-                ['req'] = {
-                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'},
-                    {['baseType'] = 'String', ['description'] = '属性名', ['param'] = 'Property'}
-                },
-                ['rsp'] = {
-                    {
-                        ['baseType'] = 'Struct',
-                        ['$ref'] = '#/defs/Options',
-                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
-                        ['param'] = 'Options'
-                    }
-                },
-                ['description'] = '按接口名和属性名查询属性的能力选项'
-            },
-            ['GetPropertiesByOptions'] = {
-                ['req'] = {
-                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'}, {
-                        ['baseType'] = 'Struct',
-                        ['$ref'] = '#/defs/Options',
-                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
-                        ['param'] = 'Options'
-                    }
-                },
-                ['rsp'] = {{['baseType'] = 'String[]', ['description'] = '属性名列表', ['param'] = 'Properties'}},
-                ['description'] = '按接口名和能力选项查询符合条件的所有属性'
             }
         }
     },
@@ -283,7 +208,6 @@ local OnePower = {
                 ['baseType'] = 'U32',
                 ['readOnly'] = true,
                 ['default'] = 0,
-                ['description'] = '槽位号',
                 ['usage'] = {'CSR'},
                 ['primaryKey'] = true,
                 ['validator'] = one_power_intf_types.SlotNumber
@@ -291,14 +215,12 @@ local OnePower = {
             ['Manufacturer'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '厂商',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.Manufacturer
             },
             ['Model'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '电源型号',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.Model
             },
@@ -306,7 +228,6 @@ local OnePower = {
                 ['baseType'] = 'U32',
                 ['readOnly'] = true,
                 ['default'] = 0,
-                ['description'] = '电源模块的供电类型，0:DC; 1:AC; 2: ACorDC; 3: Unknown',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.PowerSupplyType
             },
@@ -314,7 +235,6 @@ local OnePower = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['default'] = 0,
-                ['description'] = '在位状态',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.Presence
             },
@@ -322,55 +242,47 @@ local OnePower = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['default'] = 0,
-                ['description'] = '电源供电电路，0:主路  1:备路',
                 ['validator'] = one_power_intf_types.PowerSupplyChannel
             },
             ['SerialNumber'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '序列号',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.SerialNumber
             },
             ['PartNumber'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '部件编码',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.PartNumber
             },
             ['FirmwareVersion'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '电源固件版本',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.FirmwareVersion
             },
             ['Protocol'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.Protocol
             },
             ['DeviceLocator'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '物理位置',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.DeviceLocator
             },
             ['ProductionDate'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '生产日期',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.ProductionDate
             },
             ['Position'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '容器信息',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.Position
             },
@@ -378,7 +290,6 @@ local OnePower = {
                 ['baseType'] = 'U8',
                 ['enum'] = {1, 2, 3, 4, 5, 6, 7, 8},
                 ['readOnly'] = true,
-                ['description'] = 'DMTF电源类型: 1 Other;2 Unknown;3 Linear; 4 Switching; 5 Battery; 6 UPS; 7 Converter; 8 Regulator',
                 ['usage'] = {'CSR'},
                 ['default'] = 4,
                 ['validator'] = one_power_intf_types.DMTFPowerSupplyType
@@ -386,7 +297,6 @@ local OnePower = {
             ['SourceType'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '功率读数来源，0：chip（功率传感器芯片，如INA220）; 1：PSU（电源MCU）',
                 ['usage'] = {'CSR'},
                 ['default'] = 1,
                 ['validator'] = one_power_intf_types.SourceType
@@ -396,7 +306,6 @@ local OnePower = {
                 ['readOnly'] = true,
                 ['default'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '是否参与整机功耗计算,true:功耗纳入整机功耗计算,false:功耗不纳入整机功耗计算',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.IsPartOfSysPower
             },
@@ -404,7 +313,6 @@ local OnePower = {
                 ['baseType'] = 'U32',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '总运行时间',
                 ['validator'] = one_power_intf_types.TotalRunningHours
             },
             ['LineInputVoltageType'] = {
@@ -416,26 +324,19 @@ local OnePower = {
                 ['readOnly'] = true,
                 ['default'] = 'Unknown',
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '电源模块支持的供电类型',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.LineInputVoltageType
             },
-            ['WorkMode'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['description'] = '单个电源主备工作模式（主用：Enabled，备用：StandbySpare）',
-                ['validator'] = one_power_intf_types.WorkMode
-            },
+            ['WorkMode'] = {['baseType'] = 'String', ['readOnly'] = true,
+                ['validator'] = one_power_intf_types.WorkMode},
             ['RedundancyGroupId'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '电源冗余组ID，非0值代表此电源冗余，0值代表电源不是冗余电源组的一员',
                 ['validator'] = one_power_intf_types.RedundancyGroupId
             },
             ['InputVoltageType'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '交直流模式 0:DC; 1:AC',
                 ['validator'] = one_power_intf_types.InputVoltageType
             }
         },
@@ -444,7 +345,6 @@ local OnePower = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '单电源输出功率',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.OutputPowerWatts
             },
@@ -452,7 +352,6 @@ local OnePower = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '单电源输入功率',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.InputPowerWatts
             },
@@ -460,7 +359,6 @@ local OnePower = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '输入电压',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.InputVoltage
             },
@@ -468,7 +366,6 @@ local OnePower = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '输出电压',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.OutputVoltage
             },
@@ -476,7 +373,6 @@ local OnePower = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '输入电流',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.InputCurrentAmps
             },
@@ -484,7 +380,6 @@ local OnePower = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '输出电流',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.OutputCurrentAmps
             },
@@ -492,7 +387,6 @@ local OnePower = {
                 ['baseType'] = 'U16',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '额定功率',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.Rate
             },
@@ -500,14 +394,12 @@ local OnePower = {
                 ['baseType'] = 'U16',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '额定电流',
                 ['validator'] = metrics_intf_types.RatedCurrentAmps
             },
             ['InputFrequencyHz'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '电源频率，交流显示频率 直流显示为0',
                 ['validator'] = metrics_intf_types.InputFrequencyHz
             }
         },
@@ -516,7 +408,6 @@ local OnePower = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '单个电源的环境温度',
                 ['usage'] = {'CSR'},
                 ['validator'] = temperatures_intf_types.EnvTemperatureCelsius
             },
@@ -524,7 +415,6 @@ local OnePower = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '电源内部器件温度（原边）',
                 ['usage'] = {'CSR'},
                 ['validator'] = temperatures_intf_types.PrimaryChipTemperatureCelsius
             },
@@ -532,7 +422,6 @@ local OnePower = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '电源内部器件温度（副边）',
                 ['usage'] = {'CSR'},
                 ['validator'] = temperatures_intf_types.SecondaryChipTemperatureCelsius
             },
@@ -540,14 +429,12 @@ local OnePower = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '进风口温度',
                 ['validator'] = temperatures_intf_types.InletTemperatureCelsius
             },
             ['InnerTemperatureCelsius'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '出风口温度',
                 ['validator'] = temperatures_intf_types.InnerTemperatureCelsius
             }
         },
@@ -555,7 +442,6 @@ local OnePower = {
             ['OutputState'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '电源电压输出状态（0为异常）',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.OutputState
             },
@@ -563,35 +449,30 @@ local OnePower = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '电源通信状态，0：正常，1：故障',
                 ['usage'] = {'SHM'},
                 ['validator'] = status_intf_types.CommunicationStatus
             },
             ['Failure'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '电源故障 0:无故障; 1:有故障',
                 ['usage'] = {'CSR', 'SHM'},
                 ['validator'] = status_intf_types.Failure
             },
             ['Fan1Fault'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '风扇1故障 0:无故障; 1:有故障(pmbus 只有一个风扇状态，pmbus8100 区分Fan1/2)',
                 ['usage'] = {'CSR', 'SHM'},
                 ['validator'] = status_intf_types.Fan1Fault
             },
             ['Fan2Fault'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '风扇2故障 0:无故障; 1:有故障',
                 ['usage'] = {'CSR', 'SHM'},
                 ['validator'] = status_intf_types.Fan2Fault
             },
             ['FanFault'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '风扇状态（bit7:Fan1_Fault, bit5:Fan1_Warning, bit3:Fan1_Speed_Override）',
                 ['usage'] = {'CSR', 'SHM'},
                 ['validator'] = status_intf_types.FanFault
             },
@@ -599,49 +480,42 @@ local OnePower = {
                 ['baseType'] = 'U16',
                 ['readOnly'] = true,
                 ['default'] = 32768,
-                ['description'] = '电压输入状态（bit7:Vin_Ov_Fault, bit6:Vin_Ov_Warning, bit5:Vin_Uv_Warning, bit4:Vin_Uv_Fault），无效值32768，EVENT不处理',
                 ['usage'] = {'CSR', 'SHM'},
                 ['validator'] = status_intf_types.InputVoltageFault
             },
             ['LossOfInput'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '输入故障 0:无故障; 1:有故障',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.LossOfInput
             },
             ['OutputCurrentFault'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '电流输出状态（bit7:Iout_Oc_Fault, bit5:Iout_Oc_Warning）',
                 ['usage'] = {'CSR', 'SHM'},
                 ['validator'] = status_intf_types.OutputCurrentFault
             },
             ['OutputVoltageFault'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '电压输出状态（bit7:Vout_Ov_Fault, bit6:Vout_Ov_Warning, bit5:Vout_Uv_Warning, bit4:Vout_Uv_Fault）',
                 ['usage'] = {'CSR', 'SHM'},
                 ['validator'] = status_intf_types.OutputVoltageFault
             },
             ['OverTemperature'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '过温故障 0:无故障; 1:有故障',
                 ['usage'] = {'CSR', 'SHM'},
                 ['validator'] = status_intf_types.OverTemperature
             },
             ['SleepMode'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '电源休眠模式(Normal,DeepSleep)',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.SleepMode
             },
             ['DeepSleepEnabled'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '电源深度休眠使能(供告警使用) 0:未使能, 1:使能',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.DeepSleepEnabled
             },
@@ -649,14 +523,12 @@ local OnePower = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['enum'] = {0, 1, 2, 3},
-                ['description'] = '输入电压过欠压、掉电状态，0x00：表示正常(默认)；0x01：表示过压；0x02：表示欠压；0x03：表示掉电；',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.InputVoltageStatus
             },
             ['ScanStatus'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '电源信息采集任务执行情况（bit0：电源功率轮询，bit1：电源输入/输出 电流/电压查询，bit2：电源模式查询）0表示该属性未获取过，1表示获取过',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.ScanStatus
             },
@@ -665,14 +537,12 @@ local OnePower = {
                 ['readOnly'] = true,
                 ['default'] = 255,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '电源装备模式, 0: 装备模式, 1: 非装备模式, 255: 未知（默认）',
                 ['validator'] = status_intf_types.EquipmentMode
             },
             ['InputChannelAStatus'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '电源A路供电的输入状态， 取值：0:输入正常，1：输入过压2：输入欠压，3：输入掉电，255：未知状态',
                 ['usage'] = {'CSR'},
                 ['default'] = 255,
                 ['validator'] = status_intf_types.InputChannelAStatus
@@ -681,7 +551,6 @@ local OnePower = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '电源B路供电的输入状态， 取值：0:输入正常，1：输入过压2：输入欠压，3：输入掉电，255：未知状态',
                 ['usage'] = {'CSR'},
                 ['default'] = 255,
                 ['validator'] = status_intf_types.InputChannelBStatus
@@ -690,19 +559,16 @@ local OnePower = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['default'] = 255,
-                ['description'] = '电源模块状态',
                 ['validator'] = status_intf_types.Health
             },
             ['IsUpgrading'] = {
                 ['baseType'] = 'Boolean',
                 ['readOnly'] = true,
-                ['description'] = '电源升级标识(false:未升级，true:升级中）',
                 ['validator'] = status_intf_types.IsUpgrading
             },
             ['NormalAndRedundancySupported'] = {
                 ['baseType'] = 'Boolean',
                 ['readOnly'] = true,
-                ['description'] = '是否支持N+R(true:支持，false:不支持)',
                 ['validator'] = status_intf_types.NormalAndRedundancySupported
             },
             ['MfrSpecificStatus'] = {
@@ -710,7 +576,6 @@ local OnePower = {
                 ['readOnly'] = true,
                 ['default'] = 255,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '电源厂商自定义状态',
                 ['constraint'] = '取值定义与PMBUS规范中0x80寄存器的值保持一致',
                 ['validator'] = status_intf_types.MfrSpecificStatus
             },
@@ -718,16 +583,12 @@ local OnePower = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '监测电源模块核心子系统健康状态：内部通信，存储，逻辑故障（bit0：非存储类逻辑错误，bit1：非标准通信异常，bit2：保留位，bit3：固件运行异常' ..
-                '，bit4：非易失性存储器故障，bit5：包校验失败，bit6：无效数据，bit7：无效命令；bit间不互斥）',
                 ['validator'] = status_intf_types.CMLStatus
             },
             ['OtherStatus'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '监测电源辅助子系统及环境异常：电气异常，热故障等特殊场景（bit0：保留位，bit1：输出OR-ing器件失效，bit2：输入B OR-ing器件失效，' ..
-                'bit3：输入A OR-ing器件失效，bit4：输入B 熔断器/断路器触发，bit5：输入A 熔断器/断路器触发，bit6：保留位，bit7：保留位；bit间不互斥）',
                 ['validator'] = status_intf_types.OtherStatus
             }
         },
@@ -736,7 +597,6 @@ local OnePower = {
                 ['baseType'] = 'Array',
                 ['items'] = {['$ref'] = '#/defs/EfficiencyCurveObject'},
                 ['readOnly'] = true,
-                ['description'] = '电源转换效率曲线，键值表示电源负载百分比，值表示对应负载下的转换效率',
                 ['options'] = {['emitsChangedSignal'] = 'const'},
                 ['validator'] = efficiency_curve_intf_types.EfficiencyCurve
             },
@@ -749,31 +609,36 @@ local OnePower = {
                 ['readOnly'] = true,
                 ['default'] = 'N/A',
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '电源模块等级, 80PLUS:白牌；80PLUS Bronze:铜牌；80PLUS Silver:银牌；' .. 
-                    '80PLUS Gold:金牌；80PLUS Platinum:白金牌；80PLUS Titanium:钛金牌；N/A：未知',
                 ['validator'] = efficiency_curve_intf_types.PowerLevel
             }
         },
         ['bmc.kepler.Metric'] = {},
         ['bmc.kepler.Release.OnePower.Collector'] = {},
+        ['bmc.kepler.Chassis.PowerSubsystem.Capacitor'] = {
+            ['HardwareVersion'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['privilege'] = {['read'] = {'ReadOnly'}},
+                ['default'] = '255',
+                ['validator'] = capacitor_intf_types.HardwareVersion
+            }
+        },
         ['bmc.kepler.Object.Properties'] = {
             ['ClassName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '对象类名',
                 ['validator'] = properties_intf_types.ClassName
             },
             ['ObjectName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '对象名',
                 ['validator'] = properties_intf_types.ObjectName
             },
             ['ObjectIdentifier'] = {
                 ['baseType'] = 'Struct',
                 ['$ref'] = '#/defs/StructIdentifier',
                 ['readOnly'] = true,
-                ['description'] = '对象标志符',
                 ['validator'] = properties_intf_types.ObjectIdentifier
             }
         }
@@ -781,177 +646,68 @@ local OnePower = {
     ['mdb_method_configs'] = {
         ['bmc.kepler.Systems.PowerMgmt.OnePower'] = {
             ['SetPowerWorkMode'] = {
-                ['description'] = '设置电源工作模式',
-                ['req'] = {
-                    {
-                        ['baseType'] = 'U8',
-                        ['description'] = '电源工作模式，1：设置为备用，0：设置为主用',
-                        ['param'] = 'PowerWorkMode'
-                    }
-                },
-                ['rsp'] = {
-                    {
-                        ['baseType'] = 'U8',
-                        ['description'] = '命令执行结果，0：设置成功，1：设置失败',
-                        ['param'] = 'CmdResult'
-                    }
-                },
+                ['req'] = {{['baseType'] = 'U8', ['param'] = 'PowerWorkMode'}},
+                ['rsp'] = {{['baseType'] = 'U8', ['param'] = 'CmdResult'}},
                 ['privilege'] = {'PowerMgmt'}
             },
             ['Reset'] = {
-                ['description'] = '电源复位设置',
-                ['req'] = {
-                    {
-                        ['baseType'] = 'String',
-                        ['enum'] = {'ForceRestart'},
-                        ['description'] = '复位类型',
-                        ['param'] = 'ResetType'
-                    }
-                },
+                ['req'] = {{['baseType'] = 'String', ['enum'] = {'ForceRestart'}, ['param'] = 'ResetType'}},
                 ['rsp'] = {},
                 ['privilege'] = {'PowerMgmt'}
             },
             ['SetPowerSupplyChannel'] = {
-                ['description'] = '设置电源供电线路',
-                ['req'] = {
-                    {
-                        ['baseType'] = 'U8',
-                        ['enum'] = {0, 1},
-                        ['description'] = '供电线路，0：主电路供电、1：备电路供电',
-                        ['param'] = 'PowerSupplyChannel'
-                    }
-                },
+                ['req'] = {{['baseType'] = 'U8', ['enum'] = {0, 1}, ['param'] = 'PowerSupplyCircuit'}},
                 ['rsp'] = {},
                 ['privilege'] = {'PowerMgmt'}
             }
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Status'] = {
             ['SetSleepMode'] = {
-                ['description'] = '设置电源休眠模式',
-                ['req'] = {
-                    {
-                        ['baseType'] = 'String',
-                        ['description'] = '电源休眠模式：Normal或DeepSleep',
-                        ['param'] = 'SleepMode'
-                    }
-                },
-                ['rsp'] = {
-                    {
-                        ['baseType'] = 'U8',
-                        ['description'] = '命令执行结果，0：设置成功，1：设置失败',
-                        ['param'] = 'CmdResult'
-                    }
-                },
+                ['req'] = {{['baseType'] = 'String', ['param'] = 'SleepMode'}},
+                ['rsp'] = {{['baseType'] = 'U8', ['param'] = 'CmdResult'}},
                 ['privilege'] = {'PowerMgmt'}
             },
             ['SetAlarmLatch'] = {
-                ['description'] = '设置电源告警锁存开关',
-                ['req'] = {
-                    {
-                        ['baseType'] = 'U8',
-                        ['enum'] = {0, 1},
-                        ['description'] = '电源告警锁存开关,0：告警不锁存, 1：告警锁存',
-                        ['param'] = 'SwitchStatus'
-                    }
-                },
+                ['req'] = {{['baseType'] = 'U8', ['enum'] = {0, 1}, ['param'] = 'SwitchStatus'}},
                 ['rsp'] = {},
                 ['privilege'] = {'PowerMgmt'}
             }
         },
         ['bmc.kepler.Metric'] = {
             ['GetData'] = {
-                ['description'] = '根据MetricName获取采集项数据',
-                ['req'] = {{['baseType'] = 'String[]', ['description'] = '采集项名称', ['param'] = 'MetricName'}},
+                ['req'] = {{['baseType'] = 'String[]', ['param'] = 'MetricName'}},
                 ['rsp'] = {
-                    {
-                        ['baseType'] = 'Array',
-                        ['items'] = {['$ref'] = '#/defs/DataCollectionItem'},
-                        ['description'] = '采集项数据',
-                        ['param'] = 'Val'
-                    }
+                    {['baseType'] = 'Array', ['items'] = {['$ref'] = '#/defs/DataCollectionItem'}, ['param'] = 'Val'}
                 }
             },
             ['GetItems'] = {
-                ['description'] = '获取采集项描述信息',
                 ['req'] = {},
                 ['rsp'] = {
-                    {['baseType'] = 'String', ['description'] = '采集主体名称', ['param'] = 'Component'}, {
-                        ['baseType'] = 'Array',
-                        ['items'] = {['$ref'] = '#/defs/TagProp'},
-                        ['description'] = '分类信息',
-                        ['param'] = 'Classification'
-                    }, {
-                        ['baseType'] = 'Array',
-                        ['items'] = {['$ref'] = '#/defs/TagProp'},
-                        ['description'] = '标识信息',
-                        ['param'] = 'Identification'
-                    }, {['baseType'] = 'String[]', ['description'] = '采集项名称', ['param'] = 'MetricName'}
+                    {['baseType'] = 'String', ['param'] = 'Component'},
+                    {['baseType'] = 'Array', ['items'] = {['$ref'] = '#/defs/TagProp'}, ['param'] = 'Classification'},
+                    {['baseType'] = 'Array', ['items'] = {['$ref'] = '#/defs/TagProp'}, ['param'] = 'Identification'},
+                    {['baseType'] = 'String[]', ['param'] = 'MetricName'}
                 }
             },
-            ['SynDataAcquisitionEnable'] = {
-                ['description'] = '将数据采集开关同步到业务组件',
-                ['req'] = {{['baseType'] = 'U8', ['description'] = '数据采集开关', ['param'] = 'Enabled'}},
-                ['rsp'] = {}
-            }
+            ['SynDataAcquisitionEnable'] = {['req'] = {{['baseType'] = 'U8', ['param'] = 'Enabled'}}, ['rsp'] = {}}
         },
         ['bmc.kepler.Release.OnePower.Collector'] = {
             ['GetFanSpeed'] = {
                 ['req'] = {},
-                ['rsp'] = {{['baseType'] = 'U16', ['description'] = '电源风扇转速', ['param'] = 'FanSpeed'}},
-                ['description'] = '获取电源风扇转速',
+                ['rsp'] = {{['baseType'] = 'U16', ['param'] = 'FanSpeed'}},
                 ['privilege'] = {'ReadOnly'},
                 ['displayDescription'] = 'Get PSU fan speed. For example: getpsufanspeed OnePower_0_010109',
                 ['cmdName'] = 'getpsufanspeed'
             },
             ['GetRegisterValue'] = {
                 ['req'] = {
-                    {
-                        ['baseType'] = 'U32',
-                        ['description'] = '电源寄存器地址',
-                        ['displayDescription'] = 'PSU register address.',
-                        ['param'] = 'Cmd'
-                    },
-                    {
-                        ['baseType'] = 'U32',
-                        ['description'] = '读取长度',
-                        ['displayDescription'] = 'Read length.',
-                        ['param'] = 'Length'
-                    }
+                    {['baseType'] = 'U32', ['displayDescription'] = 'PSU register address.', ['param'] = 'Cmd'},
+                    {['baseType'] = 'U32', ['displayDescription'] = 'Read length.', ['param'] = 'Length'}
                 },
-                ['rsp'] = {{['baseType'] = 'U8[]', ['description'] = '寄存器读取结果', ['param'] = 'OutData'}},
-                ['description'] = '获取电源寄存器信息',
+                ['rsp'] = {{['baseType'] = 'U8[]', ['param'] = 'OutData'}},
                 ['privilege'] = {'ReadOnly'},
                 ['displayDescription'] = 'Get PSU register value. For example: getpsureg OnePower_0_010109 144 2',
                 ['cmdName'] = 'getpsureg'
-            }
-        },
-        ['bmc.kepler.Object.Properties'] = {
-            ['GetOptions'] = {
-                ['req'] = {
-                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'},
-                    {['baseType'] = 'String', ['description'] = '属性名', ['param'] = 'Property'}
-                },
-                ['rsp'] = {
-                    {
-                        ['baseType'] = 'Struct',
-                        ['$ref'] = '#/defs/Options',
-                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
-                        ['param'] = 'Options'
-                    }
-                },
-                ['description'] = '按接口名和属性名查询属性的能力选项'
-            },
-            ['GetPropertiesByOptions'] = {
-                ['req'] = {
-                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'}, {
-                        ['baseType'] = 'Struct',
-                        ['$ref'] = '#/defs/Options',
-                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
-                        ['param'] = 'Options'
-                    }
-                },
-                ['rsp'] = {{['baseType'] = 'String[]', ['description'] = '属性名列表', ['param'] = 'Properties'}},
-                ['description'] = '按接口名和能力选项查询符合条件的所有属性'
             }
         }
     },
@@ -1078,6 +834,14 @@ local OnePower = {
             },
             ['interface_types'] = collector_intf_types
         },
+        ['bmc.kepler.Chassis.PowerSubsystem.Capacitor'] = {
+            ['property_defaults'] = {['HardwareVersion'] = '255'},
+            ['privileges'] = {
+                ['path'] = privilege.ReadOnly,
+                ['props'] = {['HardwareVersion'] = {['read'] = privilege.ReadOnly}}
+            },
+            ['interface_types'] = capacitor_intf_types
+        },
         ['bmc.kepler.Object.Properties'] = {
             ['property_defaults'] = {
                 ['ClassName'] = properties_intf_types.ClassName.default[1],
@@ -1139,21 +903,18 @@ local PowerConverter = {
                 ['baseType'] = 'U32',
                 ['readOnly'] = true,
                 ['default'] = 0,
-                ['description'] = '槽位号',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.SlotNumber
             },
             ['Manufacturer'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '厂商',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.Manufacturer
             },
             ['Model'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '电源型号',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.Model
             },
@@ -1161,7 +922,6 @@ local PowerConverter = {
                 ['baseType'] = 'U32',
                 ['readOnly'] = true,
                 ['default'] = 0,
-                ['description'] = '电源模块的供电类型，0:DC; 1:AC; 2: ACorDC; 3: Unknown',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.PowerSupplyType
             },
@@ -1169,7 +929,6 @@ local PowerConverter = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['default'] = 0,
-                ['description'] = '在位状态',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.Presence
             },
@@ -1177,55 +936,47 @@ local PowerConverter = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['default'] = 0,
-                ['description'] = '电源供电电路，0:主路  1:备路',
                 ['validator'] = one_power_intf_types.PowerSupplyChannel
             },
             ['SerialNumber'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '序列号',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.SerialNumber
             },
             ['PartNumber'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '部件编码',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.PartNumber
             },
             ['FirmwareVersion'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '电源固件版本',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.FirmwareVersion
             },
             ['Protocol'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.Protocol
             },
             ['DeviceLocator'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '物理位置',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.DeviceLocator
             },
             ['ProductionDate'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '生产日期',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.ProductionDate
             },
             ['Position'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '容器信息',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.Position
             },
@@ -1233,7 +984,6 @@ local PowerConverter = {
                 ['baseType'] = 'U32',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '总运行时间',
                 ['validator'] = one_power_intf_types.TotalRunningHours
             },
             ['LineInputVoltageType'] = {
@@ -1245,47 +995,34 @@ local PowerConverter = {
                 ['readOnly'] = true,
                 ['default'] = 'Unknown',
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '电源模块支持的供电类型',
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.LineInputVoltageType
             },
-            ['WorkMode'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['description'] = '单个电源主备工作模式（主用：Enabled，备用：StandbySpare）',
-                ['validator'] = one_power_intf_types.WorkMode
-            },
+            ['WorkMode'] = {['baseType'] = 'String', ['readOnly'] = true,
+                ['validator'] = one_power_intf_types.WorkMode},
             ['RedundancyGroupId'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '电源冗余组ID，非0值代表此电源冗余，0值代表电源不是冗余电源组的一员',
                 ['validator'] = one_power_intf_types.RedundancyGroupId
             },
             ['InputVoltageType'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '交直流模式 0:DC; 1:AC',
                 ['validator'] = one_power_intf_types.InputVoltageType
             },
             ['DMTFPowerSupplyType'] = {
                 ['baseType'] = 'U8',
                 ['enum'] = {1, 2, 3, 4, 5, 6, 7, 8},
                 ['readOnly'] = true,
-                ['description'] = 'DMTF电源类型: 1 Other;2 Unknown;3 Linear; 4 Switching; 5 Battery; 6 UPS; 7 Converter; 8 Regulator',
                 ['validator'] = one_power_intf_types.DMTFPowerSupplyType
             },
-            ['SourceType'] = {
-                ['baseType'] = 'U8',
-                ['readOnly'] = true,
-                ['description'] = '功率读数来源，0：chip（功率传感器芯片，如INA220）; 1：PSU（电源MCU）',
-                ['validator'] = one_power_intf_types.SourceType
-            },
+            ['SourceType'] = {['baseType'] = 'U8', ['readOnly'] = true,
+                ['validator'] = one_power_intf_types.SourceType},
             ['IsPartOfSysPower'] = {
                 ['baseType'] = 'Boolean',
                 ['readOnly'] = true,
                 ['default'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '是否参与整机功耗计算,true:功耗纳入整机功耗计算,false:功耗不纳入整机功耗计算',
                 ['validator'] = one_power_intf_types.IsPartOfSysPower
             }
         },
@@ -1294,7 +1031,6 @@ local PowerConverter = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '单电源输出功率',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.OutputPowerWatts
             },
@@ -1302,7 +1038,6 @@ local PowerConverter = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '单电源输入功率',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.InputPowerWatts
             },
@@ -1310,7 +1045,6 @@ local PowerConverter = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '输入电压',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.InputVoltage
             },
@@ -1318,7 +1052,6 @@ local PowerConverter = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '输出电压',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.OutputVoltage
             },
@@ -1326,7 +1059,6 @@ local PowerConverter = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '输入电流',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.InputCurrentAmps
             },
@@ -1334,7 +1066,6 @@ local PowerConverter = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '输出电流',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.OutputCurrentAmps
             },
@@ -1342,7 +1073,6 @@ local PowerConverter = {
                 ['baseType'] = 'U16',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '额定功率',
                 ['usage'] = {'CSR'},
                 ['validator'] = metrics_intf_types.Rate
             },
@@ -1350,14 +1080,12 @@ local PowerConverter = {
                 ['baseType'] = 'U16',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '额定电流',
                 ['validator'] = metrics_intf_types.RatedCurrentAmps
             },
             ['InputFrequencyHz'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '电源频率，交流显示频率 直流显示为0',
                 ['validator'] = metrics_intf_types.InputFrequencyHz
             }
         },
@@ -1366,7 +1094,6 @@ local PowerConverter = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '单个电源的环境温度',
                 ['usage'] = {'CSR'},
                 ['validator'] = temperatures_intf_types.EnvTemperatureCelsius
             },
@@ -1374,7 +1101,6 @@ local PowerConverter = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '电源内部器件温度（原边）',
                 ['usage'] = {'CSR'},
                 ['validator'] = temperatures_intf_types.PrimaryChipTemperatureCelsius
             },
@@ -1382,7 +1108,6 @@ local PowerConverter = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '电源内部器件温度（副边）',
                 ['usage'] = {'CSR'},
                 ['validator'] = temperatures_intf_types.SecondaryChipTemperatureCelsius
             },
@@ -1390,14 +1115,12 @@ local PowerConverter = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '进风口温度',
                 ['validator'] = temperatures_intf_types.InletTemperatureCelsius
             },
             ['InnerTemperatureCelsius'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['description'] = '出风口温度',
                 ['validator'] = temperatures_intf_types.InnerTemperatureCelsius
             }
         },
@@ -1405,7 +1128,6 @@ local PowerConverter = {
             ['OutputState'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '电源电压输出状态（0为异常）',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.OutputState
             },
@@ -1413,34 +1135,29 @@ local PowerConverter = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '电源通信状态，0：正常，1：故障',
                 ['validator'] = status_intf_types.CommunicationStatus
             },
             ['Failure'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '电源故障 0:无故障; 1:有故障',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.Failure
             },
             ['Fan1Fault'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '风扇1故障 0:无故障; 1:有故障(pmbus 只有一个风扇状态，pmbus8100 区分Fan1/2)',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.Fan1Fault
             },
             ['Fan2Fault'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '风扇2故障 0:无故障; 1:有故障',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.Fan2Fault
             },
             ['FanFault'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '风扇状态（bit7:Fan1_Fault, bit5:Fan1_Warning, bit3:Fan1_Speed_Override）',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.FanFault
             },
@@ -1448,49 +1165,42 @@ local PowerConverter = {
                 ['baseType'] = 'U16',
                 ['readOnly'] = true,
                 ['default'] = 32768,
-                ['description'] = '电压输入状态（bit7:Vin_Ov_Fault, bit6:Vin_Ov_Warning, bit5:Vin_Uv_Warning, bit4:Vin_Uv_Fault），无效值32768，EVENT不处理',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.InputVoltageFault
             },
             ['LossOfInput'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '输入故障 0:无故障; 1:有故障',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.LossOfInput
             },
             ['OutputCurrentFault'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '电流输出状态（bit7:Iout_Oc_Fault, bit5:Iout_Oc_Warning）',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.OutputCurrentFault
             },
             ['OutputVoltageFault'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '电压输出状态（bit7:Vout_Ov_Fault, bit6:Vout_Ov_Warning, bit5:Vout_Uv_Warning, bit4:Vout_Uv_Fault）',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.OutputVoltageFault
             },
             ['OverTemperature'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '过温故障 0:无故障; 1:有故障',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.OverTemperature
             },
             ['SleepMode'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '电源休眠模式(Normal,DeepSleep)',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.SleepMode
             },
             ['DeepSleepEnabled'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '电源深度休眠使能(供告警使用) 0:未使能, 1:使能',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.DeepSleepEnabled
             },
@@ -1498,14 +1208,12 @@ local PowerConverter = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['enum'] = {0, 1, 2, 3},
-                ['description'] = '输入电压过欠压、掉电状态，0x00：表示正常(默认)；0x01：表示过压；0x02：表示欠压；0x03：表示掉电；',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.InputVoltageStatus
             },
             ['ScanStatus'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
-                ['description'] = '电源信息采集任务执行情况（bit0：电源功率轮询，bit1：电源输入/输出 电流/电压查询，bit2：电源模式查询）0表示该属性未获取过，1表示获取过',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.ScanStatus
             },
@@ -1513,8 +1221,6 @@ local PowerConverter = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '监测电源模块核心子系统健康状态：内部通信，存储，逻辑故障（bit0：非存储类逻辑错误，bit1：非标准通信异常，bit2：保留位，bit3：固件运行异常，' ..
-                'bit4：非易失性存储器故障，bit5：包校验失败，bit6：无效数据，bit7：无效命令；bit间不互斥）',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.CMLStatus
             },
@@ -1522,8 +1228,6 @@ local PowerConverter = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '监测电源辅助子系统及环境异常：电气异常，热故障等特殊场景（bit0：保留位，bit1：输出OR-ing器件失效，bit2：输入B OR-ing器件失效，' ..
-                'bit3：输入A OR-ing器件失效，bit4：输入B 熔断器/断路器触发，bit5：输入A 熔断器/断路器触发，bit6：保留位，bit7：保留位；bit间不互斥）',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.OtherStatus
             },
@@ -1532,7 +1236,6 @@ local PowerConverter = {
                 ['readOnly'] = true,
                 ['default'] = 255,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '电源厂商自定义状态',
                 ['constraint'] = '取值定义与PMBUS规范中0x80寄存器的值保持一致',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.MfrSpecificStatus
@@ -1541,19 +1244,16 @@ local PowerConverter = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['default'] = 255,
-                ['description'] = '电源模块状态',
                 ['validator'] = status_intf_types.Health
             },
             ['IsUpgrading'] = {
                 ['baseType'] = 'Boolean',
                 ['readOnly'] = true,
-                ['description'] = '电源升级标识(false:未升级，true:升级中）',
                 ['validator'] = status_intf_types.IsUpgrading
             },
             ['NormalAndRedundancySupported'] = {
                 ['baseType'] = 'Boolean',
                 ['readOnly'] = true,
-                ['description'] = '是否支持N+R(true:支持，false:不支持)',
                 ['validator'] = status_intf_types.NormalAndRedundancySupported
             },
             ['EquipmentMode'] = {
@@ -1561,21 +1261,18 @@ local PowerConverter = {
                 ['readOnly'] = true,
                 ['default'] = 255,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '电源装备模式, 0: 装备模式, 1: 非装备模式, 255: 未知（默认）',
                 ['validator'] = status_intf_types.EquipmentMode
             },
             ['InputChannelAStatus'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '电源A路供电的输入状态， 取值：0:输入正常，1：输入过压2：输入欠压，3：输入掉电，255：未知状态',
                 ['validator'] = status_intf_types.InputChannelAStatus
             },
             ['InputChannelBStatus'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['description'] = '电源B路供电的输入状态， 取值：0:输入正常，1：输入过压2：输入欠压，3：输入掉电，255：未知状态',
                 ['validator'] = status_intf_types.InputChannelBStatus
             }
         },
@@ -1585,20 +1282,17 @@ local PowerConverter = {
             ['ClassName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '对象类名',
                 ['validator'] = properties_intf_types.ClassName
             },
             ['ObjectName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '对象名',
                 ['validator'] = properties_intf_types.ObjectName
             },
             ['ObjectIdentifier'] = {
                 ['baseType'] = 'Struct',
                 ['$ref'] = '#/defs/StructIdentifier',
                 ['readOnly'] = true,
-                ['description'] = '对象标志符',
                 ['validator'] = properties_intf_types.ObjectIdentifier
             }
         }
@@ -1606,150 +1300,52 @@ local PowerConverter = {
     ['mdb_method_configs'] = {
         ['bmc.kepler.Systems.PowerMgmt.OnePower'] = {
             ['SetPowerWorkMode'] = {
-                ['description'] = '设置电源工作模式',
-                ['req'] = {
-                    {
-                        ['baseType'] = 'U8',
-                        ['description'] = '电源工作模式，1：设置为备用，0：设置为主用',
-                        ['param'] = 'PowerWorkMode'
-                    }
-                },
-                ['rsp'] = {
-                    {
-                        ['baseType'] = 'U8',
-                        ['description'] = '命令执行结果，0：设置成功，1：设置失败',
-                        ['param'] = 'CmdResult'
-                    }
-                },
+                ['req'] = {{['baseType'] = 'U8', ['param'] = 'PowerWorkMode'}},
+                ['rsp'] = {{['baseType'] = 'U8', ['param'] = 'CmdResult'}},
                 ['privilege'] = {'PowerMgmt'}
             },
             ['Reset'] = {
-                ['description'] = '电源复位设置',
-                ['req'] = {
-                    {
-                        ['baseType'] = 'String',
-                        ['enum'] = {'ForceRestart'},
-                        ['description'] = '复位类型',
-                        ['param'] = 'ResetType'
-                    }
-                },
+                ['req'] = {{['baseType'] = 'String', ['enum'] = {'ForceRestart'}, ['param'] = 'ResetType'}},
                 ['rsp'] = {}
             },
             ['SetPowerSupplyChannel'] = {
-                ['description'] = '设置电源供电线路',
-                ['req'] = {
-                    {
-                        ['baseType'] = 'U8',
-                        ['enum'] = {0, 1},
-                        ['description'] = '供电线路，0：主电路供电、1：备电路供电',
-                        ['param'] = 'PowerSupplyChannel'
-                    }
-                },
+                ['req'] = {{['baseType'] = 'U8', ['enum'] = {0, 1}, ['param'] = 'PowerSupplyCircuit'}},
                 ['rsp'] = {}
             }
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Status'] = {
             ['SetSleepMode'] = {
-                ['description'] = '设置电源休眠模式',
-                ['req'] = {
-                    {
-                        ['baseType'] = 'String',
-                        ['description'] = '电源休眠模式：Normal或DeepSleep',
-                        ['param'] = 'SleepMode'
-                    }
-                },
-                ['rsp'] = {
-                    {
-                        ['baseType'] = 'U8',
-                        ['description'] = '命令执行结果，0：设置成功，1：设置失败',
-                        ['param'] = 'CmdResult'
-                    }
-                },
+                ['req'] = {{['baseType'] = 'String', ['param'] = 'SleepMode'}},
+                ['rsp'] = {{['baseType'] = 'U8', ['param'] = 'CmdResult'}},
                 ['privilege'] = {'PowerMgmt'}
             },
             ['SetAlarmLatch'] = {
-                ['description'] = '设置电源告警锁存开关',
-                ['req'] = {
-                    {
-                        ['baseType'] = 'U8',
-                        ['enum'] = {0, 1},
-                        ['description'] = '电源告警锁存开关,0：告警不锁存, 1：告警锁存',
-                        ['param'] = 'SwitchStatus'
-                    }
-                },
+                ['req'] = {{['baseType'] = 'U8', ['enum'] = {0, 1}, ['param'] = 'SwitchStatus'}},
                 ['rsp'] = {}
             }
         },
         ['bmc.kepler.Metric'] = {
             ['GetData'] = {
-                ['description'] = '根据MetricName获取采集项数据',
-                ['req'] = {{['baseType'] = 'String[]', ['description'] = '采集项名称', ['param'] = 'MetricName'}},
+                ['req'] = {{['baseType'] = 'String[]', ['param'] = 'MetricName'}},
                 ['rsp'] = {
-                    {
-                        ['baseType'] = 'Array',
-                        ['items'] = {['$ref'] = '#/defs/DataCollectionItem'},
-                        ['description'] = '采集项数据',
-                        ['param'] = 'Val'
-                    }
+                    {['baseType'] = 'Array', ['items'] = {['$ref'] = '#/defs/DataCollectionItem'}, ['param'] = 'Val'}
                 }
             },
             ['GetItems'] = {
-                ['description'] = '获取采集项描述信息',
                 ['req'] = {},
                 ['rsp'] = {
-                    {['baseType'] = 'String', ['description'] = '采集主体名称', ['param'] = 'Component'}, {
-                        ['baseType'] = 'Array',
-                        ['items'] = {['$ref'] = '#/defs/TagProp'},
-                        ['description'] = '分类信息',
-                        ['param'] = 'Classification'
-                    }, {
-                        ['baseType'] = 'Array',
-                        ['items'] = {['$ref'] = '#/defs/TagProp'},
-                        ['description'] = '标识信息',
-                        ['param'] = 'Identification'
-                    }, {['baseType'] = 'String[]', ['description'] = '采集项名称', ['param'] = 'MetricName'}
+                    {['baseType'] = 'String', ['param'] = 'Component'},
+                    {['baseType'] = 'Array', ['items'] = {['$ref'] = '#/defs/TagProp'}, ['param'] = 'Classification'},
+                    {['baseType'] = 'Array', ['items'] = {['$ref'] = '#/defs/TagProp'}, ['param'] = 'Identification'},
+                    {['baseType'] = 'String[]', ['param'] = 'MetricName'}
                 }
             },
-            ['SynDataAcquisitionEnable'] = {
-                ['description'] = '将数据采集开关同步到业务组件',
-                ['req'] = {{['baseType'] = 'U8', ['description'] = '数据采集开关', ['param'] = 'Enabled'}},
-                ['rsp'] = {}
-            }
+            ['SynDataAcquisitionEnable'] = {['req'] = {{['baseType'] = 'U8', ['param'] = 'Enabled'}}, ['rsp'] = {}}
         },
         ['bmc.kepler.Debug.BlackBox'] = {
             ['DumpPsuBlackbox'] = {
-                ['description'] = '收集电源黑匣子日志，异步则通过TaskId返回结果',
-                ['rsp'] = {{['baseType'] = 'U32', ['description'] = '任务Id', ['param'] = 'TaskId'}},
+                ['rsp'] = {{['baseType'] = 'U32', ['param'] = 'TaskId'}},
                 ['privilege'] = {'ReadOnly'}
-            }
-        },
-        ['bmc.kepler.Object.Properties'] = {
-            ['GetOptions'] = {
-                ['req'] = {
-                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'},
-                    {['baseType'] = 'String', ['description'] = '属性名', ['param'] = 'Property'}
-                },
-                ['rsp'] = {
-                    {
-                        ['baseType'] = 'Struct',
-                        ['$ref'] = '#/defs/Options',
-                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
-                        ['param'] = 'Options'
-                    }
-                },
-                ['description'] = '按接口名和属性名查询属性的能力选项'
-            },
-            ['GetPropertiesByOptions'] = {
-                ['req'] = {
-                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'}, {
-                        ['baseType'] = 'Struct',
-                        ['$ref'] = '#/defs/Options',
-                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
-                        ['param'] = 'Options'
-                    }
-                },
-                ['rsp'] = {{['baseType'] = 'String[]', ['description'] = '属性名列表', ['param'] = 'Properties'}},
-                ['description'] = '按接口名和能力选项查询符合条件的所有属性'
             }
         }
     },
@@ -1959,7 +1555,6 @@ local AclostRecordTable = {
             ['usage'] = {'PoweroffPer'},
             ['baseType'] = 'U8',
             ['default'] = 255,
-            ['description'] = '是否是升级CPLD导致的重启, 1:是,0:不是',
             ['validator'] = aclost_record_table_class_types.ShieldAclostEventRecord
         }
     },
@@ -1979,7 +1574,6 @@ local DftPowerSupply = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '装备测试项类型，1人工自检，2需要人工准备前置条件，3拷机测试，4人工检查结果，5人工操作测试，6与装备交互测试',
                 ['usage'] = {'CSR'},
                 ['validator'] = manufacture_intf_types.Type
             },
@@ -1987,7 +1581,6 @@ local DftPowerSupply = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '装备测试项id',
                 ['usage'] = {'CSR'},
                 ['validator'] = manufacture_intf_types.Id
             },
@@ -1995,7 +1588,6 @@ local DftPowerSupply = {
                 ['baseType'] = 'U32',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '槽位号',
                 ['usage'] = {'CSR'},
                 ['validator'] = manufacture_intf_types.Slot
             },
@@ -2003,14 +1595,12 @@ local DftPowerSupply = {
                 ['baseType'] = 'U8[]',
                 ['readOnly'] = false,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '测试项传入的参数',
                 ['validator'] = manufacture_intf_types.Param
             },
             ['DeviceNum'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '设备id',
                 ['usage'] = {'CSR'},
                 ['validator'] = manufacture_intf_types.DeviceNum
             },
@@ -2018,7 +1608,6 @@ local DftPowerSupply = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '设备名称',
                 ['usage'] = {'CSR'},
                 ['validator'] = manufacture_intf_types.ItemName
             },
@@ -2026,7 +1615,6 @@ local DftPowerSupply = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '测试前交互提示',
                 ['usage'] = {'CSR'},
                 ['validator'] = manufacture_intf_types.PrompteReady
             },
@@ -2034,7 +1622,6 @@ local DftPowerSupply = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '测试完成交互提示',
                 ['usage'] = {'CSR'},
                 ['validator'] = manufacture_intf_types.PrompteFinish
             },
@@ -2042,7 +1629,6 @@ local DftPowerSupply = {
                 ['baseType'] = 'U16',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '测试所需时间',
                 ['usage'] = {'CSR'},
                 ['validator'] = manufacture_intf_types.ProcessPeriod
             },
@@ -2050,7 +1636,6 @@ local DftPowerSupply = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '当前测试状态',
                 ['enum'] = {'Complete', 'Testing', 'Unstart'},
                 ['default'] = 'Unstart',
                 ['validator'] = manufacture_intf_types.Status
@@ -2060,68 +1645,31 @@ local DftPowerSupply = {
             ['ClassName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '对象类名',
                 ['validator'] = properties_intf_types.ClassName
             },
             ['ObjectName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '对象名',
                 ['validator'] = properties_intf_types.ObjectName
             },
             ['ObjectIdentifier'] = {
                 ['baseType'] = 'Struct',
                 ['$ref'] = '#/defs/StructIdentifier',
                 ['readOnly'] = true,
-                ['description'] = '对象标志符',
                 ['validator'] = properties_intf_types.ObjectIdentifier
             }
         }
     },
     ['mdb_method_configs'] = {
         ['bmc.kepler.Manufacture'] = {
-            ['Start'] = {['req'] = {}, ['rsp'] = {}, ['description'] = '开始装备测试项'},
-            ['Stop'] = {['req'] = {}, ['rsp'] = {}, ['description'] = '停止装备测试项'},
+            ['Start'] = {['req'] = {}, ['rsp'] = {}},
+            ['Stop'] = {['req'] = {}, ['rsp'] = {}},
             ['GetResult'] = {
                 ['req'] = {},
                 ['rsp'] = {
-                    {
-                        ['baseType'] = 'String',
-                        ['enum'] = {'Succeed', 'Failed', 'Non'},
-                        ['description'] = '装备测试项状态',
-                        ['param'] = 'Status'
-                    }, {['baseType'] = 'String', ['description'] = '装备测试项描述', ['param'] = 'Description'}
-                },
-                ['description'] = '获取装备测试项结果'
-            }
-        },
-        ['bmc.kepler.Object.Properties'] = {
-            ['GetOptions'] = {
-                ['req'] = {
-                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'},
-                    {['baseType'] = 'String', ['description'] = '属性名', ['param'] = 'Property'}
-                },
-                ['rsp'] = {
-                    {
-                        ['baseType'] = 'Struct',
-                        ['$ref'] = '#/defs/Options',
-                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
-                        ['param'] = 'Options'
-                    }
-                },
-                ['description'] = '按接口名和属性名查询属性的能力选项'
-            },
-            ['GetPropertiesByOptions'] = {
-                ['req'] = {
-                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'}, {
-                        ['baseType'] = 'Struct',
-                        ['$ref'] = '#/defs/Options',
-                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
-                        ['param'] = 'Options'
-                    }
-                },
-                ['rsp'] = {{['baseType'] = 'String[]', ['description'] = '属性名列表', ['param'] = 'Properties'}},
-                ['description'] = '按接口名和能力选项查询符合条件的所有属性'
+                    {['baseType'] = 'String', ['enum'] = {'Succeed', 'Failed', 'Non'}, ['param'] = 'Status'},
+                    {['baseType'] = 'String', ['param'] = 'Description'}
+                }
             }
         }
     },
@@ -2161,7 +1709,6 @@ local PowerConfiguration = {
         ['SinglePsuSupport'] = {
             ['usage'] = {'CSR'},
             ['baseType'] = 'U8',
-            ['description'] = '是否支持单个电源升级标记, 1:支持,0:不支持',
             ['default'] = 0,
             ['validator'] = power_configuration_class_types.SinglePsuSupport
         },
@@ -2176,7 +1723,6 @@ local PowerConfiguration = {
             ['usage'] = {'CSR'},
             ['baseType'] = 'U8',
             ['default'] = 255,
-            ['description'] = '升级需要的最小在位且健康的电源个数， 255:N+N冗余模式， 其余：指定需要在位的电源个数',
             ['validator'] = power_configuration_class_types.MinAllowedPSUCount4Upgrade
         }
     },
@@ -2194,7 +1740,6 @@ local SystemPower = {
         },
         ['PsuFruConfig'] = {
             ['baseType'] = 'U32',
-            ['description'] = '电源Fru信息定制化配置',
             ['default'] = 0,
             ['validator'] = system_power_class_types.PsuFruConfig
         }
@@ -2209,7 +1754,6 @@ local DftCanChannel = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '装备测试项类型，1人工自检，2需要人工准备前置条件，3拷机测试，4人工检查结果，5人工操作测试，6与装备交互测试',
                 ['usage'] = {'CSR'},
                 ['validator'] = manufacture_intf_types.Type
             },
@@ -2217,7 +1761,6 @@ local DftCanChannel = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '装备测试项id',
                 ['usage'] = {'CSR'},
                 ['validator'] = manufacture_intf_types.Id
             },
@@ -2225,7 +1768,6 @@ local DftCanChannel = {
                 ['baseType'] = 'U32',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '槽位号',
                 ['usage'] = {'CSR'},
                 ['validator'] = manufacture_intf_types.Slot
             },
@@ -2233,14 +1775,12 @@ local DftCanChannel = {
                 ['baseType'] = 'U8[]',
                 ['readOnly'] = false,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '测试项传入的参数',
                 ['validator'] = manufacture_intf_types.Param
             },
             ['DeviceNum'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '设备id',
                 ['usage'] = {'CSR'},
                 ['validator'] = manufacture_intf_types.DeviceNum
             },
@@ -2248,7 +1788,6 @@ local DftCanChannel = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '设备名称',
                 ['usage'] = {'CSR'},
                 ['validator'] = manufacture_intf_types.ItemName
             },
@@ -2256,7 +1795,6 @@ local DftCanChannel = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '测试前交互提示',
                 ['usage'] = {'CSR'},
                 ['validator'] = manufacture_intf_types.PrompteReady
             },
@@ -2264,7 +1802,6 @@ local DftCanChannel = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '测试完成交互提示',
                 ['usage'] = {'CSR'},
                 ['validator'] = manufacture_intf_types.PrompteFinish
             },
@@ -2272,7 +1809,6 @@ local DftCanChannel = {
                 ['baseType'] = 'U16',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '测试所需时间',
                 ['usage'] = {'CSR'},
                 ['validator'] = manufacture_intf_types.ProcessPeriod
             },
@@ -2280,7 +1816,6 @@ local DftCanChannel = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['description'] = '当前测试状态',
                 ['enum'] = {'Complete', 'Testing', 'Unstart'},
                 ['default'] = 'Unstart',
                 ['validator'] = manufacture_intf_types.Status
@@ -2290,68 +1825,31 @@ local DftCanChannel = {
             ['ClassName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '对象类名',
                 ['validator'] = properties_intf_types.ClassName
             },
             ['ObjectName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '对象名',
                 ['validator'] = properties_intf_types.ObjectName
             },
             ['ObjectIdentifier'] = {
                 ['baseType'] = 'Struct',
                 ['$ref'] = '#/defs/StructIdentifier',
                 ['readOnly'] = true,
-                ['description'] = '对象标志符',
                 ['validator'] = properties_intf_types.ObjectIdentifier
             }
         }
     },
     ['mdb_method_configs'] = {
         ['bmc.kepler.Manufacture'] = {
-            ['Start'] = {['req'] = {}, ['rsp'] = {}, ['description'] = '开始装备测试项'},
-            ['Stop'] = {['req'] = {}, ['rsp'] = {}, ['description'] = '停止装备测试项'},
+            ['Start'] = {['req'] = {}, ['rsp'] = {}},
+            ['Stop'] = {['req'] = {}, ['rsp'] = {}},
             ['GetResult'] = {
                 ['req'] = {},
                 ['rsp'] = {
-                    {
-                        ['baseType'] = 'String',
-                        ['enum'] = {'Succeed', 'Failed', 'Non'},
-                        ['description'] = '装备测试项状态',
-                        ['param'] = 'Status'
-                    }, {['baseType'] = 'String', ['description'] = '装备测试项描述', ['param'] = 'Description'}
-                },
-                ['description'] = '获取装备测试项结果'
-            }
-        },
-        ['bmc.kepler.Object.Properties'] = {
-            ['GetOptions'] = {
-                ['req'] = {
-                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'},
-                    {['baseType'] = 'String', ['description'] = '属性名', ['param'] = 'Property'}
-                },
-                ['rsp'] = {
-                    {
-                        ['baseType'] = 'Struct',
-                        ['$ref'] = '#/defs/Options',
-                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
-                        ['param'] = 'Options'
-                    }
-                },
-                ['description'] = '按接口名和属性名查询属性的能力选项'
-            },
-            ['GetPropertiesByOptions'] = {
-                ['req'] = {
-                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'}, {
-                        ['baseType'] = 'Struct',
-                        ['$ref'] = '#/defs/Options',
-                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
-                        ['param'] = 'Options'
-                    }
-                },
-                ['rsp'] = {{['baseType'] = 'String[]', ['description'] = '属性名列表', ['param'] = 'Properties'}},
-                ['description'] = '按接口名和能力选项查询符合条件的所有属性'
+                    {['baseType'] = 'String', ['enum'] = {'Succeed', 'Failed', 'Non'}, ['param'] = 'Status'},
+                    {['baseType'] = 'String', ['param'] = 'Description'}
+                }
             }
         }
     },
@@ -2462,42 +1960,6 @@ function M.ImplPowerSuppliesPowerSuppliesSetPsusFanMinPWM(cb)
 end
 
 -- The callback needs to be registered during app initialization
-function M.ImplPowerSuppliesPropertiesGetOptions(cb)
-    class('PowerSupplies')['bmc.kepler.Object.Properties'].GetOptions = function(obj, ctx, ...)
-        local req = properties_intf_types.GetOptionsReq.new(...):validate(nil, nil, true)
-        local rsp = properties_intf_types.GetOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
-end
-
--- The callback needs to be registered during app initialization
-function M.ImplPowerSuppliesPropertiesGetPropertiesByOptions(cb)
-    class('PowerSupplies')['bmc.kepler.Object.Properties'].GetPropertiesByOptions = function(obj, ctx, ...)
-        local req = properties_intf_types.GetPropertiesByOptionsReq.new(...):validate(nil, nil, true)
-        local rsp = properties_intf_types.GetPropertiesByOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
-end
-
--- The callback needs to be registered during app initialization
-function M.ImplPowerMgmtPropertiesGetOptions(cb)
-    class('PowerMgmt')['bmc.kepler.Object.Properties'].GetOptions = function(obj, ctx, ...)
-        local req = properties_intf_types.GetOptionsReq.new(...):validate(nil, nil, true)
-        local rsp = properties_intf_types.GetOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
-end
-
--- The callback needs to be registered during app initialization
-function M.ImplPowerMgmtPropertiesGetPropertiesByOptions(cb)
-    class('PowerMgmt')['bmc.kepler.Object.Properties'].GetPropertiesByOptions = function(obj, ctx, ...)
-        local req = properties_intf_types.GetPropertiesByOptionsReq.new(...):validate(nil, nil, true)
-        local rsp = properties_intf_types.GetPropertiesByOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
-end
-
--- The callback needs to be registered during app initialization
 function M.ImplOnePowerOnePowerSetPowerWorkMode(cb)
     class('OnePower')['bmc.kepler.Systems.PowerMgmt.OnePower'].SetPowerWorkMode = function(obj, ctx, ...)
         local req = one_power_intf_types.SetPowerWorkModeReq.new(...):validate(nil, nil, true)
@@ -2588,24 +2050,6 @@ function M.ImplOnePowerCollectorGetRegisterValue(cb)
 end
 
 -- The callback needs to be registered during app initialization
-function M.ImplOnePowerPropertiesGetOptions(cb)
-    class('OnePower')['bmc.kepler.Object.Properties'].GetOptions = function(obj, ctx, ...)
-        local req = properties_intf_types.GetOptionsReq.new(...):validate(nil, nil, true)
-        local rsp = properties_intf_types.GetOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
-end
-
--- The callback needs to be registered during app initialization
-function M.ImplOnePowerPropertiesGetPropertiesByOptions(cb)
-    class('OnePower')['bmc.kepler.Object.Properties'].GetPropertiesByOptions = function(obj, ctx, ...)
-        local req = properties_intf_types.GetPropertiesByOptionsReq.new(...):validate(nil, nil, true)
-        local rsp = properties_intf_types.GetPropertiesByOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
-end
-
--- The callback needs to be registered during app initialization
 function M.ImplPowerConverterOnePowerSetPowerWorkMode(cb)
     class('PowerConverter')['bmc.kepler.Systems.PowerMgmt.OnePower'].SetPowerWorkMode = function(obj, ctx, ...)
         local req = one_power_intf_types.SetPowerWorkModeReq.new(...):validate(nil, nil, true)
@@ -2687,24 +2131,6 @@ function M.ImplPowerConverterBlackBoxDumpPsuBlackbox(cb)
 end
 
 -- The callback needs to be registered during app initialization
-function M.ImplPowerConverterPropertiesGetOptions(cb)
-    class('PowerConverter')['bmc.kepler.Object.Properties'].GetOptions = function(obj, ctx, ...)
-        local req = properties_intf_types.GetOptionsReq.new(...):validate(nil, nil, true)
-        local rsp = properties_intf_types.GetOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
-end
-
--- The callback needs to be registered during app initialization
-function M.ImplPowerConverterPropertiesGetPropertiesByOptions(cb)
-    class('PowerConverter')['bmc.kepler.Object.Properties'].GetPropertiesByOptions = function(obj, ctx, ...)
-        local req = properties_intf_types.GetPropertiesByOptionsReq.new(...):validate(nil, nil, true)
-        local rsp = properties_intf_types.GetPropertiesByOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
-end
-
--- The callback needs to be registered during app initialization
 function M.ImplDftPowerSupplyManufactureStart(cb)
     class('DftPowerSupply')['bmc.kepler.Manufacture'].Start = function(obj, ctx, ...)
         local req = manufacture_intf_types.StartReq.new(...):validate(nil, nil, true)
@@ -2732,24 +2158,6 @@ function M.ImplDftPowerSupplyManufactureGetResult(cb)
 end
 
 -- The callback needs to be registered during app initialization
-function M.ImplDftPowerSupplyPropertiesGetOptions(cb)
-    class('DftPowerSupply')['bmc.kepler.Object.Properties'].GetOptions = function(obj, ctx, ...)
-        local req = properties_intf_types.GetOptionsReq.new(...):validate(nil, nil, true)
-        local rsp = properties_intf_types.GetOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
-end
-
--- The callback needs to be registered during app initialization
-function M.ImplDftPowerSupplyPropertiesGetPropertiesByOptions(cb)
-    class('DftPowerSupply')['bmc.kepler.Object.Properties'].GetPropertiesByOptions = function(obj, ctx, ...)
-        local req = properties_intf_types.GetPropertiesByOptionsReq.new(...):validate(nil, nil, true)
-        local rsp = properties_intf_types.GetPropertiesByOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
-end
-
--- The callback needs to be registered during app initialization
 function M.ImplDftCanChannelManufactureStart(cb)
     class('DftCanChannel')['bmc.kepler.Manufacture'].Start = function(obj, ctx, ...)
         local req = manufacture_intf_types.StartReq.new(...):validate(nil, nil, true)
@@ -2772,24 +2180,6 @@ function M.ImplDftCanChannelManufactureGetResult(cb)
     class('DftCanChannel')['bmc.kepler.Manufacture'].GetResult = function(obj, ctx, ...)
         local req = manufacture_intf_types.GetResultReq.new(...):validate(nil, nil, true)
         local rsp = manufacture_intf_types.GetResultRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
-end
-
--- The callback needs to be registered during app initialization
-function M.ImplDftCanChannelPropertiesGetOptions(cb)
-    class('DftCanChannel')['bmc.kepler.Object.Properties'].GetOptions = function(obj, ctx, ...)
-        local req = properties_intf_types.GetOptionsReq.new(...):validate(nil, nil, true)
-        local rsp = properties_intf_types.GetOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
-end
-
--- The callback needs to be registered during app initialization
-function M.ImplDftCanChannelPropertiesGetPropertiesByOptions(cb)
-    class('DftCanChannel')['bmc.kepler.Object.Properties'].GetPropertiesByOptions = function(obj, ctx, ...)
-        local req = properties_intf_types.GetPropertiesByOptionsReq.new(...):validate(nil, nil, true)
-        local rsp = properties_intf_types.GetPropertiesByOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
         return rsp:unpack(true)
     end
 end

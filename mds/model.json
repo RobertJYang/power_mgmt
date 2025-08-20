@@ -422,6 +422,16 @@
                         }
                     }
                 }
+            },
+            "bmc.kepler.Chassis.PowerSubsystem.Capacitor": {
+                "properties": {
+                    "HardwareVersion": {
+                        "privilege": {
+                            "read": ["ReadOnly"]
+                        },
+                        "default": "255"
+                    }
+                }
             }
         },
         "properties": {

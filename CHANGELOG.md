@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.78] - 2025-8-20
+支持查询电容硬件版本号
+
 ## [1.70.77] - 2025-8-15
 支持电源供电线路切换
 

@@ -31,6 +31,7 @@ require 'power_mgmt.json_types.Status'
 require 'power_mgmt.json_types.BlackBox'
 require 'power_mgmt.json_types.PowerSupplies'
 require 'power_mgmt.json_types.EfficiencyCurve'
+require 'power_mgmt.json_types.Capacitor'
 
 POWER_PATH = '/bmc/kepler/Systems/1/PowerMgmt/'
 POWER_DEBUG_PATH = '/bmc/kepler/Debug/Chassis/1/PowerMgmt/'
@@ -40,6 +41,7 @@ POWER_INTF_TEMPERATURES = 'bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures'
 POWER_INTF_STATUS = 'bmc.kepler.Systems.PowerMgmt.OnePower.Status'
 POWER_INTF_BLK_BOX = 'bmc.kepler.Debug.BlackBox'
 POWER_INTF_EFFICIENCY_CURVE = 'bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve'
+POWER_INTF_CAPACITOR = 'bmc.kepler.Chassis.PowerSubsystem.Capacitor'
 
 local project_dir = os.getenv('PROJECT_DIR')
 local test_dir = project_dir .. '/test/integration/.test_temp_data/'
@@ -214,10 +216,20 @@ local function test_efficiency_curve(bus)
     lu.assertEquals(efficiency_curve_obj['PowerLevel'], '80PLUS Platinum')
 end
 
+local function test_capacitor(bus)
+    local object_name = 'OnePower_0_010109'
+    local ok, capacitor_obj = pcall(
+        mdb.get_object, bus, POWER_PATH .. object_name, POWER_INTF_CAPACITOR
+    )
+    lu.assertTrue(ok, true)
+    lu.assertEquals(capacitor_obj['HardwareVersion'], '255')
+end
+
 local function test_power_info(bus)
     test_psu1(bus)
     test_psu2(bus)
     test_efficiency_curve(bus)
+    test_capacitor(bus)
 end
 
 local function test_power_supplies(bus)

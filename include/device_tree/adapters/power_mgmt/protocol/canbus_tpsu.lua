@@ -63,6 +63,10 @@ canbus.protocol = {
     CANBUS_BLACK_START_ADDR = 2, --黑匣子内容起始地址，从黑匣子读出来内容后有效内容的起始地址
 }
 
+canbus.tpsu_cmd = {
+    CANBUS_CMD_CAPACITOR_HARDWARE_VER   =  0x512   -- 电容硬件版本号
+}
+
 function canbus:ctor(psu_slot, protocol_name)
     if not psu_slot['PsuChip'][enums.PSU_CHIP_OBJECT.BLOCKIO] or
        not psu_slot['PsuBackupChip'][enums.PSU_CHIP_OBJECT.BLOCKIO] then
@@ -371,6 +375,18 @@ function canbus:send_heart_beat()
     if not data then
         log:error('canbus send heart beat failed, psid %s', self.ps_id)
     end
+end
+
+function canbus:get_capacitor_hardware_version()
+    local canbus_sigid = canbus.tpsu_cmd.CANBUS_CMD_CAPACITOR_HARDWARE_VER
+    local data = self:get_signal_data(canbus_sigid)
+    if not data then
+        log:error('canbus get capacitor hardware version failed, psid %s', self.ps_id)
+        self.canbusinfo['HardwareVersion'] = '255'
+    else
+        self.canbusinfo['HardwareVersion'] = tostring(self:can_data_swap_16(string.unpack('H', data:sub(1, 2))))
+    end
+    return self.canbusinfo['HardwareVersion']
 end
 
 local POWER_ACTIVE_MODE <const> = 0 -- 主用模式
