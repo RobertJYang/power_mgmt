@@ -203,7 +203,7 @@ function Power_mgmtDBDatabase.new(path, datas)
         OtherStatus = Col.IntegerField():cid(59):null():max_length(8),
         EfficiencyCurve = Col.JsonField():cid(60):null(),
         PowerLevel = Col.TextField():cid(61):null():default('\'N/A\''),
-        HardwareVersion = Col.TextField():cid(62):null():default('\'255\''),
+        HardwareVersion = Col.TextField():cid(62):null(),
         PhysicalInterface = Col.TextField():cid(63):null(),
         RefFrudata = Col.JsonField():cid(64):null(),
         UnsupportedProperties = Col.JsonField():cid(65):null(),

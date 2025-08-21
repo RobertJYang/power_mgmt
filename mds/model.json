@@ -429,7 +429,7 @@
                         "privilege": {
                             "read": ["ReadOnly"]
                         },
-                        "default": "255"
+                        "default": ""
                     }
                 }
             }

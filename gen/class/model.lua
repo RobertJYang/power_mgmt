@@ -620,7 +620,6 @@ local OnePower = {
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
                 ['privilege'] = {['read'] = {'ReadOnly'}},
-                ['default'] = '255',
                 ['validator'] = capacitor_intf_types.HardwareVersion
             }
         },
@@ -656,7 +655,7 @@ local OnePower = {
                 ['privilege'] = {'PowerMgmt'}
             },
             ['SetPowerSupplyChannel'] = {
-                ['req'] = {{['baseType'] = 'U8', ['enum'] = {0, 1}, ['param'] = 'PowerSupplyCircuit'}},
+                ['req'] = {{['baseType'] = 'U8', ['enum'] = {0, 1}, ['param'] = 'PowerSupplyChannel'}},
                 ['rsp'] = {},
                 ['privilege'] = {'PowerMgmt'}
             }
@@ -835,7 +834,7 @@ local OnePower = {
             ['interface_types'] = collector_intf_types
         },
         ['bmc.kepler.Chassis.PowerSubsystem.Capacitor'] = {
-            ['property_defaults'] = {['HardwareVersion'] = '255'},
+            ['property_defaults'] = {['HardwareVersion'] = capacitor_intf_types.HardwareVersion.default[1]},
             ['privileges'] = {
                 ['path'] = privilege.ReadOnly,
                 ['props'] = {['HardwareVersion'] = {['read'] = privilege.ReadOnly}}
@@ -1309,7 +1308,7 @@ local PowerConverter = {
                 ['rsp'] = {}
             },
             ['SetPowerSupplyChannel'] = {
-                ['req'] = {{['baseType'] = 'U8', ['enum'] = {0, 1}, ['param'] = 'PowerSupplyCircuit'}},
+                ['req'] = {{['baseType'] = 'U8', ['enum'] = {0, 1}, ['param'] = 'PowerSupplyChannel'}},
                 ['rsp'] = {}
             }
         },

@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.79] - 2025-8-21
+修改查询电容硬件版本号默认值
+
 ## [1.70.78] - 2025-8-20
 支持查询电容硬件版本号
 

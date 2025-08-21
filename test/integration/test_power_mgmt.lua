@@ -222,7 +222,7 @@ local function test_capacitor(bus)
         mdb.get_object, bus, POWER_PATH .. object_name, POWER_INTF_CAPACITOR
     )
     lu.assertTrue(ok, true)
-    lu.assertEquals(capacitor_obj['HardwareVersion'], '255')
+    lu.assertEquals(capacitor_obj['HardwareVersion'], '')
 end
 
 local function test_power_info(bus)
