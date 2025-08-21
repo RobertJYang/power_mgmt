@@ -11,9 +11,9 @@ local validate = require 'mc.validate'
 local utils = require 'mc.utils'
 local mdb = require 'mc.mdb'
 
-local Metrics = {}
+local OnePowerMetrics = {}
 
----@class Metrics.InputFrequencyHz
+---@class OnePowerMetrics.InputFrequencyHz
 ---@field InputFrequencyHz number
 local TInputFrequencyHz = {}
 TInputFrequencyHz.__index = TInputFrequencyHz
@@ -26,7 +26,7 @@ end
 function TInputFrequencyHz.new(InputFrequencyHz)
     return TInputFrequencyHz_from_obj({InputFrequencyHz = InputFrequencyHz})
 end
----@param obj Metrics.InputFrequencyHz
+---@param obj OnePowerMetrics.InputFrequencyHz
 function TInputFrequencyHz:init_from_obj(obj)
     self.InputFrequencyHz = obj.InputFrequencyHz
 end
@@ -57,9 +57,9 @@ function TInputFrequencyHz:unpack(_)
     return self.InputFrequencyHz
 end
 
-Metrics.InputFrequencyHz = TInputFrequencyHz
+OnePowerMetrics.InputFrequencyHz = TInputFrequencyHz
 
----@class Metrics.RatedCurrentAmps
+---@class OnePowerMetrics.RatedCurrentAmps
 ---@field RatedCurrentAmps integer
 local TRatedCurrentAmps = {}
 TRatedCurrentAmps.__index = TRatedCurrentAmps
@@ -72,7 +72,7 @@ end
 function TRatedCurrentAmps.new(RatedCurrentAmps)
     return TRatedCurrentAmps_from_obj({RatedCurrentAmps = RatedCurrentAmps})
 end
----@param obj Metrics.RatedCurrentAmps
+---@param obj OnePowerMetrics.RatedCurrentAmps
 function TRatedCurrentAmps:init_from_obj(obj)
     self.RatedCurrentAmps = obj.RatedCurrentAmps
 end
@@ -103,9 +103,9 @@ function TRatedCurrentAmps:unpack(_)
     return self.RatedCurrentAmps
 end
 
-Metrics.RatedCurrentAmps = TRatedCurrentAmps
+OnePowerMetrics.RatedCurrentAmps = TRatedCurrentAmps
 
----@class Metrics.Rate
+---@class OnePowerMetrics.Rate
 ---@field Rate integer
 local TRate = {}
 TRate.__index = TRate
@@ -118,7 +118,7 @@ end
 function TRate.new(Rate)
     return TRate_from_obj({Rate = Rate})
 end
----@param obj Metrics.Rate
+---@param obj OnePowerMetrics.Rate
 function TRate:init_from_obj(obj)
     self.Rate = obj.Rate
 end
@@ -149,9 +149,9 @@ function TRate:unpack(_)
     return self.Rate
 end
 
-Metrics.Rate = TRate
+OnePowerMetrics.Rate = TRate
 
----@class Metrics.OutputCurrentAmps
+---@class OnePowerMetrics.OutputCurrentAmps
 ---@field OutputCurrentAmps number
 local TOutputCurrentAmps = {}
 TOutputCurrentAmps.__index = TOutputCurrentAmps
@@ -164,7 +164,7 @@ end
 function TOutputCurrentAmps.new(OutputCurrentAmps)
     return TOutputCurrentAmps_from_obj({OutputCurrentAmps = OutputCurrentAmps})
 end
----@param obj Metrics.OutputCurrentAmps
+---@param obj OnePowerMetrics.OutputCurrentAmps
 function TOutputCurrentAmps:init_from_obj(obj)
     self.OutputCurrentAmps = obj.OutputCurrentAmps
 end
@@ -195,9 +195,9 @@ function TOutputCurrentAmps:unpack(_)
     return self.OutputCurrentAmps
 end
 
-Metrics.OutputCurrentAmps = TOutputCurrentAmps
+OnePowerMetrics.OutputCurrentAmps = TOutputCurrentAmps
 
----@class Metrics.InputCurrentAmps
+---@class OnePowerMetrics.InputCurrentAmps
 ---@field InputCurrentAmps number
 local TInputCurrentAmps = {}
 TInputCurrentAmps.__index = TInputCurrentAmps
@@ -210,7 +210,7 @@ end
 function TInputCurrentAmps.new(InputCurrentAmps)
     return TInputCurrentAmps_from_obj({InputCurrentAmps = InputCurrentAmps})
 end
----@param obj Metrics.InputCurrentAmps
+---@param obj OnePowerMetrics.InputCurrentAmps
 function TInputCurrentAmps:init_from_obj(obj)
     self.InputCurrentAmps = obj.InputCurrentAmps
 end
@@ -241,9 +241,9 @@ function TInputCurrentAmps:unpack(_)
     return self.InputCurrentAmps
 end
 
-Metrics.InputCurrentAmps = TInputCurrentAmps
+OnePowerMetrics.InputCurrentAmps = TInputCurrentAmps
 
----@class Metrics.OutputVoltage
+---@class OnePowerMetrics.OutputVoltage
 ---@field OutputVoltage number
 local TOutputVoltage = {}
 TOutputVoltage.__index = TOutputVoltage
@@ -256,7 +256,7 @@ end
 function TOutputVoltage.new(OutputVoltage)
     return TOutputVoltage_from_obj({OutputVoltage = OutputVoltage})
 end
----@param obj Metrics.OutputVoltage
+---@param obj OnePowerMetrics.OutputVoltage
 function TOutputVoltage:init_from_obj(obj)
     self.OutputVoltage = obj.OutputVoltage
 end
@@ -287,9 +287,9 @@ function TOutputVoltage:unpack(_)
     return self.OutputVoltage
 end
 
-Metrics.OutputVoltage = TOutputVoltage
+OnePowerMetrics.OutputVoltage = TOutputVoltage
 
----@class Metrics.InputVoltage
+---@class OnePowerMetrics.InputVoltage
 ---@field InputVoltage number
 local TInputVoltage = {}
 TInputVoltage.__index = TInputVoltage
@@ -302,7 +302,7 @@ end
 function TInputVoltage.new(InputVoltage)
     return TInputVoltage_from_obj({InputVoltage = InputVoltage})
 end
----@param obj Metrics.InputVoltage
+---@param obj OnePowerMetrics.InputVoltage
 function TInputVoltage:init_from_obj(obj)
     self.InputVoltage = obj.InputVoltage
 end
@@ -333,9 +333,9 @@ function TInputVoltage:unpack(_)
     return self.InputVoltage
 end
 
-Metrics.InputVoltage = TInputVoltage
+OnePowerMetrics.InputVoltage = TInputVoltage
 
----@class Metrics.InputPowerWatts
+---@class OnePowerMetrics.InputPowerWatts
 ---@field InputPowerWatts number
 local TInputPowerWatts = {}
 TInputPowerWatts.__index = TInputPowerWatts
@@ -348,7 +348,7 @@ end
 function TInputPowerWatts.new(InputPowerWatts)
     return TInputPowerWatts_from_obj({InputPowerWatts = InputPowerWatts})
 end
----@param obj Metrics.InputPowerWatts
+---@param obj OnePowerMetrics.InputPowerWatts
 function TInputPowerWatts:init_from_obj(obj)
     self.InputPowerWatts = obj.InputPowerWatts
 end
@@ -379,9 +379,9 @@ function TInputPowerWatts:unpack(_)
     return self.InputPowerWatts
 end
 
-Metrics.InputPowerWatts = TInputPowerWatts
+OnePowerMetrics.InputPowerWatts = TInputPowerWatts
 
----@class Metrics.OutputPowerWatts
+---@class OnePowerMetrics.OutputPowerWatts
 ---@field OutputPowerWatts number
 local TOutputPowerWatts = {}
 TOutputPowerWatts.__index = TOutputPowerWatts
@@ -394,7 +394,7 @@ end
 function TOutputPowerWatts.new(OutputPowerWatts)
     return TOutputPowerWatts_from_obj({OutputPowerWatts = OutputPowerWatts})
 end
----@param obj Metrics.OutputPowerWatts
+---@param obj OnePowerMetrics.OutputPowerWatts
 function TOutputPowerWatts:init_from_obj(obj)
     self.OutputPowerWatts = obj.OutputPowerWatts
 end
@@ -425,9 +425,9 @@ function TOutputPowerWatts:unpack(_)
     return self.OutputPowerWatts
 end
 
-Metrics.OutputPowerWatts = TOutputPowerWatts
+OnePowerMetrics.OutputPowerWatts = TOutputPowerWatts
 
-Metrics.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower.Metrics', {
+OnePowerMetrics.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower.Metrics', {
     OutputPowerWatts = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
     InputPowerWatts = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
     InputVoltage = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
@@ -439,4 +439,4 @@ Metrics.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePowe
     InputFrequencyHz = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false}
 }, {}, {})
 
-return Metrics
+return OnePowerMetrics

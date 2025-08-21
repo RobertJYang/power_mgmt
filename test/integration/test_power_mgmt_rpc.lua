@@ -20,7 +20,7 @@ local custom_msg = require 'messages.custom'
 
 require 'skynet.manager'
 require 'power_mgmt.json_types.OnePower'
-require 'power_mgmt.json_types.Metrics'
+require 'power_mgmt.json_types.OnePowerMetrics'
 require 'power_mgmt.json_types.Temperatures'
 
 POWER_PATH = '/bmc/kepler/Systems/1/PowerMgmt/'

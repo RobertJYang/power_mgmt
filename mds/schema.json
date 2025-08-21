@@ -550,6 +550,9 @@
                     "HardwareVersion",
                     "PowerState"
                 ],
+                "bmc.kepler.Chassis.PowerSubsystem.Capacitor.Metrics": [
+                    "CapacityMicrofarads"
+                ],
                 "bmc.kepler.Object.Properties": []
             },
             "path": "/bmc/kepler/Systems/${SystemId}/PowerMgmt/${ID}",

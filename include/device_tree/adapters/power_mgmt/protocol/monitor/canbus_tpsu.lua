@@ -214,6 +214,7 @@ return function (obj)
         while true do
             self:get_dynamic_data('hardware_version')
             self:get_dynamic_data('power_state')
+            self:get_dynamic_data('capacity_microfarads')
             self:sleep_ms(60000) -- 1分钟刷新一次电容相关信息
         end
     end

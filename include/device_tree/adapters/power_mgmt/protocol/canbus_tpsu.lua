@@ -65,7 +65,9 @@ canbus.protocol = {
 
 canbus.tpsu_cmd = {
     CANBUS_CMD_CAPACITOR_HARDWARE_VER   =  0x512,   -- 电容硬件版本号
-    CANBUS_CMD_TURBO_CAPACITOR_CTRL     =  0x51C   -- TURBO开关控制
+    CANBUS_CMD_TURBO_CAPACITOR_CTRL     =  0x51C,   -- TURBO开关控制
+    CANBUS_CMD_CAPACITY_MICROFARADS   =  0x51B   -- Turbo模组电容容量
+
 }
 
 canbus.turbo = {
@@ -392,6 +394,24 @@ function canbus:get_hardware_version()
         self.canbusinfo['HardwareVersion'] = tostring(self:can_data_swap_16(string.unpack('H', data:sub(1, 2))))
     end
     return self.canbusinfo['HardwareVersion']
+end
+
+function canbus:get_capacity_microfarads()
+    local canbus_sigid = canbus.tpsu_cmd.CANBUS_CMD_CAPACITY_MICROFARADS
+    local data = self:get_signal_data(canbus_sigid)
+    if not data then
+        log:error('canbus get capacitor failed, psid %s', self.ps_id)
+        self.canbusinfo['CapacityMicrofarads'] = 0
+        return 0
+    end
+    local value = string.unpack('>I4', data:sub(3, #data))
+    if not value then
+        log:error('parsing capacitor failed, psid %s', self.ps_id)
+        self.canbusinfo['CapacityMicrofarads'] = 0
+        return 0
+    end
+    self.canbusinfo['CapacityMicrofarads'] = math.floor(value / 1024 + 0.5)
+    return self.canbusinfo['CapacityMicrofarads']
 end
 
 local POWER_ACTIVE_MODE <const> = 0 -- 主用模式
