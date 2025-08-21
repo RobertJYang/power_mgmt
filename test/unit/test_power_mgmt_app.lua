@@ -84,3 +84,28 @@ function TestPowerMgmtApp:test_set_power_reset_type()
     end)
     lu.assertEquals(ok, true)
 end
+
+local E_OK <const> = nil -- 函数执行成功返回nil
+local E_FAILED <const> = '' -- 空错误信息
+function TestPowerMgmtApp:test_set_power_capacitor_enable_1()
+    local power_mgmt_app = require 'power_mgmt_app'
+    lu.assertEquals(power_mgmt_app ~= nil, true)
+    power_mgmt_app.psu_service = {
+        set_power_capacitor_enable = function (...)
+            return E_OK
+        end
+    }
+    local ok = pcall(function ()
+        power_mgmt_app:set_power_capacitor_enable(nil, {SlotNumber = 1}, "ForceOff")
+    end)
+    lu.assertEquals(ok, true)
+    power_mgmt_app.psu_service = {
+        set_power_capacitor_enable = function (...)
+            return E_FAILED
+        end
+    }
+    ok = pcall(function ()
+        power_mgmt_app:set_power_capacitor_enable(nil, {SlotNumber = 1}, "ForceOff")
+    end)
+    lu.assertEquals(ok, false)
+end

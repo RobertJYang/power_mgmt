@@ -621,6 +621,13 @@ local OnePower = {
                 ['options'] = {['emitsChangedSignal'] = 'false'},
                 ['privilege'] = {['read'] = {'ReadOnly'}},
                 ['validator'] = capacitor_intf_types.HardwareVersion
+            },
+            ['PowerState'] = {
+                ['baseType'] = 'String',
+                ['enum'] = {'On', 'Off', 'N/A'},
+                ['readOnly'] = true,
+                ['default'] = 'N/A',
+                ['validator'] = capacitor_intf_types.PowerState
             }
         },
         ['bmc.kepler.Object.Properties'] = {
@@ -707,6 +714,13 @@ local OnePower = {
                 ['privilege'] = {'ReadOnly'},
                 ['displayDescription'] = 'Get PSU register value. For example: getpsureg OnePower_0_010109 144 2',
                 ['cmdName'] = 'getpsureg'
+            }
+        },
+        ['bmc.kepler.Chassis.PowerSubsystem.Capacitor'] = {
+            ['Reset'] = {
+                ['req'] = {{['baseType'] = 'String', ['enum'] = {'ForceOff', 'On'}, ['param'] = 'ResetType'}},
+                ['rsp'] = {},
+                ['privilege'] = {'PowerMgmt'}
             }
         }
     },
@@ -834,10 +848,14 @@ local OnePower = {
             ['interface_types'] = collector_intf_types
         },
         ['bmc.kepler.Chassis.PowerSubsystem.Capacitor'] = {
-            ['property_defaults'] = {['HardwareVersion'] = capacitor_intf_types.HardwareVersion.default[1]},
+            ['property_defaults'] = {
+                ['HardwareVersion'] = capacitor_intf_types.HardwareVersion.default[1],
+                ['PowerState'] = 'N/A'
+            },
             ['privileges'] = {
                 ['path'] = privilege.ReadOnly,
-                ['props'] = {['HardwareVersion'] = {['read'] = privilege.ReadOnly}}
+                ['props'] = {['HardwareVersion'] = {['read'] = privilege.ReadOnly}},
+                ['methods'] = {['Reset'] = privilege.PowerMgmt}
             },
             ['interface_types'] = capacitor_intf_types
         },
@@ -2044,6 +2062,15 @@ function M.ImplOnePowerCollectorGetRegisterValue(cb)
     class('OnePower')['bmc.kepler.Release.OnePower.Collector'].GetRegisterValue = function(obj, ctx, ...)
         local req = collector_intf_types.GetRegisterValueReq.new(...):validate(nil, nil, true)
         local rsp = collector_intf_types.GetRegisterValueRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplOnePowerCapacitorReset(cb)
+    class('OnePower')['bmc.kepler.Chassis.PowerSubsystem.Capacitor'].Reset = function(obj, ctx, ...)
+        local req = capacitor_intf_types.ResetReq.new(...):validate(nil, nil, true)
+        local rsp = capacitor_intf_types.ResetRsp.new(cb(obj, ctx, req:unpack())):validate()
         return rsp:unpack(true)
     end
 end

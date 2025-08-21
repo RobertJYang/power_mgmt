@@ -78,6 +78,9 @@ function cpower_mgmt:register_rpc_methods()
     self:ImplOnePowerOnePowerSetPowerSupplyChannel(function(obj, ctx, ...)
         return self:set_power_supply_channel(ctx, obj, ...)
     end)
+    self:ImplOnePowerCapacitorReset(function(obj, ctx, ...)
+        return self:set_power_capacitor_enable(ctx, obj, ...)
+    end)
 end
 
 function cpower_mgmt:on_add_object(class_name, object, position)
@@ -343,6 +346,18 @@ function cpower_mgmt:set_power_supply_channel(ctx, obj, channel)
     end
     log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK, 'Set power supply %s channel to %s circuit successfully',
         obj.SlotNumber, channel == 0 and 'main' or 'backup')
+end
+
+function cpower_mgmt:set_power_capacitor_enable(ctx, obj, enable)
+
+    local err_info = self.psu_service:set_power_capacitor_enable(obj, enable)
+    if err_info then
+        log_operation(ctx, 'Set power supply %s capacitor to %s circuit failed',
+            obj.SlotNumber, enable)
+        error(err_info)
+    end
+    log_operation(ctx, 'Set power supply %s capacitor to %s circuit successfully',
+        obj.SlotNumber, enable)
 end
 
 return cpower_mgmt

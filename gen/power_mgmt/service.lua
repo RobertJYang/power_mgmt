@@ -206,6 +206,10 @@ function power_mgmt_service:ImplOnePowerPropertiesGetPropertiesByOptions(cb)
     model.ImplOnePowerPropertiesGetPropertiesByOptions(cb)
 end
 
+function power_mgmt_service:ImplOnePowerCapacitorReset(cb)
+    model.ImplOnePowerCapacitorReset(cb)
+end
+
 function power_mgmt_service:ImplPowerConverterOnePowerSetPowerWorkMode(cb)
     model.ImplPowerConverterOnePowerSetPowerWorkMode(cb)
 end

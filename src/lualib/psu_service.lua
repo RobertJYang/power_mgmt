@@ -227,6 +227,17 @@ function psu_service:set_power_supply_channel(slot_id, channel)
     end
 end
 
+function psu_service:set_power_capacitor_enable(obj, enable)
+    local psu_obj = c_psu_object.collection:find(function(object)
+        return object.path == obj.path
+    end)
+    if psu_obj then
+        return psu_obj:set_power_capacitor_enable(enable)
+    else
+        return base_msg.InternalError()
+    end
+end
+
 function psu_service:psm_monitor_stop()
     log:info("psm_monitor_stop")
     c_psu_object.collection:fold(function (_, psu_obj)

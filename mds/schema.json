@@ -547,7 +547,8 @@
                 "bmc.kepler.Metric": [],
                 "bmc.kepler.Release.OnePower.Collector": [],
                 "bmc.kepler.Chassis.PowerSubsystem.Capacitor": [
-                    "HardwareVersion"
+                    "HardwareVersion",
+                    "PowerState"
                 ],
                 "bmc.kepler.Object.Properties": []
             },

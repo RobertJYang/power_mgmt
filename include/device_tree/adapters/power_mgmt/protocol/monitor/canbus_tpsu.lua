@@ -212,7 +212,8 @@ return function (obj)
 
     function psu_slot:psm_task_refresh_capacitor_info()
         while true do
-            self:get_dynamic_data('capacitor_hardware_version')
+            self:get_dynamic_data('hardware_version')
+            self:get_dynamic_data('power_state')
             self:sleep_ms(60000) -- 1分钟刷新一次电容相关信息
         end
     end

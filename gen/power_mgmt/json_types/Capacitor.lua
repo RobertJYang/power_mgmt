@@ -13,6 +13,56 @@ local mdb = require 'mc.mdb'
 
 local Capacitor = {}
 
+---@class Capacitor.PowerState
+---@field PowerState string
+local TPowerState = {}
+TPowerState.__index = TPowerState
+TPowerState.group = {}
+
+local function TPowerState_from_obj(obj)
+    return setmetatable(obj, TPowerState)
+end
+
+function TPowerState.new(PowerState)
+    return TPowerState_from_obj({PowerState = PowerState or [=[N/A]=]})
+end
+---@param obj Capacitor.PowerState
+function TPowerState:init_from_obj(obj)
+    self.PowerState = obj.PowerState or [=[N/A]=]
+end
+
+function TPowerState:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TPowerState.group)
+end
+
+TPowerState.from_obj = TPowerState_from_obj
+
+TPowerState.proto_property = {'PowerState'}
+
+TPowerState.default = {''}
+
+TPowerState.struct = {{name = 'PowerState', is_array = false, struct = nil}}
+
+function TPowerState:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'PowerState', self.PowerState, 'string', true, errs, need_convert)
+
+    if self.PowerState ~= nil then
+        validate.Enum(prefix .. 'PowerState', self.PowerState, '', {'On', 'Off', 'N/A'}, errs, need_convert)
+    end
+
+    TPowerState:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TPowerState.proto_property, errs, need_convert)
+    return self
+end
+
+function TPowerState:unpack(_)
+    return self.PowerState
+end
+
+Capacitor.PowerState = TPowerState
+
 ---@class Capacitor.HardwareVersion
 ---@field HardwareVersion string
 local THardwareVersion = {}
@@ -59,7 +109,101 @@ end
 
 Capacitor.HardwareVersion = THardwareVersion
 
-Capacitor.interface = mdb.register_interface('bmc.kepler.Chassis.PowerSubsystem.Capacitor',
-    {HardwareVersion = {'s', {}, true, nil, false}}, {}, {})
+---@class Capacitor.ResetRsp
+local TResetRsp = {}
+TResetRsp.__index = TResetRsp
+TResetRsp.group = {}
+
+local function TResetRsp_from_obj(obj)
+    return setmetatable(obj, TResetRsp)
+end
+
+function TResetRsp.new()
+    return TResetRsp_from_obj({})
+end
+---@param obj Capacitor.ResetRsp
+function TResetRsp:init_from_obj(obj)
+
+end
+
+function TResetRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TResetRsp.group)
+end
+
+TResetRsp.from_obj = TResetRsp_from_obj
+
+TResetRsp.proto_property = {}
+
+TResetRsp.default = {}
+
+TResetRsp.struct = {}
+
+function TResetRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    TResetRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TResetRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TResetRsp:unpack(_)
+end
+
+Capacitor.ResetRsp = TResetRsp
+
+---@class Capacitor.ResetReq
+---@field ResetType string
+local TResetReq = {}
+TResetReq.__index = TResetReq
+TResetReq.group = {}
+
+local function TResetReq_from_obj(obj)
+    return setmetatable(obj, TResetReq)
+end
+
+function TResetReq.new(ResetType)
+    return TResetReq_from_obj({ResetType = ResetType})
+end
+---@param obj Capacitor.ResetReq
+function TResetReq:init_from_obj(obj)
+    self.ResetType = obj.ResetType
+end
+
+function TResetReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TResetReq.group)
+end
+
+TResetReq.from_obj = TResetReq_from_obj
+
+TResetReq.proto_property = {'ResetType'}
+
+TResetReq.default = {''}
+
+TResetReq.struct = {{name = 'ResetType', is_array = false, struct = nil}}
+
+function TResetReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'ResetType', self.ResetType, 'string', false, errs, need_convert)
+
+    if self.ResetType ~= nil then
+        validate.Enum(prefix .. 'ResetType', self.ResetType, '', {'ForceOff', 'On'}, errs, need_convert)
+    end
+
+    TResetReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TResetReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TResetReq:unpack(_)
+    return self.ResetType
+end
+
+Capacitor.ResetReq = TResetReq
+
+Capacitor.interface = mdb.register_interface('bmc.kepler.Chassis.PowerSubsystem.Capacitor', {
+    HardwareVersion = {'s', {}, true, nil, false}, 
+    PowerState = {'s', nil, true, 'N/A', false}
+}, {Reset = {'a{ss}s', '', TResetReq, TResetRsp}}, {})
 
 return Capacitor

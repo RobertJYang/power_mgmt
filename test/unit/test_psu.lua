@@ -273,3 +273,60 @@ function TestPsu:test_recover_polling_channel_3()
     local res = c_psu_object.recover_polling_channel(c_psu_object)
     lu.assertEquals(res, E_FAILED)
 end
+
+function TestPsu:test_set_power_capacitor_enable_1()
+    c_psu_object.Power = {}
+    c_psu_object.Power.methods = {}
+    c_psu_object.Power.methods.SetPowerCapacitorEnable = nil
+    local res = c_psu_object.set_power_capacitor_enable(c_psu_object)
+    lu.assertEquals(res, E_FAILED)
+end
+
+function TestPsu:test_set_power_capacitor_enable_2()
+    c_psu_object.Power = {}
+    c_psu_object.Power.methods = {}
+    c_psu_object.Power.methods.SetPowerCapacitorEnable = function (...)
+        return E_OK
+    end
+    local res = c_psu_object.set_power_capacitor_enable(c_psu_object)
+    lu.assertEquals(res, E_OK)
+end
+
+function TestPsu:test_set_power_capacitor_enable_3()
+    c_psu_object.Upgrade = {}
+    c_psu_object.Upgrade.methods = {}
+    c_psu_object.Upgrade.methods.SetPowerCapacitorEnable = function ()
+        error('set failed')
+    end
+    local res = pcall(function ()
+        return c_psu_object.set_power_capacitor_enable()
+    end)
+    lu.assertEquals(res, false)
+end
+
+function TestPsu:test_psu_service_set_power_capacitor_1()
+    c_psu_object.collection.find = function (...)
+        return nil
+    end
+    local ok = pcall(function ()
+        psu_service:set_power_capacitor_enable(c_psu_object, 'enable')
+    end)
+    lu.assertEquals(ok, true)
+end
+
+
+function TestPsu:test_psu_service_set_power_capacitor_2()
+    local psu_obj = {}
+    psu_obj.set_power_capacitor_enable = function (...)
+        return E_OK
+    end
+    c_psu_object.collection.find = function (...)
+        return psu_obj
+    end
+
+    local ok, err = pcall(function ()
+        return psu_service:set_power_capacitor_enable(c_psu_object, 'enable')
+    end)
+    lu.assertEquals(ok, true)
+    lu.assertEquals(err, E_OK)
+end

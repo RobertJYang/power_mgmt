@@ -64,7 +64,12 @@ canbus.protocol = {
 }
 
 canbus.tpsu_cmd = {
-    CANBUS_CMD_CAPACITOR_HARDWARE_VER   =  0x512   -- 电容硬件版本号
+    CANBUS_CMD_CAPACITOR_HARDWARE_VER   =  0x512,   -- 电容硬件版本号
+    CANBUS_CMD_TURBO_CAPACITOR_CTRL     =  0x51C   -- TURBO开关控制
+}
+
+canbus.turbo = {
+    ENABLE_FLAG = 'On',   --turbo使能标记，默认使能
 }
 
 function canbus:ctor(psu_slot, protocol_name)
@@ -377,7 +382,7 @@ function canbus:send_heart_beat()
     end
 end
 
-function canbus:get_capacitor_hardware_version()
+function canbus:get_hardware_version()
     local canbus_sigid = canbus.tpsu_cmd.CANBUS_CMD_CAPACITOR_HARDWARE_VER
     local data = self:get_signal_data(canbus_sigid)
     if not data then
@@ -623,6 +628,27 @@ function canbus:get_input_channel_b_status()
         return
     end
     return string.unpack('B', data:sub(2, 2))
+end
+
+function canbus:set_power_capacitor_enable(enable)
+    local flag = enable == 'On' and 0 or 1 --协议0为开启
+    local canbus_req_data = string.char(0) .. string.char(flag) .. string.rep(string.char(0), 4)
+    self.turbo.ENABLE_FLAG = enable
+    local ok, recv_data = pcall(self.set_signal_data, self, canbus.tpsu_cmd.CANBUS_CMD_TURBO_CAPACITOR_CTRL,
+        canbus_req_data)
+    if not ok or recv_data == nil then
+        log:error('set psu capacitor enable(%s) failed, psid: %s, error info: %s', enable, self.ps_id, recv_data)
+        error('set psu capacitor enable failed')
+    end
+end
+
+function canbus:get_power_state()
+    local data = self:get_signal_data(canbus.tpsu_cmd.CANBUS_CMD_TURBO_CAPACITOR_CTRL)
+    if not data then
+        log:error('canbus get power capacitor state fail, psid: %s', self.ps_id)
+        return
+    end
+    return string.unpack('B', data:sub(2, 2)) == 0 and 'On' or 'Off'
 end
 
 return canbus

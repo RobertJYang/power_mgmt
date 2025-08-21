@@ -226,6 +226,20 @@ function psu_slot:set_power_supply_channel(channel)
     return E_OK
 end
 
+--turbo能力使用设置接口
+function psu_slot:set_power_capacitor_enable(enable)
+    if not self.protocol or not self.protocol.set_power_capacitor_enable then
+        return base_msg.ActionNotSupported('%SetPowerCapacitorEnable')
+    end
+    local ok, _ = pcall(function ()
+        self.protocol:set_power_capacitor_enable(enable)
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK
+end
+
 function psu_slot:stop_monitor_tasks()
     local ts = self.monitor_tasks
     self.monitor_tasks = {}

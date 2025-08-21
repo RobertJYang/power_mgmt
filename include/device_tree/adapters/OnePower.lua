@@ -104,7 +104,8 @@ local onepower_properties = {
     'NormalAndRedundancySupported',
     'CommunicationStatus',
     "EquipmentMode",
-    "HardwareVersion" -- 电容硬件版本号
+    "HardwareVersion", -- 电容硬件版本号
+    "PowerState" --TURBO使能标记 Off：电容使能关闭 On：电容使能打开
 }
 
 function psu:dtor()
@@ -190,6 +191,9 @@ function psu:register_methods()
     self:declare_method('Power', 'bmc.dev.psu', 'SetPowerSupplyChannel', function (...)
         return self:set_power_supply_channel(...)
     end)
+    self:declare_method('Power', 'bmc.dev.psu', 'SetPowerCapacitorEnable', function (...)
+        return self:set_power_capacitor_enable(...)
+    end)
 end
 
 function psu:init()
@@ -231,6 +235,13 @@ function psu:set_power_supply_channel(channel)
         return base_msg.ActionNotSupported('%PowerSupplyChannel')
     end
     return self.psu_slot:set_power_supply_channel(channel)
+end
+
+function psu:set_power_capacitor_enable(enable)
+    if not self.psu_slot or not self.psu_slot.set_power_capacitor_enable then
+        return base_msg.ActionNotSupported('%SetPowerCapacitorEnable')
+    end
+    return self.psu_slot:set_power_capacitor_enable(enable)
 end
 
 function psu:set_power_latch()
