@@ -382,7 +382,7 @@ function canbus:get_capacitor_hardware_version()
     local data = self:get_signal_data(canbus_sigid)
     if not data then
         log:error('canbus get capacitor hardware version failed, psid %s', self.ps_id)
-        self.canbusinfo['HardwareVersion'] = '255'
+        self.canbusinfo['HardwareVersion'] = ''
     else
         self.canbusinfo['HardwareVersion'] = tostring(self:can_data_swap_16(string.unpack('H', data:sub(1, 2))))
     end

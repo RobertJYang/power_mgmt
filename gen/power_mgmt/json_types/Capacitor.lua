@@ -24,11 +24,11 @@ local function THardwareVersion_from_obj(obj)
 end
 
 function THardwareVersion.new(HardwareVersion)
-    return THardwareVersion_from_obj({HardwareVersion = HardwareVersion or [=[255]=]})
+    return THardwareVersion_from_obj({HardwareVersion = HardwareVersion})
 end
 ---@param obj Capacitor.HardwareVersion
 function THardwareVersion:init_from_obj(obj)
-    self.HardwareVersion = obj.HardwareVersion or [=[255]=]
+    self.HardwareVersion = obj.HardwareVersion
 end
 
 function THardwareVersion:remove_error_props(errs, obj)
@@ -60,6 +60,6 @@ end
 Capacitor.HardwareVersion = THardwareVersion
 
 Capacitor.interface = mdb.register_interface('bmc.kepler.Chassis.PowerSubsystem.Capacitor',
-    {HardwareVersion = {'s', {}, true, '255', false}}, {}, {})
+    {HardwareVersion = {'s', {}, true, nil, false}}, {}, {})
 
 return Capacitor
