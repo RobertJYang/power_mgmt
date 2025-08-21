@@ -430,6 +430,18 @@
                             "read": ["ReadOnly"]
                         },
                         "default": ""
+                    },
+                    "PowerState": {
+                        "baseType": "String",
+                        "usage": [],
+                        "default": "N/A"
+                    }
+                },
+                "methods": {
+                    "Reset": {
+                        "privilege": [
+                            "PowerMgmt"
+                        ]
                     }
                 }
             }

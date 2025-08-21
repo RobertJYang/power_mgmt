@@ -79,6 +79,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field EfficiencyCurve FieldBase
 ---@field PowerLevel FieldBase
 ---@field HardwareVersion FieldBase
+---@field PowerState FieldBase
 ---@field PhysicalInterface FieldBase
 ---@field RefFrudata FieldBase
 ---@field UnsupportedProperties FieldBase
@@ -204,13 +205,14 @@ function Power_mgmtDBDatabase.new(path, datas)
         EfficiencyCurve = Col.JsonField():cid(60):null(),
         PowerLevel = Col.TextField():cid(61):null():default('\'N/A\''),
         HardwareVersion = Col.TextField():cid(62):null(),
-        PhysicalInterface = Col.TextField():cid(63):null(),
-        RefFrudata = Col.JsonField():cid(64):null(),
-        UnsupportedProperties = Col.JsonField():cid(65):null(),
-        AlarmStatus = Col.IntegerField():cid(66):null():max_length(32),
-        PreAlarmStatus = Col.IntegerField():cid(67):null():max_length(32),
-        RefSMCChip = Col.JsonField():cid(68):null(),
-        UpgradeSupported = Col.BooleandField():cid(69):null():default(true)
+        PowerState = Col.TextField():cid(63):null():default('\'N/A\''),
+        PhysicalInterface = Col.TextField():cid(64):null(),
+        RefFrudata = Col.JsonField():cid(65):null(),
+        UnsupportedProperties = Col.JsonField():cid(66):null(),
+        AlarmStatus = Col.IntegerField():cid(67):null():max_length(32),
+        PreAlarmStatus = Col.IntegerField():cid(68):null():max_length(32),
+        RefSMCChip = Col.JsonField():cid(69):null(),
+        UpgradeSupported = Col.BooleandField():cid(70):null():default(true)
     }):create_if_not_exist(datas and datas['t_onepower'])
     obj.PsuSlot = db:Table('t_psu_slot', {
         SlotNumber = Col.IntegerField():cid(1):primary_key():max_length(8),

@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.80] - 2025-8-21
+新增TPSU/PSU的Turbo模块的使能控制
+
 ## [1.70.79] - 2025-8-21
 修改查询电容硬件版本号默认值
 

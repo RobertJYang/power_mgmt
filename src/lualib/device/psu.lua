@@ -192,6 +192,21 @@ function psu_manager:set_power_supply_channel(switch_status)
     return E_OK
 end
 
+function psu_manager:set_power_capacitor_enable(enable)
+    local ok, resp = pcall(function ()
+        if not self.Power.methods.SetPowerCapacitorEnable then
+            log:error('ps%s not support Set PowerCapacitorEnable', self.ps_id)
+            return E_FAILED
+        end
+        return self.Power.methods.SetPowerCapacitorEnable(enable)
+    end)
+    if not ok then
+        resp = E_FAILED
+        log:error('set ps%d capacitor enable failed', self.ps_id, resp)
+    end
+    return resp
+end
+
 function psu_manager:get_upgrade_channel()
     local ok, resp = pcall(function ()
         if not self.Upgrade.methods.GetUpgradeChannel then

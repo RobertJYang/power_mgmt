@@ -89,7 +89,7 @@ canbus.cmd = {
     CANBUS_CMD_SET_ALARM_LATCH          =  0x1AE,  -- 设置告警锁存
     CANBUS_CMD_SET_SUPPLYCHANNEL        =  0x19B,  -- 设置电源供电线路
     CANBUS_CMD_CHANNEL_A_STATUS         =  0x12A,  -- A路输入电压状态
-    CANBUS_CMD_CHANNEL_B_STATUS         =  0x12B  -- B路输入电压状态
+    CANBUS_CMD_CHANNEL_B_STATUS         =  0x12B   -- B路输入电压状态
 }
 
 --cabbus的协议信息
