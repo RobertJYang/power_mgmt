@@ -23,13 +23,14 @@ local power_supplies_intf_types = require 'power_mgmt.json_types.PowerSupplies'
 local properties_intf_types = require 'power_mgmt.json_types.Properties'
 local power_mgmt_intf_types = require 'power_mgmt.json_types.PowerMgmt'
 local one_power_intf_types = require 'power_mgmt.json_types.OnePower'
-local metrics_intf_types = require 'power_mgmt.json_types.Metrics'
+local one_power_metrics_intf_types = require 'power_mgmt.json_types.OnePowerMetrics'
 local temperatures_intf_types = require 'power_mgmt.json_types.Temperatures'
 local status_intf_types = require 'power_mgmt.json_types.Status'
 local efficiency_curve_intf_types = require 'power_mgmt.json_types.EfficiencyCurve'
 local metric_intf_types = require 'power_mgmt.json_types.Metric'
 local collector_intf_types = require 'power_mgmt.json_types.Collector'
 local capacitor_intf_types = require 'power_mgmt.json_types.Capacitor'
+local capacitor_metrics_intf_types = require 'power_mgmt.json_types.CapacitorMetrics'
 local black_box_intf_types = require 'power_mgmt.json_types.BlackBox'
 local manufacture_intf_types = require 'power_mgmt.json_types.Manufacture'
 
@@ -346,61 +347,61 @@ local OnePower = {
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['usage'] = {'CSR'},
-                ['validator'] = metrics_intf_types.OutputPowerWatts
+                ['validator'] = one_power_metrics_intf_types.OutputPowerWatts
             },
             ['InputPowerWatts'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['usage'] = {'CSR'},
-                ['validator'] = metrics_intf_types.InputPowerWatts
+                ['validator'] = one_power_metrics_intf_types.InputPowerWatts
             },
             ['InputVoltage'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['usage'] = {'CSR'},
-                ['validator'] = metrics_intf_types.InputVoltage
+                ['validator'] = one_power_metrics_intf_types.InputVoltage
             },
             ['OutputVoltage'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['usage'] = {'CSR'},
-                ['validator'] = metrics_intf_types.OutputVoltage
+                ['validator'] = one_power_metrics_intf_types.OutputVoltage
             },
             ['InputCurrentAmps'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['usage'] = {'CSR'},
-                ['validator'] = metrics_intf_types.InputCurrentAmps
+                ['validator'] = one_power_metrics_intf_types.InputCurrentAmps
             },
             ['OutputCurrentAmps'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['usage'] = {'CSR'},
-                ['validator'] = metrics_intf_types.OutputCurrentAmps
+                ['validator'] = one_power_metrics_intf_types.OutputCurrentAmps
             },
             ['Rate'] = {
                 ['baseType'] = 'U16',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['usage'] = {'CSR'},
-                ['validator'] = metrics_intf_types.Rate
+                ['validator'] = one_power_metrics_intf_types.Rate
             },
             ['RatedCurrentAmps'] = {
                 ['baseType'] = 'U16',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['validator'] = metrics_intf_types.RatedCurrentAmps
+                ['validator'] = one_power_metrics_intf_types.RatedCurrentAmps
             },
             ['InputFrequencyHz'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['validator'] = metrics_intf_types.InputFrequencyHz
+                ['validator'] = one_power_metrics_intf_types.InputFrequencyHz
             }
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures'] = {
@@ -630,6 +631,16 @@ local OnePower = {
                 ['validator'] = capacitor_intf_types.PowerState
             }
         },
+        ['bmc.kepler.Chassis.PowerSubsystem.Capacitor.Metrics'] = {
+            ['CapacityMicrofarads'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = true,
+                ['default'] = 0,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['privilege'] = {['read'] = {'ReadOnly'}},
+                ['validator'] = capacitor_metrics_intf_types.CapacityMicrofarads
+            }
+        },
         ['bmc.kepler.Object.Properties'] = {
             ['ClassName'] = {
                 ['baseType'] = 'String',
@@ -769,18 +780,18 @@ local OnePower = {
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Metrics'] = {
             ['property_defaults'] = {
-                ['OutputPowerWatts'] = metrics_intf_types.OutputPowerWatts.default[1],
-                ['InputPowerWatts'] = metrics_intf_types.InputPowerWatts.default[1],
-                ['InputVoltage'] = metrics_intf_types.InputVoltage.default[1],
-                ['OutputVoltage'] = metrics_intf_types.OutputVoltage.default[1],
-                ['InputCurrentAmps'] = metrics_intf_types.InputCurrentAmps.default[1],
-                ['OutputCurrentAmps'] = metrics_intf_types.OutputCurrentAmps.default[1],
-                ['Rate'] = metrics_intf_types.Rate.default[1],
-                ['RatedCurrentAmps'] = metrics_intf_types.RatedCurrentAmps.default[1],
-                ['InputFrequencyHz'] = metrics_intf_types.InputFrequencyHz.default[1]
+                ['OutputPowerWatts'] = one_power_metrics_intf_types.OutputPowerWatts.default[1],
+                ['InputPowerWatts'] = one_power_metrics_intf_types.InputPowerWatts.default[1],
+                ['InputVoltage'] = one_power_metrics_intf_types.InputVoltage.default[1],
+                ['OutputVoltage'] = one_power_metrics_intf_types.OutputVoltage.default[1],
+                ['InputCurrentAmps'] = one_power_metrics_intf_types.InputCurrentAmps.default[1],
+                ['OutputCurrentAmps'] = one_power_metrics_intf_types.OutputCurrentAmps.default[1],
+                ['Rate'] = one_power_metrics_intf_types.Rate.default[1],
+                ['RatedCurrentAmps'] = one_power_metrics_intf_types.RatedCurrentAmps.default[1],
+                ['InputFrequencyHz'] = one_power_metrics_intf_types.InputFrequencyHz.default[1]
             },
             ['privileges'] = {['path'] = privilege.ReadOnly},
-            ['interface_types'] = metrics_intf_types
+            ['interface_types'] = one_power_metrics_intf_types
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures'] = {
             ['property_defaults'] = {
@@ -858,6 +869,14 @@ local OnePower = {
                 ['methods'] = {['Reset'] = privilege.PowerMgmt}
             },
             ['interface_types'] = capacitor_intf_types
+        },
+        ['bmc.kepler.Chassis.PowerSubsystem.Capacitor.Metrics'] = {
+            ['property_defaults'] = {['CapacityMicrofarads'] = 0},
+            ['privileges'] = {
+                ['path'] = privilege.ReadOnly,
+                ['props'] = {['CapacityMicrofarads'] = {['read'] = privilege.ReadOnly}}
+            },
+            ['interface_types'] = capacitor_metrics_intf_types
         },
         ['bmc.kepler.Object.Properties'] = {
             ['property_defaults'] = {
@@ -1049,61 +1068,61 @@ local PowerConverter = {
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['usage'] = {'CSR'},
-                ['validator'] = metrics_intf_types.OutputPowerWatts
+                ['validator'] = one_power_metrics_intf_types.OutputPowerWatts
             },
             ['InputPowerWatts'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['usage'] = {'CSR'},
-                ['validator'] = metrics_intf_types.InputPowerWatts
+                ['validator'] = one_power_metrics_intf_types.InputPowerWatts
             },
             ['InputVoltage'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['usage'] = {'CSR'},
-                ['validator'] = metrics_intf_types.InputVoltage
+                ['validator'] = one_power_metrics_intf_types.InputVoltage
             },
             ['OutputVoltage'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['usage'] = {'CSR'},
-                ['validator'] = metrics_intf_types.OutputVoltage
+                ['validator'] = one_power_metrics_intf_types.OutputVoltage
             },
             ['InputCurrentAmps'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['usage'] = {'CSR'},
-                ['validator'] = metrics_intf_types.InputCurrentAmps
+                ['validator'] = one_power_metrics_intf_types.InputCurrentAmps
             },
             ['OutputCurrentAmps'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['usage'] = {'CSR'},
-                ['validator'] = metrics_intf_types.OutputCurrentAmps
+                ['validator'] = one_power_metrics_intf_types.OutputCurrentAmps
             },
             ['Rate'] = {
                 ['baseType'] = 'U16',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
                 ['usage'] = {'CSR'},
-                ['validator'] = metrics_intf_types.Rate
+                ['validator'] = one_power_metrics_intf_types.Rate
             },
             ['RatedCurrentAmps'] = {
                 ['baseType'] = 'U16',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['validator'] = metrics_intf_types.RatedCurrentAmps
+                ['validator'] = one_power_metrics_intf_types.RatedCurrentAmps
             },
             ['InputFrequencyHz'] = {
                 ['baseType'] = 'Double',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true', ['volatile'] = true},
-                ['validator'] = metrics_intf_types.InputFrequencyHz
+                ['validator'] = one_power_metrics_intf_types.InputFrequencyHz
             }
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures'] = {
@@ -1404,18 +1423,18 @@ local PowerConverter = {
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Metrics'] = {
             ['property_defaults'] = {
-                ['OutputPowerWatts'] = metrics_intf_types.OutputPowerWatts.default[1],
-                ['InputPowerWatts'] = metrics_intf_types.InputPowerWatts.default[1],
-                ['InputVoltage'] = metrics_intf_types.InputVoltage.default[1],
-                ['OutputVoltage'] = metrics_intf_types.OutputVoltage.default[1],
-                ['InputCurrentAmps'] = metrics_intf_types.InputCurrentAmps.default[1],
-                ['OutputCurrentAmps'] = metrics_intf_types.OutputCurrentAmps.default[1],
-                ['Rate'] = metrics_intf_types.Rate.default[1],
-                ['RatedCurrentAmps'] = metrics_intf_types.RatedCurrentAmps.default[1],
-                ['InputFrequencyHz'] = metrics_intf_types.InputFrequencyHz.default[1]
+                ['OutputPowerWatts'] = one_power_metrics_intf_types.OutputPowerWatts.default[1],
+                ['InputPowerWatts'] = one_power_metrics_intf_types.InputPowerWatts.default[1],
+                ['InputVoltage'] = one_power_metrics_intf_types.InputVoltage.default[1],
+                ['OutputVoltage'] = one_power_metrics_intf_types.OutputVoltage.default[1],
+                ['InputCurrentAmps'] = one_power_metrics_intf_types.InputCurrentAmps.default[1],
+                ['OutputCurrentAmps'] = one_power_metrics_intf_types.OutputCurrentAmps.default[1],
+                ['Rate'] = one_power_metrics_intf_types.Rate.default[1],
+                ['RatedCurrentAmps'] = one_power_metrics_intf_types.RatedCurrentAmps.default[1],
+                ['InputFrequencyHz'] = one_power_metrics_intf_types.InputFrequencyHz.default[1]
             },
             ['privileges'] = {['path'] = privilege.ReadOnly},
-            ['interface_types'] = metrics_intf_types
+            ['interface_types'] = one_power_metrics_intf_types
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures'] = {
             ['property_defaults'] = {

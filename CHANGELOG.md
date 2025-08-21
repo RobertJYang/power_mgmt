@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.81] - 2025-8-21
+支持查询电容容量
+
 ## [1.70.80] - 2025-8-21
 新增TPSU/PSU的Turbo模块的使能控制
 

@@ -105,7 +105,8 @@ local onepower_properties = {
     'CommunicationStatus',
     "EquipmentMode",
     "HardwareVersion", -- 电容硬件版本号
-    "PowerState" --TURBO使能标记 Off：电容使能关闭 On：电容使能打开
+    "PowerState", --TURBO使能标记 Off：电容使能关闭 On：电容使能打开
+    "CapacityMicrofarads"   -- 电容容量
 }
 
 function psu:dtor()

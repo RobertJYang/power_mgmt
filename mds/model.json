@@ -444,6 +444,16 @@
                         ]
                     }
                 }
+            },
+            "bmc.kepler.Chassis.PowerSubsystem.Capacitor.Metrics":{
+                "properties": {
+                    "CapacityMicrofarads": {
+                        "privilege": {
+                            "read": ["ReadOnly"]
+                        },
+                        "default": 0
+                    }
+                }
             }
         },
         "properties": {

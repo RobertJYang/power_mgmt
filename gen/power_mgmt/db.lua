@@ -80,6 +80,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field PowerLevel FieldBase
 ---@field HardwareVersion FieldBase
 ---@field PowerState FieldBase
+---@field CapacityMicrofarads FieldBase
 ---@field PhysicalInterface FieldBase
 ---@field RefFrudata FieldBase
 ---@field UnsupportedProperties FieldBase
@@ -205,6 +206,7 @@ function Power_mgmtDBDatabase.new(path, datas)
         EfficiencyCurve = Col.JsonField():cid(60):null(),
         PowerLevel = Col.TextField():cid(61):null():default('\'N/A\''),
         HardwareVersion = Col.TextField():cid(62):null(),
+        CapacityMicrofarads = Col.IntegerField():cid(63):null():max_length(32):default(0),
         PowerState = Col.TextField():cid(63):null():default('\'N/A\''),
         PhysicalInterface = Col.TextField():cid(64):null(),
         RefFrudata = Col.JsonField():cid(65):null(),
