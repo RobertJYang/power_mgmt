@@ -26,20 +26,17 @@ local OnePowerDebug = {
             ['ClassName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '对象类名',
                 ['validator'] = properties_intf_types.ClassName
             },
             ['ObjectName'] = {
                 ['baseType'] = 'String',
                 ['readOnly'] = true,
-                ['description'] = '对象名',
                 ['validator'] = properties_intf_types.ObjectName
             },
             ['ObjectIdentifier'] = {
                 ['baseType'] = 'Struct',
                 ['$ref'] = '#/defs/StructIdentifier',
                 ['readOnly'] = true,
-                ['description'] = '对象标志符',
                 ['validator'] = properties_intf_types.ObjectIdentifier
             }
         }
@@ -47,41 +44,11 @@ local OnePowerDebug = {
     ['mdb_method_configs'] = {
         ['bmc.kepler.Debug.BlackBox'] = {
             ['DumpPsuBlackbox'] = {
-                ['description'] = '收集电源黑匣子日志，异步则通过TaskId返回结果',
-                ['rsp'] = {{['baseType'] = 'U32', ['description'] = '任务Id', ['param'] = 'TaskId'}},
+                ['rsp'] = {{['baseType'] = 'U32', ['param'] = 'TaskId'}},
                 ['privilege'] = {'ReadOnly'},
                 ['displayDescription'] = 'Dump PSU blackbox data. (file path: /var/log/ps_black_box.log). '..
                                          'For example: dumppsublackbox OnePowerDebug_0_010109.',
                 ['cmdName'] = 'dumppsublackbox'
-            }
-        },
-        ['bmc.kepler.Object.Properties'] = {
-            ['GetOptions'] = {
-                ['req'] = {
-                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'},
-                    {['baseType'] = 'String', ['description'] = '属性名', ['param'] = 'Property'}
-                },
-                ['rsp'] = {
-                    {
-                        ['baseType'] = 'Struct',
-                        ['$ref'] = '#/defs/Options',
-                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
-                        ['param'] = 'Options'
-                    }
-                },
-                ['description'] = '按接口名和属性名查询属性的能力选项'
-            },
-            ['GetPropertiesByOptions'] = {
-                ['req'] = {
-                    {['baseType'] = 'String', ['description'] = '接口名', ['param'] = 'Interface'}, {
-                        ['baseType'] = 'Struct',
-                        ['$ref'] = '#/defs/Options',
-                        ['description'] = '属性能力选项，例如是否弃用、是否是易变属性等',
-                        ['param'] = 'Options'
-                    }
-                },
-                ['rsp'] = {{['baseType'] = 'String[]', ['description'] = '属性名列表', ['param'] = 'Properties'}},
-                ['description'] = '按接口名和能力选项查询符合条件的所有属性'
             }
         }
     },
@@ -114,24 +81,6 @@ function M.ImplOnePowerDebugBlackBoxDumpPsuBlackbox(cb)
     class('OnePowerDebug')['bmc.kepler.Debug.BlackBox'].DumpPsuBlackbox = function(obj, ctx, ...)
         local req = black_box_intf_types.DumpPsuBlackboxReq.new(...):validate(nil, nil, true)
         local rsp = black_box_intf_types.DumpPsuBlackboxRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
-end
-
--- The callback needs to be registered during app initialization
-function M.ImplOnePowerDebugPropertiesGetOptions(cb)
-    class('OnePowerDebug')['bmc.kepler.Object.Properties'].GetOptions = function(obj, ctx, ...)
-        local req = properties_intf_types.GetOptionsReq.new(...):validate(nil, nil, true)
-        local rsp = properties_intf_types.GetOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
-end
-
--- The callback needs to be registered during app initialization
-function M.ImplOnePowerDebugPropertiesGetPropertiesByOptions(cb)
-    class('OnePowerDebug')['bmc.kepler.Object.Properties'].GetPropertiesByOptions = function(obj, ctx, ...)
-        local req = properties_intf_types.GetPropertiesByOptionsReq.new(...):validate(nil, nil, true)
-        local rsp = properties_intf_types.GetPropertiesByOptionsRsp.new(cb(obj, ctx, req:unpack())):validate()
         return rsp:unpack(true)
     end
 end

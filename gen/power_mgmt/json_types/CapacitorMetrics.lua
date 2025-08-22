@@ -24,11 +24,11 @@ local function TCapacityMicrofarads_from_obj(obj)
 end
 
 function TCapacityMicrofarads.new(CapacityMicrofarads)
-    return TCapacityMicrofarads_from_obj({CapacityMicrofarads = CapacityMicrofarads or 0})
+    return TCapacityMicrofarads_from_obj({CapacityMicrofarads = CapacityMicrofarads})
 end
 ---@param obj CapacitorMetrics.CapacityMicrofarads
 function TCapacityMicrofarads:init_from_obj(obj)
-    self.CapacityMicrofarads = obj.CapacityMicrofarads or 0
+    self.CapacityMicrofarads = obj.CapacityMicrofarads
 end
 
 function TCapacityMicrofarads:remove_error_props(errs, obj)
@@ -60,6 +60,6 @@ end
 CapacitorMetrics.CapacityMicrofarads = TCapacityMicrofarads
 
 CapacitorMetrics.interface = mdb.register_interface('bmc.kepler.Chassis.PowerSubsystem.Capacitor.Metrics',
-    {CapacityMicrofarads = {'u', {}, true, 0, false}}, {}, {})
+    {CapacityMicrofarads = {'u', {}, true, nil, false}}, {}, {})
 
 return CapacitorMetrics

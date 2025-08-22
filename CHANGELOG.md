@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.82] - 2025-8-22
+电源供电线路切换方法适配自动生成
+
 ## [1.70.81] - 2025-8-21
 支持查询电容容量
 

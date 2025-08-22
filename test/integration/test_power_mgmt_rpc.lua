@@ -244,13 +244,13 @@ local function test_set_power_supply_channel(bus)
         mdb.get_object, bus, POWER_PATH .. object_name, POWER_INTF
     )
     lu.assertErrorMsgContains("ActionNotSupported", function ()
-        onepower_obj:SetPowerSupplyChannel_PACKED(ctx.new(), 0)
+        onepower_obj:SetPowerSupplyCircuit_PACKED(ctx.new(), 0)
     end)
     lu.assertErrorMsgContains("ActionNotSupported", function ()
-        onepower_obj:SetPowerSupplyChannel_PACKED(ctx.new(), 1)
+        onepower_obj:SetPowerSupplyCircuit_PACKED(ctx.new(), 1)
     end)
     lu.assertErrorMsgContains("PropertyValueNotInList", function ()
-        onepower_obj:SetPowerSupplyChannel_PACKED(ctx.new(), 3)
+        onepower_obj:SetPowerSupplyCircuit_PACKED(ctx.new(), 3)
     end)
 end
 

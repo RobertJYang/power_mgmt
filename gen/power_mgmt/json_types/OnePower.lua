@@ -13,6 +13,52 @@ local mdb = require 'mc.mdb'
 
 local OnePower = {}
 
+---@class OnePower.RelaySwitchedCount
+---@field RelaySwitchedCount integer
+local TRelaySwitchedCount = {}
+TRelaySwitchedCount.__index = TRelaySwitchedCount
+TRelaySwitchedCount.group = {}
+
+local function TRelaySwitchedCount_from_obj(obj)
+    return setmetatable(obj, TRelaySwitchedCount)
+end
+
+function TRelaySwitchedCount.new(RelaySwitchedCount)
+    return TRelaySwitchedCount_from_obj({RelaySwitchedCount = RelaySwitchedCount})
+end
+---@param obj OnePower.RelaySwitchedCount
+function TRelaySwitchedCount:init_from_obj(obj)
+    self.RelaySwitchedCount = obj.RelaySwitchedCount
+end
+
+function TRelaySwitchedCount:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TRelaySwitchedCount.group)
+end
+
+TRelaySwitchedCount.from_obj = TRelaySwitchedCount_from_obj
+
+TRelaySwitchedCount.proto_property = {'RelaySwitchedCount'}
+
+TRelaySwitchedCount.default = {0}
+
+TRelaySwitchedCount.struct = {{name = 'RelaySwitchedCount', is_array = false, struct = nil}}
+
+function TRelaySwitchedCount:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'RelaySwitchedCount', self.RelaySwitchedCount, 'uint16', true, errs, need_convert)
+
+    TRelaySwitchedCount:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TRelaySwitchedCount.proto_property, errs, need_convert)
+    return self
+end
+
+function TRelaySwitchedCount:unpack(_)
+    return self.RelaySwitchedCount
+end
+
+OnePower.RelaySwitchedCount = TRelaySwitchedCount
+
 ---@class OnePower.InputVoltageType
 ---@field InputVoltageType integer
 local TInputVoltageType = {}
@@ -991,97 +1037,97 @@ end
 
 OnePower.SlotNumber = TSlotNumber
 
----@class OnePower.SetPowerSupplyChannelRsp
-local TSetPowerSupplyChannelRsp = {}
-TSetPowerSupplyChannelRsp.__index = TSetPowerSupplyChannelRsp
-TSetPowerSupplyChannelRsp.group = {}
+---@class OnePower.SetPowerSupplyCircuitRsp
+local TSetPowerSupplyCircuitRsp = {}
+TSetPowerSupplyCircuitRsp.__index = TSetPowerSupplyCircuitRsp
+TSetPowerSupplyCircuitRsp.group = {}
 
-local function TSetPowerSupplyChannelRsp_from_obj(obj)
-    return setmetatable(obj, TSetPowerSupplyChannelRsp)
+local function TSetPowerSupplyCircuitRsp_from_obj(obj)
+    return setmetatable(obj, TSetPowerSupplyCircuitRsp)
 end
 
-function TSetPowerSupplyChannelRsp.new()
-    return TSetPowerSupplyChannelRsp_from_obj({})
+function TSetPowerSupplyCircuitRsp.new()
+    return TSetPowerSupplyCircuitRsp_from_obj({})
 end
----@param obj OnePower.SetPowerSupplyChannelRsp
-function TSetPowerSupplyChannelRsp:init_from_obj(obj)
+---@param obj OnePower.SetPowerSupplyCircuitRsp
+function TSetPowerSupplyCircuitRsp:init_from_obj(obj)
 
-end
-
-function TSetPowerSupplyChannelRsp:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TSetPowerSupplyChannelRsp.group)
 end
 
-TSetPowerSupplyChannelRsp.from_obj = TSetPowerSupplyChannelRsp_from_obj
+function TSetPowerSupplyCircuitRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TSetPowerSupplyCircuitRsp.group)
+end
 
-TSetPowerSupplyChannelRsp.proto_property = {}
+TSetPowerSupplyCircuitRsp.from_obj = TSetPowerSupplyCircuitRsp_from_obj
 
-TSetPowerSupplyChannelRsp.default = {}
+TSetPowerSupplyCircuitRsp.proto_property = {}
 
-TSetPowerSupplyChannelRsp.struct = {}
+TSetPowerSupplyCircuitRsp.default = {}
 
-function TSetPowerSupplyChannelRsp:validate(prefix, errs, need_convert)
+TSetPowerSupplyCircuitRsp.struct = {}
+
+function TSetPowerSupplyCircuitRsp:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    TSetPowerSupplyChannelRsp:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TSetPowerSupplyChannelRsp.proto_property, errs, need_convert)
+    TSetPowerSupplyCircuitRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TSetPowerSupplyCircuitRsp.proto_property, errs, need_convert)
     return self
 end
 
-function TSetPowerSupplyChannelRsp:unpack(_)
+function TSetPowerSupplyCircuitRsp:unpack(_)
 end
 
-OnePower.SetPowerSupplyChannelRsp = TSetPowerSupplyChannelRsp
+OnePower.SetPowerSupplyCircuitRsp = TSetPowerSupplyCircuitRsp
 
----@class OnePower.SetPowerSupplyChannelReq
----@field PowerSupplyChannel integer
-local TSetPowerSupplyChannelReq = {}
-TSetPowerSupplyChannelReq.__index = TSetPowerSupplyChannelReq
-TSetPowerSupplyChannelReq.group = {}
+---@class OnePower.SetPowerSupplyCircuitReq
+---@field PowerSupplyCircuit integer
+local TSetPowerSupplyCircuitReq = {}
+TSetPowerSupplyCircuitReq.__index = TSetPowerSupplyCircuitReq
+TSetPowerSupplyCircuitReq.group = {}
 
-local function TSetPowerSupplyChannelReq_from_obj(obj)
-    return setmetatable(obj, TSetPowerSupplyChannelReq)
+local function TSetPowerSupplyCircuitReq_from_obj(obj)
+    return setmetatable(obj, TSetPowerSupplyCircuitReq)
 end
 
-function TSetPowerSupplyChannelReq.new(PowerSupplyChannel)
-    return TSetPowerSupplyChannelReq_from_obj({PowerSupplyChannel = PowerSupplyChannel})
+function TSetPowerSupplyCircuitReq.new(PowerSupplyCircuit)
+    return TSetPowerSupplyCircuitReq_from_obj({PowerSupplyCircuit = PowerSupplyCircuit})
 end
----@param obj OnePower.SetPowerSupplyChannelReq
-function TSetPowerSupplyChannelReq:init_from_obj(obj)
-    self.PowerSupplyChannel = obj.PowerSupplyChannel
-end
-
-function TSetPowerSupplyChannelReq:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TSetPowerSupplyChannelReq.group)
+---@param obj OnePower.SetPowerSupplyCircuitReq
+function TSetPowerSupplyCircuitReq:init_from_obj(obj)
+    self.PowerSupplyCircuit = obj.PowerSupplyCircuit
 end
 
-TSetPowerSupplyChannelReq.from_obj = TSetPowerSupplyChannelReq_from_obj
+function TSetPowerSupplyCircuitReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TSetPowerSupplyCircuitReq.group)
+end
 
-TSetPowerSupplyChannelReq.proto_property = {'PowerSupplyChannel'}
+TSetPowerSupplyCircuitReq.from_obj = TSetPowerSupplyCircuitReq_from_obj
 
-TSetPowerSupplyChannelReq.default = {0}
+TSetPowerSupplyCircuitReq.proto_property = {'PowerSupplyCircuit'}
 
-TSetPowerSupplyChannelReq.struct = {{name = 'PowerSupplyChannel', is_array = false, struct = nil}}
+TSetPowerSupplyCircuitReq.default = {0}
 
-function TSetPowerSupplyChannelReq:validate(prefix, errs, need_convert)
+TSetPowerSupplyCircuitReq.struct = {{name = 'PowerSupplyCircuit', is_array = false, struct = nil}}
+
+function TSetPowerSupplyCircuitReq:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'PowerSupplyChannel', self.PowerSupplyChannel, 'uint8', false, errs, need_convert)
+    validate.Optional(prefix .. 'PowerSupplyCircuit', self.PowerSupplyCircuit, 'uint8', false, errs, need_convert)
 
-    if self.PowerSupplyChannel ~= nil then
-        validate.Enum(prefix .. 'PowerSupplyChannel', self.PowerSupplyChannel, '', {0, 1}, errs, need_convert)
+    if self.PowerSupplyCircuit ~= nil then
+        validate.Enum(prefix .. 'PowerSupplyCircuit', self.PowerSupplyCircuit, '', {0, 1}, errs, need_convert)
     end
 
-    TSetPowerSupplyChannelReq:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TSetPowerSupplyChannelReq.proto_property, errs, need_convert)
+    TSetPowerSupplyCircuitReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TSetPowerSupplyCircuitReq.proto_property, errs, need_convert)
     return self
 end
 
-function TSetPowerSupplyChannelReq:unpack(_)
-    return self.PowerSupplyChannel
+function TSetPowerSupplyCircuitReq:unpack(_)
+    return self.PowerSupplyCircuit
 end
 
-OnePower.SetPowerSupplyChannelReq = TSetPowerSupplyChannelReq
+OnePower.SetPowerSupplyCircuitReq = TSetPowerSupplyCircuitReq
 
 ---@class OnePower.ResetRsp
 local TResetRsp = {}
@@ -1288,11 +1334,12 @@ OnePower.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePow
     InputVoltageType = {'y', nil, true, nil, false},
     DMTFPowerSupplyType = {'y', nil, true, nil, false},
     SourceType = {'y', nil, true, nil, false},
-    IsPartOfSysPower = {'b', {}, true, true, false}
+    IsPartOfSysPower = {'b', {}, true, true, false},
+    RelaySwitchedCount = {'q', {}, true, nil, false}
 }, {
     SetPowerWorkMode = {'a{ss}y', 'y', TSetPowerWorkModeReq, TSetPowerWorkModeRsp},
     Reset = {'a{ss}s', '', TResetReq, TResetRsp},
-    SetPowerSupplyChannel = {'a{ss}y', '', TSetPowerSupplyChannelReq, TSetPowerSupplyChannelRsp}
+    SetPowerSupplyCircuit = {'a{ss}y', '', TSetPowerSupplyCircuitReq, TSetPowerSupplyCircuitRsp}
 }, {})
 
 return OnePower

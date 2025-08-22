@@ -43,14 +43,6 @@ function power_mgmt_service:ImplOnePowerDebugBlackBoxDumpPsuBlackbox(cb)
     model.ImplOnePowerDebugBlackBoxDumpPsuBlackbox(cb)
 end
 
-function power_mgmt_service:ImplOnePowerDebugPropertiesGetOptions(cb)
-    model.ImplOnePowerDebugPropertiesGetOptions(cb)
-end
-
-function power_mgmt_service:ImplOnePowerDebugPropertiesGetPropertiesByOptions(cb)
-    model.ImplOnePowerDebugPropertiesGetPropertiesByOptions(cb)
-end
-
 function power_mgmt_service:get_bus()
     return self.bus
 end

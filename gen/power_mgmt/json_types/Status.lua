@@ -13,6 +13,98 @@ local mdb = require 'mc.mdb'
 
 local Status = {}
 
+---@class Status.TPSUStatusLow
+---@field TPSUStatusLow integer
+local TTPSUStatusLow = {}
+TTPSUStatusLow.__index = TTPSUStatusLow
+TTPSUStatusLow.group = {}
+
+local function TTPSUStatusLow_from_obj(obj)
+    return setmetatable(obj, TTPSUStatusLow)
+end
+
+function TTPSUStatusLow.new(TPSUStatusLow)
+    return TTPSUStatusLow_from_obj({TPSUStatusLow = TPSUStatusLow})
+end
+---@param obj Status.TPSUStatusLow
+function TTPSUStatusLow:init_from_obj(obj)
+    self.TPSUStatusLow = obj.TPSUStatusLow
+end
+
+function TTPSUStatusLow:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TTPSUStatusLow.group)
+end
+
+TTPSUStatusLow.from_obj = TTPSUStatusLow_from_obj
+
+TTPSUStatusLow.proto_property = {'TPSUStatusLow'}
+
+TTPSUStatusLow.default = {0}
+
+TTPSUStatusLow.struct = {{name = 'TPSUStatusLow', is_array = false, struct = nil}}
+
+function TTPSUStatusLow:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'TPSUStatusLow', self.TPSUStatusLow, 'uint32', true, errs, need_convert)
+
+    TTPSUStatusLow:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TTPSUStatusLow.proto_property, errs, need_convert)
+    return self
+end
+
+function TTPSUStatusLow:unpack(_)
+    return self.TPSUStatusLow
+end
+
+Status.TPSUStatusLow = TTPSUStatusLow
+
+---@class Status.TPSUStatusHigh
+---@field TPSUStatusHigh integer
+local TTPSUStatusHigh = {}
+TTPSUStatusHigh.__index = TTPSUStatusHigh
+TTPSUStatusHigh.group = {}
+
+local function TTPSUStatusHigh_from_obj(obj)
+    return setmetatable(obj, TTPSUStatusHigh)
+end
+
+function TTPSUStatusHigh.new(TPSUStatusHigh)
+    return TTPSUStatusHigh_from_obj({TPSUStatusHigh = TPSUStatusHigh})
+end
+---@param obj Status.TPSUStatusHigh
+function TTPSUStatusHigh:init_from_obj(obj)
+    self.TPSUStatusHigh = obj.TPSUStatusHigh
+end
+
+function TTPSUStatusHigh:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TTPSUStatusHigh.group)
+end
+
+TTPSUStatusHigh.from_obj = TTPSUStatusHigh_from_obj
+
+TTPSUStatusHigh.proto_property = {'TPSUStatusHigh'}
+
+TTPSUStatusHigh.default = {0}
+
+TTPSUStatusHigh.struct = {{name = 'TPSUStatusHigh', is_array = false, struct = nil}}
+
+function TTPSUStatusHigh:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'TPSUStatusHigh', self.TPSUStatusHigh, 'uint32', true, errs, need_convert)
+
+    TTPSUStatusHigh:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TTPSUStatusHigh.proto_property, errs, need_convert)
+    return self
+end
+
+function TTPSUStatusHigh:unpack(_)
+    return self.TPSUStatusHigh
+end
+
+Status.TPSUStatusHigh = TTPSUStatusHigh
+
 ---@class Status.OtherStatus
 ---@field OtherStatus integer
 local TOtherStatus = {}
@@ -290,97 +382,98 @@ end
 
 Status.Health = THealth
 
----@class Status.InputChannelBStatus
----@field InputChannelBStatus integer
-local TInputChannelBStatus = {}
-TInputChannelBStatus.__index = TInputChannelBStatus
-TInputChannelBStatus.group = {}
+---@class Status.BackupCircuitVINStatus
+---@field BackupCircuitVINStatus integer
+local TBackupCircuitVINStatus = {}
+TBackupCircuitVINStatus.__index = TBackupCircuitVINStatus
+TBackupCircuitVINStatus.group = {}
 
-local function TInputChannelBStatus_from_obj(obj)
-    return setmetatable(obj, TInputChannelBStatus)
+local function TBackupCircuitVINStatus_from_obj(obj)
+    return setmetatable(obj, TBackupCircuitVINStatus)
 end
 
-function TInputChannelBStatus.new(InputChannelBStatus)
-    return TInputChannelBStatus_from_obj({InputChannelBStatus = InputChannelBStatus or 255})
+function TBackupCircuitVINStatus.new(BackupCircuitVINStatus)
+    return TBackupCircuitVINStatus_from_obj({BackupCircuitVINStatus = BackupCircuitVINStatus or 255})
 end
----@param obj Status.InputChannelBStatus
-function TInputChannelBStatus:init_from_obj(obj)
-    self.InputChannelBStatus = obj.InputChannelBStatus or 255
-end
-
-function TInputChannelBStatus:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TInputChannelBStatus.group)
+---@param obj Status.BackupCircuitVINStatus
+function TBackupCircuitVINStatus:init_from_obj(obj)
+    self.BackupCircuitVINStatus = obj.BackupCircuitVINStatus or 255
 end
 
-TInputChannelBStatus.from_obj = TInputChannelBStatus_from_obj
+function TBackupCircuitVINStatus:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TBackupCircuitVINStatus.group)
+end
 
-TInputChannelBStatus.proto_property = {'InputChannelBStatus'}
+TBackupCircuitVINStatus.from_obj = TBackupCircuitVINStatus_from_obj
 
-TInputChannelBStatus.default = {0}
+TBackupCircuitVINStatus.proto_property = {'BackupCircuitVINStatus'}
 
-TInputChannelBStatus.struct = {{name = 'InputChannelBStatus', is_array = false, struct = nil}}
+TBackupCircuitVINStatus.default = {0}
 
-function TInputChannelBStatus:validate(prefix, errs, need_convert)
+TBackupCircuitVINStatus.struct = {{name = 'BackupCircuitVINStatus', is_array = false, struct = nil}}
+
+function TBackupCircuitVINStatus:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'InputChannelBStatus', self.InputChannelBStatus, 'uint8', true, errs, need_convert)
+    validate.Optional(prefix .. 'BackupCircuitVINStatus', self.BackupCircuitVINStatus, 'uint8', true,
+        errs, need_convert)
 
-    TInputChannelBStatus:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TInputChannelBStatus.proto_property, errs, need_convert)
+    TBackupCircuitVINStatus:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TBackupCircuitVINStatus.proto_property, errs, need_convert)
     return self
 end
 
-function TInputChannelBStatus:unpack(_)
-    return self.InputChannelBStatus
+function TBackupCircuitVINStatus:unpack(_)
+    return self.BackupCircuitVINStatus
 end
 
-Status.InputChannelBStatus = TInputChannelBStatus
+Status.BackupCircuitVINStatus = TBackupCircuitVINStatus
 
----@class Status.InputChannelAStatus
----@field InputChannelAStatus integer
-local TInputChannelAStatus = {}
-TInputChannelAStatus.__index = TInputChannelAStatus
-TInputChannelAStatus.group = {}
+---@class Status.MainCircuitVINStatus
+---@field MainCircuitVINStatus integer
+local TMainCircuitVINStatus = {}
+TMainCircuitVINStatus.__index = TMainCircuitVINStatus
+TMainCircuitVINStatus.group = {}
 
-local function TInputChannelAStatus_from_obj(obj)
-    return setmetatable(obj, TInputChannelAStatus)
+local function TMainCircuitVINStatus_from_obj(obj)
+    return setmetatable(obj, TMainCircuitVINStatus)
 end
 
-function TInputChannelAStatus.new(InputChannelAStatus)
-    return TInputChannelAStatus_from_obj({InputChannelAStatus = InputChannelAStatus or 255})
+function TMainCircuitVINStatus.new(MainCircuitVINStatus)
+    return TMainCircuitVINStatus_from_obj({MainCircuitVINStatus = MainCircuitVINStatus or 255})
 end
----@param obj Status.InputChannelAStatus
-function TInputChannelAStatus:init_from_obj(obj)
-    self.InputChannelAStatus = obj.InputChannelAStatus or 255
-end
-
-function TInputChannelAStatus:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TInputChannelAStatus.group)
+---@param obj Status.MainCircuitVINStatus
+function TMainCircuitVINStatus:init_from_obj(obj)
+    self.MainCircuitVINStatus = obj.MainCircuitVINStatus or 255
 end
 
-TInputChannelAStatus.from_obj = TInputChannelAStatus_from_obj
+function TMainCircuitVINStatus:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TMainCircuitVINStatus.group)
+end
 
-TInputChannelAStatus.proto_property = {'InputChannelAStatus'}
+TMainCircuitVINStatus.from_obj = TMainCircuitVINStatus_from_obj
 
-TInputChannelAStatus.default = {0}
+TMainCircuitVINStatus.proto_property = {'MainCircuitVINStatus'}
 
-TInputChannelAStatus.struct = {{name = 'InputChannelAStatus', is_array = false, struct = nil}}
+TMainCircuitVINStatus.default = {0}
 
-function TInputChannelAStatus:validate(prefix, errs, need_convert)
+TMainCircuitVINStatus.struct = {{name = 'MainCircuitVINStatus', is_array = false, struct = nil}}
+
+function TMainCircuitVINStatus:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'InputChannelAStatus', self.InputChannelAStatus, 'uint8', true, errs, need_convert)
+    validate.Optional(prefix .. 'MainCircuitVINStatus', self.MainCircuitVINStatus, 'uint8', true, errs, need_convert)
 
-    TInputChannelAStatus:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TInputChannelAStatus.proto_property, errs, need_convert)
+    TMainCircuitVINStatus:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TMainCircuitVINStatus.proto_property, errs, need_convert)
     return self
 end
 
-function TInputChannelAStatus:unpack(_)
-    return self.InputChannelAStatus
+function TMainCircuitVINStatus:unpack(_)
+    return self.MainCircuitVINStatus
 end
 
-Status.InputChannelAStatus = TInputChannelAStatus
+Status.MainCircuitVINStatus = TMainCircuitVINStatus
 
 ---@class Status.EquipmentMode
 ---@field EquipmentMode integer
@@ -1329,8 +1422,10 @@ Status.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower
     IsUpgrading = {'b', nil, true, nil, false},
     NormalAndRedundancySupported = {'b', nil, true, nil, false},
     EquipmentMode = {'y', {'EMIT_CHANGE'}, true, 255, false},
-    InputChannelAStatus = {'y', {'EMIT_CHANGE'}, true, nil, false},
-    InputChannelBStatus = {'y', {'EMIT_CHANGE'}, true, nil, false}
+    TPSUStatusHigh = {'u', {'EMIT_CHANGE'}, true, nil, false},
+    TPSUStatusLow = {'u', {'EMIT_CHANGE'}, true, nil, false},
+    MainCircuitVINStatus = {'y', {'EMIT_CHANGE'}, true, nil, false},
+    BackupCircuitVINStatus = {'y', {'EMIT_CHANGE'}, true, nil, false}
 }, {
     SetSleepMode = {'a{ss}s', 'y', TSetSleepModeReq, TSetSleepModeRsp},
     SetAlarmLatch = {'a{ss}y', '', TSetAlarmLatchReq, TSetAlarmLatchRsp}

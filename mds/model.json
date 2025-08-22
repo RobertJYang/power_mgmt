@@ -156,7 +156,7 @@
                             "PowerMgmt"
                         ]
                     },
-                    "SetPowerSupplyChannel": {
+                    "SetPowerSupplyCircuit": {
                         "privilege": [
                             "PowerMgmt"
                         ]
@@ -350,13 +350,13 @@
                     "EquipmentMode": {
                         "usage": []
                     },
-                    "InputChannelAStatus": {
+                    "MainCircuitVINStatus": {
                         "usage": [
                             "CSR"
                         ],
                         "default": 255
                     },
-                    "InputChannelBStatus": {
+                    "BackupCircuitVINStatus": {
                         "usage": [
                             "CSR"
                         ],
