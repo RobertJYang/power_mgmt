@@ -70,10 +70,6 @@ canbus.tpsu_cmd = {
 
 }
 
-canbus.turbo = {
-    ENABLE_FLAG = 'On',   --turbo使能标记，默认使能
-}
-
 function canbus:ctor(psu_slot, protocol_name)
     if not psu_slot['PsuChip'][enums.PSU_CHIP_OBJECT.BLOCKIO] or
        not psu_slot['PsuBackupChip'][enums.PSU_CHIP_OBJECT.BLOCKIO] then
@@ -653,7 +649,6 @@ end
 function canbus:set_power_capacitor_enable(enable)
     local flag = enable == 'On' and 0 or 1 --协议0为开启
     local canbus_req_data = string.char(0) .. string.char(flag) .. string.rep(string.char(0), 4)
-    self.turbo.ENABLE_FLAG = enable
     local ok, recv_data = pcall(self.set_signal_data, self, canbus.tpsu_cmd.CANBUS_CMD_TURBO_CAPACITOR_CTRL,
         canbus_req_data)
     if not ok or recv_data == nil then

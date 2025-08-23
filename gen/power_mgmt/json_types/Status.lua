@@ -13,98 +13,6 @@ local mdb = require 'mc.mdb'
 
 local Status = {}
 
----@class Status.TPSUStatusLow
----@field TPSUStatusLow integer
-local TTPSUStatusLow = {}
-TTPSUStatusLow.__index = TTPSUStatusLow
-TTPSUStatusLow.group = {}
-
-local function TTPSUStatusLow_from_obj(obj)
-    return setmetatable(obj, TTPSUStatusLow)
-end
-
-function TTPSUStatusLow.new(TPSUStatusLow)
-    return TTPSUStatusLow_from_obj({TPSUStatusLow = TPSUStatusLow})
-end
----@param obj Status.TPSUStatusLow
-function TTPSUStatusLow:init_from_obj(obj)
-    self.TPSUStatusLow = obj.TPSUStatusLow
-end
-
-function TTPSUStatusLow:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TTPSUStatusLow.group)
-end
-
-TTPSUStatusLow.from_obj = TTPSUStatusLow_from_obj
-
-TTPSUStatusLow.proto_property = {'TPSUStatusLow'}
-
-TTPSUStatusLow.default = {0}
-
-TTPSUStatusLow.struct = {{name = 'TPSUStatusLow', is_array = false, struct = nil}}
-
-function TTPSUStatusLow:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    validate.Optional(prefix .. 'TPSUStatusLow', self.TPSUStatusLow, 'uint32', true, errs, need_convert)
-
-    TTPSUStatusLow:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TTPSUStatusLow.proto_property, errs, need_convert)
-    return self
-end
-
-function TTPSUStatusLow:unpack(_)
-    return self.TPSUStatusLow
-end
-
-Status.TPSUStatusLow = TTPSUStatusLow
-
----@class Status.TPSUStatusHigh
----@field TPSUStatusHigh integer
-local TTPSUStatusHigh = {}
-TTPSUStatusHigh.__index = TTPSUStatusHigh
-TTPSUStatusHigh.group = {}
-
-local function TTPSUStatusHigh_from_obj(obj)
-    return setmetatable(obj, TTPSUStatusHigh)
-end
-
-function TTPSUStatusHigh.new(TPSUStatusHigh)
-    return TTPSUStatusHigh_from_obj({TPSUStatusHigh = TPSUStatusHigh})
-end
----@param obj Status.TPSUStatusHigh
-function TTPSUStatusHigh:init_from_obj(obj)
-    self.TPSUStatusHigh = obj.TPSUStatusHigh
-end
-
-function TTPSUStatusHigh:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TTPSUStatusHigh.group)
-end
-
-TTPSUStatusHigh.from_obj = TTPSUStatusHigh_from_obj
-
-TTPSUStatusHigh.proto_property = {'TPSUStatusHigh'}
-
-TTPSUStatusHigh.default = {0}
-
-TTPSUStatusHigh.struct = {{name = 'TPSUStatusHigh', is_array = false, struct = nil}}
-
-function TTPSUStatusHigh:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    validate.Optional(prefix .. 'TPSUStatusHigh', self.TPSUStatusHigh, 'uint32', true, errs, need_convert)
-
-    TTPSUStatusHigh:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TTPSUStatusHigh.proto_property, errs, need_convert)
-    return self
-end
-
-function TTPSUStatusHigh:unpack(_)
-    return self.TPSUStatusHigh
-end
-
-Status.TPSUStatusHigh = TTPSUStatusHigh
-
 ---@class Status.OtherStatus
 ---@field OtherStatus integer
 local TOtherStatus = {}
@@ -474,6 +382,98 @@ function TMainCircuitVINStatus:unpack(_)
 end
 
 Status.MainCircuitVINStatus = TMainCircuitVINStatus
+
+---@class Status.TPSUStatusLow
+---@field TPSUStatusLow integer
+local TTPSUStatusLow = {}
+TTPSUStatusLow.__index = TTPSUStatusLow
+TTPSUStatusLow.group = {}
+
+local function TTPSUStatusLow_from_obj(obj)
+    return setmetatable(obj, TTPSUStatusLow)
+end
+
+function TTPSUStatusLow.new(TPSUStatusLow)
+    return TTPSUStatusLow_from_obj({TPSUStatusLow = TPSUStatusLow})
+end
+---@param obj Status.TPSUStatusLow
+function TTPSUStatusLow:init_from_obj(obj)
+    self.TPSUStatusLow = obj.TPSUStatusLow
+end
+
+function TTPSUStatusLow:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TTPSUStatusLow.group)
+end
+
+TTPSUStatusLow.from_obj = TTPSUStatusLow_from_obj
+
+TTPSUStatusLow.proto_property = {'TPSUStatusLow'}
+
+TTPSUStatusLow.default = {0}
+
+TTPSUStatusLow.struct = {{name = 'TPSUStatusLow', is_array = false, struct = nil}}
+
+function TTPSUStatusLow:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'TPSUStatusLow', self.TPSUStatusLow, 'uint32', true, errs, need_convert)
+
+    TTPSUStatusLow:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TTPSUStatusLow.proto_property, errs, need_convert)
+    return self
+end
+
+function TTPSUStatusLow:unpack(_)
+    return self.TPSUStatusLow
+end
+
+Status.TPSUStatusLow = TTPSUStatusLow
+
+---@class Status.TPSUStatusHigh
+---@field TPSUStatusHigh integer
+local TTPSUStatusHigh = {}
+TTPSUStatusHigh.__index = TTPSUStatusHigh
+TTPSUStatusHigh.group = {}
+
+local function TTPSUStatusHigh_from_obj(obj)
+    return setmetatable(obj, TTPSUStatusHigh)
+end
+
+function TTPSUStatusHigh.new(TPSUStatusHigh)
+    return TTPSUStatusHigh_from_obj({TPSUStatusHigh = TPSUStatusHigh})
+end
+---@param obj Status.TPSUStatusHigh
+function TTPSUStatusHigh:init_from_obj(obj)
+    self.TPSUStatusHigh = obj.TPSUStatusHigh
+end
+
+function TTPSUStatusHigh:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TTPSUStatusHigh.group)
+end
+
+TTPSUStatusHigh.from_obj = TTPSUStatusHigh_from_obj
+
+TTPSUStatusHigh.proto_property = {'TPSUStatusHigh'}
+
+TTPSUStatusHigh.default = {0}
+
+TTPSUStatusHigh.struct = {{name = 'TPSUStatusHigh', is_array = false, struct = nil}}
+
+function TTPSUStatusHigh:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'TPSUStatusHigh', self.TPSUStatusHigh, 'uint32', true, errs, need_convert)
+
+    TTPSUStatusHigh:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TTPSUStatusHigh.proto_property, errs, need_convert)
+    return self
+end
+
+function TTPSUStatusHigh:unpack(_)
+    return self.TPSUStatusHigh
+end
+
+Status.TPSUStatusHigh = TTPSUStatusHigh
 
 ---@class Status.EquipmentMode
 ---@field EquipmentMode integer

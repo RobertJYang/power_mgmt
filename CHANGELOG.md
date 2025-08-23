@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.83] - 2025-8-22
+支持turbo告警信息资源树属性刷新
+
 ## [1.70.82] - 2025-8-22
 电源供电线路切换方法适配自动生成
 

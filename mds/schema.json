@@ -409,6 +409,30 @@
                         }
                     ]
                 },
+                "TPSUStatusHigh": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U32"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "true"
+                            }
+                        }
+                    ]
+                },
+                "TPSUStatusLow": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U32"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "true"
+                            }
+                        }
+                    ]
+                },
                 "MainCircuitVINStatus": {
                     "allOf": [
                         {
@@ -532,6 +556,8 @@
                     "InputVoltageStatus",
                     "ScanStatus",
                     "EquipmentMode",
+                    "TPSUStatusHigh",
+                    "TPSUStatusLow",
                     "MainCircuitVINStatus",
                     "BackupCircuitVINStatus",
                     "Health",
@@ -539,9 +565,7 @@
                     "NormalAndRedundancySupported",
                     "MfrSpecificStatus",
                     "CMLStatus",
-                    "OtherStatus",
-                    "TPSUStatusHigh",
-                    "TPSUStatusLow"
+                    "OtherStatus"
                 ],
                 "bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve": [
                     "EfficiencyCurve",

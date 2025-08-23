@@ -350,6 +350,18 @@
                     "EquipmentMode": {
                         "usage": []
                     },
+                    "TPSUStatusHigh": {
+                        "usage": [
+                            "CSR", "SHM"
+                        ],
+                        "default": 0
+                    },
+                    "TPSUStatusLow": {
+                        "usage": [
+                            "CSR", "SHM"
+                        ],
+                        "default": 0
+                    },
                     "MainCircuitVINStatus": {
                         "usage": [
                             "CSR"

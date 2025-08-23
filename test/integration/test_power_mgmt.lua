@@ -234,11 +234,22 @@ local function test_capacitor(bus)
     lu.assertEquals(capacitor_obj['CapacityMicrofarads'], 0)
 end
 
+local function test_turbo_alarm_status(bus)
+    local object_name = 'OnePower_0_010109'
+    local ok, status_obj = pcall(
+        mdb.get_object, bus, POWER_PATH .. object_name, POWER_INTF_STATUS
+    )
+    lu.assertTrue(ok, true)
+    lu.assertEquals(status_obj['TPSUStatusHigh'], 0)
+    lu.assertEquals(status_obj['TPSUStatusLow'], 0)
+end
+
 local function test_power_info(bus)
     test_psu1(bus)
     test_psu2(bus)
     test_efficiency_curve(bus)
     test_capacitor(bus)
+    test_turbo_alarm_status(bus)
 end
 
 local function test_power_supplies(bus)
