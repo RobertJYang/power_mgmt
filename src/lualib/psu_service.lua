@@ -218,10 +218,10 @@ function psu_service:set_psu_alarm_latch(slot_id, switch_status)
     end
 end
 
-function psu_service:set_power_supply_channel(slot_id, channel)
+function psu_service:set_power_supply_circuit(slot_id, circuit)
     local psu_obj = c_psu_object.collection:find({SlotNumber = slot_id})
     if psu_obj then
-        return psu_obj:set_power_supply_channel(channel)
+        return psu_obj:set_power_supply_circuit(circuit)
     else
         return base_msg.InternalError()
     end

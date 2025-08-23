@@ -75,8 +75,8 @@ function cpower_mgmt:register_rpc_methods()
     self:ImplOnePowerStatusSetAlarmLatch(function(obj, ctx, ...)
         return self:set_psu_alarm_latch(ctx, obj, ...)
     end)
-    self:ImplOnePowerOnePowerSetPowerSupplyChannel(function(obj, ctx, ...)
-        return self:set_power_supply_channel(ctx, obj, ...)
+    self:ImplOnePowerOnePowerSetPowerSupplyCircuit(function(obj, ctx, ...)
+        return self:set_power_supply_circuit(ctx, obj, ...)
     end)
     self:ImplOnePowerCapacitorReset(function(obj, ctx, ...)
         return self:set_power_capacitor_enable(ctx, obj, ...)
@@ -337,15 +337,11 @@ function cpower_mgmt:set_psu_alarm_latch(ctx, obj, switch_status)
             'Disable', psu_obj.SlotNumber)
 end
 
-function cpower_mgmt:set_power_supply_channel(ctx, obj, channel)
-    local err_info = self.psu_service:set_power_supply_channel(obj.SlotNumber, channel)
+function cpower_mgmt:set_power_supply_circuit(ctx, obj, circuit)
+    local err_info = self.psu_service:set_power_supply_circuit(obj.SlotNumber, circuit)
     if err_info then
-        log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK, 'Set power supply %s channel to %s circuit failed',
-            obj.SlotNumber, channel == 0 and 'main' or 'backup')
         error(err_info)
     end
-    log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK, 'Set power supply %s channel to %s circuit successfully',
-        obj.SlotNumber, channel == 0 and 'main' or 'backup')
 end
 
 function cpower_mgmt:set_power_capacitor_enable(ctx, obj, enable)

@@ -213,12 +213,12 @@ function psu_slot:set_output_voltage(voltage)
     return E_OK
 end
 
-function psu_slot:set_power_supply_channel(channel)
-    if not self.protocol or not self.protocol.set_power_supply_channel then
+function psu_slot:set_power_supply_circuit(circuit)
+    if not self.protocol or not self.protocol.set_power_supply_circuit then
         return base_msg.ActionNotSupported('%PowerSupplyChannel')
     end
     local ok, _ = pcall(function ()
-        self.protocol:set_power_supply_channel(channel)
+        self.protocol:set_power_supply_circuit(circuit)
     end)
     if not ok then
         return base_msg.InternalError()

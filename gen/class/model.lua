@@ -339,6 +339,12 @@ local OnePower = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['validator'] = one_power_intf_types.InputVoltageType
+            },
+            ['RelaySwitchedCount'] = {
+                ['baseType'] = 'U16',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = one_power_intf_types.RelaySwitchedCount
             }
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Metrics'] = {
@@ -540,21 +546,21 @@ local OnePower = {
                 ['options'] = {['emitsChangedSignal'] = 'true'},
                 ['validator'] = status_intf_types.EquipmentMode
             },
-            ['InputChannelAStatus'] = {
+            ['MainCircuitVINStatus'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
                 ['usage'] = {'CSR'},
                 ['default'] = 255,
-                ['validator'] = status_intf_types.InputChannelAStatus
+                ['validator'] = status_intf_types.MainCircuitVINStatus
             },
-            ['InputChannelBStatus'] = {
+            ['BackupCircuitVINStatus'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
                 ['usage'] = {'CSR'},
                 ['default'] = 255,
-                ['validator'] = status_intf_types.InputChannelBStatus
+                ['validator'] = status_intf_types.BackupCircuitVINStatus
             },
             ['Health'] = {
                 ['baseType'] = 'U8',
@@ -591,6 +597,18 @@ local OnePower = {
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
                 ['validator'] = status_intf_types.OtherStatus
+            },
+            ['TPSUStatusHigh'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['validator'] = status_intf_types.TPSUStatusHigh
+            },
+            ['TPSUStatusLow'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['validator'] = status_intf_types.TPSUStatusLow
             }
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve'] = {
@@ -626,16 +644,28 @@ local OnePower = {
             ['PowerState'] = {
                 ['baseType'] = 'String',
                 ['enum'] = {'On', 'Off', 'N/A'},
+                ['options'] = {['emitsChangedSignal'] = 'true'},
                 ['readOnly'] = true,
                 ['default'] = 'N/A',
                 ['validator'] = capacitor_intf_types.PowerState
+            },
+            ['VOUTDebounceMilliseconds'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = capacitor_intf_types.VOUTDebounceMilliseconds
+            },
+            ['DepthOfDischargeVolts'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = capacitor_intf_types.DepthOfDischargeVolts
             }
         },
         ['bmc.kepler.Chassis.PowerSubsystem.Capacitor.Metrics'] = {
             ['CapacityMicrofarads'] = {
                 ['baseType'] = 'U32',
                 ['readOnly'] = true,
-                ['default'] = 0,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
                 ['privilege'] = {['read'] = {'ReadOnly'}},
                 ['validator'] = capacitor_metrics_intf_types.CapacityMicrofarads
@@ -672,8 +702,8 @@ local OnePower = {
                 ['rsp'] = {},
                 ['privilege'] = {'PowerMgmt'}
             },
-            ['SetPowerSupplyChannel'] = {
-                ['req'] = {{['baseType'] = 'U8', ['enum'] = {0, 1}, ['param'] = 'PowerSupplyChannel'}},
+            ['SetPowerSupplyCircuit'] = {
+                ['req'] = {{['baseType'] = 'U8', ['enum'] = {0, 1}, ['param'] = 'PowerSupplyCircuit'}},
                 ['rsp'] = {},
                 ['privilege'] = {'PowerMgmt'}
             }
@@ -732,6 +762,14 @@ local OnePower = {
                 ['req'] = {{['baseType'] = 'String', ['enum'] = {'ForceOff', 'On'}, ['param'] = 'ResetType'}},
                 ['rsp'] = {},
                 ['privilege'] = {'PowerMgmt'}
+            },
+            ['SetVOUTDebounceMilliseconds'] = {
+                ['req'] = {{['baseType'] = 'U32', ['param'] = 'VOUTDebounceMilliseconds'}},
+                ['rsp'] = {}
+            },
+            ['SetDepthOfDischargeVolts'] = {
+                ['req'] = {{['baseType'] = 'U32', ['param'] = 'DepthOfDischargeVolts'}},
+                ['rsp'] = {}
             }
         }
     },
@@ -766,14 +804,15 @@ local OnePower = {
                 ['LineInputVoltageType'] = 'Unknown',
                 ['WorkMode'] = one_power_intf_types.WorkMode.default[1],
                 ['RedundancyGroupId'] = one_power_intf_types.RedundancyGroupId.default[1],
-                ['InputVoltageType'] = one_power_intf_types.InputVoltageType.default[1]
+                ['InputVoltageType'] = one_power_intf_types.InputVoltageType.default[1],
+                ['RelaySwitchedCount'] = one_power_intf_types.RelaySwitchedCount.default[1]
             },
             ['privileges'] = {
                 ['path'] = privilege.ReadOnly,
                 ['methods'] = {
                     ['SetPowerWorkMode'] = privilege.PowerMgmt,
                     ['Reset'] = privilege.PowerMgmt,
-                    ['SetPowerSupplyChannel'] = privilege.PowerMgmt
+                    ['SetPowerSupplyCircuit'] = privilege.PowerMgmt
                 }
             },
             ['interface_types'] = one_power_intf_types
@@ -822,14 +861,16 @@ local OnePower = {
                 ['InputVoltageStatus'] = status_intf_types.InputVoltageStatus.default[1],
                 ['ScanStatus'] = status_intf_types.ScanStatus.default[1],
                 ['EquipmentMode'] = 255,
-                ['InputChannelAStatus'] = 255,
-                ['InputChannelBStatus'] = 255,
+                ['MainCircuitVINStatus'] = 255,
+                ['BackupCircuitVINStatus'] = 255,
                 ['Health'] = 255,
                 ['IsUpgrading'] = status_intf_types.IsUpgrading.default[1],
                 ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1],
                 ['MfrSpecificStatus'] = 255,
                 ['CMLStatus'] = status_intf_types.CMLStatus.default[1],
-                ['OtherStatus'] = status_intf_types.OtherStatus.default[1]
+                ['OtherStatus'] = status_intf_types.OtherStatus.default[1],
+                ['TPSUStatusHigh'] = status_intf_types.TPSUStatusHigh.default[1],
+                ['TPSUStatusLow'] = status_intf_types.TPSUStatusLow.default[1]
             },
             ['privileges'] = {
                 ['path'] = privilege.ReadOnly,
@@ -861,7 +902,9 @@ local OnePower = {
         ['bmc.kepler.Chassis.PowerSubsystem.Capacitor'] = {
             ['property_defaults'] = {
                 ['HardwareVersion'] = capacitor_intf_types.HardwareVersion.default[1],
-                ['PowerState'] = 'N/A'
+                ['PowerState'] = 'N/A',
+                ['VOUTDebounceMilliseconds'] = capacitor_intf_types.VOUTDebounceMilliseconds.default[1],
+                ['DepthOfDischargeVolts'] = capacitor_intf_types.DepthOfDischargeVolts.default[1]
             },
             ['privileges'] = {
                 ['path'] = privilege.ReadOnly,
@@ -871,7 +914,9 @@ local OnePower = {
             ['interface_types'] = capacitor_intf_types
         },
         ['bmc.kepler.Chassis.PowerSubsystem.Capacitor.Metrics'] = {
-            ['property_defaults'] = {['CapacityMicrofarads'] = 0},
+            ['property_defaults'] = {
+                ['CapacityMicrofarads'] = capacitor_metrics_intf_types.CapacityMicrofarads.default[1]
+            },
             ['privileges'] = {
                 ['path'] = privilege.ReadOnly,
                 ['props'] = {['CapacityMicrofarads'] = {['read'] = privilege.ReadOnly}}
@@ -1060,6 +1105,12 @@ local PowerConverter = {
                 ['default'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
                 ['validator'] = one_power_intf_types.IsPartOfSysPower
+            },
+            ['RelaySwitchedCount'] = {
+                ['baseType'] = 'U16',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = one_power_intf_types.RelaySwitchedCount
             }
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Metrics'] = {
@@ -1299,17 +1350,29 @@ local PowerConverter = {
                 ['options'] = {['emitsChangedSignal'] = 'true'},
                 ['validator'] = status_intf_types.EquipmentMode
             },
-            ['InputChannelAStatus'] = {
-                ['baseType'] = 'U8',
+            ['TPSUStatusHigh'] = {
+                ['baseType'] = 'U32',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['validator'] = status_intf_types.InputChannelAStatus
+                ['validator'] = status_intf_types.TPSUStatusHigh
             },
-            ['InputChannelBStatus'] = {
+            ['TPSUStatusLow'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['validator'] = status_intf_types.TPSUStatusLow
+            },
+            ['MainCircuitVINStatus'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['validator'] = status_intf_types.InputChannelBStatus
+                ['validator'] = status_intf_types.MainCircuitVINStatus
+            },
+            ['BackupCircuitVINStatus'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['validator'] = status_intf_types.BackupCircuitVINStatus
             }
         },
         ['bmc.kepler.Metric'] = {},
@@ -1344,8 +1407,8 @@ local PowerConverter = {
                 ['req'] = {{['baseType'] = 'String', ['enum'] = {'ForceRestart'}, ['param'] = 'ResetType'}},
                 ['rsp'] = {}
             },
-            ['SetPowerSupplyChannel'] = {
-                ['req'] = {{['baseType'] = 'U8', ['enum'] = {0, 1}, ['param'] = 'PowerSupplyChannel'}},
+            ['SetPowerSupplyCircuit'] = {
+                ['req'] = {{['baseType'] = 'U8', ['enum'] = {0, 1}, ['param'] = 'PowerSupplyCircuit'}},
                 ['rsp'] = {}
             }
         },
@@ -1416,7 +1479,8 @@ local PowerConverter = {
                 ['InputVoltageType'] = one_power_intf_types.InputVoltageType.default[1],
                 ['DMTFPowerSupplyType'] = one_power_intf_types.DMTFPowerSupplyType.default[1],
                 ['SourceType'] = one_power_intf_types.SourceType.default[1],
-                ['IsPartOfSysPower'] = true
+                ['IsPartOfSysPower'] = true,
+                ['RelaySwitchedCount'] = one_power_intf_types.RelaySwitchedCount.default[1]
             },
             ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] = {['SetPowerWorkMode'] = privilege.PowerMgmt}},
             ['interface_types'] = one_power_intf_types
@@ -1471,8 +1535,10 @@ local PowerConverter = {
                 ['IsUpgrading'] = status_intf_types.IsUpgrading.default[1],
                 ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1],
                 ['EquipmentMode'] = 255,
-                ['InputChannelAStatus'] = status_intf_types.InputChannelAStatus.default[1],
-                ['InputChannelBStatus'] = status_intf_types.InputChannelBStatus.default[1]
+                ['TPSUStatusHigh'] = status_intf_types.TPSUStatusHigh.default[1],
+                ['TPSUStatusLow'] = status_intf_types.TPSUStatusLow.default[1],
+                ['MainCircuitVINStatus'] = status_intf_types.MainCircuitVINStatus.default[1],
+                ['BackupCircuitVINStatus'] = status_intf_types.BackupCircuitVINStatus.default[1]
             },
             ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] = {['SetSleepMode'] = privilege.PowerMgmt}},
             ['interface_types'] = status_intf_types
@@ -2014,10 +2080,10 @@ function M.ImplOnePowerOnePowerReset(cb)
 end
 
 -- The callback needs to be registered during app initialization
-function M.ImplOnePowerOnePowerSetPowerSupplyChannel(cb)
-    class('OnePower')['bmc.kepler.Systems.PowerMgmt.OnePower'].SetPowerSupplyChannel = function(obj, ctx, ...)
-        local req = one_power_intf_types.SetPowerSupplyChannelReq.new(...):validate(nil, nil, true)
-        local rsp = one_power_intf_types.SetPowerSupplyChannelRsp.new(cb(obj, ctx, req:unpack())):validate()
+function M.ImplOnePowerOnePowerSetPowerSupplyCircuit(cb)
+    class('OnePower')['bmc.kepler.Systems.PowerMgmt.OnePower'].SetPowerSupplyCircuit = function(obj, ctx, ...)
+        local req = one_power_intf_types.SetPowerSupplyCircuitReq.new(...):validate(nil, nil, true)
+        local rsp = one_power_intf_types.SetPowerSupplyCircuitRsp.new(cb(obj, ctx, req:unpack())):validate()
         return rsp:unpack(true)
     end
 end
@@ -2095,6 +2161,25 @@ function M.ImplOnePowerCapacitorReset(cb)
 end
 
 -- The callback needs to be registered during app initialization
+function M.ImplOnePowerCapacitorSetVOUTDebounceMilliseconds(cb)
+    class('OnePower')['bmc.kepler.Chassis.PowerSubsystem.Capacitor'].SetVOUTDebounceMilliseconds =
+        function(obj, ctx, ...)
+            local req = capacitor_intf_types.SetVOUTDebounceMillisecondsReq.new(...):validate(nil, nil, true)
+            local rsp = capacitor_intf_types.SetVOUTDebounceMillisecondsRsp.new(cb(obj, ctx, req:unpack())):validate()
+            return rsp:unpack(true)
+        end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplOnePowerCapacitorSetDepthOfDischargeVolts(cb)
+    class('OnePower')['bmc.kepler.Chassis.PowerSubsystem.Capacitor'].SetDepthOfDischargeVolts = function(obj, ctx, ...)
+        local req = capacitor_intf_types.SetDepthOfDischargeVoltsReq.new(...):validate(nil, nil, true)
+        local rsp = capacitor_intf_types.SetDepthOfDischargeVoltsRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
 function M.ImplPowerConverterOnePowerSetPowerWorkMode(cb)
     class('PowerConverter')['bmc.kepler.Systems.PowerMgmt.OnePower'].SetPowerWorkMode = function(obj, ctx, ...)
         local req = one_power_intf_types.SetPowerWorkModeReq.new(...):validate(nil, nil, true)
@@ -2113,10 +2198,10 @@ function M.ImplPowerConverterOnePowerReset(cb)
 end
 
 -- The callback needs to be registered during app initialization
-function M.ImplPowerConverterOnePowerSetPowerSupplyChannel(cb)
-    class('PowerConverter')['bmc.kepler.Systems.PowerMgmt.OnePower'].SetPowerSupplyChannel = function(obj, ctx, ...)
-        local req = one_power_intf_types.SetPowerSupplyChannelReq.new(...):validate(nil, nil, true)
-        local rsp = one_power_intf_types.SetPowerSupplyChannelRsp.new(cb(obj, ctx, req:unpack())):validate()
+function M.ImplPowerConverterOnePowerSetPowerSupplyCircuit(cb)
+    class('PowerConverter')['bmc.kepler.Systems.PowerMgmt.OnePower'].SetPowerSupplyCircuit = function(obj, ctx, ...)
+        local req = one_power_intf_types.SetPowerSupplyCircuitReq.new(...):validate(nil, nil, true)
+        local rsp = one_power_intf_types.SetPowerSupplyCircuitRsp.new(cb(obj, ctx, req:unpack())):validate()
         return rsp:unpack(true)
     end
 end

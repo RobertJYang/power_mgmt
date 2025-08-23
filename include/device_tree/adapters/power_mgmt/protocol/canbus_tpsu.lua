@@ -34,10 +34,10 @@ local VOLTAGE_LOWER_LIMIT<const> = 54.5
 local CANBUS_CAN0_CHANNEL <const>  = 0
 local CANBUS_CAN1_CHANNEL <const> = 1
 local CANBUS_RETRY_COUNT <const> = 3
-local SUPPLY_CHANNEL_A <const>  = 0
-local SUPPLY_CHANNEL_B <const>  = 1
-local SUPPLY_CHANNEL_A_CMD <const>  = 0x55
-local SUPPLY_CHANNEL_B_CMD <const>  = 0xAA
+local SUPPLY_CIRCUIT_A <const>  = 0
+local SUPPLY_CIRCUIT_B <const>  = 1
+local SUPPLY_CIRCUIT_A_CMD <const>  = 0x55
+local SUPPLY_CIRCUIT_B_CMD <const>  = 0xAA
 local can_data_info = bs.new([[<<
     cnt:1,
     reserve:6,
@@ -616,36 +616,36 @@ function canbus:set_output_voltage(voltage)
     log:notice('set output voltage(%s) successfully, psid: %s', voltage, self.ps_id)
 end
 
-function canbus:set_power_supply_channel(channel)
-    if channel ~= SUPPLY_CHANNEL_A and channel ~= SUPPLY_CHANNEL_B then
-        log:error('invalid supply channel: %s', channel)
-        error('invalid supply channel')
+function canbus:set_power_supply_circuit(circuit)
+    if circuit ~= SUPPLY_CIRCUIT_A and circuit ~= SUPPLY_CIRCUIT_B then
+        log:error('invalid supply circuit: %s', circuit)
+        error('invalid supply circuit')
     end
-    local canbus_req_data = string.char(0) .. string.char(channel == SUPPLY_CHANNEL_A and SUPPLY_CHANNEL_A_CMD or
-        SUPPLY_CHANNEL_B_CMD) .. string.rep(string.char(0), 4)
-    local ok, recv_data = pcall(self.set_signal_data, self, self.cmd.CANBUS_CMD_SET_SUPPLYCHANNEL,
+    local canbus_req_data = string.char(0) .. string.char(circuit == SUPPLY_CIRCUIT_A and SUPPLY_CIRCUIT_A_CMD or
+        SUPPLY_CIRCUIT_B_CMD) .. string.rep(string.char(0), 4)
+    local ok, recv_data = pcall(self.set_signal_data, self, self.cmd.CANBUS_CMD_SET_SUPPLYCIRCUIT,
         canbus_req_data)
     if not ok or recv_data == nil then
-        log:error('set supply channel(%s) failed, psid: %s, error info: %s', channel, self.ps_id, recv_data)
-        error('set supply channel failed')
+        log:error('set supply circuit(%s) failed, psid: %s, error info: %s', circuit, self.ps_id, recv_data)
+        error('set supply circuit failed')
     end
-    log:notice('set supply channel(%s) successfully, psid: %s', channel, self.ps_id)
+    log:notice('set supply circuit(%s) successfully, psid: %s', circuit, self.ps_id)
 end
 
-function canbus:get_input_channel_a_status()
-    local data = self:get_signal_data(canbus.cmd.CANBUS_CMD_CHANNEL_A_STATUS)
+function canbus:get_main_circuit_vin_status()
+    local data = self:get_signal_data(canbus.cmd.CANBUS_CMD_CIRCUIT_A_STATUS)
     if not data then
-        log:error('canbus get power supply channel a status fail, psid: %s', self.ps_id)
-        return
+        log:error('canbus get power supply circuit a status fail, psid: %s', self.ps_id)
+        error('get power supply circuit a status fail')
     end
     return string.unpack('B', data:sub(2, 2))
 end
 
-function canbus:get_input_channel_b_status()
-    local data = self:get_signal_data(canbus.cmd.CANBUS_CMD_CHANNEL_B_STATUS)
+function canbus:get_backup_circuit_vin_status()
+    local data = self:get_signal_data(canbus.cmd.CANBUS_CMD_CIRCUIT_B_STATUS)
     if not data then
-        log:error('canbus get power supply channel b status fail, psid: %s', self.ps_id)
-        return
+        log:error('canbus get power supply circuit b status fail, psid: %s', self.ps_id)
+        error('get power supply circuit b status fail')
     end
     return string.unpack('B', data:sub(2, 2))
 end

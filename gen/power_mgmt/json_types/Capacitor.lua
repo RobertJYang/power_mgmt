@@ -13,6 +13,99 @@ local mdb = require 'mc.mdb'
 
 local Capacitor = {}
 
+---@class Capacitor.DepthOfDischargeVolts
+---@field DepthOfDischargeVolts integer
+local TDepthOfDischargeVolts = {}
+TDepthOfDischargeVolts.__index = TDepthOfDischargeVolts
+TDepthOfDischargeVolts.group = {}
+
+local function TDepthOfDischargeVolts_from_obj(obj)
+    return setmetatable(obj, TDepthOfDischargeVolts)
+end
+
+function TDepthOfDischargeVolts.new(DepthOfDischargeVolts)
+    return TDepthOfDischargeVolts_from_obj({DepthOfDischargeVolts = DepthOfDischargeVolts})
+end
+---@param obj Capacitor.DepthOfDischargeVolts
+function TDepthOfDischargeVolts:init_from_obj(obj)
+    self.DepthOfDischargeVolts = obj.DepthOfDischargeVolts
+end
+
+function TDepthOfDischargeVolts:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TDepthOfDischargeVolts.group)
+end
+
+TDepthOfDischargeVolts.from_obj = TDepthOfDischargeVolts_from_obj
+
+TDepthOfDischargeVolts.proto_property = {'DepthOfDischargeVolts'}
+
+TDepthOfDischargeVolts.default = {0}
+
+TDepthOfDischargeVolts.struct = {{name = 'DepthOfDischargeVolts', is_array = false, struct = nil}}
+
+function TDepthOfDischargeVolts:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'DepthOfDischargeVolts', self.DepthOfDischargeVolts, 'uint32', true, errs, need_convert)
+
+    TDepthOfDischargeVolts:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TDepthOfDischargeVolts.proto_property, errs, need_convert)
+    return self
+end
+
+function TDepthOfDischargeVolts:unpack(_)
+    return self.DepthOfDischargeVolts
+end
+
+Capacitor.DepthOfDischargeVolts = TDepthOfDischargeVolts
+
+---@class Capacitor.VOUTDebounceMilliseconds
+---@field VOUTDebounceMilliseconds integer
+local TVOUTDebounceMilliseconds = {}
+TVOUTDebounceMilliseconds.__index = TVOUTDebounceMilliseconds
+TVOUTDebounceMilliseconds.group = {}
+
+local function TVOUTDebounceMilliseconds_from_obj(obj)
+    return setmetatable(obj, TVOUTDebounceMilliseconds)
+end
+
+function TVOUTDebounceMilliseconds.new(VOUTDebounceMilliseconds)
+    return TVOUTDebounceMilliseconds_from_obj({VOUTDebounceMilliseconds = VOUTDebounceMilliseconds})
+end
+---@param obj Capacitor.VOUTDebounceMilliseconds
+function TVOUTDebounceMilliseconds:init_from_obj(obj)
+    self.VOUTDebounceMilliseconds = obj.VOUTDebounceMilliseconds
+end
+
+function TVOUTDebounceMilliseconds:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TVOUTDebounceMilliseconds.group)
+end
+
+TVOUTDebounceMilliseconds.from_obj = TVOUTDebounceMilliseconds_from_obj
+
+TVOUTDebounceMilliseconds.proto_property = {'VOUTDebounceMilliseconds'}
+
+TVOUTDebounceMilliseconds.default = {0}
+
+TVOUTDebounceMilliseconds.struct = {{name = 'VOUTDebounceMilliseconds', is_array = false, struct = nil}}
+
+function TVOUTDebounceMilliseconds:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'VOUTDebounceMilliseconds', self.VOUTDebounceMilliseconds, 'uint32', true, errs,
+        need_convert)
+
+    TVOUTDebounceMilliseconds:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TVOUTDebounceMilliseconds.proto_property, errs, need_convert)
+    return self
+end
+
+function TVOUTDebounceMilliseconds:unpack(_)
+    return self.VOUTDebounceMilliseconds
+end
+
+Capacitor.VOUTDebounceMilliseconds = TVOUTDebounceMilliseconds
+
 ---@class Capacitor.PowerState
 ---@field PowerState string
 local TPowerState = {}
@@ -109,6 +202,184 @@ end
 
 Capacitor.HardwareVersion = THardwareVersion
 
+---@class Capacitor.SetDepthOfDischargeVoltsRsp
+local TSetDepthOfDischargeVoltsRsp = {}
+TSetDepthOfDischargeVoltsRsp.__index = TSetDepthOfDischargeVoltsRsp
+TSetDepthOfDischargeVoltsRsp.group = {}
+
+local function TSetDepthOfDischargeVoltsRsp_from_obj(obj)
+    return setmetatable(obj, TSetDepthOfDischargeVoltsRsp)
+end
+
+function TSetDepthOfDischargeVoltsRsp.new()
+    return TSetDepthOfDischargeVoltsRsp_from_obj({})
+end
+---@param obj Capacitor.SetDepthOfDischargeVoltsRsp
+function TSetDepthOfDischargeVoltsRsp:init_from_obj(obj)
+
+end
+
+function TSetDepthOfDischargeVoltsRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TSetDepthOfDischargeVoltsRsp.group)
+end
+
+TSetDepthOfDischargeVoltsRsp.from_obj = TSetDepthOfDischargeVoltsRsp_from_obj
+
+TSetDepthOfDischargeVoltsRsp.proto_property = {}
+
+TSetDepthOfDischargeVoltsRsp.default = {}
+
+TSetDepthOfDischargeVoltsRsp.struct = {}
+
+function TSetDepthOfDischargeVoltsRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    TSetDepthOfDischargeVoltsRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TSetDepthOfDischargeVoltsRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TSetDepthOfDischargeVoltsRsp:unpack(_)
+end
+
+Capacitor.SetDepthOfDischargeVoltsRsp = TSetDepthOfDischargeVoltsRsp
+
+---@class Capacitor.SetDepthOfDischargeVoltsReq
+---@field DepthOfDischargeVolts integer
+local TSetDepthOfDischargeVoltsReq = {}
+TSetDepthOfDischargeVoltsReq.__index = TSetDepthOfDischargeVoltsReq
+TSetDepthOfDischargeVoltsReq.group = {}
+
+local function TSetDepthOfDischargeVoltsReq_from_obj(obj)
+    return setmetatable(obj, TSetDepthOfDischargeVoltsReq)
+end
+
+function TSetDepthOfDischargeVoltsReq.new(DepthOfDischargeVolts)
+    return TSetDepthOfDischargeVoltsReq_from_obj({DepthOfDischargeVolts = DepthOfDischargeVolts})
+end
+---@param obj Capacitor.SetDepthOfDischargeVoltsReq
+function TSetDepthOfDischargeVoltsReq:init_from_obj(obj)
+    self.DepthOfDischargeVolts = obj.DepthOfDischargeVolts
+end
+
+function TSetDepthOfDischargeVoltsReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TSetDepthOfDischargeVoltsReq.group)
+end
+
+TSetDepthOfDischargeVoltsReq.from_obj = TSetDepthOfDischargeVoltsReq_from_obj
+
+TSetDepthOfDischargeVoltsReq.proto_property = {'DepthOfDischargeVolts'}
+
+TSetDepthOfDischargeVoltsReq.default = {0}
+
+TSetDepthOfDischargeVoltsReq.struct = {{name = 'DepthOfDischargeVolts', is_array = false, struct = nil}}
+
+function TSetDepthOfDischargeVoltsReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'DepthOfDischargeVolts', self.DepthOfDischargeVolts, 'uint32', false,
+        errs, need_convert)
+
+    TSetDepthOfDischargeVoltsReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TSetDepthOfDischargeVoltsReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TSetDepthOfDischargeVoltsReq:unpack(_)
+    return self.DepthOfDischargeVolts
+end
+
+Capacitor.SetDepthOfDischargeVoltsReq = TSetDepthOfDischargeVoltsReq
+
+---@class Capacitor.SetVOUTDebounceMillisecondsRsp
+local TSetVOUTDebounceMillisecondsRsp = {}
+TSetVOUTDebounceMillisecondsRsp.__index = TSetVOUTDebounceMillisecondsRsp
+TSetVOUTDebounceMillisecondsRsp.group = {}
+
+local function TSetVOUTDebounceMillisecondsRsp_from_obj(obj)
+    return setmetatable(obj, TSetVOUTDebounceMillisecondsRsp)
+end
+
+function TSetVOUTDebounceMillisecondsRsp.new()
+    return TSetVOUTDebounceMillisecondsRsp_from_obj({})
+end
+---@param obj Capacitor.SetVOUTDebounceMillisecondsRsp
+function TSetVOUTDebounceMillisecondsRsp:init_from_obj(obj)
+
+end
+
+function TSetVOUTDebounceMillisecondsRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TSetVOUTDebounceMillisecondsRsp.group)
+end
+
+TSetVOUTDebounceMillisecondsRsp.from_obj = TSetVOUTDebounceMillisecondsRsp_from_obj
+
+TSetVOUTDebounceMillisecondsRsp.proto_property = {}
+
+TSetVOUTDebounceMillisecondsRsp.default = {}
+
+TSetVOUTDebounceMillisecondsRsp.struct = {}
+
+function TSetVOUTDebounceMillisecondsRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    TSetVOUTDebounceMillisecondsRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TSetVOUTDebounceMillisecondsRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TSetVOUTDebounceMillisecondsRsp:unpack(_)
+end
+
+Capacitor.SetVOUTDebounceMillisecondsRsp = TSetVOUTDebounceMillisecondsRsp
+
+---@class Capacitor.SetVOUTDebounceMillisecondsReq
+---@field VOUTDebounceMilliseconds integer
+local TSetVOUTDebounceMillisecondsReq = {}
+TSetVOUTDebounceMillisecondsReq.__index = TSetVOUTDebounceMillisecondsReq
+TSetVOUTDebounceMillisecondsReq.group = {}
+
+local function TSetVOUTDebounceMillisecondsReq_from_obj(obj)
+    return setmetatable(obj, TSetVOUTDebounceMillisecondsReq)
+end
+
+function TSetVOUTDebounceMillisecondsReq.new(VOUTDebounceMilliseconds)
+    return TSetVOUTDebounceMillisecondsReq_from_obj({VOUTDebounceMilliseconds = VOUTDebounceMilliseconds})
+end
+---@param obj Capacitor.SetVOUTDebounceMillisecondsReq
+function TSetVOUTDebounceMillisecondsReq:init_from_obj(obj)
+    self.VOUTDebounceMilliseconds = obj.VOUTDebounceMilliseconds
+end
+
+function TSetVOUTDebounceMillisecondsReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TSetVOUTDebounceMillisecondsReq.group)
+end
+
+TSetVOUTDebounceMillisecondsReq.from_obj = TSetVOUTDebounceMillisecondsReq_from_obj
+
+TSetVOUTDebounceMillisecondsReq.proto_property = {'VOUTDebounceMilliseconds'}
+
+TSetVOUTDebounceMillisecondsReq.default = {0}
+
+TSetVOUTDebounceMillisecondsReq.struct = {{name = 'VOUTDebounceMilliseconds', is_array = false, struct = nil}}
+
+function TSetVOUTDebounceMillisecondsReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'VOUTDebounceMilliseconds', self.VOUTDebounceMilliseconds, 'uint32', false, errs,
+        need_convert)
+
+    TSetVOUTDebounceMillisecondsReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TSetVOUTDebounceMillisecondsReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TSetVOUTDebounceMillisecondsReq:unpack(_)
+    return self.VOUTDebounceMilliseconds
+end
+
+Capacitor.SetVOUTDebounceMillisecondsReq = TSetVOUTDebounceMillisecondsReq
+
 ---@class Capacitor.ResetRsp
 local TResetRsp = {}
 TResetRsp.__index = TResetRsp
@@ -202,8 +473,14 @@ end
 Capacitor.ResetReq = TResetReq
 
 Capacitor.interface = mdb.register_interface('bmc.kepler.Chassis.PowerSubsystem.Capacitor', {
-    HardwareVersion = {'s', {}, true, nil, false}, 
-    PowerState = {'s', nil, true, 'N/A', false}
-}, {Reset = {'a{ss}s', '', TResetReq, TResetRsp}}, {})
+    HardwareVersion = {'s', {}, true, nil, false},
+    PowerState = {'s', {'EMIT_CHANGE'}, true, 'N/A', false},
+    VOUTDebounceMilliseconds = {'u', {}, true, nil, false},
+    DepthOfDischargeVolts = {'u', {}, true, nil, false}
+}, {
+    Reset = {'a{ss}s', '', TResetReq, TResetRsp},
+    SetVOUTDebounceMilliseconds = {'a{ss}u', '', TSetVOUTDebounceMillisecondsReq, TSetVOUTDebounceMillisecondsRsp},
+    SetDepthOfDischargeVolts = {'a{ss}u', '', TSetDepthOfDischargeVoltsReq, TSetDepthOfDischargeVoltsRsp}
+}, {})
 
 return Capacitor
