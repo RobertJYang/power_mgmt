@@ -69,6 +69,8 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field InputVoltageStatus FieldBase
 ---@field ScanStatus FieldBase
 ---@field EquipmentMode FieldBase
+---@field TPSUStatusHigh FieldBase
+---@field TPSUStatusLow FieldBase
 ---@field MainCircuitVINStatus FieldBase
 ---@field BackupCircuitVINStatus FieldBase
 ---@field Health FieldBase
@@ -77,8 +79,6 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field MfrSpecificStatus FieldBase
 ---@field CMLStatus FieldBase
 ---@field OtherStatus FieldBase
----@field TPSUStatusHigh FieldBase
----@field TPSUStatusLow FieldBase
 ---@field EfficiencyCurve FieldBase
 ---@field PowerLevel FieldBase
 ---@field HardwareVersion FieldBase
@@ -201,16 +201,16 @@ function Power_mgmtDBDatabase.new(path, datas)
         InputVoltageStatus = Col.IntegerField():cid(50):null():max_length(8),
         ScanStatus = Col.IntegerField():cid(51):null():max_length(8),
         EquipmentMode = Col.IntegerField():cid(52):null():max_length(8):default(255),
-        MainCircuitVINStatus = Col.IntegerField():cid(53):null():max_length(8):default(255),
-        BackupCircuitVINStatus = Col.IntegerField():cid(54):null():max_length(8):default(255),
-        Health = Col.IntegerField():cid(55):null():max_length(8):default(255),
-        IsUpgrading = Col.BooleandField():cid(56):null(),
-        NormalAndRedundancySupported = Col.BooleandField():cid(57):null(),
-        MfrSpecificStatus = Col.IntegerField():cid(58):null():max_length(8):default(255),
-        CMLStatus = Col.IntegerField():cid(59):null():max_length(8),
-        OtherStatus = Col.IntegerField():cid(60):null():max_length(8),
-        TPSUStatusHigh = Col.IntegerField():cid(61):null():max_length(32),
-        TPSUStatusLow = Col.IntegerField():cid(62):null():max_length(32),
+        TPSUStatusHigh = Col.IntegerField():cid(53):null():max_length(32),
+        TPSUStatusLow = Col.IntegerField():cid(54):null():max_length(32),
+        MainCircuitVINStatus = Col.IntegerField():cid(55):null():max_length(8):default(255),
+        BackupCircuitVINStatus = Col.IntegerField():cid(56):null():max_length(8):default(255),
+        Health = Col.IntegerField():cid(57):null():max_length(8):default(255),
+        IsUpgrading = Col.BooleandField():cid(58):null(),
+        NormalAndRedundancySupported = Col.BooleandField():cid(59):null(),
+        MfrSpecificStatus = Col.IntegerField():cid(60):null():max_length(8):default(255),
+        CMLStatus = Col.IntegerField():cid(61):null():max_length(8),
+        OtherStatus = Col.IntegerField():cid(62):null():max_length(8),
         EfficiencyCurve = Col.JsonField():cid(63):null(),
         PowerLevel = Col.TextField():cid(64):null():default('\'N/A\''),
         HardwareVersion = Col.TextField():cid(65):null(),

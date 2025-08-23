@@ -546,6 +546,20 @@ local OnePower = {
                 ['options'] = {['emitsChangedSignal'] = 'true'},
                 ['validator'] = status_intf_types.EquipmentMode
             },
+            ['TPSUStatusHigh'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['usage'] = {'CSR', 'SHM'},
+                ['validator'] = status_intf_types.TPSUStatusHigh
+            },
+            ['TPSUStatusLow'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['usage'] = {'CSR', 'SHM'},
+                ['validator'] = status_intf_types.TPSUStatusLow
+            },
             ['MainCircuitVINStatus'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
@@ -597,18 +611,6 @@ local OnePower = {
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
                 ['validator'] = status_intf_types.OtherStatus
-            },
-            ['TPSUStatusHigh'] = {
-                ['baseType'] = 'U32',
-                ['readOnly'] = true,
-                ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['validator'] = status_intf_types.TPSUStatusHigh
-            },
-            ['TPSUStatusLow'] = {
-                ['baseType'] = 'U32',
-                ['readOnly'] = true,
-                ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['validator'] = status_intf_types.TPSUStatusLow
             }
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve'] = {
@@ -861,6 +863,8 @@ local OnePower = {
                 ['InputVoltageStatus'] = status_intf_types.InputVoltageStatus.default[1],
                 ['ScanStatus'] = status_intf_types.ScanStatus.default[1],
                 ['EquipmentMode'] = 255,
+                ['TPSUStatusHigh'] = status_intf_types.TPSUStatusHigh.default[1],
+                ['TPSUStatusLow'] = status_intf_types.TPSUStatusLow.default[1],
                 ['MainCircuitVINStatus'] = 255,
                 ['BackupCircuitVINStatus'] = 255,
                 ['Health'] = 255,
@@ -868,9 +872,7 @@ local OnePower = {
                 ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1],
                 ['MfrSpecificStatus'] = 255,
                 ['CMLStatus'] = status_intf_types.CMLStatus.default[1],
-                ['OtherStatus'] = status_intf_types.OtherStatus.default[1],
-                ['TPSUStatusHigh'] = status_intf_types.TPSUStatusHigh.default[1],
-                ['TPSUStatusLow'] = status_intf_types.TPSUStatusLow.default[1]
+                ['OtherStatus'] = status_intf_types.OtherStatus.default[1]
             },
             ['privileges'] = {
                 ['path'] = privilege.ReadOnly,

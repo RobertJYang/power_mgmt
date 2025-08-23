@@ -126,14 +126,18 @@ return function (obj)
             -- 根据canbus协议AlarmStatus属性bit17为1，代表风扇错误。但是根据电源告警，若风扇错误，FanFault bit7需要置为1
             canbus_fan_fault = get_pbit(7)
         end
-
+        if self.protocol:get_power_state() == 'Off' then
+            alarm_status = alarm_status & 0xffff7fff7dffffff --turbo关机后屏蔽bit47 bit31 bit25告警
+        end
         self:dal_refresh_property('health_event', {
             event = event,
             output_voltage_fault = output_voltage_fault,
             output_current_fault = output_over_current,
             temper_fault = over_temper_fault,
             input_voltage_fault = input_voltage_fault,
-            fan_fault = canbus_fan_fault
+            fan_fault = canbus_fan_fault,
+            turbo_status_high = (alarm_status & 0xffffffff00000000) >> 32,
+            turbo_status_low = alarm_status & 0xffffffff
         })
         self:dal_refresh_property('health', event)
         return E_OK

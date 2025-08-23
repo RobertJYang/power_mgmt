@@ -43,7 +43,8 @@ local DEBOUNCE<const> = {
         CONTNUM_L = 3
     },
     DBD_CONT = {
-        CONT_NUM = 3
+        CONT_NUM = 3,
+        CONT_TURBO_NUM = 30 --turbo相关的告警策略需要30次
     }
 }
 
@@ -106,7 +107,9 @@ local onepower_properties = {
     "EquipmentMode",
     "HardwareVersion", -- 电容硬件版本号
     "PowerState", --TURBO使能标记 Off：电容使能关闭 On：电容使能打开
-    "CapacityMicrofarads"   -- 电容容量
+    "CapacityMicrofarads",   -- 电容容量
+    "TPSUStatusHigh",
+    "TPSUStatusLow"
 }
 
 function psu:dtor()
@@ -344,6 +347,8 @@ function psu:init_debounce()
             DEBOUNCE.DBD_CONBIN.CONTNUM_H, DEBOUNCE.DBD_CONBIN.CONTNUM_L, 0),
         over_temp = debounce['ContBin'].new(
             DEBOUNCE.DBD_CONBIN.CONTNUM_H, DEBOUNCE.DBD_CONBIN.CONTNUM_L, 0),
+        turbo_status_high = debounce['Cont'].new(DEBOUNCE.DBD_CONT.CONT_TURBO_NUM, 0),
+        turbo_status_low = debounce['Cont'].new(DEBOUNCE.DBD_CONT.CONT_TURBO_NUM, 0),
     }
 end
 
@@ -453,6 +458,14 @@ function psu:check_internal_fault(health_event)
         local mfr_specific_status = self.debounce.health_event[PS_HEALTH_EVENT.MFR_STATUS]:get_debounced_val(
             health_event.mfr_specific_status)
         self.MfrSpecificStatus = mfr_specific_status
+    end
+    if health_event.turbo_status_high ~= nil then
+        local turbo_status_high = self.debounce.turbo_status_high:get_debounced_val(health_event.turbo_status_high)
+        self.TPSUStatusHigh = turbo_status_high
+    end
+    if health_event.turbo_status_low ~= nil then
+        local turbo_status_low = self.debounce.turbo_status_low:get_debounced_val(health_event.turbo_status_low)
+        self.TPSUStatusLow = turbo_status_low
     end
 end
 
