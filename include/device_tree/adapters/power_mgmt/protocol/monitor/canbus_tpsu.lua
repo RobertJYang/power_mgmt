@@ -219,6 +219,8 @@ return function (obj)
             self:get_dynamic_data('hardware_version')
             self:get_dynamic_data('power_state')
             self:get_dynamic_data('capacity_microfarads')
+            self:get_dynamic_data('vout_debounce_milliseconds')
+            self:get_dynamic_data('depth_of_discharge_volts')
             self:get_dynamic_data('relay_switched_count')
             self:sleep_ms(60000) -- 1分钟刷新一次电容相关信息
         end

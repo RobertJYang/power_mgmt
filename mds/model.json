@@ -450,10 +450,32 @@
                         "baseType": "String",
                         "usage": [],
                         "default": "N/A"
+                    },
+                    "VOUTDebounceMilliseconds": {
+                        "privilege": {
+                            "read": ["ReadOnly"]
+                        },
+                        "default": 0
+                    },
+                    "DepthOfDischargeVolts": {
+                        "privilege": {
+                            "read": ["ReadOnly"]
+                        },
+                        "default": 0
                     }
                 },
                 "methods": {
                     "Reset": {
+                        "privilege": [
+                            "PowerMgmt"
+                        ]
+                    },
+                    "SetVOUTDebounceMilliseconds": {
+                        "privilege": [
+                            "PowerMgmt"
+                        ]
+                    },
+                    "SetDepthOfDischargeVolts": {
                         "privilege": [
                             "PowerMgmt"
                         ]

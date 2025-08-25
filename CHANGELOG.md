@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.85] - 2025-8-25
+支持输出电压告警防抖时间和告警阈值配置查询
+
 ## [1.70.84] - 2025-8-25
 支持双输入继电器切换次数上报
 

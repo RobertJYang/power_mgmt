@@ -655,12 +655,14 @@ local OnePower = {
                 ['baseType'] = 'U32',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['privilege'] = {['read'] = {'ReadOnly'}},
                 ['validator'] = capacitor_intf_types.VOUTDebounceMilliseconds
             },
             ['DepthOfDischargeVolts'] = {
                 ['baseType'] = 'U32',
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['privilege'] = {['read'] = {'ReadOnly'}},
                 ['validator'] = capacitor_intf_types.DepthOfDischargeVolts
             }
         },
@@ -767,11 +769,13 @@ local OnePower = {
             },
             ['SetVOUTDebounceMilliseconds'] = {
                 ['req'] = {{['baseType'] = 'U32', ['param'] = 'VOUTDebounceMilliseconds'}},
-                ['rsp'] = {}
+                ['rsp'] = {},
+                ['privilege'] = {'PowerMgmt'}
             },
             ['SetDepthOfDischargeVolts'] = {
                 ['req'] = {{['baseType'] = 'U32', ['param'] = 'DepthOfDischargeVolts'}},
-                ['rsp'] = {}
+                ['rsp'] = {},
+                ['privilege'] = {'PowerMgmt'}
             }
         }
     },
@@ -910,8 +914,16 @@ local OnePower = {
             },
             ['privileges'] = {
                 ['path'] = privilege.ReadOnly,
-                ['props'] = {['HardwareVersion'] = {['read'] = privilege.ReadOnly}},
-                ['methods'] = {['Reset'] = privilege.PowerMgmt}
+                ['props'] = {
+                    ['HardwareVersion'] = {['read'] = privilege.ReadOnly},
+                    ['VOUTDebounceMilliseconds'] = {['read'] = privilege.ReadOnly},
+                    ['DepthOfDischargeVolts'] = {['read'] = privilege.ReadOnly}
+                },
+                ['methods'] = {
+                    ['Reset'] = privilege.PowerMgmt,
+                    ['SetVOUTDebounceMilliseconds'] = privilege.PowerMgmt,
+                    ['SetDepthOfDischargeVolts'] = privilege.PowerMgmt
+                }
             },
             ['interface_types'] = capacitor_intf_types
         },

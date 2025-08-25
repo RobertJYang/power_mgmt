@@ -201,11 +201,21 @@ function psu:register_methods()
     end)
 end
 
+function psu:register_capacitor_methods()
+    self:declare_method('Power', 'bmc.dev.psu', 'SetVOUTDebounceMilliseconds', function (...)
+        return self:set_vout_debounce_milliseconds(...)
+    end)
+    self:declare_method('Power', 'bmc.dev.psu', 'SetDepthOfDischargeVolts', function (...)
+        return self:set_depth_of_discharge_volts(...)
+    end)
+end
+
 function psu:init()
     local run_probe = function ()
         self:fetch_property()
         self.psu_slot:fetch_power_supply_info(self['PhysicalInterface'])
         self:register_methods()
+        self:register_capacitor_methods()
         self.psu_slot.init_ok = true
     end
     self.ps_id = self.SlotNumber
@@ -262,6 +272,20 @@ function psu:set_alarm_latch(switch_status)
         return base_msg.ActionNotSupported('%SwitchStatus')
     end
     return self.psu_slot:set_alarm_latch(switch_status)
+end
+
+function psu:set_vout_debounce_milliseconds(debounce_milliseconds)
+    if not self.psu_slot or not self.psu_slot.set_vout_debounce_milliseconds then
+        return base_msg.ActionNotSupported('%VOUTDebounceMilliseconds')
+    end
+    return self.psu_slot:set_vout_debounce_milliseconds(debounce_milliseconds)
+end
+
+function psu:set_depth_of_discharge_volts(depth_of_discharge_volts)
+    if not self.psu_slot or not self.psu_slot.set_depth_of_discharge_volts then
+        return base_msg.ActionNotSupported('%DepthOfDischargeVolts')
+    end
+    return self.psu_slot:set_depth_of_discharge_volts(depth_of_discharge_volts)
 end
 
 function psu:update_power_supply_info()
@@ -327,6 +351,18 @@ function psu:fetch_property()
     end)
     self.psu_slot:fetch_property('BackupCircuitVINStatus', function (value)
         self:set_resource('BackupCircuitVINStatus', value)
+    end)
+    self.psu_slot:fetch_property('VOUTDebounceMilliseconds', function (value)
+        self:set_resource('VOUTDebounceMilliseconds', value)
+    end)
+    self.psu_slot:fetch_property('vout_debounce_milliseconds', function (value)
+        self:set_resource('VOUTDebounceMilliseconds', value)
+    end)
+    self.psu_slot:fetch_property('DepthOfDischargeVolts', function (value)
+        self:set_resource('DepthOfDischargeVolts', value)
+    end)
+    self.psu_slot:fetch_property('depth_of_discharge_volts', function (value)
+        self:set_resource('DepthOfDischargeVolts', value)
     end)
 end
 

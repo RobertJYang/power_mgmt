@@ -200,6 +200,38 @@ function psu_slot:set_alarm_latch(switch_status)
     return E_OK
 end
 
+function psu_slot:set_vout_debounce_milliseconds(debounce_milliseconds)
+    if not self.protocol or not self.protocol.set_vout_debounce_milliseconds then
+        return base_msg.ActionNotSupported('VOUTDebounceMilliseconds')
+    end
+    local ok, _ = pcall(function ()
+        self.protocol:set_vout_debounce_milliseconds(debounce_milliseconds)
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    self:next_tick(function ()
+        self:get_dynamic_data('vout_debounce_milliseconds')
+    end)
+    return E_OK
+end
+
+function psu_slot:set_depth_of_discharge_volts(debounce_milliseconds)
+    if not self.protocol or not self.protocol.set_depth_of_discharge_volts then
+        return base_msg.ActionNotSupported('DepthOfDischargeVolts')
+    end
+    local ok, _ = pcall(function ()
+        self.protocol:set_depth_of_discharge_volts(debounce_milliseconds)
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    self:next_tick(function ()
+        self:get_dynamic_data('depth_of_discharge_volts')
+    end)
+    return E_OK
+end
+
 function psu_slot:set_output_voltage(voltage)
     if not self.protocol or not self.protocol.set_output_voltage then
         return base_msg.ActionNotSupported('voltage regulation')
