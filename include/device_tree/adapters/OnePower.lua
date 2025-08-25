@@ -109,7 +109,8 @@ local onepower_properties = {
     "PowerState", --TURBO使能标记 Off：电容使能关闭 On：电容使能打开
     "CapacityMicrofarads",   -- 电容容量
     "TPSUStatusHigh",
-    "TPSUStatusLow"
+    "TPSUStatusLow",
+    "RelaySwitchedCount"    --双输入继电器切换次数
 }
 
 function psu:dtor()

@@ -175,6 +175,7 @@ local function test_psu1(bus)
     lu.assertEquals(onepower_obj['WorkMode'], 'Enabled')
     lu.assertEquals(onepower_obj['Protocol'], 'pmbus')
     lu.assertEquals(onepower_obj['SerialNumber'], '2102312XWK10N8112866')
+    lu.assertEquals(onepower_obj['RelaySwitchedCount'], 0)
     -- 设置单个电源Slot:1, 备用工作模式：1
     local ok, rsp = onepower_obj.pcall:SetPowerWorkMode_PACKED(ctx.new(), 1)
     -- 设置成功，返回结果：0
