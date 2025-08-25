@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.84] - 2025-8-25
+支持双输入继电器切换次数上报
+
 ## [1.70.83] - 2025-8-22
 支持turbo告警信息资源树属性刷新
 

@@ -66,8 +66,8 @@ canbus.protocol = {
 canbus.tpsu_cmd = {
     CANBUS_CMD_CAPACITOR_HARDWARE_VER   =  0x512,   -- 电容硬件版本号
     CANBUS_CMD_TURBO_CAPACITOR_CTRL     =  0x51C,   -- TURBO开关控制
-    CANBUS_CMD_CAPACITY_MICROFARADS   =  0x51B   -- Turbo模组电容容量
-
+    CANBUS_CMD_CAPACITY_MICROFARADS   =  0x51B,   -- Turbo模组电容容量
+    CANBUS_CMD_RELAY_SWITCHED_COUNT   =  0x504   -- 双输入继电器切换次数上报
 }
 
 function canbus:ctor(psu_slot, protocol_name)
@@ -408,6 +408,24 @@ function canbus:get_capacity_microfarads()
     end
     self.canbusinfo['CapacityMicrofarads'] = math.floor(value / 1024 + 0.5)
     return self.canbusinfo['CapacityMicrofarads']
+end
+
+function canbus:get_relay_switched_count()
+    local canbus_sigid = canbus.tpsu_cmd.CANBUS_CMD_RELAY_SWITCHED_COUNT
+    local data = self:get_signal_data(canbus_sigid)
+    if not data then
+        log:error('canbus get relay switched count failed, psid %s', self.ps_id)
+        self.canbusinfo['RelaySwitchedCount'] = 0
+        return 0
+    end
+    local value = string.unpack('H', data:sub(1, 2))
+    if not value then
+        log:error('parsing relay switched count failed, psid %s', self.ps_id)
+        self.canbusinfo['RelaySwitchedCount'] = 0
+        return 0
+    end
+    self.canbusinfo['RelaySwitchedCount'] = self:can_data_swap_16(value)
+    return self.canbusinfo['RelaySwitchedCount']
 end
 
 local POWER_ACTIVE_MODE <const> = 0 -- 主用模式

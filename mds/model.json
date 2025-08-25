@@ -143,6 +143,9 @@
                         "usage": [
                             "CSR"
                         ]
+                    },
+                    "RelaySwitchedCount": {
+                        "default": 0
                     }
                 },
                 "methods": {
