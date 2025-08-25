@@ -192,6 +192,26 @@ function psu_manager:set_power_supply_circuit(circuit)
     return E_OK
 end
 
+function psu_manager:set_vout_debounce_milliseconds(debounce_milliseconds)
+    local ok, error_info = pcall(function ()
+        return self.Power.methods.SetVOUTDebounceMilliseconds(debounce_milliseconds)
+    end)
+    if not ok or error_info then
+        return error_info
+    end
+    return E_OK
+end
+
+function psu_manager:set_depth_of_discharge_volts(depth_of_discharge_volts)
+    local ok, error_info = pcall(function ()
+        return self.Power.methods.SetDepthOfDischargeVolts(depth_of_discharge_volts)
+    end)
+    if not ok or error_info then
+        return error_info
+    end
+    return E_OK
+end
+
 function psu_manager:set_power_capacitor_enable(enable)
     local ok, resp = pcall(function ()
         if not self.Power.methods.SetPowerCapacitorEnable then

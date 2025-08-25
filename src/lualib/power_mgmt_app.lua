@@ -81,6 +81,12 @@ function cpower_mgmt:register_rpc_methods()
     self:ImplOnePowerCapacitorReset(function(obj, ctx, ...)
         return self:set_power_capacitor_enable(ctx, obj, ...)
     end)
+    self:ImplOnePowerCapacitorSetVOUTDebounceMilliseconds(function(obj, ctx, ...)
+        return self:set_vout_debounce_milliseconds(ctx, obj, ...)
+    end)
+    self:ImplOnePowerCapacitorSetDepthOfDischargeVolts(function(obj, ctx, ...)
+        return self:set_depth_of_discharge_volts(ctx, obj, ...)
+    end)
 end
 
 function cpower_mgmt:on_add_object(class_name, object, position)
@@ -354,6 +360,34 @@ function cpower_mgmt:set_power_capacitor_enable(ctx, obj, enable)
     end
     log_operation(ctx, 'Set power supply %s capacitor to %s circuit successfully',
         obj.SlotNumber, enable)
+end
+
+function cpower_mgmt:set_vout_debounce_milliseconds(ctx, obj, debounce_milliseconds)
+    local psu_obj = c_psu_object.collection:find(function(object)
+        return object.path == obj.path
+    end)
+    local err_info = self.psu_service:set_vout_debounce_milliseconds(psu_obj.SlotNumber, debounce_milliseconds)
+    if err_info then
+        log_operation(ctx, 'Set power supply %s output voltage debounce millisecond to %s failed',
+            psu_obj.SlotNumber, debounce_milliseconds)
+        error(err_info)
+    end
+    log_operation(ctx, 'Set power supply %s output voltage debounce millisecond to %s successfully',
+        psu_obj.SlotNumber, debounce_milliseconds)
+end
+
+function cpower_mgmt:set_depth_of_discharge_volts(ctx, obj, depth_of_discharge_volts)
+    local psu_obj = c_psu_object.collection:find(function(object)
+        return object.path == obj.path
+    end)
+    local err_info = self.psu_service:set_depth_of_discharge_volts(psu_obj.SlotNumber, depth_of_discharge_volts)
+    if err_info then
+        log_operation(ctx, 'Set power supply %s depth of discharge to %s failed',
+            psu_obj.SlotNumber, depth_of_discharge_volts)
+        error(err_info)
+    end
+    log_operation(ctx, 'Set power supply %s depth of discharge to %s successfully',
+        psu_obj.SlotNumber, depth_of_discharge_volts)
 end
 
 return cpower_mgmt

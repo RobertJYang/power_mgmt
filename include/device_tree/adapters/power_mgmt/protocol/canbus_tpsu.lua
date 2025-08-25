@@ -38,6 +38,9 @@ local SUPPLY_CIRCUIT_A <const>  = 0
 local SUPPLY_CIRCUIT_B <const>  = 1
 local SUPPLY_CIRCUIT_A_CMD <const>  = 0x55
 local SUPPLY_CIRCUIT_B_CMD <const>  = 0xAA
+local DEBOUNCE_MILLISECONDS_MIN <const> = 1
+local DEBOUNCE_MILLISECONDS_MAX <const> = 1000
+local DEPTH_OF_DISCHARGE_MIN <const> = 60
 local can_data_info = bs.new([[<<
     cnt:1,
     reserve:6,
@@ -64,10 +67,13 @@ canbus.protocol = {
 }
 
 canbus.tpsu_cmd = {
-    CANBUS_CMD_CAPACITOR_HARDWARE_VER   =  0x512,   -- 电容硬件版本号
-    CANBUS_CMD_TURBO_CAPACITOR_CTRL     =  0x51C,   -- TURBO开关控制
-    CANBUS_CMD_CAPACITY_MICROFARADS   =  0x51B,   -- Turbo模组电容容量
-    CANBUS_CMD_RELAY_SWITCHED_COUNT   =  0x504   -- 双输入继电器切换次数上报
+    CANBUS_CMD_CAPACITOR_HARDWARE_VER                    = 0x512, -- 电容硬件版本号
+    CANBUS_CMD_TURBO_CAPACITOR_VOLTAGE_ALARM_THRESHOLD   = 0x513, -- Turbo模组电容电压告警门限LEVEL1
+    CANBUS_CMD_TURBO_CAPACITOR_VOLTAGE_RELEASE_THRESHOLD = 0x514, -- Turbo模组电容电压放开输入限流门限LEVEL2
+    CANBUS_CMD_TURBO_CAPACITOR_CTRL                      = 0x51C, -- TURBO开关控制
+    CANBUS_CMD_CAPACITY_MICROFARADS                      = 0x51B, -- Turbo模组电容容量
+    CANBUS_CMD_RELAY_SWITCHED_COUNT                      = 0x504  -- 双输入继电器切换次数上报
+
 }
 
 function canbus:ctor(psu_slot, protocol_name)
@@ -596,6 +602,95 @@ function canbus:set_alarm_latch(switch_status)
     if not ok or recv_data == nil then
         log:error('set alarm latch(%s) failed, psid: %s, error info: %s', switch_status, self.ps_id, recv_data)
         error('set alarm latch failed')
+    end
+end
+
+function canbus:get_vout_debounce_milliseconds()
+    local data = self:get_signal_data(canbus.tpsu_cmd.CANBUS_CMD_TURBO_CAPACITOR_VOLTAGE_ALARM_THRESHOLD)
+    if not data then
+        log:error('get output voltage debounce millisecond failed')
+        error('get output voltage debounce millisecond failed')
+    end
+    local debounce_milliseconds = string.unpack('>H', data:sub(1, 2))
+    if not debounce_milliseconds then
+        log:error('parsing output voltage debounce millisecond failed, psid %s', self.ps_id)
+        error('get output voltage debounce millisecond failed')
+    end
+    self.canbusinfo['VOUTDebounceMilliseconds'] = debounce_milliseconds
+    return self.canbusinfo['VOUTDebounceMilliseconds']
+end
+
+function canbus:get_depth_of_discharge_volts()
+    local data = self:get_signal_data(canbus.tpsu_cmd.CANBUS_CMD_TURBO_CAPACITOR_VOLTAGE_ALARM_THRESHOLD)
+    if not data then
+        log:error('get depth of discharge voltage failed')
+        error('get depth of discharge voltage failed')
+    end
+    local depth_of_discharge_volts = string.unpack('>I4', data:sub(3, #data))
+    if not depth_of_discharge_volts then
+        log:error('parsing depth of discharge voltage failed, psid %s', self.ps_id)
+        error('get depth of discharge voltage failed')
+    end
+    self.canbusinfo['DepthOfDischargeVolts'] = math.floor(depth_of_discharge_volts / 1024 + 0.5)
+    return self.canbusinfo['DepthOfDischargeVolts']
+end
+
+function canbus:get_turbo_input_current_limit()
+    local data = self:get_signal_data(canbus.tpsu_cmd.CANBUS_CMD_TURBO_CAPACITOR_VOLTAGE_RELEASE_THRESHOLD)
+    if not data then
+        log:error('get turbo input current limit failed')
+        error('get turbo input current limit failed')
+    end
+    local input_current_limit = string.unpack('>I4', data:sub(3, #data))
+    if not input_current_limit then
+        log:error('parsing input current limit failed, psid %s', self.ps_id)
+        error('get dinput current limit failed')
+    end
+    self.canbusinfo['InputCurrentLimit'] = math.floor(input_current_limit / 1024 + 0.5)
+    return self.canbusinfo['InputCurrentLimit']
+end
+
+function canbus:set_vout_debounce_milliseconds(debounce_milliseconds)
+    if debounce_milliseconds < DEBOUNCE_MILLISECONDS_MIN or debounce_milliseconds > DEBOUNCE_MILLISECONDS_MAX then
+        log:error('debounce millisecond is out of range')
+        error('debounce millisecond is out of range')
+    end
+    local ret, depth_of_discharge_volts = pcall(self.get_depth_of_discharge_volts, self)
+    if not ret then
+        error('set output voltage debounce millisecond failed')
+    end
+    local canbus_req_data = string.pack('>H', debounce_milliseconds) ..
+        string.pack('>I4', depth_of_discharge_volts * 1024)
+    local ok, recv_data = pcall(self.set_signal_data, self,
+        canbus.tpsu_cmd.CANBUS_CMD_TURBO_CAPACITOR_VOLTAGE_ALARM_THRESHOLD, canbus_req_data)
+    if not ok or recv_data == nil then
+        log:error('set output voltafe debounce millisecond(%s) failed, psid: %s, error info: %s',
+            debounce_milliseconds, self.ps_id, recv_data)
+        error('set output voltage debounce millisecond failed')
+    end
+end
+
+function canbus:set_depth_of_discharge_volts(depth_of_discharge_volts)
+    local limit_ret, input_current_limit = pcall(self.get_turbo_input_current_limit, self)
+    if not limit_ret then
+        error('set depth of dischrage voltage failed')
+    end
+    if depth_of_discharge_volts < DEPTH_OF_DISCHARGE_MIN or depth_of_discharge_volts > input_current_limit then
+        log:error('depth of discharge voltage is out of range, max is %s', input_current_limit)
+        error('depth of discharge voltage is out of range')
+    end
+    local debounce_millisecond_ret, debounce_milliseconds = pcall(self.get_vout_debounce_milliseconds, self)
+    if not debounce_millisecond_ret then
+        error('set depth of dischrage voltage failed')
+    end
+    local canbus_req_data = string.pack('>H', debounce_milliseconds) ..
+        string.pack('>I4', depth_of_discharge_volts * 1024)
+    local ok, recv_data = pcall(self.set_signal_data, self,
+        canbus.tpsu_cmd.CANBUS_CMD_TURBO_CAPACITOR_VOLTAGE_ALARM_THRESHOLD, canbus_req_data)
+    if not ok or recv_data == nil then
+        log:error('set depth of discharge voltage(%s) failed, psid: %s, error info: %s',
+            debounce_milliseconds, self.ps_id, recv_data)
+            error('set depth of dischrage voltage failed')
     end
 end
 

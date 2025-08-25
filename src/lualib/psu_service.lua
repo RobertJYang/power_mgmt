@@ -238,6 +238,22 @@ function psu_service:set_power_capacitor_enable(obj, enable)
     end
 end
 
+function psu_service:set_vout_debounce_milliseconds(slot_id, debounce_milliseconds)
+    local psu_obj = c_psu_object.collection:find({SlotNumber = slot_id})
+    if psu_obj then
+        return psu_obj:set_vout_debounce_milliseconds(debounce_milliseconds)
+    end
+    return base_msg.InternalError()
+end
+
+function psu_service:set_depth_of_discharge_volts(slot_id, depth_of_discharge_volts)
+    local psu_obj = c_psu_object.collection:find({SlotNumber = slot_id})
+    if psu_obj then
+        return psu_obj:set_depth_of_discharge_volts(depth_of_discharge_volts)
+    end
+    return base_msg.InternalError()
+end
+
 function psu_service:psm_monitor_stop()
     log:info("psm_monitor_stop")
     c_psu_object.collection:fold(function (_, psu_obj)

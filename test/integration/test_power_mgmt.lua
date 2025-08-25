@@ -26,6 +26,7 @@ local psu_def = require 'macros.psu_def'
 local crc8 = require 'mc.crc8'
 local test_power_ipmi = require 'test_power_ipmi'
 local test_power_mgmt_rpc = require 'test_power_mgmt_rpc'
+local base_msg = require 'messages.base'
 require 'power_mgmt.json_types.OnePower'
 require 'power_mgmt.json_types.Status'
 require 'power_mgmt.json_types.BlackBox'
@@ -227,7 +228,14 @@ local function test_capacitor(bus)
     )
     lu.assertTrue(ok, true)
     lu.assertEquals(capacitor_obj['HardwareVersion'], '')
-
+    -- 设置VOUTDebounceMilliseconds，当前pmbus不支持
+    local method_ok, rsp = capacitor_obj.pcall:SetVOUTDebounceMilliseconds_PACKED(ctx.new(), 10)
+    lu.assertEquals(method_ok, false)
+    lu.assertEquals(rsp.name, base_msg.ActionNotSupportedMessage.Name)
+    -- 设置DepthOfDischargeVolts，当前pmbus不支持
+    method_ok, rsp = capacitor_obj.pcall:SetDepthOfDischargeVolts_PACKED(ctx.new(), 60)
+    lu.assertEquals(method_ok, false)
+    lu.assertEquals(rsp.name, base_msg.ActionNotSupportedMessage.Name)
     ok, capacitor_obj = pcall(
         mdb.get_object, bus, POWER_PATH .. object_name, POWER_INTF_CAPACITOR_METRICS
     )
