@@ -85,6 +85,7 @@ function psu_slot:ctor()
         [POWER_WATTS_UPDATE_FAIL] = COMMUNICATION_STATUS_DEFAULT,
         [PLUGIN_DEBOUNCE] = debounce[debounce.DEBOUNCED_CONT_BIN].new(3, 1, 0)
     }
+    self.board_type = "PEU"
 end
 
 function psu_slot:init()

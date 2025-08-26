@@ -110,7 +110,8 @@ local onepower_properties = {
     "CapacityMicrofarads",   -- 电容容量
     "TPSUStatusHigh",
     "TPSUStatusLow",
-    "RelaySwitchedCount"    --双输入继电器切换次数
+    "RelaySwitchedCount",    --双输入继电器切换次数
+    'Position'
 }
 
 function psu:dtor()
@@ -118,6 +119,14 @@ function psu:dtor()
     self.psu_slot:clear_property_fetch_task()
     self.psu_slot:psm_monitor_stop()
     self.psu_slot.init_ok = false
+end
+
+function psu:init_prop_from_slot()
+    -- 设置psu的Position为关联slot对象所在的单板类型，默认为EXU
+    if self.psu_slot and self.psu_slot.board_type then
+        self.Position = self.psu_slot.board_type
+        log:notice('PS%s set position %s successfully', self.ps_id, self.Position)
+    end
 end
 
 function psu:register_psu_slot()
@@ -129,6 +138,7 @@ function psu:register_psu_slot()
         for _, psu_slot in pairs(psu_slots) do
             if psu_slot.SlotNumber == self.SlotNumber then
                 self.psu_slot = psu_slot
+                self:init_prop_from_slot()
                 return
             end
         end
