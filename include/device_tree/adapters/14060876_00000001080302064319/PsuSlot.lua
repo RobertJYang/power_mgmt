@@ -207,6 +207,32 @@ function psu_slot:get_dynamic_data(prop, retry_times)
     return E_FAILED, resp
 end
 
+-- FP1600 电源模块不能直接通过pm bus 协议读取输出电压，需要通过输入电压除以4.5进行换算
+function psu_slot:get_fp1600_output_voltage_data(prop, retry_times)
+    if not self.protocol or not self.protocol['get_' .. prop] then
+        return 
+    end
+
+    if not self.protocol['get_input_voltage'] then
+        return
+    end
+
+    retry_times = retry_times or READ_FAIL_DEBOUNCE_COUNT
+    local ok, resp
+    for i = 1, retry_times do
+        ok, resp = pcall(self.protocol['get_input_voltage'], self.protocol)
+        if not ok then
+            log:error('ps%s read data(input_voltage) failed. resp: %s', self.ps_id, resp)
+            self:sleep_ms(PS_TRY_DELAY)
+        end
+
+        self:dal_refresh_property(prop, math.floor(resp / 4.5 + 0.5))
+        return E_OK, resp
+    end
+
+    return E_FAILED, resp
+end
+
 function psu_slot:get_power_supply_info(prop)
     local ret, data = self:get_dynamic_data(prop, PS_TRY_CNT)
     if ret == E_OK then
@@ -372,6 +398,18 @@ function psu_slot:psm_task_power()
     end
 end
 
+function psu_slot:get_output_voltage()
+    local model = self:get_power_supply_info('model')
+    local rsp, _
+    -- 获取电源型号判断是否为FP1600
+    if model == enums.POWER_MODEL.FP1600 then
+        rsp, _ = self:get_fp1600_output_voltage_data('output_voltage')
+    else
+        rsp, _ = self:get_dynamic_data('output_voltage')
+    end
+    return rsp, _
+end
+
 -- 查询电源输入/输出 电流/电压 等信息
 function psu_slot:psm_task_v_i()
     local ret, rsp, _
@@ -387,7 +425,7 @@ function psu_slot:psm_task_v_i()
 
         rsp, _ = self:get_dynamic_data('input_voltage')
         ret = ret or rsp
-        rsp, _ = self:get_dynamic_data('output_voltage')
+        rsp, _ = self:get_output_voltage()
         ret = ret or rsp
         rsp, _ = self:get_dynamic_data('power_supply_type')
         ret = ret or rsp
