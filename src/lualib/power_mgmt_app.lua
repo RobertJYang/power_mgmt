@@ -38,6 +38,8 @@ local lock_chip = require 'lock_chip'
 local should_use_debug_service, debug_service = pcall(require, 'power_mgmt.debug.service')
 local power_mgmt_ok, power_mgmt_mock = pcall(require, 'power_mgmt.lualib.power_mgmt_mock')
 local power_mgmt = require 'device.power_mgmt'
+local power_mgmt_metric = require 'power_mgmt_metric'
+local capacitor_mgmt = require 'capacitor_mgmt'
 local base_service = require 'power_mgmt.service'
 local enums = require 'macros.power_mgmt_enums'
 local custom_msg = require 'messages.custom'
@@ -120,6 +122,8 @@ function cpower_mgmt:ctor()
     self.power_mgmt_bus = power_mgmt_bus.new(self.bus)
     self.object_manage = c_object_manage.new(self.db, self.bus, true)
     self.power_mgmt = power_mgmt.new()
+    self.power_mgmt_metric = power_mgmt_metric.new()
+    self.capacitor_mgmt = capacitor_mgmt.new()
     self.power_mgmt:set_obj(base_service:CreatePowerMgmt(1, function (object) object.ObjectName = 'PowerMgmt_0'
         object.IsManufacturerMismatch = false object.IsModelMismatch = false end))
     self.object_manage:start()

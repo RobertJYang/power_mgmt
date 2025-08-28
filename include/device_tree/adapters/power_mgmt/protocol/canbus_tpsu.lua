@@ -72,7 +72,9 @@ canbus.tpsu_cmd = {
     CANBUS_CMD_TURBO_CAPACITOR_VOLTAGE_RELEASE_THRESHOLD = 0x514, -- Turbo模组电容电压放开输入限流门限LEVEL2
     CANBUS_CMD_TURBO_CAPACITOR_CTRL                      = 0x51C, -- TURBO开关控制
     CANBUS_CMD_CAPACITY_MICROFARADS                      = 0x51B, -- Turbo模组电容容量
-    CANBUS_CMD_RELAY_SWITCHED_COUNT                      = 0x504  -- 双输入继电器切换次数上报
+    CANBUS_CMD_RELAY_SWITCHED_COUNT                      = 0x504,  -- 双输入继电器切换次数上报
+    CANBUS_CMD_CAPACITOR_CALIBRATE                       = 0x51E,   -- Turbo电容充放电校准 0x00:不充放电 0x01执行一次电容充放电校准
+    CANBUS_CMD_CAPACITOR_CALIBRATE_TIME                  = 0x51F   -- Turbo电容充放电校准命令下发时间
 
 }
 
@@ -767,6 +769,43 @@ function canbus:set_power_capacitor_enable(enable)
     if not ok or recv_data == nil then
         log:error('set psu capacitor enable(%s) failed, psid: %s, error info: %s', enable, self.ps_id, recv_data)
         error('set psu capacitor enable failed')
+    end
+end
+
+function canbus:can_data_swap_32(data)
+    local data1 = (data & 0xff000000) >> 24
+    local data2 = (data & 0x00ff0000) >> 8
+    local data3 = (data & 0x0000ff00) << 8
+    local data4 = (data & 0x000000ff) << 24
+    return (data1 | data2 | data3 | data4)
+end
+
+function canbus:get_power_capacitor_calibrate_time()
+    local data = self:get_signal_data(canbus.tpsu_cmd.CANBUS_CMD_CAPACITOR_CALIBRATE_TIME)
+    if not data then
+        log:error('canbus get psu capacitor calibrate time failed, psid: %s', self.ps_id)
+        error('get psu capacitor calibrate time failed')
+    end
+    return canbus:can_data_swap_32(string.unpack('I4', data:sub(3, 6)))
+end
+
+function canbus:get_power_capacitor_calibrate()
+    local data = self:get_signal_data(canbus.tpsu_cmd.CANBUS_CMD_CAPACITOR_CALIBRATE)
+    if not data then
+        log:error('canbus get psu capacitor calibrate failed, psid: %s', self.ps_id)
+        error('get psu capacitor calibrate failed')
+    end
+    return string.unpack('B', data:sub(2, 2))
+end
+
+function canbus:set_power_capacitor_calibrate()
+    local calibrate_enabled = 0x01
+    local canbus_req_data = string.char(0) .. string.char(calibrate_enabled) .. string.rep(string.char(0), 4)
+    local ok, recv_data = pcall(self.set_signal_data, self, canbus.tpsu_cmd.CANBUS_CMD_CAPACITOR_CALIBRATE,
+        canbus_req_data)
+    if not ok or recv_data == nil then
+        log:error('set psu capacitor calibrate failed, psid: %s, error info: %s', self.ps_id, recv_data)
+        error('set psu capacitor calibrate failed')
     end
 end
 

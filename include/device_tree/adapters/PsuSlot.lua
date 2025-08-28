@@ -258,6 +258,45 @@ function psu_slot:set_power_supply_circuit(circuit)
     return E_OK
 end
 
+function psu_slot:set_power_capacitor_calibrate()
+    if not self.protocol or not self.protocol.set_power_capacitor_calibrate then
+        return base_msg.ActionNotSupported('power capatitor calibrate')
+    end
+    local ok, _ = pcall(function ()
+        self.protocol:set_power_capacitor_calibrate()
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK
+end
+
+function psu_slot:get_power_capacitor_calibrate_time()
+    if not self.protocol or not self.protocol.get_power_capacitor_calibrate_time then
+        return base_msg.ActionNotSupported('power capatitor calibrate time')
+    end
+    local ok, rsp = pcall(function ()
+        return self.protocol:get_power_capacitor_calibrate_time()
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return rsp
+end
+
+function psu_slot:get_power_capacitor_calibrate()
+    if not self.protocol or not self.protocol.get_power_capacitor_calibrate then
+        return base_msg.ActionNotSupported('power capatitor calibrate')
+    end
+    local ok, _ = pcall(function ()
+        self.protocol:get_power_capacitor_calibrate()
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK
+end
+
 --turbo能力使用设置接口
 function psu_slot:set_power_capacitor_enable(enable)
     if not self.protocol or not self.protocol.set_power_capacitor_enable then

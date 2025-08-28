@@ -47,4 +47,19 @@ function system_power:set_psu_fru_config(value)
     db_data:save()
 end
 
+function system_power:get_calibrate_accumulated_time()
+    local db_data = self.local_db:select(self.local_db.SystemPower):first()
+    return db_data.CalibrateAccumulatedTime
+end
+
+function system_power:set_calibrate_accumulated_time(value)
+    local db_data = self.local_db.SystemPower(
+        {
+            Id = 'SystemPower',
+            CalibrateAccumulatedTime = value
+        }
+    )
+    db_data:save()
+end
+
 return singleton(system_power)

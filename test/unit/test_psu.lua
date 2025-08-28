@@ -3,6 +3,7 @@ local c_psu_object = require 'device.psu'
 local client = require 'power_mgmt.client'
 local c_efficiency_curve_object = require 'efficiency_curve'
 local custom_msg = require 'messages.custom'
+local base_msg = require 'messages.base'
 local psu_service = require 'psu_service'
 local RET_OK <const> = 0
 local RET_ERR <const> = -1
@@ -329,4 +330,82 @@ function TestPsu:test_psu_service_set_power_capacitor_2()
     end)
     lu.assertEquals(ok, true)
     lu.assertEquals(err, E_OK)
+end
+
+function TestPsu:test_set_power_capacitor_calibrate()
+    local c_psu_object_mock = {
+        Power = {
+            methods = {
+                SetPowerCapacitorCalibrate = function ()
+                    return base_msg.ActionNotSupported()
+                end
+            }
+        }
+    }
+    local ok, rsp = pcall(function ()
+        return c_psu_object.set_power_capacitor_calibrate(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(rsp.name, base_msg.ActionNotSupportedMessage.Name)
+
+    c_psu_object_mock.Power.methods.SetPowerCapacitorCalibrate = function ()
+        return nil
+    end
+    ok, rsp = pcall(function ()
+        return c_psu_object.set_power_capacitor_calibrate(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(rsp, nil)
+end
+
+function TestPsu:test_get_power_capacitor_calibrate_time()
+    local c_psu_object_mock = {
+        Power = {
+            methods = {
+                GetPowerCapacitorCalibrateTime = function ()
+                    return base_msg.ActionNotSupported()
+                end
+            }
+        }
+    }
+    local ok, rsp = pcall(function ()
+        return c_psu_object.get_power_capacitor_calibrate_time(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(rsp.name, base_msg.ActionNotSupportedMessage.Name)
+
+    c_psu_object_mock.Power.methods.GetPowerCapacitorCalibrateTime = function ()
+        return nil
+    end
+    ok, rsp = pcall(function ()
+        return c_psu_object.get_power_capacitor_calibrate_time(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(rsp, nil)
+end
+
+function TestPsu:test_get_power_capacitor_calibrate()
+    local c_psu_object_mock = {
+        Power = {
+            methods = {
+                GetPowerCapacitorCalibrate = function ()
+                    return base_msg.ActionNotSupported()
+                end
+            }
+        }
+    }
+    local ok, rsp = pcall(function ()
+        return c_psu_object.get_power_capacitor_calibrate(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(rsp.name, base_msg.ActionNotSupportedMessage.Name)
+
+    c_psu_object_mock.Power.methods.GetPowerCapacitorCalibrate = function ()
+        return nil
+    end
+    ok, rsp = pcall(function ()
+        return c_psu_object.get_power_capacitor_calibrate(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(rsp, nil)
 end

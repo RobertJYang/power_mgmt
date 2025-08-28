@@ -202,6 +202,36 @@ function psu_manager:set_vout_debounce_milliseconds(debounce_milliseconds)
     return E_OK
 end
 
+function psu_manager:set_power_capacitor_calibrate()
+    local ok, error_info = pcall(function ()
+        return self.Power.methods.SetPowerCapacitorCalibrate()
+    end)
+    if not ok or error_info then
+        return error_info
+    end
+    return E_OK
+end
+
+function psu_manager:get_power_capacitor_calibrate_time()
+    local ok, resp = pcall(function ()
+        return self.Power.methods.GetPowerCapacitorCalibrateTime()
+    end)
+    if not ok then
+        return resp
+    end
+    return resp
+end
+
+function psu_manager:get_power_capacitor_calibrate()
+    local ok, error_info = pcall(function ()
+        return self.Power.methods.GetPowerCapacitorCalibrate()
+    end)
+    if not ok or error_info then
+        return error_info
+    end
+    return E_OK
+end
+
 function psu_manager:set_depth_of_discharge_volts(depth_of_discharge_volts)
     local ok, error_info = pcall(function ()
         return self.Power.methods.SetDepthOfDischargeVolts(depth_of_discharge_volts)
