@@ -327,7 +327,8 @@ function canbus:get_batch_query_data()
 
     local query_data = {}
     local valid_frame_count = 0
-    for i = 1, self.protocol.CANBUS_QUERY_DATA_SIZE do
+    local len = (#recv_data.canbus_data // 8)
+    for i = 1, len do
         local candata = recv_data.canbus_data:sub((i - 1) * self.protocol.CANBUS_FRAME_DATA_SIZE + 1, i * self.protocol.CANBUS_FRAME_DATA_SIZE)
         table.insert(
             query_data,
@@ -340,7 +341,7 @@ function canbus:get_batch_query_data()
             valid_frame_count = valid_frame_count + 1
         end
     end
-    if valid_frame_count ~= self.protocol.CANBUS_QUERY_DATA_SIZE then
+    if valid_frame_count ~= len then
         log:info('get batch query data info failed, valid_frame_count is error, valid_frame_count %d, psid %d',
                  valid_frame_count, self.ps_id)
         return nil
@@ -424,7 +425,7 @@ function canbus:refresh_batch_query_info()
         log:info('refresh_canbus_batch_query_info failed, psid %d', self.ps_id)
         error('refresh_canbus_batch_query_info failed')
     end
-    for i = 1, self.protocol.CANBUS_QUERY_DATA_SIZE do
+    for i = 1, #batch_query_data do
         sigid = ((batch_query_data[i].sigid_and_error) & 0x0fff)
         if ps_property_info[sigid] then
             self.canbusinfo[ps_property_info[sigid][1]] = update_ps_property_info_by_canbus(ps_property_info[sigid], batch_query_data[i].data)

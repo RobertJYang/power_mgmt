@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.89] - 2025-8-28
+支持双CAN电源线路主备切换电源适配
+
 ## [1.70.88] - 2025-8-28
 BMC支持PSU/PSU的Turbo电容充放电控制能力
 
