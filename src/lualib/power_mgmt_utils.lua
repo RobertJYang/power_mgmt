@@ -17,6 +17,7 @@ local utils = require 'mc.utils'
 local parser_cfg = require 'parser_cfg'
 local custom_msg = require 'messages.custom'
 local client = require 'power_mgmt.client'
+local utils_core = require 'utils.core'
 
 local power_mgmt_utils = class(utils)
 
@@ -301,6 +302,14 @@ function power_mgmt_utils:sum(t)
         sum = sum + value
     end
     return sum
+end
+
+function power_mgmt_utils.uptime()
+    local ret,uptime = pcall(utils_core.get_bmc_uptime)
+    if not ret then 
+        return 0
+    end
+    return uptime 
 end
 
 power_mgmt_utils.cfgs = cfgs

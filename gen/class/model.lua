@@ -1858,9 +1858,14 @@ local SystemPower = {
             ['baseType'] = 'U32',
             ['default'] = 0,
             ['validator'] = system_power_class_types.PsuFruConfig
+        },
+        ['CalibrateAccumulatedTime'] = {
+            ['baseType'] = 'U32',
+            ['default'] = 0,
+            ['validator'] = system_power_class_types.CalibrateAccumulatedTime
         }
     },
-    ['default_props'] = {['Id'] = 'SystemPower', ['PsuFruConfig'] = 0}
+    ['default_props'] = {['Id'] = 'SystemPower', ['PsuFruConfig'] = 0, ['CalibrateAccumulatedTime'] = 0}
 }
 
 local DftCanChannel = {

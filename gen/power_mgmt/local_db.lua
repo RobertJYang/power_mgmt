@@ -15,6 +15,7 @@ local db_selector = {}
 ---@class SystemPowerTable: Table
 ---@field Id FieldBase
 ---@field PsuFruConfig FieldBase
+---@field CalibrateAccumulatedTime FieldBase
 
 ---@class Power_mgmtDBDatabasePoweroff
 ---@field db DataBase
@@ -32,7 +33,8 @@ function Power_mgmtDBDatabasePoweroff.new(path, datas)
 
     obj.SystemPower = db:Table('t_syspower_cfg', {
         Id = Col.TextField():cid(1):primary_key():default('\'SystemPower\''),
-        PsuFruConfig = Col.IntegerField():cid(2):null():max_length(32):default(0)
+        PsuFruConfig = Col.IntegerField():cid(2):null():max_length(32):default(0),
+        CalibrateAccumulatedTime = Col.IntegerField():extend_field():cid(3):null():max_length(32):default(0)
     }):create_if_not_exist(datas and datas['t_syspower_cfg'])
 
     obj.tables = db.tables

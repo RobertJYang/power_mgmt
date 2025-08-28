@@ -1072,6 +1072,11 @@
                 "baseType": "U32",
                 "description": "电源Fru信息定制化配置",
                 "default": 0
+            },
+            "CalibrateAccumulatedTime": {
+                "baseType": "U32",
+                "description": "电容/电池校准功能统计的累计等待时间",
+                "default": 0
             }
         }
     },

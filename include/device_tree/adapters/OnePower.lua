@@ -206,6 +206,15 @@ function psu:register_methods()
     self:declare_method('Power', 'bmc.dev.psu', 'SetPowerSupplyCircuit', function (...)
         return self:set_power_supply_circuit(...)
     end)
+    self:declare_method('Power', 'bmc.dev.psu', 'SetPowerCapacitorCalibrate', function (...)
+        return self:set_power_capacitor_calibrate(...)
+    end)
+    self:declare_method('Power', 'bmc.dev.psu', 'GetPowerCapacitorCalibrate', function (...)
+        return self:get_power_capacitor_calibrate(...)
+    end)
+    self:declare_method('Power', 'bmc.dev.psu', 'GetPowerCapacitorCalibrateTime', function (...)
+        return self:get_power_capacitor_calibrate_time(...)
+    end)
     self:declare_method('Power', 'bmc.dev.psu', 'SetPowerCapacitorEnable', function (...)
         return self:set_power_capacitor_enable(...)
     end)
@@ -260,6 +269,27 @@ function psu:set_power_supply_circuit(circuit)
         return base_msg.ActionNotSupported('%PowerSupplyChannel')
     end
     return self.psu_slot:set_power_supply_circuit(circuit)
+end
+
+function psu:set_power_capacitor_calibrate()
+    if not self.psu_slot or not self.psu_slot.set_power_capacitor_calibrate then
+        return base_msg.ActionNotSupported('power capatitor calibrate')
+    end
+    return self.psu_slot:set_power_capacitor_calibrate()
+end
+
+function psu:get_power_capacitor_calibrate_time()
+    if not self.psu_slot or not self.psu_slot.get_power_capacitor_calibrate_time then
+        return base_msg.ActionNotSupported('power capatitor calibrate time')
+    end
+    return self.psu_slot:get_power_capacitor_calibrate_time()
+end
+
+function psu:get_power_capacitor_calibrate()
+    if not self.psu_slot or not self.psu_slot.get_power_capacitor_calibrate then
+        return base_msg.ActionNotSupported('power capatitor calibrate')
+    end
+    return self.psu_slot:get_power_capacitor_calibrate()
 end
 
 function psu:set_power_capacitor_enable(enable)

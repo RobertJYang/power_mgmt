@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.88] - 2025-8-28
+BMC支持PSU/PSU的Turbo电容充放电控制能力
+
 ## [1.70.87] - 2025-8-26
 支持fp1600电压获取
 
