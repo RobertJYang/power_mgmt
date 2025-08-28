@@ -39,5 +39,6 @@ require 'test_power_mgmt_app'
 require 'test_fp1600'
 require 'test_capacitor_mgmt'
 require 'test_power_mgmt_metric'
-
+require 'protocol.test_canbus_pah_protocol'
+require 'monitor.test_canbus_pah_monitor'
 os.exit(lu.LuaUnit.run())

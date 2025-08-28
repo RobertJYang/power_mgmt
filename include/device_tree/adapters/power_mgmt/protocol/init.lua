@@ -40,7 +40,8 @@ local protocol = {
     --tpsu电源砖canbus协议
     canbus_tpsu = { 'canbus', require (base_content .. 'canbus_tpsu'), base_content .. 'monitor.canbus_tpsu' },
     pmbus_PDC4000D12_LC = {'pmbus', require (base_content .. 'pmbus_PDC4000D12_LC'),
-                            base_content .. 'monitor.pmbus_PDC4000D12_LC'}
+                            base_content .. 'monitor.pmbus_PDC4000D12_LC'},
+    canbus_pah = { 'canbus', require (base_content .. 'canbus_pah'), base_content .. 'monitor.canbus_pah' }
 }
 
 return function(physical_interface, manufacturer, model)
