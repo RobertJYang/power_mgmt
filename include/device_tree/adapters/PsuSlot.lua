@@ -110,15 +110,45 @@ function psu_slot:sleep_time(upgrade_interval_time, time)
     end
 end
 
-function psu_slot:reset(reset_type)
+function psu_slot:set_psu_lockout_protection(lock_status)
     if not self.protocol or not self.protocol.set_psu_lockout_protection then
-        return base_msg.ActionNotSupported('%ResetType')
+        return base_msg.ActionNotSupported('set psu lockout protection')
     end
     if not self.monitor or not self.monitor.check_psu_lock_status or not self.monitor:check_psu_lock_status() then
-        return custom_msg.ResetOperationNotAllowed('%ResetType')
+        return custom_msg.OperationFailed()
     end
     local ok, _ = pcall(function ()
-        self.protocol:set_psu_lockout_protection(reset_type == "ForceRestart" and 1 or 0)
+        self.protocol:set_psu_lockout_protection(lock_status)
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK
+end
+
+function psu_slot:reset(reset_type)
+    if reset_type == "ForceRestart" then
+        local ok, err = pcall(function ()
+            self:set_psu_lockout_protection(1)
+        end)
+        if not ok then
+            return base_msg.InternalError()
+        end
+        if err and err.name == base_msg.ActionNotSupportedMessage.Name then
+            return base_msg.ActionNotSupported('%ResetType')
+        elseif err and err.name == custom_msg.OperationFailedMessage.Name then
+            return custom_msg.ResetOperationNotAllowed('%ResetType')
+        elseif err then
+            return base_msg.InternalError()
+        else
+            return E_OK
+        end
+    end
+    if not self.protocol or not self.protocol.reset then
+        return base_msg.ActionNotSupported('%ResetType')
+    end
+    local ok, _ = pcall(function ()
+        self.protocol:reset(reset_type)
     end)
     if not ok then
         return base_msg.InternalError()

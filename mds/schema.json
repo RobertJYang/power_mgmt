@@ -516,10 +516,10 @@
                     "IsPartOfSysPower",
                     "TotalRunningHours",
                     "LineInputVoltageType",
+                    "RelaySwitchedCount",
                     "WorkMode",
                     "RedundancyGroupId",
-                    "InputVoltageType",
-                    "RelaySwitchedCount"
+                    "InputVoltageType"
                 ],
                 "bmc.kepler.Systems.PowerMgmt.OnePower.Metrics": [
                     "OutputPowerWatts",

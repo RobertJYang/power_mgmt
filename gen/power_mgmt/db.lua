@@ -35,10 +35,10 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field IsPartOfSysPower FieldBase
 ---@field TotalRunningHours FieldBase
 ---@field LineInputVoltageType FieldBase
+---@field RelaySwitchedCount FieldBase
 ---@field WorkMode FieldBase
 ---@field RedundancyGroupId FieldBase
 ---@field InputVoltageType FieldBase
----@field RelaySwitchedCount FieldBase
 ---@field OutputPowerWatts FieldBase
 ---@field InputPowerWatts FieldBase
 ---@field InputVoltage FieldBase
@@ -167,10 +167,10 @@ function Power_mgmtDBDatabase.new(path, datas)
         IsPartOfSysPower = Col.BooleandField():cid(16):null():default(true),
         TotalRunningHours = Col.IntegerField():cid(17):null():max_length(32),
         LineInputVoltageType = Col.TextField():cid(18):null():default('\'Unknown\''),
-        WorkMode = Col.TextField():cid(19):null(),
-        RedundancyGroupId = Col.IntegerField():cid(20):null():max_length(8),
-        InputVoltageType = Col.IntegerField():cid(21):null():max_length(8),
-        RelaySwitchedCount = Col.IntegerField():cid(22):null():max_length(16),
+        RelaySwitchedCount = Col.IntegerField():cid(19):null():max_length(16),
+        WorkMode = Col.TextField():cid(20):null(),
+        RedundancyGroupId = Col.IntegerField():cid(21):null():max_length(8),
+        InputVoltageType = Col.IntegerField():cid(22):null():max_length(8),
         OutputPowerWatts = Col.RealField():cid(23):null(),
         InputPowerWatts = Col.RealField():cid(24):null(),
         InputVoltage = Col.RealField():cid(25):null(),

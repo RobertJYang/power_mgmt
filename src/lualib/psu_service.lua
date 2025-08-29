@@ -19,6 +19,7 @@ local psu_def = require 'macros.psu_def'
 local fw_def = require 'macros.fw_def'
 local base_msg = require 'messages.base'
 local enums = require 'macros.power_mgmt_enums'
+local custom_msg = require 'messages.custom'
 
 local E_OK <const> = nil -- 函数执行成功返回nil
 local E_FAILED <const> = '' -- 空错误信息
@@ -142,7 +143,7 @@ function psu_service:is_support_cabinet_sleep_mode(ps_id)
     local input_power_watts_consumption = 0 -- 所有非休眠模式电源的输入功耗总和
     local input_rated_power_watts_list = {} -- 所有剩余非休眠模式额定功耗列表
     c_psu_object.collection:fold(function (_, psu_obj)
-        if psu_obj.SleepMode == enums.SLEEP_MODE.NORMAL_STR then -- 非休眠模式电源进行计算
+        if psu_obj:is_healthy() then -- 正常的电源进行计算
             if psu_obj.ps_id ~= ps_id then
                 table.insert(input_rated_power_watts_list, psu_obj.Rate)
             end
@@ -165,6 +166,7 @@ function psu_service:is_support_cabinet_sleep_mode(ps_id)
     end
     return false
 end
+
 -- set_power_sleep_mode 设置睡眠模式
 function psu_service:set_power_sleep_mode(slot_id, deep_sleep_enable)
     if deep_sleep_enable ~= enums.SLEEP_MODE.DEEP_SLEEP_STR and deep_sleep_enable ~= enums.SLEEP_MODE.NORMAL_STR then
@@ -203,6 +205,9 @@ end
 function psu_service:set_power_reset_type(slot_id, reset_type)
     local psu_obj = c_psu_object.collection:find({SlotNumber = slot_id})
     if psu_obj then
+        if not self:is_support_cabinet_sleep_mode(slot_id) then
+            return custom_msg.ResetOperationNotAllowed('%ResetType')
+        end
         return psu_obj:reset(reset_type)
     else
         return base_msg.InternalError()

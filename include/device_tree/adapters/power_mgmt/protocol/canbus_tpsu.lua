@@ -57,6 +57,11 @@ local SLEEP_MODE_VALUE = {
     [0xAA] = 'Normal'
 }
 
+local RESET_TYPE = {
+    ['ForceOff'] = 0x01,
+    ['ForceOn'] = 0x00
+}
+
 --cabbus的协议信息
 canbus.protocol = {
     CANBUS_FRAME_DATA_SIZE = 8, --canbus协议一帧内容8byte
@@ -816,6 +821,29 @@ function canbus:get_power_state()
         return
     end
     return string.unpack('B', data:sub(2, 2)) == 0 and 'On' or 'Off'
+end
+
+function canbus:reset(reset_type)
+    if not RESET_TYPE[reset_type] then
+        log:error('invalid reset type: %s', reset_type)
+        error('invalid reset type')
+    end
+
+    local canbus_req_data = string.char(0) .. string.char(RESET_TYPE[reset_type]) .. string.pack('>I4', 0)
+    -- 关机动作需要连续下发3次
+    local send_count = reset_type == 'ForceOff' and 3 or 1
+    local ok, recv_data
+    for _ = 1, send_count, 1 do
+        ok, recv_data = pcall(self.set_signal_data, self, self.cmd.CANBUS_CMD_RESET,
+        canbus_req_data)
+        if not ok or recv_data == nil then
+            log:error('reset psu(%s) failed, psid: %s, error info: %s', reset_type, self.ps_id, recv_data)
+            error('set output voltage failed')
+        end
+        skynet.sleep(100)
+    end
+
+    log:notice('reset psu(%s) successfully, psid: %s', reset_type, self.ps_id)
 end
 
 return canbus

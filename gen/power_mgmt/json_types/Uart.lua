@@ -13,6 +13,378 @@ local mdb = require 'mc.mdb'
 
 local Uart = {}
 
+---@class Uart.PortTxConnectUartTxRsp
+local TPortTxConnectUartTxRsp = {}
+TPortTxConnectUartTxRsp.__index = TPortTxConnectUartTxRsp
+TPortTxConnectUartTxRsp.group = {}
+
+local function TPortTxConnectUartTxRsp_from_obj(obj)
+    return setmetatable(obj, TPortTxConnectUartTxRsp)
+end
+
+function TPortTxConnectUartTxRsp.new()
+    return TPortTxConnectUartTxRsp_from_obj({})
+end
+---@param obj Uart.PortTxConnectUartTxRsp
+function TPortTxConnectUartTxRsp:init_from_obj(obj)
+
+end
+
+function TPortTxConnectUartTxRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TPortTxConnectUartTxRsp.group)
+end
+
+TPortTxConnectUartTxRsp.from_obj = TPortTxConnectUartTxRsp_from_obj
+
+TPortTxConnectUartTxRsp.proto_property = {}
+
+TPortTxConnectUartTxRsp.default = {}
+
+TPortTxConnectUartTxRsp.struct = {}
+
+function TPortTxConnectUartTxRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    TPortTxConnectUartTxRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TPortTxConnectUartTxRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TPortTxConnectUartTxRsp:unpack(_)
+end
+
+Uart.PortTxConnectUartTxRsp = TPortTxConnectUartTxRsp
+
+---@class Uart.PortTxConnectUartTxReq
+---@field SrcPort integer
+---@field DestUart integer
+local TPortTxConnectUartTxReq = {}
+TPortTxConnectUartTxReq.__index = TPortTxConnectUartTxReq
+TPortTxConnectUartTxReq.group = {}
+
+local function TPortTxConnectUartTxReq_from_obj(obj)
+    return setmetatable(obj, TPortTxConnectUartTxReq)
+end
+
+function TPortTxConnectUartTxReq.new(SrcPort, DestUart)
+    return TPortTxConnectUartTxReq_from_obj({SrcPort = SrcPort, DestUart = DestUart})
+end
+---@param obj Uart.PortTxConnectUartTxReq
+function TPortTxConnectUartTxReq:init_from_obj(obj)
+    self.SrcPort = obj.SrcPort
+    self.DestUart = obj.DestUart
+end
+
+function TPortTxConnectUartTxReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TPortTxConnectUartTxReq.group)
+end
+
+TPortTxConnectUartTxReq.from_obj = TPortTxConnectUartTxReq_from_obj
+
+TPortTxConnectUartTxReq.proto_property = {'SrcPort', 'DestUart'}
+
+TPortTxConnectUartTxReq.default = {0, 0}
+
+TPortTxConnectUartTxReq.struct = {
+    {name = 'SrcPort', is_array = false, struct = nil}, {name = 'DestUart', is_array = false, struct = nil}
+}
+
+function TPortTxConnectUartTxReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'SrcPort', self.SrcPort, 'uint32', false, errs, need_convert)
+    validate.Optional(prefix .. 'DestUart', self.DestUart, 'uint32', false, errs, need_convert)
+
+    TPortTxConnectUartTxReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TPortTxConnectUartTxReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TPortTxConnectUartTxReq:unpack(_)
+    return self.SrcPort, self.DestUart
+end
+
+Uart.PortTxConnectUartTxReq = TPortTxConnectUartTxReq
+
+---@class Uart.PortTxConnectPortRxRsp
+local TPortTxConnectPortRxRsp = {}
+TPortTxConnectPortRxRsp.__index = TPortTxConnectPortRxRsp
+TPortTxConnectPortRxRsp.group = {}
+
+local function TPortTxConnectPortRxRsp_from_obj(obj)
+    return setmetatable(obj, TPortTxConnectPortRxRsp)
+end
+
+function TPortTxConnectPortRxRsp.new()
+    return TPortTxConnectPortRxRsp_from_obj({})
+end
+---@param obj Uart.PortTxConnectPortRxRsp
+function TPortTxConnectPortRxRsp:init_from_obj(obj)
+
+end
+
+function TPortTxConnectPortRxRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TPortTxConnectPortRxRsp.group)
+end
+
+TPortTxConnectPortRxRsp.from_obj = TPortTxConnectPortRxRsp_from_obj
+
+TPortTxConnectPortRxRsp.proto_property = {}
+
+TPortTxConnectPortRxRsp.default = {}
+
+TPortTxConnectPortRxRsp.struct = {}
+
+function TPortTxConnectPortRxRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    TPortTxConnectPortRxRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TPortTxConnectPortRxRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TPortTxConnectPortRxRsp:unpack(_)
+end
+
+Uart.PortTxConnectPortRxRsp = TPortTxConnectPortRxRsp
+
+---@class Uart.PortTxConnectPortRxReq
+---@field SrcPort integer
+---@field DestPort integer
+local TPortTxConnectPortRxReq = {}
+TPortTxConnectPortRxReq.__index = TPortTxConnectPortRxReq
+TPortTxConnectPortRxReq.group = {}
+
+local function TPortTxConnectPortRxReq_from_obj(obj)
+    return setmetatable(obj, TPortTxConnectPortRxReq)
+end
+
+function TPortTxConnectPortRxReq.new(SrcPort, DestPort)
+    return TPortTxConnectPortRxReq_from_obj({SrcPort = SrcPort, DestPort = DestPort})
+end
+---@param obj Uart.PortTxConnectPortRxReq
+function TPortTxConnectPortRxReq:init_from_obj(obj)
+    self.SrcPort = obj.SrcPort
+    self.DestPort = obj.DestPort
+end
+
+function TPortTxConnectPortRxReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TPortTxConnectPortRxReq.group)
+end
+
+TPortTxConnectPortRxReq.from_obj = TPortTxConnectPortRxReq_from_obj
+
+TPortTxConnectPortRxReq.proto_property = {'SrcPort', 'DestPort'}
+
+TPortTxConnectPortRxReq.default = {0, 0}
+
+TPortTxConnectPortRxReq.struct = {
+    {name = 'SrcPort', is_array = false, struct = nil}, {name = 'DestPort', is_array = false, struct = nil}
+}
+
+function TPortTxConnectPortRxReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'SrcPort', self.SrcPort, 'uint32', false, errs, need_convert)
+    validate.Optional(prefix .. 'DestPort', self.DestPort, 'uint32', false, errs, need_convert)
+
+    TPortTxConnectPortRxReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TPortTxConnectPortRxReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TPortTxConnectPortRxReq:unpack(_)
+    return self.SrcPort, self.DestPort
+end
+
+Uart.PortTxConnectPortRxReq = TPortTxConnectPortRxReq
+
+---@class Uart.UartRxConnectPortRxRsp
+local TUartRxConnectPortRxRsp = {}
+TUartRxConnectPortRxRsp.__index = TUartRxConnectPortRxRsp
+TUartRxConnectPortRxRsp.group = {}
+
+local function TUartRxConnectPortRxRsp_from_obj(obj)
+    return setmetatable(obj, TUartRxConnectPortRxRsp)
+end
+
+function TUartRxConnectPortRxRsp.new()
+    return TUartRxConnectPortRxRsp_from_obj({})
+end
+---@param obj Uart.UartRxConnectPortRxRsp
+function TUartRxConnectPortRxRsp:init_from_obj(obj)
+
+end
+
+function TUartRxConnectPortRxRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TUartRxConnectPortRxRsp.group)
+end
+
+TUartRxConnectPortRxRsp.from_obj = TUartRxConnectPortRxRsp_from_obj
+
+TUartRxConnectPortRxRsp.proto_property = {}
+
+TUartRxConnectPortRxRsp.default = {}
+
+TUartRxConnectPortRxRsp.struct = {}
+
+function TUartRxConnectPortRxRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    TUartRxConnectPortRxRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TUartRxConnectPortRxRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TUartRxConnectPortRxRsp:unpack(_)
+end
+
+Uart.UartRxConnectPortRxRsp = TUartRxConnectPortRxRsp
+
+---@class Uart.UartRxConnectPortRxReq
+---@field SrcUart integer
+---@field DestPort integer
+local TUartRxConnectPortRxReq = {}
+TUartRxConnectPortRxReq.__index = TUartRxConnectPortRxReq
+TUartRxConnectPortRxReq.group = {}
+
+local function TUartRxConnectPortRxReq_from_obj(obj)
+    return setmetatable(obj, TUartRxConnectPortRxReq)
+end
+
+function TUartRxConnectPortRxReq.new(SrcUart, DestPort)
+    return TUartRxConnectPortRxReq_from_obj({SrcUart = SrcUart, DestPort = DestPort})
+end
+---@param obj Uart.UartRxConnectPortRxReq
+function TUartRxConnectPortRxReq:init_from_obj(obj)
+    self.SrcUart = obj.SrcUart
+    self.DestPort = obj.DestPort
+end
+
+function TUartRxConnectPortRxReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TUartRxConnectPortRxReq.group)
+end
+
+TUartRxConnectPortRxReq.from_obj = TUartRxConnectPortRxReq_from_obj
+
+TUartRxConnectPortRxReq.proto_property = {'SrcUart', 'DestPort'}
+
+TUartRxConnectPortRxReq.default = {0, 0}
+
+TUartRxConnectPortRxReq.struct = {
+    {name = 'SrcUart', is_array = false, struct = nil}, {name = 'DestPort', is_array = false, struct = nil}
+}
+
+function TUartRxConnectPortRxReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'SrcUart', self.SrcUart, 'uint32', false, errs, need_convert)
+    validate.Optional(prefix .. 'DestPort', self.DestPort, 'uint32', false, errs, need_convert)
+
+    TUartRxConnectPortRxReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TUartRxConnectPortRxReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TUartRxConnectPortRxReq:unpack(_)
+    return self.SrcUart, self.DestPort
+end
+
+Uart.UartRxConnectPortRxReq = TUartRxConnectPortRxReq
+
+---@class Uart.UartRxConnectUartTxRsp
+local TUartRxConnectUartTxRsp = {}
+TUartRxConnectUartTxRsp.__index = TUartRxConnectUartTxRsp
+TUartRxConnectUartTxRsp.group = {}
+
+local function TUartRxConnectUartTxRsp_from_obj(obj)
+    return setmetatable(obj, TUartRxConnectUartTxRsp)
+end
+
+function TUartRxConnectUartTxRsp.new()
+    return TUartRxConnectUartTxRsp_from_obj({})
+end
+---@param obj Uart.UartRxConnectUartTxRsp
+function TUartRxConnectUartTxRsp:init_from_obj(obj)
+
+end
+
+function TUartRxConnectUartTxRsp:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TUartRxConnectUartTxRsp.group)
+end
+
+TUartRxConnectUartTxRsp.from_obj = TUartRxConnectUartTxRsp_from_obj
+
+TUartRxConnectUartTxRsp.proto_property = {}
+
+TUartRxConnectUartTxRsp.default = {}
+
+TUartRxConnectUartTxRsp.struct = {}
+
+function TUartRxConnectUartTxRsp:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    TUartRxConnectUartTxRsp:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TUartRxConnectUartTxRsp.proto_property, errs, need_convert)
+    return self
+end
+
+function TUartRxConnectUartTxRsp:unpack(_)
+end
+
+Uart.UartRxConnectUartTxRsp = TUartRxConnectUartTxRsp
+
+---@class Uart.UartRxConnectUartTxReq
+---@field SrcUart integer
+---@field DestUart integer
+local TUartRxConnectUartTxReq = {}
+TUartRxConnectUartTxReq.__index = TUartRxConnectUartTxReq
+TUartRxConnectUartTxReq.group = {}
+
+local function TUartRxConnectUartTxReq_from_obj(obj)
+    return setmetatable(obj, TUartRxConnectUartTxReq)
+end
+
+function TUartRxConnectUartTxReq.new(SrcUart, DestUart)
+    return TUartRxConnectUartTxReq_from_obj({SrcUart = SrcUart, DestUart = DestUart})
+end
+---@param obj Uart.UartRxConnectUartTxReq
+function TUartRxConnectUartTxReq:init_from_obj(obj)
+    self.SrcUart = obj.SrcUart
+    self.DestUart = obj.DestUart
+end
+
+function TUartRxConnectUartTxReq:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TUartRxConnectUartTxReq.group)
+end
+
+TUartRxConnectUartTxReq.from_obj = TUartRxConnectUartTxReq_from_obj
+
+TUartRxConnectUartTxReq.proto_property = {'SrcUart', 'DestUart'}
+
+TUartRxConnectUartTxReq.default = {0, 0}
+
+TUartRxConnectUartTxReq.struct = {
+    {name = 'SrcUart', is_array = false, struct = nil}, {name = 'DestUart', is_array = false, struct = nil}
+}
+
+function TUartRxConnectUartTxReq:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'SrcUart', self.SrcUart, 'uint32', false, errs, need_convert)
+    validate.Optional(prefix .. 'DestUart', self.DestUart, 'uint32', false, errs, need_convert)
+
+    TUartRxConnectUartTxReq:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TUartRxConnectUartTxReq.proto_property, errs, need_convert)
+    return self
+end
+
+function TUartRxConnectUartTxReq:unpack(_)
+    return self.SrcUart, self.DestUart
+end
+
+Uart.UartRxConnectUartTxReq = TUartRxConnectUartTxReq
+
 ---@class Uart.SetParityBitRsp
 local TSetParityBitRsp = {}
 TSetParityBitRsp.__index = TSetParityBitRsp
@@ -956,7 +1328,11 @@ Uart.interface = mdb.register_interface('bmc.kepler.Managers.Uart', {}, {
     SetBaudRate = {'a{ss}yu', '', TSetBaudRateReq, TSetBaudRateRsp},
     SetDataBit = {'a{ss}yy', '', TSetDataBitReq, TSetDataBitRsp},
     SetStopBit = {'a{ss}yy', '', TSetStopBitReq, TSetStopBitRsp},
-    SetParityBit = {'a{ss}yy', '', TSetParityBitReq, TSetParityBitRsp}
+    SetParityBit = {'a{ss}yy', '', TSetParityBitReq, TSetParityBitRsp},
+    UartRxConnectUartTx = {'a{ss}uu', '', TUartRxConnectUartTxReq, TUartRxConnectUartTxRsp},
+    UartRxConnectPortRx = {'a{ss}uu', '', TUartRxConnectPortRxReq, TUartRxConnectPortRxRsp},
+    PortTxConnectPortRx = {'a{ss}uu', '', TPortTxConnectPortRxReq, TPortTxConnectPortRxRsp},
+    PortTxConnectUartTx = {'a{ss}uu', '', TPortTxConnectUartTxReq, TPortTxConnectUartTxRsp}
 }, {})
 
 return Uart
