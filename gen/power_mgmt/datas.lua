@@ -10,5 +10,6 @@
 local M = {}
 
 M.t_aclost_record = {{Id = [=[AclostRecord]=], CurTime = 0, Flag = 0}}
+M.t_power_supplies = {{Id = 1, RetransferDelaySeconds = 1800}}
 
 return M

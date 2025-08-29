@@ -12,6 +12,57 @@ local utils = require 'mc.utils'
 
 local MPowerSupplies = {}
 
+---@class MPowerSupplies.RetransferDelaySeconds
+---@field RetransferDelaySeconds integer
+local TRetransferDelaySeconds = {}
+TRetransferDelaySeconds.__index = TRetransferDelaySeconds
+TRetransferDelaySeconds.group = {}
+
+local function TRetransferDelaySeconds_from_obj(obj)
+    return setmetatable(obj, TRetransferDelaySeconds)
+end
+
+function TRetransferDelaySeconds.new(RetransferDelaySeconds)
+    return TRetransferDelaySeconds_from_obj({RetransferDelaySeconds = RetransferDelaySeconds or 1800})
+end
+---@param obj MPowerSupplies.RetransferDelaySeconds
+function TRetransferDelaySeconds:init_from_obj(obj)
+    self.RetransferDelaySeconds = obj.RetransferDelaySeconds or 1800
+end
+
+function TRetransferDelaySeconds:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TRetransferDelaySeconds.group)
+end
+
+TRetransferDelaySeconds.from_obj = TRetransferDelaySeconds_from_obj
+
+TRetransferDelaySeconds.proto_property = {'RetransferDelaySeconds'}
+
+TRetransferDelaySeconds.default = {0}
+
+TRetransferDelaySeconds.struct = {{name = 'RetransferDelaySeconds', is_array = false, struct = nil}}
+
+function TRetransferDelaySeconds:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'RetransferDelaySeconds', self.RetransferDelaySeconds, 'uint32', false, errs,
+        need_convert)
+
+    if self.RetransferDelaySeconds ~= nil then
+        validate.ranges(prefix .. 'RetransferDelaySeconds', self.RetransferDelaySeconds, 10, 16200, errs, need_convert)
+    end
+
+    TRetransferDelaySeconds:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TRetransferDelaySeconds.proto_property, errs, need_convert)
+    return self
+end
+
+function TRetransferDelaySeconds:unpack(_)
+    return self.RetransferDelaySeconds
+end
+
+MPowerSupplies.RetransferDelaySeconds = TRetransferDelaySeconds
+
 ---@class MPowerSupplies.Id
 ---@field Id integer
 local TId = {}

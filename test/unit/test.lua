@@ -42,5 +42,6 @@ require 'test_power_mgmt_metric'
 require 'protocol.test_canbus_pah_protocol'
 require 'monitor.test_canbus_pah_monitor'
 require 'protocol.test_canbus_tpsu_protocol'
+require 'test_power_supplies_service'
 
 os.exit(lu.LuaUnit.run())

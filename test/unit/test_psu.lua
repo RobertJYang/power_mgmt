@@ -409,3 +409,54 @@ function TestPsu:test_get_power_capacitor_calibrate()
     lu.assertTrue(ok)
     lu.assertEquals(rsp, nil)
 end
+
+
+function TestPsu:test_set_retransfer_delay_seconds()
+    local c_psu_object_mock = {
+        Power = {
+            methods = {
+                SetRetransferDelaySeconds = function ()
+                    return base_msg.ActionNotSupported()
+                end
+            }
+        }
+    }
+    local ok, rsp = pcall(function ()
+        return c_psu_object.set_retransfer_delay_seconds(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(rsp, nil)
+
+    c_psu_object_mock.Power.methods.SetRetransferDelaySeconds = function ()
+        error('set failed')
+    end
+    local res = pcall(function ()
+        return c_psu_object.set_retransfer_delay_seconds(c_psu_object_mock)
+    end)
+    lu.assertEquals(res, true)
+end
+
+function TestPsu:test_get_retransfer_delay_seconds()
+    local c_psu_object_mock = {
+        Power = {
+            methods = {
+                GetRetransferDelaySeconds = function ()
+                    return base_msg.ActionNotSupported()
+                end
+            }
+        }
+    }
+    local ok, rsp = pcall(function ()
+        return c_psu_object.get_retransfer_delay_seconds(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(rsp.name, base_msg.ActionNotSupportedMessage.Name)
+
+    c_psu_object_mock.Power.methods.GetRetransferDelaySeconds = function ()
+        error('set failed')
+    end
+    local res = pcall(function ()
+        return c_psu_object.get_retransfer_delay_seconds(c_psu_object_mock)
+    end)
+    lu.assertEquals(res, false)
+end

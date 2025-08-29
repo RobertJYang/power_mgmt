@@ -11,6 +11,8 @@ local class = require 'mc.class'
 local c_service = require 'power_mgmt.service'
 local psu_service = require 'psu_service'
 local power_upgrade = require 'power_upgrade'
+local power_supplies = require 'power_supplies_service'
+local config_server = require 'config_mgmt.server'
 local log = require 'mc.logging'
 local cpower_mgmt = class(c_service)
 local initiator = require 'mc.initiator'
@@ -27,8 +29,6 @@ local power_mgmt_bus = require 'power_mgmt_bus'
 local utils_core = require 'utils.core'
 local external_interface = require 'external_interface.handler'
 local intf_debug = require'mc.mdb.micro_component.debug'
-local mdb_config_manage = require 'mc.mdb.micro_component.config_manage'
-local import_export_eng = require 'export_import_engine'
 local skynet = require 'skynet'
 local utils = require 'power_mgmt_utils'
 local split = utils.split
@@ -122,6 +122,7 @@ function cpower_mgmt:ctor()
     self.power_mgmt_bus = power_mgmt_bus.new(self.bus)
     self.object_manage = c_object_manage.new(self.db, self.bus, true)
     self.power_mgmt = power_mgmt.new()
+    self.power_supplies = power_supplies.new(self.db)
     self.power_mgmt_metric = power_mgmt_metric.new()
     self.capacitor_mgmt = capacitor_mgmt.new()
     self.power_mgmt:set_obj(base_service:CreatePowerMgmt(1, function (object) object.ObjectName = 'PowerMgmt_0'
@@ -145,6 +146,7 @@ function cpower_mgmt:ctor()
     self.power_upgrade = power_upgrade.new()
     self.external_interface = external_interface.get_instance(self.bus)
     lock_chip.new()
+
 end
 
 function cpower_mgmt:check_dependencies()
@@ -169,15 +171,7 @@ function cpower_mgmt:init()
     intf_debug.on_dump(function (...)
         self.log_service:dump_log(...)
     end)
-
-    -- 导入导出注册
-    mdb_config_manage.on_import(function(ctx, config_data)
-        import_export_eng.import(ctx, config_data)
-    end)
-    mdb_config_manage.on_export(function(ctx)
-        return import_export_eng.export(ctx)
-    end)
-
+    config_server.new(self.db, self.bus)
     if starter_ok then
         -- 拉起malloc_info采集工具，每个进程只能一个组件拉起一次
         local starter_obj = starter.new(client, client.GetPerformanceObjects, client.OnPerformancePropertiesChanged)

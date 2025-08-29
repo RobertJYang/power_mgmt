@@ -170,6 +170,32 @@ function psu_slot:set_work_mode(mode)
     end)
 end
 
+function psu_slot:set_retransfer_delay_seconds(seconds_number)
+    if not self.protocol or not self.protocol.set_retransfer_delay_seconds then
+        return base_msg.ActionNotSupported('%RetransferDelaySeconds')
+    end
+    local ok, _ = pcall(function ()
+        self.protocol:set_retransfer_delay_seconds(seconds_number)
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK
+end
+
+function psu_slot:get_retransfer_delay_seconds()
+    if not self.protocol or not self.protocol.get_retransfer_delay_seconds then
+        return base_msg.ActionNotSupported('%RetransferDelaySeconds')
+    end
+    local ok, rsp = pcall(function ()
+        return self.protocol:get_retransfer_delay_seconds()
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return rsp
+end
+
 function psu_slot:set_psu_fan_rpm(mode)
     self.protocol:set_psu_fan_speed_rpm(mode)
 end

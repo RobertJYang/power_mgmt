@@ -7,19 +7,20 @@
 -- MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 -- See the Mulan PSL v2 for more details.
 
+local log = require 'mc.logging'
 local c_psu_object = require 'device.psu'
 local c_power_configuration = require 'device.power_configuration'
 local class = require 'mc.class'
 local singleton = require 'mc.singleton'
 local skynet = require 'skynet'
 local utils = require 'mc.utils'
-local log = require 'mc.logging'
 local power_mgmt_utils = require 'power_mgmt_utils'
+local power_supplies = require 'power_supplies_service'
 local psu_def = require 'macros.psu_def'
 local fw_def = require 'macros.fw_def'
+local custom_msg = require 'messages.custom'
 local base_msg = require 'messages.base'
 local enums = require 'macros.power_mgmt_enums'
-local custom_msg = require 'messages.custom'
 
 local E_OK <const> = nil -- 函数执行成功返回nil
 local E_FAILED <const> = '' -- 空错误信息
@@ -367,10 +368,49 @@ function psu_service:set_power_latch()
     end
 end
 
+-- 定时检查每个电源双输入供电故障恢复回切时间
+function psu_service:set_retransfer_delay_seconds()
+    local software_type = power_mgmt_utils.get_instance():get_bmc_software_type()
+    if software_type ~= enums.SOFTWARE_TYPE.CABINET then
+        log:notice('software_type is %s, not support retransfer delay seconds', software_type)
+        return
+    end
+
+    log:notice('set_retransfer_delay_seconds task is start.')
+    while true do
+        skynet.sleep(6000)
+        local func = function(psu_obj)
+            local ok, second = pcall(function ()
+                return psu_obj:get_retransfer_delay_seconds()
+            end)
+            if not ok then
+                log:debug('Get psu(%s) retransfer delay seconds failed', psu_obj.ps_id)
+                goto continue
+            end
+            local cur_second = power_supplies.get_instance():get_retransfer_delay_seconds()
+            if second ~= cur_second then
+                psu_obj:set_retransfer_delay_seconds(cur_second)
+            end
+
+            ::continue::
+        end
+
+        c_psu_object.collection:fold(function(_, obj)
+            func(obj)
+        end)
+    end
+end
+
 function psu_service:init()
     skynet.fork(
         function()
             self:set_power_latch()
+        end
+    )
+
+    skynet.fork(
+        function()
+            self:set_retransfer_delay_seconds()
         end
     )
 end
