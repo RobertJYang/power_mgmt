@@ -205,7 +205,7 @@ end
 function psu_service:set_power_reset_type(slot_id, reset_type)
     local psu_obj = c_psu_object.collection:find({SlotNumber = slot_id})
     if psu_obj then
-        if not self:is_support_cabinet_sleep_mode(slot_id) then
+        if reset_type == "ForceOff" and not self:is_support_cabinet_sleep_mode(slot_id) then
             return custom_msg.ResetOperationNotAllowed('%ResetType')
         end
         return psu_obj:reset(reset_type)
