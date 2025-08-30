@@ -328,6 +328,12 @@ local OnePower = {
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.LineInputVoltageType
             },
+            ['RelaySwitchedCount'] = {
+                ['baseType'] = 'U16',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = one_power_intf_types.RelaySwitchedCount
+            },
             ['WorkMode'] = {['baseType'] = 'String', ['readOnly'] = true,
                 ['validator'] = one_power_intf_types.WorkMode},
             ['RedundancyGroupId'] = {
@@ -339,12 +345,6 @@ local OnePower = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
                 ['validator'] = one_power_intf_types.InputVoltageType
-            },
-            ['RelaySwitchedCount'] = {
-                ['baseType'] = 'U16',
-                ['readOnly'] = true,
-                ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['validator'] = one_power_intf_types.RelaySwitchedCount
             }
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Metrics'] = {
@@ -702,7 +702,13 @@ local OnePower = {
                 ['privilege'] = {'PowerMgmt'}
             },
             ['Reset'] = {
-                ['req'] = {{['baseType'] = 'String', ['enum'] = {'ForceRestart'}, ['param'] = 'ResetType'}},
+                ['req'] = {
+                    {
+                        ['baseType'] = 'String',
+                        ['enum'] = {'ForceRestart', 'ForceOn', 'ForceOff'},
+                        ['param'] = 'ResetType'
+                    }
+                },
                 ['rsp'] = {},
                 ['privilege'] = {'PowerMgmt'}
             },
@@ -808,10 +814,10 @@ local OnePower = {
                 ['IsPartOfSysPower'] = true,
                 ['TotalRunningHours'] = one_power_intf_types.TotalRunningHours.default[1],
                 ['LineInputVoltageType'] = 'Unknown',
+                ['RelaySwitchedCount'] = one_power_intf_types.RelaySwitchedCount.default[1],
                 ['WorkMode'] = one_power_intf_types.WorkMode.default[1],
                 ['RedundancyGroupId'] = one_power_intf_types.RedundancyGroupId.default[1],
-                ['InputVoltageType'] = one_power_intf_types.InputVoltageType.default[1],
-                ['RelaySwitchedCount'] = one_power_intf_types.RelaySwitchedCount.default[1]
+                ['InputVoltageType'] = one_power_intf_types.InputVoltageType.default[1]
             },
             ['privileges'] = {
                 ['path'] = privilege.ReadOnly,
@@ -1418,7 +1424,13 @@ local PowerConverter = {
                 ['privilege'] = {'PowerMgmt'}
             },
             ['Reset'] = {
-                ['req'] = {{['baseType'] = 'String', ['enum'] = {'ForceRestart'}, ['param'] = 'ResetType'}},
+                ['req'] = {
+                    {
+                        ['baseType'] = 'String',
+                        ['enum'] = {'ForceRestart', 'ForceOn', 'ForceOff'},
+                        ['param'] = 'ResetType'
+                    }
+                },
                 ['rsp'] = {}
             },
             ['SetPowerSupplyCircuit'] = {

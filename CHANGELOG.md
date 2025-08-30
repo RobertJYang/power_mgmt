@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.90] - 2025-8-29
+支持TPSU开关机控制
+
 ## [1.70.89] - 2025-8-28
 支持双CAN电源线路主备切换电源适配
 

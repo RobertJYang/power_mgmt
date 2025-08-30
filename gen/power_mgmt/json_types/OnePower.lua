@@ -13,52 +13,6 @@ local mdb = require 'mc.mdb'
 
 local OnePower = {}
 
----@class OnePower.RelaySwitchedCount
----@field RelaySwitchedCount integer
-local TRelaySwitchedCount = {}
-TRelaySwitchedCount.__index = TRelaySwitchedCount
-TRelaySwitchedCount.group = {}
-
-local function TRelaySwitchedCount_from_obj(obj)
-    return setmetatable(obj, TRelaySwitchedCount)
-end
-
-function TRelaySwitchedCount.new(RelaySwitchedCount)
-    return TRelaySwitchedCount_from_obj({RelaySwitchedCount = RelaySwitchedCount})
-end
----@param obj OnePower.RelaySwitchedCount
-function TRelaySwitchedCount:init_from_obj(obj)
-    self.RelaySwitchedCount = obj.RelaySwitchedCount
-end
-
-function TRelaySwitchedCount:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TRelaySwitchedCount.group)
-end
-
-TRelaySwitchedCount.from_obj = TRelaySwitchedCount_from_obj
-
-TRelaySwitchedCount.proto_property = {'RelaySwitchedCount'}
-
-TRelaySwitchedCount.default = {0}
-
-TRelaySwitchedCount.struct = {{name = 'RelaySwitchedCount', is_array = false, struct = nil}}
-
-function TRelaySwitchedCount:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    validate.Optional(prefix .. 'RelaySwitchedCount', self.RelaySwitchedCount, 'uint16', true, errs, need_convert)
-
-    TRelaySwitchedCount:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TRelaySwitchedCount.proto_property, errs, need_convert)
-    return self
-end
-
-function TRelaySwitchedCount:unpack(_)
-    return self.RelaySwitchedCount
-end
-
-OnePower.RelaySwitchedCount = TRelaySwitchedCount
-
 ---@class OnePower.InputVoltageType
 ---@field InputVoltageType integer
 local TInputVoltageType = {}
@@ -196,6 +150,52 @@ function TWorkMode:unpack(_)
 end
 
 OnePower.WorkMode = TWorkMode
+
+---@class OnePower.RelaySwitchedCount
+---@field RelaySwitchedCount integer
+local TRelaySwitchedCount = {}
+TRelaySwitchedCount.__index = TRelaySwitchedCount
+TRelaySwitchedCount.group = {}
+
+local function TRelaySwitchedCount_from_obj(obj)
+    return setmetatable(obj, TRelaySwitchedCount)
+end
+
+function TRelaySwitchedCount.new(RelaySwitchedCount)
+    return TRelaySwitchedCount_from_obj({RelaySwitchedCount = RelaySwitchedCount})
+end
+---@param obj OnePower.RelaySwitchedCount
+function TRelaySwitchedCount:init_from_obj(obj)
+    self.RelaySwitchedCount = obj.RelaySwitchedCount
+end
+
+function TRelaySwitchedCount:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TRelaySwitchedCount.group)
+end
+
+TRelaySwitchedCount.from_obj = TRelaySwitchedCount_from_obj
+
+TRelaySwitchedCount.proto_property = {'RelaySwitchedCount'}
+
+TRelaySwitchedCount.default = {0}
+
+TRelaySwitchedCount.struct = {{name = 'RelaySwitchedCount', is_array = false, struct = nil}}
+
+function TRelaySwitchedCount:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'RelaySwitchedCount', self.RelaySwitchedCount, 'uint16', true, errs, need_convert)
+
+    TRelaySwitchedCount:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TRelaySwitchedCount.proto_property, errs, need_convert)
+    return self
+end
+
+function TRelaySwitchedCount:unpack(_)
+    return self.RelaySwitchedCount
+end
+
+OnePower.RelaySwitchedCount = TRelaySwitchedCount
 
 ---@class OnePower.LineInputVoltageType
 ---@field LineInputVoltageType string
@@ -1207,7 +1207,8 @@ function TResetReq:validate(prefix, errs, need_convert)
     validate.Optional(prefix .. 'ResetType', self.ResetType, 'string', false, errs, need_convert)
 
     if self.ResetType ~= nil then
-        validate.Enum(prefix .. 'ResetType', self.ResetType, '', {'ForceRestart'}, errs, need_convert)
+        validate.Enum(prefix .. 'ResetType', self.ResetType, '', {'ForceRestart', 'ForceOn', 'ForceOff'}, errs,
+            need_convert)
     end
 
     TResetReq:remove_error_props(errs, self)
