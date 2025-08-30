@@ -15,6 +15,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@class PowerSuppliesTable: Table
 ---@field UpgradeStatus FieldBase
 ---@field Id FieldBase
+---@field RetransferDelaySeconds FieldBase
 
 ---@class OnePowerTable: Table
 ---@field SlotNumber FieldBase
@@ -146,7 +147,9 @@ function Power_mgmtDBDatabase.new(path, datas)
 
     obj.PowerSupplies = db:Table('t_power_supplies', {
         UpgradeStatus = Col.IntegerField():cid(1):null():max_length(8):default(0),
-        Id = Col.IntegerField():cid(2):primary_key():max_length(8)
+        Id = Col.IntegerField():cid(2):primary_key():persistence_key('protect_power_off'):max_length(8),
+        RetransferDelaySeconds = Col.IntegerField():cid(3):persistence_key('protect_power_off'):null():max_length(32)
+            :default(1800)
     }):create_if_not_exist(datas and datas['t_power_supplies'])
     obj.OnePower = db:Table('t_onepower', {
         SlotNumber = Col.IntegerField():cid(1):primary_key():max_length(32):default(0),

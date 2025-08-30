@@ -846,4 +846,24 @@ function canbus:reset(reset_type)
     log:notice('reset psu(%s) successfully, psid: %s', reset_type, self.ps_id)
 end
 
+function canbus:set_retransfer_delay_seconds(seconds_number)
+    local canbus_req_data = string.rep(string.char(0), 2) .. string.pack('>I4',seconds_number)
+    local ok, recv_data = pcall(self.set_signal_data, self, canbus.cmd.CANBUS_CMD_RETRANSFER_DELAY_SECONDS,
+        canbus_req_data)
+    if not ok or recv_data == nil then
+        log:error('set pretransfer delay seconds(%s) failed, psid: %s,  error info: %s',
+            seconds_number, self.ps_id, recv_data)
+        error('set set retransfer delay seconds failed')
+    end
+end
+
+function canbus:get_retransfer_delay_seconds()
+    local data = self:get_signal_data(canbus.cmd.CANBUS_CMD_RETRANSFER_DELAY_SECONDS)
+    if not data then
+        log:error('canbus get pretransfer delay seconds fail, psid: %s', self.ps_id)
+        return
+    end
+    return string.unpack('>I4',data:sub(3, #data))
+end
+
 return canbus

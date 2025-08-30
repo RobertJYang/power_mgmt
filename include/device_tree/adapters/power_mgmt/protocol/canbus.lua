@@ -91,7 +91,8 @@ canbus.cmd = {
     CANBUS_CMD_SET_SUPPLYCIRCUIT        =  0x19B,  -- 设置电源供电线路
     CANBUS_CMD_CIRCUIT_A_STATUS         =  0x12A,  -- A路输入电压状态
     CANBUS_CMD_CIRCUIT_B_STATUS         =  0x12B,  -- B路输入电压状态
-    CANBUS_CMD_RESET                    =  0x136   -- 关闭副边输出
+    CANBUS_CMD_RESET                    =  0x136,  -- 关闭副边输出
+    CANBUS_CMD_RETRANSFER_DELAY_SECONDS =  0x501   -- 双输入供电故障恢复回切时间配置
 }
 
 --cabbus的协议信息

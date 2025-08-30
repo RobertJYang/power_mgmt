@@ -37,9 +37,23 @@ local manufacture_intf_types = require 'power_mgmt.json_types.Manufacture'
 local PowerSupplies = {
     ['table_name'] = 't_power_supplies',
     ['prop_configs'] = {
-        ['Id'] = {['baseType'] = 'U8', ['primaryKey'] = true, ['validator'] = power_supplies_class_types.Id}
+        ['Id'] = {
+            ['baseType'] = 'U8',
+            ['usage'] = {'PoweroffPer'},
+            ['primaryKey'] = true,
+            ['validator'] = power_supplies_class_types.Id
+        },
+        ['RetransferDelaySeconds'] = {
+            ['baseType'] = 'U32',
+            ['usage'] = {'PoweroffPer'},
+            ['minimum'] = 10,
+            ['maximum'] = 16200,
+            ['default'] = 1800,
+            ['validator'] = power_supplies_class_types.RetransferDelaySeconds
+        }
     },
-    ['default_props'] = {['Id'] = power_supplies_class_types.Id.default[1]},
+    ['default_props'] = {['Id'] = power_supplies_class_types.Id.default[1], ['RetransferDelaySeconds'] = 1800},
+ 
     ['mdb_prop_configs'] = {
         ['bmc.kepler.Chassis.PowerSubsystem.PowerSupplies'] = {
             ['UpgradeStatus'] = {

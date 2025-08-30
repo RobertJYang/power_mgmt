@@ -27,6 +27,7 @@ local crc8 = require 'mc.crc8'
 local test_power_ipmi = require 'test_power_ipmi'
 local test_power_mgmt_rpc = require 'test_power_mgmt_rpc'
 local base_msg = require 'messages.base'
+local test_customize_config = require 'test_customize_config'
 require 'power_mgmt.json_types.OnePower'
 require 'power_mgmt.json_types.Status'
 require 'power_mgmt.json_types.BlackBox'
@@ -295,6 +296,7 @@ local function test_power_mgmt()
     test_power_ipmi.test_power_sleep_mode_1(bus)
     test_power_ipmi.test_power_sleep_mode_2(bus)
     test_power_mgmt_rpc.main(bus)
+    test_customize_config.main(bus)
     log:notice('================ test complete ================')
 end
 

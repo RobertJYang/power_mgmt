@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.92] - 2025-8-30
+支持双输入供电故障恢复回切时间配置
+
 ## [1.70.91] - 2025-8-30
 修复仅在电源关机场景进行校验
 

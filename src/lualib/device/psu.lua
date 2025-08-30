@@ -6,10 +6,10 @@
 -- EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
 -- MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 -- See the Mulan PSL v2 for more details.
+local log = require 'mc.logging'
 local skynet = require 'skynet'
 local c_object = require 'mc.orm.object'
 local c_object_manage = require 'mc.orm.object_manage'
-local log = require 'mc.logging'
 local ctx = require 'mc.context'
 local client = require 'power_mgmt.client'
 local psu_def = require 'macros.psu_def'
@@ -190,6 +190,28 @@ function psu_manager:set_power_supply_circuit(circuit)
         return error_info
     end
     return E_OK
+end
+
+function psu_manager:set_retransfer_delay_seconds(second)
+    local ok, resp = pcall(function ()
+        return self.Power.methods.SetRetransferDelaySeconds(second)
+    end)
+    if not ok then
+        log:error('set_retransfer_delay_seconds %s failed: %s', self.ps_id, resp)
+        return E_FAILED
+    end
+    return E_OK
+end
+
+function psu_manager:get_retransfer_delay_seconds()
+    local ok, resp = pcall(function ()
+        return self.Power.methods.GetRetransferDelaySeconds()
+    end)
+    if not ok then
+        log:error('get_retransfer_delay_seconds failed, ps%s', self.ps_id)
+        error(custom_msg.OperationFailed())
+    end
+    return resp
 end
 
 function psu_manager:set_vout_debounce_milliseconds(debounce_milliseconds)
