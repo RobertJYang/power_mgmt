@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.91] - 2025-8-30
+修复仅在电源关机场景进行校验
+
 ## [1.70.90] - 2025-8-29
 支持TPSU开关机控制
 
