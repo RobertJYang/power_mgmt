@@ -349,15 +349,17 @@ function cpower_mgmt:set_power_supply_circuit(ctx, obj, circuit)
 end
 
 function cpower_mgmt:set_power_capacitor_enable(ctx, obj, enable)
-
-    local err_info = self.psu_service:set_power_capacitor_enable(obj, enable)
+    local psu_obj = c_psu_object.collection:find(function(object)
+        return object.path == obj.path
+    end)
+    local err_info = self.psu_service:set_power_capacitor_enable(psu_obj.SlotNumber, enable)
     if err_info then
-        log_operation(ctx, 'Set power supply %s capacitor to %s circuit failed',
-            obj.SlotNumber, enable)
+        log_operation(ctx, 'Set power supply %s capacitor state to %s failed',
+                                                        psu_obj.SlotNumber, enable)
         error(err_info)
     end
-    log_operation(ctx, 'Set power supply %s capacitor to %s circuit successfully',
-        obj.SlotNumber, enable)
+    log_operation(ctx, 'Set power supply %s capacitor state to %s successfully',
+                                                            psu_obj.SlotNumber, enable)
 end
 
 function cpower_mgmt:set_vout_debounce_milliseconds(ctx, obj, debounce_milliseconds)
