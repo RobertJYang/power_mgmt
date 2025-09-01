@@ -95,6 +95,13 @@ function TestPowerMgmtApp:test_set_power_capacitor_enable_1()
             return E_OK
         end
     }
+    local psu = {}
+    psu.SlotNumber = 1
+    local c_psu_object = require 'device.psu'
+    lu.assertEquals(c_psu_object ~= nil, true)
+    c_psu_object.collection.find = function (...)
+        return psu
+    end
     local ok = pcall(function ()
         power_mgmt_app:set_power_capacitor_enable(nil, {SlotNumber = 1}, "ForceOff")
     end)
