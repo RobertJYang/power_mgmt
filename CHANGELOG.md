@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.94] - 2025-9-1
+修改双输入供电故障恢复回切时间配置表
+
 ## [1.70.93] - 2025-9-1
 CLI设置电容状态操作日志修复不显示槽位问题
 

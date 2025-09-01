@@ -3,7 +3,6 @@
         "path": "/bmc/kepler/Chassis/:ChassisId/PowerSubsystem/PowerSupplies",
         "privilege":["ReadOnly"],
         "tableName": "t_power_supplies",
-        "tableType": "Memory",
         "interfaces": {
             "bmc.kepler.Chassis.PowerSubsystem.PowerSupplies": {
                 "properties": {
