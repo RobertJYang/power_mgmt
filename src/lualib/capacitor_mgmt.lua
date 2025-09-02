@@ -124,22 +124,6 @@ function capacitor_mgmt:check_system_averagepower_condition()
     end
 end
 
-function capacitor_mgmt:check_system_inputpower_consumption_condition()
-    local system_inputpower_consumption = self.power_mgmt_metric:get_system_inputpower_consumption()
-    local system_rated_power = self.power_mgmt_metric:get_system_rated_power()
-    local upper_limit_power = system_rated_power * 0.8
-    local lower_limit_power = system_rated_power * 0.3
-
-    if system_inputpower_consumption < upper_limit_power and system_inputpower_consumption > lower_limit_power then
-        return true
-    else
-        log:debug('check system inputpower consumption condition failed')
-        return false
-    end
-
-end
-
-
 function capacitor_mgmt:check_powersupply_requirement_condition(flag)
     local err_flag = 0
     local psu_present_count = 0
@@ -168,6 +152,49 @@ function capacitor_mgmt:check_powersupply_requirement_condition(flag)
     end
 
     return true
+end
+
+function capacitor_mgmt:check_system_inputpower_consumption_condition()
+    local system_inputpower_consumption = self.power_mgmt_metric:get_system_inputpower_consumption()
+    local system_rated_power = self.power_mgmt_metric:get_system_rated_power()
+    local upper_limit_power = system_rated_power * 0.8
+    local lower_limit_power = system_rated_power * 0.3
+
+    if system_inputpower_consumption < upper_limit_power and system_inputpower_consumption > lower_limit_power then
+        return true
+    else
+        log:debug('check system inputpower consumption condition failed')
+        return false
+    end
+
+end
+
+function capacitor_mgmt:capaticors_calibrate_execute()
+    local successfully_count = 0
+    local total_count = #self.psu_service.psu_slot == 0 and 1 or #self.psu_service.psu_slot
+    c_psu_object.collection:fold(function (_, psu_obj)
+        if not self:check_calibrate_execute_condition() then
+            skynet.sleep(CALIBRATE_INTERVAL_SECONDS)
+            return
+        end
+        if not self:capaticor_calibrate_execute(psu_obj) then
+            skynet.sleep(CALIBRATE_INTERVAL_SECONDS)
+            return
+        end
+
+        successfully_count = successfully_count + 1
+        skynet.sleep(CALIBRATE_INTERVAL_SECONDS)
+    end)
+
+    if successfully_count / total_count > 0.8 then  -- 当成功完成电容自检的数量超过总数量的80%时，认为整体成功
+        log:debug('execute capaticors calibrate successfully, successfully_count %s total_count %s',
+            successfully_count,total_count)
+        return true
+    else
+        log:debug('execute capaticors calibrate failed, successfully_count %s total_count %s',
+            successfully_count,total_count)
+        return false
+    end
 end
 
 function capacitor_mgmt:check_calibrate_system_condition()
@@ -209,45 +236,17 @@ function capacitor_mgmt:capaticor_calibrate_execute(psu_obj)
     return true
 end
 
-function capacitor_mgmt:capaticors_calibrate_execute()
-    local successfully_count = 0
-    local total_count = #self.psu_service.psu_slot == 0 and 1 or #self.psu_service.psu_slot
-    c_psu_object.collection:fold(function (_, psu_obj)
-        if not self:check_calibrate_execute_condition() then
-            skynet.sleep(CALIBRATE_INTERVAL_SECONDS)
-            return
-        end
-        if not self:capaticor_calibrate_execute(psu_obj) then
-            skynet.sleep(CALIBRATE_INTERVAL_SECONDS)
-            return
-        end
-
-        successfully_count = successfully_count + 1
-        skynet.sleep(CALIBRATE_INTERVAL_SECONDS)
-    end)
-
-    if successfully_count / total_count > 0.8 then  -- 当成功完成电容自检的数量超过总数量的80%时，认为整体成功
-        log:debug('execute capaticors calibrate successfully, successfully_count %s total_count %s',
-            successfully_count,total_count)
-        return true
-    else
-        log:debug('execute capaticors calibrate failed, successfully_count %s total_count %s',
-            successfully_count,total_count)
-        return false
-    end
-end
-
 function capacitor_mgmt:capacitor_calibrate_task()
     while true do
         if self:calibrate_timers(DETECTION_PERIOD) then
             if not self:check_calibrate_system_condition() then
-                self.last_timers = 0
+                self.last_timers = power_mgmt_utils.uptime()
                 self.system_power_instance:set_calibrate_accumulated_time(0)
                 goto continue
             end
 
             if self:capaticors_calibrate_execute() then
-                self.last_timers = 0
+                self.last_timers = power_mgmt_utils.uptime()
                 self.system_power_instance:set_calibrate_accumulated_time(0)
             end
         end
