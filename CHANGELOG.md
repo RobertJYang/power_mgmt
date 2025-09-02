@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.94] - 2025-9-1
+更新IPMI命令设置休眠模式操作日志
+
 ## [1.70.93] - 2025-9-1
 CLI设置电容状态操作日志修复不显示槽位问题
 

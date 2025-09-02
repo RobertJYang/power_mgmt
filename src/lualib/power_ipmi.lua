@@ -201,6 +201,42 @@ local function update_work_mode(ps_id)
     end
 end
 
+local function set_psu_sleep_mode(req, ctx)
+    local software_type = power_mgmt_utils.get_instance():get_bmc_software_type()
+    if not software_type then
+        ipmi.ipmi_operation_log(ctx, 'Power_Mgmt', "Set ps%s sleep mode failed", req['PsSelector'])
+        return msg.SetPowerStatusRsp.new(comp_code.UnspecifiedError, req['ManufactureId'])
+    elseif software_type ~= enums.SOFTWARE_TYPE.CABINET then
+        ipmi.ipmi_operation_log(ctx, 'Power_Mgmt', "Set ps%s sleep mode failed", req['PsSelector'])
+        return msg.SetPowerStatusRsp.new(comp_code.InvalidCommand, req['ManufactureId'])
+    end
+    if req['Flag'] ~= 0 or req['Offset'] ~= 0 or req['Length'] ~= 1 then
+        log:error('Set psu sleep mode failed, request param is incorrect')
+        return msg.SetPowerStatusRsp.new(comp_code.ParmOutOfRange, req['ManufactureId'])
+    end
+    local sleep_mode = string.unpack('B', req.Data)
+    if sleep_mode ~= enums.SLEEP_MODE.Normal and sleep_mode ~= enums.SLEEP_MODE.DeepSleep then
+        log:error('Set psu sleep mode failed, sleep mode is incorrect')
+        return msg.SetPowerStatusRsp.new(comp_code.ParmOutOfRange, req['ManufactureId'])
+    end
+    local ret = psu_service.get_instance():set_power_sleep_mode(req['PsSelector'], enums.SLEEP_MODE_NUM[sleep_mode])
+    if ret == E_OK then
+        ipmi.ipmi_operation_log(
+            ctx, 'Power_Mgmt', "Set ps%s sleep mode to %s successfully", req['PsSelector'],
+                enums.SLEEP_MODE_NUM[sleep_mode]
+        )
+        return msg.SetPowerStatusRsp.new(comp_code.Success, req['ManufactureId'])
+    end
+    ipmi.ipmi_operation_log(ctx, 'Power_Mgmt', "Set ps%s sleep mode failed", req['PsSelector'])
+    if ret == enums.SLEEP_MODE_RELATED_ERROR.OPERATION_FAILED then
+        return msg.SetPowerStatusRsp.new(comp_code.UnspecifiedError, req['ManufactureId'])
+    elseif ret == enums.SLEEP_MODE_RELATED_ERROR.ACTION_NOT_SUPPORTED then
+        return msg.SetPowerStatusRsp.new(comp_code.DataNotAvailable, req['ManufactureId'])
+    elseif ret == enums.SLEEP_MODE_RELATED_ERROR.PROPERTY_VALUE_OUT_OF_RANGE then
+        return msg.SetPowerStatusRsp.new(comp_code.ParmOutOfRange, req['ManufactureId'])
+    end
+end
+
 local function set_single_powersupply_status(req, ctx)
     local len = req.Length
     if len < 4 or #req.Data < 4 then
@@ -229,41 +265,6 @@ local function set_single_powersupply_status(req, ctx)
 
     ipmi.ipmi_operation_log(ctx, 'Power_Mgmt', "Send Set PSU %u %s successfully", ps_index, mode)
     return msg.SetPowerStatusRsp.new(comp_code.Success, req['ManufactureId'])
-end
-
-local function set_psu_sleep_mode(req, ctx)
-    local software_type = power_mgmt_utils.get_instance():get_bmc_software_type()
-    if not software_type then
-        ipmi.ipmi_operation_log(ctx, 'Power_Mgmt', "Set ps%s sleep mode failed", req['PsSelector'])
-        return msg.SetPowerStatusRsp.new(comp_code.UnspecifiedError, req['ManufactureId'])
-    elseif software_type ~= enums.SOFTWARE_TYPE.CABINET then
-        ipmi.ipmi_operation_log(ctx, 'Power_Mgmt', "Set ps%s sleep mode failed", req['PsSelector'])
-        return msg.SetPowerStatusRsp.new(comp_code.InvalidCommand, req['ManufactureId'])
-    end
-    if req['Flag'] ~= 0 or req['Offset'] ~= 0 or req['Length'] ~= 1 then
-        log:error('Set psu sleep mode failed, request param is incorrect')
-        return msg.SetPowerStatusRsp.new(comp_code.ParmOutOfRange, req['ManufactureId'])
-    end
-    local sleep_mode = string.unpack('B', req.Data)
-    if sleep_mode ~= enums.SLEEP_MODE.Normal and sleep_mode ~= enums.SLEEP_MODE.DeepSleep then
-        log:error('Set psu sleep mode failed, sleep mode is incorrect')
-        return msg.SetPowerStatusRsp.new(comp_code.ParmOutOfRange, req['ManufactureId'])
-    end
-    local ret = psu_service.get_instance():set_power_sleep_mode(req['PsSelector'], enums.SLEEP_MODE_NUM[sleep_mode])
-    if ret == E_OK then
-        ipmi.ipmi_operation_log(
-            ctx, 'Power_Mgmt', "Set ps%s sleep mode to %s successfully", req['PsSelector'], sleep_mode
-        )
-        return msg.SetPowerStatusRsp.new(comp_code.Success, req['ManufactureId'])
-    end
-    ipmi.ipmi_operation_log(ctx, 'Power_Mgmt', "Set ps%s sleep mode failed", req['PsSelector'])
-    if ret == enums.SLEEP_MODE_RELATED_ERROR.OPERATION_FAILED then
-        return msg.SetPowerStatusRsp.new(comp_code.UnspecifiedError, req['ManufactureId'])
-    elseif ret == enums.SLEEP_MODE_RELATED_ERROR.ACTION_NOT_SUPPORTED then
-        return msg.SetPowerStatusRsp.new(comp_code.DataNotAvailable, req['ManufactureId'])
-    elseif ret == enums.SLEEP_MODE_RELATED_ERROR.PROPERTY_VALUE_OUT_OF_RANGE then
-        return msg.SetPowerStatusRsp.new(comp_code.ParmOutOfRange, req['ManufactureId'])
-    end
 end
 
 local set_status_fun = {
