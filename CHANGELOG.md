@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.95] - 2025-9-1
+修复电容校准周期清零时，最近一次记录时间需要更新为当前系统时间
+
 ## [1.70.94] - 2025-9-1
 更新IPMI命令设置休眠模式操作日志
 
