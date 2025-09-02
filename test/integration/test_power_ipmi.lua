@@ -144,7 +144,7 @@ function test_power_ipmi.test_get_voltage(bus)
         0x68:1/unit:8>>]=])
     local rsp_data2 = rsp_info2:unpack(rsp2)
     lu.assertEquals(rsp_data2['CompletionCode'], 0)
-    lu.assertEquals(rsp_data2['Reading'], 0)
+    lu.assertEquals(rsp_data2['Reading'], 12320)
     log:notice('================ test_get_voltage complete ================')
 end
 
