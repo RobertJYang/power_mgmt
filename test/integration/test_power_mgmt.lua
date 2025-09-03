@@ -35,6 +35,7 @@ require 'power_mgmt.json_types.PowerSupplies'
 require 'power_mgmt.json_types.EfficiencyCurve'
 require 'power_mgmt.json_types.Capacitor'
 require 'power_mgmt.json_types.CapacitorMetrics'
+require 'power_mgmt.json_types.OutputControl'
 
 POWER_PATH = '/bmc/kepler/Systems/1/PowerMgmt/'
 POWER_DEBUG_PATH = '/bmc/kepler/Debug/Chassis/1/PowerMgmt/'
@@ -46,6 +47,7 @@ POWER_INTF_BLK_BOX = 'bmc.kepler.Debug.BlackBox'
 POWER_INTF_EFFICIENCY_CURVE = 'bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve'
 POWER_INTF_CAPACITOR = 'bmc.kepler.Chassis.PowerSubsystem.Capacitor'
 POWER_INTF_CAPACITOR_METRICS = 'bmc.kepler.Chassis.PowerSubsystem.Capacitor.Metrics'
+POWER_INTF_OUTPUT_CONTROL = 'bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl'
 
 
 local project_dir = os.getenv('PROJECT_DIR')
@@ -244,6 +246,17 @@ local function test_capacitor(bus)
     lu.assertEquals(capacitor_obj['CapacityMicrofarads'], 0)
 end
 
+local function test_outpt_control(bus)
+    local object_name = 'OnePower_0_010109'
+        local ok, output_control_obj = pcall(
+            mdb.get_object, bus, POWER_PATH .. object_name, POWER_INTF_OUTPUT_CONTROL
+        )
+        lu.assertEquals(ok, true)
+        local method_ok, rsp = output_control_obj.pcall:SetOutputPowerLimitWatts_PACKED(ctx.new(), 1)
+        lu.assertEquals(method_ok, false)
+        lu.assertEquals(rsp.name, base_msg.ActionNotSupportedMessage.Name)
+    end
+
 local function test_turbo_alarm_status(bus)
     local object_name = 'OnePower_0_010109'
     local ok, status_obj = pcall(
@@ -260,6 +273,7 @@ local function test_power_info(bus)
     test_efficiency_curve(bus)
     test_capacitor(bus)
     test_turbo_alarm_status(bus)
+    test_outpt_control(bus)
 end
 
 local function test_power_supplies(bus)

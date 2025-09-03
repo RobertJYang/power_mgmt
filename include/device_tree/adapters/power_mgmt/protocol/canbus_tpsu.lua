@@ -41,6 +41,9 @@ local SUPPLY_CIRCUIT_B_CMD <const>  = 0xAA
 local DEBOUNCE_MILLISECONDS_MIN <const> = 1
 local DEBOUNCE_MILLISECONDS_MAX <const> = 1000
 local DEPTH_OF_DISCHARGE_MIN <const> = 60
+local RATE<const> = 6600
+local OUTPUT_LIMIT_WATTS_MAX <const> = 1
+local OUTPUT_LIMIT_WATTS_MIN <const> = 0.2
 local can_data_info = bs.new([[<<
     cnt:1,
     reserve:6,
@@ -79,7 +82,8 @@ canbus.tpsu_cmd = {
     CANBUS_CMD_CAPACITY_MICROFARADS                      = 0x51B, -- Turbo模组电容容量
     CANBUS_CMD_RELAY_SWITCHED_COUNT                      = 0x504,  -- 双输入继电器切换次数上报
     CANBUS_CMD_CAPACITOR_CALIBRATE                       = 0x51E,   -- Turbo电容充放电校准 0x00:不充放电 0x01执行一次电容充放电校准
-    CANBUS_CMD_CAPACITOR_CALIBRATE_TIME                  = 0x51F   -- Turbo电容充放电校准命令下发时间
+    CANBUS_CMD_CAPACITOR_CALIBRATE_TIME                  = 0x51F,   -- Turbo电容充放电校准命令下发时间
+    CANBUS_CMD_OUTPUT_LIMIT_POINT                        = 0x105    -- 输出限功率点设定值
 
 }
 
@@ -337,6 +341,37 @@ function canbus:get_psu_fan_speed_rpm()
         return 0
     end
     return self:can_data_swap_16(string.unpack('H', data:sub(1, 2)))
+end
+
+function canbus:get_output_power_limit_watts()
+    local data = self:get_signal_data(canbus.tpsu_cmd.CANBUS_CMD_OUTPUT_LIMIT_POINT)
+    if not data then
+        log:error('get output limit point watts  value failed, psid %s', self.ps_id)
+        error('get output limit point watts value failed')
+    end
+    local output_limit_point_watts = string.unpack('>I4', data:sub(3, #data))
+    if not output_limit_point_watts then
+        log:error('parsing output limit point value failed, psid %s', self.ps_id)
+        error('get output limit point watts value failed')
+    end
+    local result = math.floor(output_limit_point_watts / 1024 * RATE)
+    return result
+end
+
+function canbus:set_output_limit_point_watts(output_power_limit_watts)
+    local limit_point = output_power_limit_watts / RATE
+    if output_power_limit_watts < OUTPUT_LIMIT_WATTS_MIN or 
+        math.floor(limit_point) > OUTPUT_LIMIT_WATTS_MAX then
+        log:error('OutputPowerLimitWatts is out of range')
+        error('OutputPowerLimitWatts is out of range')
+    end
+    local canbus_req_data = string.rep(string.char(0), 2) .. string.pack('>I4', limit_point * 1024)
+    local ok, recv_data = pcall(self.set_signal_data, self,
+        canbus.tpsu_cmd.CANBUS_CMD_OUTPUT_LIMIT_POINT, canbus_req_data)
+    if not ok or recv_data == nil then
+        log:error('set_output_limit_point_watts failed, psid: %s, error info: %s', self.ps_id, recv_data)
+        error('set output limit watts failed')
+    end
 end
 
 function canbus:set_psu_lockout_protection(lock_status)

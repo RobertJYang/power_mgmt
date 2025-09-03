@@ -82,6 +82,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field OtherStatus FieldBase
 ---@field EfficiencyCurve FieldBase
 ---@field PowerLevel FieldBase
+---@field OutputPowerLimitWatts FieldBase
 ---@field HardwareVersion FieldBase
 ---@field PowerState FieldBase
 ---@field VOUTDebounceMilliseconds FieldBase
@@ -214,6 +215,7 @@ function Power_mgmtDBDatabase.new(path, datas)
         MfrSpecificStatus = Col.IntegerField():cid(60):null():max_length(8):default(255),
         CMLStatus = Col.IntegerField():cid(61):null():max_length(8),
         OtherStatus = Col.IntegerField():cid(62):null():max_length(8),
+        OutputPowerLimitWatts = Col.IntegerField():cid(65):null():max_length(32),
         EfficiencyCurve = Col.JsonField():cid(63):null(),
         PowerLevel = Col.TextField():cid(64):null():default('\'N/A\''),
         HardwareVersion = Col.TextField():cid(65):null(),

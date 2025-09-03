@@ -457,6 +457,18 @@
                         }
                     ]
                 },
+                "OutputPowerLimitWatts": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U32"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "true"
+                            }
+                        }
+                    ]
+                },
                 "PhysicalInterface": {
                     "allOf": [
                         {
@@ -570,6 +582,9 @@
                 "bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve": [
                     "EfficiencyCurve",
                     "PowerLevel"
+                ],
+                "bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl": [
+                    "OutputPowerLimitWatts"
                 ],
                 "bmc.kepler.Metric": [],
                 "bmc.kepler.Release.OnePower.Collector": [],

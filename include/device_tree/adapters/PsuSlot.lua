@@ -216,6 +216,22 @@ function psu_slot:get_upgrade_channel()
     return self.protocol:get_upgrade_channel()
 end
 
+function psu_slot:set_output_limit_point_watts(output_power_limit_watts)
+    if not self.protocol or not self.protocol.set_output_limit_point_watts then
+        return base_msg.ActionNotSupported('output limit point watts')
+    end
+    local ok, _ = pcall(function ()
+        self.protocol:set_output_limit_point_watts(output_power_limit_watts)
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    self:next_tick(function ()
+        self:get_dynamic_data('output_power_limit_watts')
+    end)
+    return E_OK
+end
+
 function psu_slot:change_polling_channel(upgrade_channel)
     if not self.protocol.change_polling_channel then
         log:notice('ps%s not support change polling channel', self.ps_id)
