@@ -192,6 +192,16 @@ function psu_manager:set_power_supply_circuit(circuit)
     return E_OK
 end
 
+function psu_manager:set_output_limit_point_watts(output_power_limit_watts)
+    local ok, error_info = pcall(function ()
+        return self.Power.methods.SetOutputPowerLimitWatts(output_power_limit_watts)
+    end)
+    if not ok or error_info then
+        return error_info
+    end
+    return E_OK
+end
+
 function psu_manager:set_retransfer_delay_seconds(second)
     local ok, resp = pcall(function ()
         return self.Power.methods.SetRetransferDelaySeconds(second)

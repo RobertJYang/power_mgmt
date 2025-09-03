@@ -242,6 +242,14 @@ function psu_service:set_power_capacitor_enable(slot_id, enable)
     end
 end
 
+function psu_service:set_output_limit_point_watts(slot_id, output_power_limit_watts)
+    local psu_obj = c_psu_object.collection:find({SlotNumber = slot_id})
+    if psu_obj then 
+            return psu_obj:set_output_limit_point_watts(output_power_limit_watts)
+    end
+    return base_msg.InternalError()
+end
+
 function psu_service:set_vout_debounce_milliseconds(slot_id, debounce_milliseconds)
     local psu_obj = c_psu_object.collection:find({SlotNumber = slot_id})
     if psu_obj then

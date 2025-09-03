@@ -32,6 +32,7 @@ local StatusTypes = require 'power_mgmt.json_types.Status'
 local EfficiencyCurveTypes = require 'power_mgmt.json_types.EfficiencyCurve'
 local MetricTypes = require 'power_mgmt.json_types.Metric'
 local CollectorTypes = require 'power_mgmt.json_types.Collector'
+local OutputControlTypes = require 'power_mgmt.json_types.OutputControl'
 local CapacitorTypes = require 'power_mgmt.json_types.Capacitor'
 local CapacitorMetricsTypes = require 'power_mgmt.json_types.CapacitorMetrics'
 local BlackBoxTypes = require 'power_mgmt.json_types.BlackBox'
@@ -63,6 +64,7 @@ local OnePower = mdb.register_object('/bmc/kepler/Systems/:SystemId/PowerMgmt/:I
     {name = 'bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve', interface = EfficiencyCurveTypes.interface},
     {name = 'bmc.kepler.Metric', interface = MetricTypes.interface},
     {name = 'bmc.kepler.Release.OnePower.Collector', interface = CollectorTypes.interface},
+    {name = 'bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl', interface = OutputControlTypes.interface},
     {name = 'bmc.kepler.Chassis.PowerSubsystem.Capacitor', interface = CapacitorTypes.interface},
     {name = 'bmc.kepler.Chassis.PowerSubsystem.Capacitor.Metrics', interface = CapacitorMetricsTypes.interface},
     {name = 'bmc.kepler.Object.Properties', interface = PropertiesTypes.interface}
@@ -150,6 +152,10 @@ end
 
 function power_mgmt_service:ImplOnePowerOnePowerReset(cb)
     model.ImplOnePowerOnePowerReset(cb)
+end
+
+function power_mgmt_service:ImplOnePowerOutputControlSetOutputPowerLimitWatts(cb)
+    model.ImplOnePowerOutputControlSetOutputPowerLimitWatts(cb)
 end
 
 function power_mgmt_service:ImplOnePowerOnePowerSetPowerSupplyCircuit(cb)

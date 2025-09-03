@@ -111,7 +111,8 @@ local onepower_properties = {
     "TPSUStatusHigh",
     "TPSUStatusLow",
     "RelaySwitchedCount",    --双输入继电器切换次数
-    'Position'
+    'Position',
+    'OutputPowerLimitWatts'
 }
 
 function psu:dtor()
@@ -148,6 +149,12 @@ function psu:register_psu_slot()
         self:sleep_ms(1000)
     end
     log:error('ps%d find psu_slot failed', self.ps_id)
+end
+
+function psu:register_power_limit_point_methods()
+    self:declare_method('Power', 'bmc.dev.psu', 'SetOutputPowerLimitWatts', function (...)
+        return self:set_output_limit_point_watts(...)
+    end)
 end
 
 function psu:register_methods()
@@ -241,6 +248,7 @@ function psu:init()
         self.psu_slot:fetch_power_supply_info(self['PhysicalInterface'])
         self:register_methods()
         self:register_capacitor_methods()
+        self:register_power_limit_point_methods()
         self.psu_slot.init_ok = true
     end
     self.ps_id = self.SlotNumber
@@ -344,6 +352,13 @@ function psu:ps_access_control(start_flag)
     else
         self.psu_slot:psm_monitor_stop()
     end
+end
+
+function psu:set_output_limit_point_watts(output_power_limit_watts)
+    if not self.psu_slot or not self.psu_slot.set_output_limit_point_watts then
+        return base_msg.ActionNotSupported('%OutputPowerLimitWatts')
+    end
+    return self.psu_slot:set_output_limit_point_watts(output_power_limit_watts)
 end
 
 function psu:set_resource(prop, value)

@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.97] - 2025-9-3
+修复从pmbus读取输出电压失败
+
 ## [1.70.96] - 2025-9-2
 修复从pmbus读取输出电压失败
 
