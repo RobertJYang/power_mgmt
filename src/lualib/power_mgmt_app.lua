@@ -89,6 +89,9 @@ function cpower_mgmt:register_rpc_methods()
     self:ImplOnePowerCapacitorSetDepthOfDischargeVolts(function(obj, ctx, ...)
         return self:set_depth_of_discharge_volts(ctx, obj, ...)
     end)
+    self:ImplOnePowerOutputControlSetOutputPowerLimitWatts(function(obj, ctx, ...)
+        return self:set_output_limit_point_watts(ctx, obj, ...)
+    end)
 end
 
 function cpower_mgmt:on_add_object(class_name, object, position)
@@ -374,6 +377,20 @@ function cpower_mgmt:set_vout_debounce_milliseconds(ctx, obj, debounce_milliseco
     end
     log_operation(ctx, 'Set power supply %s output voltage debounce millisecond to %s successfully',
         psu_obj.SlotNumber, debounce_milliseconds)
+end
+
+function cpower_mgmt:set_output_limit_point_watts(ctx, obj, output_power_limit_watts)
+    local psu_obj = c_psu_object.collection:find(function(object)
+        return object.path == obj.path
+    end)
+    local err_info = self.psu_service:set_output_limit_point_watts(psu_obj.SlotNumber, output_power_limit_watts)
+    if err_info then
+        log_operation(ctx, 'Set power supply %s output limit watts to %s failed',
+            psu_obj.SlotNumber, output_power_limit_watts)
+        error(err_info)
+    end
+    log_operation(ctx, 'Set power supply %s output limit watts to %s successfully',
+        psu_obj.SlotNumber, output_power_limit_watts)
 end
 
 function cpower_mgmt:set_depth_of_discharge_volts(ctx, obj, depth_of_discharge_volts)

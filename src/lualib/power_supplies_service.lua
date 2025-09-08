@@ -18,15 +18,16 @@ function power_supplies_service:ctor(db)
 end
 
 function power_supplies_service:init()
-    self:init_db()
-end
-
-function power_supplies_service:init_db()
-    local db_data = self:get_retransfer_delay_seconds()
+    local db_data = self.db:select(self.db.PowerSupplies):first()
     if not db_data then
-        log:notice('Initializing the PowerSupplies database')
-        self:set_retransfer_delay_seconds(1800)
-        log:notice('Initializing the PowerSupplies database')
+        db_data = self.db.PowerSupplies(
+            {
+                Id = 1,
+                RetransferDelaySeconds = 1800 -- 默认值
+            }
+        )
+        db_data:save()
+        log:notice('Initializing the PowerSupplies database successfully')
     end
 end
 

@@ -222,6 +222,7 @@ return function (obj)
             self:get_dynamic_data('vout_debounce_milliseconds')
             self:get_dynamic_data('depth_of_discharge_volts')
             self:get_dynamic_data('relay_switched_count')
+            self:get_dynamic_data('output_power_limit_watts')
             self:sleep_ms(60000) -- 1分钟刷新一次电容相关信息
         end
     end

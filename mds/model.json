@@ -247,6 +247,21 @@
                     }
                 }
             },
+            "bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl": {
+                "properties": {
+                    "OutputPowerLimitWatts": {
+                        "baseType": "U32",
+                        "default": 0
+                    }
+                },
+                "methods": {
+                    "SetOutputPowerLimitWatts": {
+                        "privilege": [
+                            "PowerMgmt"
+                        ]
+                    }
+                }
+            },
             "bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures": {
                 "properties": {
                     "EnvTemperatureCelsius": {

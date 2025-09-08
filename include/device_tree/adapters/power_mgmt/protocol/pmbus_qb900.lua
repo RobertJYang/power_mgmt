@@ -513,7 +513,7 @@ end
 -- get_output_voltage 输出电压
 function pmbus:get_output_voltage()
     local ok, vout_mode = pcall(function ()
-        return self.chip_byteread(self.cmd.VOUT_MODE)
+        return self:chip_byteread(self.cmd.VOUT_MODE)
     end)
 
     -- 不支持获取vout_mode时，与原先逻辑保持一致
