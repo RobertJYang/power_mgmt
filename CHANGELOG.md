@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.98] - 2025-9-1
+初始化双输入供电故障恢复回切时间配置表
+
 ## [1.70.97] - 2025-9-3
 修复从pmbus读取输出电压失败
 

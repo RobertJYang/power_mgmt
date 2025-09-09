@@ -13,9 +13,28 @@ local utils = require 'mc.utils'
 local skynet = require 'skynet'
 local base_msg = require 'messages.base'
 local enums = require 'macros.power_mgmt_enums'
-local power_supplies_service = (require 'power_supplies_service').get_instance()
+local power_supplies_service = require 'power_supplies_service'
 
 TestpPowerSuppliesService = {}
+
+local db = {
+    select = function ()
+        return {
+            first = function ()
+                return {}
+            end
+        }
+    end,
+    PowerSupplies = function()
+        return {
+            save = function()
+                return
+            end
+        }
+    end
+}
+
+power_supplies_service.db = db
 
 function TestpPowerSuppliesService:test_get_retransfer_delay_seconds()
     local power_suppliest_mock = {
