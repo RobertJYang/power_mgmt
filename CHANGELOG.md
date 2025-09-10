@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.99] - 2025-9-10
+修复电源异常后重新升级部分信息未刷新
+
 ## [1.70.98] - 2025-9-1
 初始化双输入供电故障恢复回切时间配置表
 
