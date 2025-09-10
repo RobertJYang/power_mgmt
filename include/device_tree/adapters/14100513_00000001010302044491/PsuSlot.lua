@@ -142,6 +142,15 @@ function psu_slot:psm_monitor_stop()
     self:stop_remote_power_monitor()
 end
 
+function psu_slot:refresh_power_supply_static_info()
+    self:get_power_supply_info('manufacturer')
+    self:get_power_supply_info('model')
+    self:get_power_supply_info('production_date')
+    self:get_power_supply_info('product_version')
+    self:get_power_supply_info('serial_number')
+    self:get_power_supply_info('part_number')
+end
+
 function psu_slot:power_upgrade(upgrade_path, upgrade_process, para_tab)
     self:psm_monitor_stop()
     self:dal_refresh_property('Health', IS_NOT_HEALTH)
@@ -151,6 +160,7 @@ function psu_slot:power_upgrade(upgrade_path, upgrade_process, para_tab)
     self:sleep_ms(self.read_interval * 10)
     self:get_power_supply_info('firmware_version')
     self:update_health_event()
+    self:refresh_power_supply_static_info()
     self:power_monitor_start()
     self:sleep_ms(self.read_interval * 20)
     if not ok then
