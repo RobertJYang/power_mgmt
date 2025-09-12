@@ -79,7 +79,7 @@ function psu_service:psm_get_black_box_info(psu_id)
         if psu_id and psu_obj.ps_id ~= psu_id then
             return
         end
-        log:notice("psm_get_black_box_info psu_id %s start", psu_id)
+        log:notice("psm_get_black_box_info psu_id %s start", psu_obj.ps_id)
         ret, black_box_max_length, black_box_data = psu_obj:get_black_box_data()
         if ret == E_OK then
             black_box_info[psu_obj.ps_id] = {
@@ -90,7 +90,7 @@ function psu_service:psm_get_black_box_info(psu_id)
         end
         skynet.sleep(10)
         log:info('SerialNumber %s black_box_max_length %s', psu_obj.SerialNumber, black_box_max_length)
-        log:notice("psm_get_black_box_info psu_id %s end", psu_id)
+        log:notice("psm_get_black_box_info psu_id %s end", psu_obj.ps_id)
     end)
     self:psm_monitor_start()
     log:notice("get_black_box_info end")
@@ -276,7 +276,9 @@ end
 function psu_service:psm_monitor_start()
     log:info("psm_monitor_start")
     c_psu_object.collection:fold(function (_, psu_obj)
-        psu_obj:psm_monitor_start()
+        skynet.fork_once(function ()
+            psu_obj:psm_monitor_start()
+        end)
     end)
 end
 

@@ -411,7 +411,7 @@ end
 
 function psu_manager:update_power_level()
     if self.PowerLevel ~= "N/A" then
-        log:debug("Power level has been updated to %s", PowerLevel)
+        log:debug("Power level has been updated to %s", self.PowerLevel)
         return
     end
     for _ = 1, 10, 1 do
