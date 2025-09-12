@@ -364,12 +364,14 @@ local function process_upgrade(db, system_id, firmware_type, file_path, para_tab
         return
     end
     log:notice('power upgrade process')
-    local ret = upgrade_power_process(system_id, firmware_type, file_path, component_idex, para_tab)
+    local ok, ret = pcall(upgrade_power_process, system_id, firmware_type, file_path, component_idex, para_tab)
+    log:notice('[power_mgmt] power upgrade, ret: %s', ret)
     if ret == fw_def.ERROR_CODE.CommonFinish then
         utils.get_instance():set_power_upgrade_success_flag(true)
     else
         utils.get_instance():set_power_upgrade_success_flag(false)
     end
+    ret = ok and ret or fw_def.ERROR_CODE.FirmwareUpgradeError
     fw_mgmt:UpdateServiceUpdateServiceProcessReply(ctx.new(), system_id, firmware_type, ret, para_tab)
     update_upgrade_status(NOT_IN_UPGRADE_STATUS)
 end
