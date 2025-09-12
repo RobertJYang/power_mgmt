@@ -78,3 +78,17 @@ function TestLogService:test_aclost_check_task()
     end)
     lu.assertTrue(ok)
 end
+
+function TestLogService:test_dump_log()
+    local path = '/'
+    log_service.dump_psu_info = function (path)
+        return false
+    end
+    log_service.dump_objs_info = function (path)
+        return false
+    end
+    local ok = pcall(function ()
+        log_service:dump_log(path)
+    end)
+    lu.assertTrue(ok)
+end

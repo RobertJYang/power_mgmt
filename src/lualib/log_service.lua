@@ -86,7 +86,7 @@ local function collect_black_box_data(bus, f_log, psu_id)
             })
         end
         f_log:write(temp_buf)
-        skynet.sleep(500)
+        skynet.sleep(200)
     end
 end
 
@@ -152,13 +152,14 @@ function log_service:dump_psu_info(path)
 end
 
 function log_service:dump_log(ctx, path)
-    local ok = self:dump_objs_info(path)
-    if not ok then
-        log:error('dump current objs info failed')
-    end
-    ok = self:dump_psu_info(path)
+    log:notice('collect power_mgmt log start')
+    local ok = self:dump_psu_info(path)
     if not ok then
         log:error('dump psu info failed')
+    end
+    ok = self:dump_objs_info(path)
+    if not ok then
+        log:error('dump current objs info failed')
     end
     log:notice('collect power_mgmt log finished')
 end

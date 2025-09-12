@@ -1,4 +1,8 @@
 All notable changes to this project will be documented in this file.
+## [1.70.100] - 2025-9-12
+调整一键收集数据采集顺序
+修复PowerLevel日志踩空问题
+
 ## [1.70.99] - 2025-9-10
 修复电源异常后重新升级部分信息未刷新
 
