@@ -173,6 +173,13 @@
                         }
                     ]
                 },
+                "WorkMode": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        }
+                    ]
+                },
                 "OutputPowerWatts": {
                     "allOf": [
                         {
@@ -457,18 +464,6 @@
                         }
                     ]
                 },
-                "OutputPowerLimitWatts": {
-                    "allOf": [
-                        {
-                            "$ref": "base.json#/U32"
-                        },
-                        {
-                            "options": {
-                                "emitsChangedSignal": "true"
-                            }
-                        }
-                    ]
-                },
                 "PhysicalInterface": {
                     "allOf": [
                         {
@@ -544,6 +539,9 @@
                     "RatedCurrentAmps",
                     "InputFrequencyHz"
                 ],
+                "bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl": [
+                    "OutputPowerLimitWatts"
+                ],
                 "bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures": [
                     "EnvTemperatureCelsius",
                     "PrimaryChipTemperatureCelsius",
@@ -582,9 +580,6 @@
                 "bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve": [
                     "EfficiencyCurve",
                     "PowerLevel"
-                ],
-                "bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl": [
-                    "OutputPowerLimitWatts"
                 ],
                 "bmc.kepler.Metric": [],
                 "bmc.kepler.Release.OnePower.Collector": [],

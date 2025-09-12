@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.101] - 2025-9-12
+修复redfish无法获取电源state等信息
+
 ## [1.70.100] - 2025-9-12
 调整一键收集数据采集顺序
 修复PowerLevel日志踩空问题

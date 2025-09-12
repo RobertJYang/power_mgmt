@@ -157,6 +157,11 @@
                     },
                     "RelaySwitchedCount": {
                         "default": 0
+                    },
+                    "WorkMode": {
+                        "usage": [
+                            "CSR"
+                        ]
                     }
                 },
                 "methods": {

@@ -349,8 +349,12 @@ local OnePower = {
                 ['options'] = {['emitsChangedSignal'] = 'false'},
                 ['validator'] = one_power_intf_types.RelaySwitchedCount
             },
-            ['WorkMode'] = {['baseType'] = 'String', ['readOnly'] = true,
-                ['validator'] = one_power_intf_types.WorkMode},
+            ['WorkMode'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['usage'] = {'CSR'},
+                ['validator'] = one_power_intf_types.WorkMode
+            },
             ['RedundancyGroupId'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
