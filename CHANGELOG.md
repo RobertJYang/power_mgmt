@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.102] - 2025-9-12
+修复电源升级过程中拔升级中的电源，升级任务卡住
+
 ## [1.70.101] - 2025-9-12
 修复redfish无法获取电源state等信息
 
