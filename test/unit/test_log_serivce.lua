@@ -79,6 +79,19 @@ function TestLogService:test_aclost_check_task()
     lu.assertTrue(ok)
 end
 
+function TestLogService:test_aclost_check_task_1()
+    local aclost_record = {
+        Id = "AclostRecord",
+        ResetFlag = 0,
+        Flag = 85,
+        CurTime = 0}
+    local bus
+    local ok = pcall(function ()
+        log_service:aclost_check_task(bus, aclost_record)
+    end)
+    lu.assertTrue(ok)
+end
+
 function TestLogService:test_dump_log()
     local path = '/'
     log_service.dump_psu_info = function (path)

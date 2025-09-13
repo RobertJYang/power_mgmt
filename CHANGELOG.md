@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.103] - 2025-9-13
+canbus黑匣子收集事件优化以及通信异常情况下拉起巡检时间优化
+
 ## [1.70.102] - 2025-9-12
 修复电源升级过程中拔升级中的电源，升级任务卡住
 

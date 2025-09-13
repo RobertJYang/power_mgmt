@@ -216,20 +216,27 @@ return function (obj)
 
     function psu_slot:psm_task_refresh_capacitor_info()
         while true do
-            self:get_dynamic_data('hardware_version')
-            self:get_dynamic_data('power_state')
-            self:get_dynamic_data('capacity_microfarads')
-            self:get_dynamic_data('vout_debounce_milliseconds')
-            self:get_dynamic_data('depth_of_discharge_volts')
-            self:get_dynamic_data('relay_switched_count')
-            self:get_dynamic_data('output_power_limit_watts')
+            self:get_dynamic_data('hardware_version', 1)
+            self:get_dynamic_data('power_state', 1)
+            self:get_dynamic_data('capacity_microfarads', 1)
+            self:get_dynamic_data('vout_debounce_milliseconds', 1)
+            self:get_dynamic_data('depth_of_discharge_volts', 1)
+            self:get_dynamic_data('relay_switched_count', 1)
+            self:get_dynamic_data('output_power_limit_watts', 1)
             self:sleep_ms(60000) -- 1分钟刷新一次电容相关信息
         end
     end
-    
+
+    function psu_slot:psm_task_circuit_status()
+        while true do
+            self:get_dynamic_data('main_circuit_vin_status', 1)
+            self:get_dynamic_data('backup_circuit_vin_status', 1)
+            self:sleep_time(1000, 1000)
+       end
+    end
+
     local PS_TRY_CNT = 30 -- 重试次数
     function psu_slot:power_monitor_entry()
-        self:get_dynamic_data('rate', PS_TRY_CNT)
         self.refresh_info_nums = 0
         self.read_fail_count = 0
         self:add_monitor_tasks(function()
@@ -237,16 +244,19 @@ return function (obj)
                 self:refresh_batch_query_info()
                 self.scan_status = self.scan_status | get_pbit(2) | get_pbit(1)
                 self:dal_refresh_property('scan_status', self.scan_status)
-                self:get_dynamic_data('main_circuit_vin_status')
-                self:get_dynamic_data('backup_circuit_vin_status')
-                self:sleep_time(1000, 1000)
                 self.refresh_info_nums = self.refresh_info_nums + 1
                 self:update_communication_status()
+                self:sleep_time(1000, 1000)
             end
         end)
         self:add_monitor_tasks(
             function()
                 self:time_service_task()
+            end
+        )
+        self:add_monitor_tasks(
+            function()
+                self:psm_task_circuit_status()
             end
         )
         self:add_monitor_tasks(
@@ -274,6 +284,7 @@ return function (obj)
         )
         self.scan_status = self.scan_status | get_pbit(3)
         self:dal_refresh_property('scan_status', self.scan_status)
+        self:get_dynamic_data('rate', PS_TRY_CNT)
     end
     return psu_slot
 end
