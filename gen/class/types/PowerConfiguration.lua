@@ -12,52 +12,54 @@ local utils = require 'mc.utils'
 
 local MPowerConfiguration = {}
 
----@class MPowerConfiguration.MinAllowedPSUCount4Upgrade
----@field MinAllowedPSUCount4Upgrade integer
-local TMinAllowedPSUCount4Upgrade = {}
-TMinAllowedPSUCount4Upgrade.__index = TMinAllowedPSUCount4Upgrade
-TMinAllowedPSUCount4Upgrade.group = {}
+---@class MPowerConfiguration.MinAvailablePSUCountForUpgrade
+---@field MinAvailablePSUCountForUpgrade integer
+local TMinAvailablePSUCountForUpgrade = {}
+TMinAvailablePSUCountForUpgrade.__index = TMinAvailablePSUCountForUpgrade
+TMinAvailablePSUCountForUpgrade.group = {}
 
-local function TMinAllowedPSUCount4Upgrade_from_obj(obj)
-    return setmetatable(obj, TMinAllowedPSUCount4Upgrade)
+local function TMinAvailablePSUCountForUpgrade_from_obj(obj)
+    return setmetatable(obj, TMinAvailablePSUCountForUpgrade)
 end
 
-function TMinAllowedPSUCount4Upgrade.new(MinAllowedPSUCount4Upgrade)
-    return TMinAllowedPSUCount4Upgrade_from_obj({MinAllowedPSUCount4Upgrade = MinAllowedPSUCount4Upgrade or 255})
+function TMinAvailablePSUCountForUpgrade.new(MinAvailablePSUCountForUpgrade)
+    return TMinAvailablePSUCountForUpgrade_from_obj({
+        MinAvailablePSUCountForUpgrade = MinAvailablePSUCountForUpgrade or 255
+    })
 end
----@param obj MPowerConfiguration.MinAllowedPSUCount4Upgrade
-function TMinAllowedPSUCount4Upgrade:init_from_obj(obj)
-    self.MinAllowedPSUCount4Upgrade = obj.MinAllowedPSUCount4Upgrade or 255
-end
-
-function TMinAllowedPSUCount4Upgrade:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TMinAllowedPSUCount4Upgrade.group)
+---@param obj MPowerConfiguration.MinAvailablePSUCountForUpgrade
+function TMinAvailablePSUCountForUpgrade:init_from_obj(obj)
+    self.MinAvailablePSUCountForUpgrade = obj.MinAvailablePSUCountForUpgrade or 255
 end
 
-TMinAllowedPSUCount4Upgrade.from_obj = TMinAllowedPSUCount4Upgrade_from_obj
+function TMinAvailablePSUCountForUpgrade:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TMinAvailablePSUCountForUpgrade.group)
+end
 
-TMinAllowedPSUCount4Upgrade.proto_property = {'MinAllowedPSUCount4Upgrade'}
+TMinAvailablePSUCountForUpgrade.from_obj = TMinAvailablePSUCountForUpgrade_from_obj
 
-TMinAllowedPSUCount4Upgrade.default = {0}
+TMinAvailablePSUCountForUpgrade.proto_property = {'MinAvailablePSUCountForUpgrade'}
 
-TMinAllowedPSUCount4Upgrade.struct = {{name = 'MinAllowedPSUCount4Upgrade', is_array = false, struct = nil}}
+TMinAvailablePSUCountForUpgrade.default = {0}
 
-function TMinAllowedPSUCount4Upgrade:validate(prefix, errs, need_convert)
+TMinAvailablePSUCountForUpgrade.struct = {{name = 'MinAvailablePSUCountForUpgrade', is_array = false, struct = nil}}
+
+function TMinAvailablePSUCountForUpgrade:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'MinAllowedPSUCount4Upgrade', self.MinAllowedPSUCount4Upgrade, 'uint8', false, errs,
-        need_convert)
+    validate.Optional(prefix .. 'MinAvailablePSUCountForUpgrade', self.MinAvailablePSUCountForUpgrade, 'uint8', false,
+        errs, need_convert)
 
-    TMinAllowedPSUCount4Upgrade:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TMinAllowedPSUCount4Upgrade.proto_property, errs, need_convert)
+    TMinAvailablePSUCountForUpgrade:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TMinAvailablePSUCountForUpgrade.proto_property, errs, need_convert)
     return self
 end
 
-function TMinAllowedPSUCount4Upgrade:unpack(_)
-    return self.MinAllowedPSUCount4Upgrade
+function TMinAvailablePSUCountForUpgrade:unpack(_)
+    return self.MinAvailablePSUCountForUpgrade
 end
 
-MPowerConfiguration.MinAllowedPSUCount4Upgrade = TMinAllowedPSUCount4Upgrade
+MPowerConfiguration.MinAvailablePSUCountForUpgrade = TMinAvailablePSUCountForUpgrade
 
 ---@class MPowerConfiguration.Id
 ---@field Id integer

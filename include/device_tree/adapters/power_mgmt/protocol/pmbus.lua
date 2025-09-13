@@ -19,6 +19,7 @@ local upgrade = require 'device_tree.adapters.power_mgmt.protocol.upgrade.pmbus_
 local fw_def = require 'device_tree.adapters.power_mgmt.protocol.upgrade.fw_def'
 local skynet = require 'skynet'
 local utils_vos = require 'utils.vos'
+local c_tasks = require 'mc.orm.tasks'
 local custom_msg = require 'messages.custom'
 local os = require 'os'
 
@@ -154,16 +155,27 @@ pmbus.firmware = {
     QB_SOFT   = 0x20
 }
 
+local PS_STANDARD_READ = {
+    DC_VERSION_OFFSET = 0xe4,
+    PFC_VERSION_OFFSET = 0xe7,
+    QB_VERSION_OFFSET = 0xf3
+}
+
 local function get_pbit(val)
     return 1 << val
 end
 
 function pmbus:ctor(psu_slot, protocol_name)
+    if psu_slot['PsuChip'] == nil then
+        log:error('pmbus:ctor param error')
+        return
+    end
     self.ps_id = psu_slot['SlotNumber']
     self.psu_chip = psu_slot['PsuChip'][enums.PSU_CHIP_OBJECT.BLOCKIO]
     self.slot_i2c_addr = psu_slot['SlotI2cAddr']
     self.fru_chip = psu_slot['FruChip']
     self.fru_i2c_addr = psu_slot['FruI2cAddr']
+    self.is_support_power_on_upgrade = psu_slot['IsSupportPowerOnUpgrade']
     self.health_event = {}
     self.utils = utils.get_instance()
     self.protocol_name = protocol_name
@@ -929,6 +941,26 @@ function pmbus:upgrade(upgrade_path, upgrade_process, para_tab)
         log:notice('upgrade ps%u successfully', self.ps_id)
     end
     return upgrade_ret
+end
+
+-- 查询软件版本
+function pmbus:inquiry_psu_version(soft_info)
+    local cmd = ({
+        [fw_def.FIRMWARE.DCDC_SOFT] = PS_STANDARD_READ.DC_VERSION_OFFSET,
+        [fw_def.FIRMWARE.PFC_SOFT] = PS_STANDARD_READ.PFC_VERSION_OFFSET,
+        [fw_def.FIRMWARE.QB_SOFT] = PS_STANDARD_READ.PFC_VERSION_OFFSET
+    })[soft_info.soft_id]
+    for _ = 1, fw_def.GET_RESULT_RETRY do
+        local ok, rsp = pcall(function()
+            return self:chip_wordread(cmd)
+        end)
+        log:notice("qurey softid:%s version ok, version num is %s", soft_info.soft_id, rsp)
+        if ok then
+            return nil
+        end
+        c_tasks.get_instance():sleep_ms(100)
+    end
+    return ''
 end
 
 function pmbus:time_service()

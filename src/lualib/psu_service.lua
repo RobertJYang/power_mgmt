@@ -97,19 +97,6 @@ function psu_service:psm_get_black_box_info(psu_id)
     return black_box_info
 end
 
-function psu_service:get_min_supposed_ps_num()
-    -- 默认认为电源配置为N+N冗余，有N个电源就能保证整机的正常工作
-    -- 整机最大电源数目为psu_slot数
-    local tmp_supposed_ps_num = nil
-    c_power_configuration.collection:fold(function(_, obj)
-        tmp_supposed_ps_num = obj.MinAllowedPSUCount4Upgrade
-    end)
-    if tmp_supposed_ps_num and tmp_supposed_ps_num ~= 255 then
-        return tmp_supposed_ps_num
-    end
-    return math.ceil(#self.psu_slot / 2)
-end
-
 function psu_service:check_ps_num_exclude_ps(psu_objs)
     if not psu_objs then
         psu_objs = {}
@@ -118,16 +105,27 @@ function psu_service:check_ps_num_exclude_ps(psu_objs)
     if type(psu_objs) ~= 'table' then
         return false
     end
-
+    -- 默认认为电源配置为N+N冗余，有N个电源就能保证整机的正常工作
+    -- 整机最大电源数目为psu_slot数
     local ps_num = 0
-    local tmp_supposed_ps_num = self:get_min_supposed_ps_num()
+    local tmp_supposed_ps_num = 0
+    local power_configuration = c_power_configuration.collection:find({})
+    if not power_configuration then
+        -- 未配置PowerConfiguration对象，默认认为电源配置为N+N冗余
+        tmp_supposed_ps_num = math.ceil(#self.psu_slot / 2)
+    else
+        -- 配置了PowerConfiguration对象，获取电源升级时需要的最小在位的健康电源个数
+        tmp_supposed_ps_num = power_configuration:get_min_allowed_psu_count(#self.psu_slot)
+    end
     c_psu_object.collection:fold(function (_, obj)
-        if not psu_objs[obj.ps_id] and obj:is_healthy() and obj.WorkMode ~= 'StandbySpare' then
-            -- 健康非备用的电源（休眠的电源显示备用）
+        -- not psu_objs[obj.ps_id]代表非正在升级的电源，obj.IsPartOfSysPower代表参与整机功耗计算的电源
+        -- 健康非备用的电源（休眠的电源显示备用）
+        if not psu_objs[obj.ps_id] and obj:is_healthy() and obj.WorkMode ~= 'StandbySpare'
+            and obj.IsPartOfSysPower then
             ps_num = ps_num + 1
         end
     end)
-    log:notice('current health power is%s, require %s', ps_num, tmp_supposed_ps_num)
+    log:notice("tmp_supposed_ps_num %s, ps_num %s", tmp_supposed_ps_num, ps_num)
     return ps_num >= tmp_supposed_ps_num
 end
 

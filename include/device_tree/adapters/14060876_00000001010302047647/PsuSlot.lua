@@ -130,8 +130,21 @@ function psu_slot:psm_monitor_stop()
     self:stop_monitor_tasks()
 end
 
-function psu_slot:power_upgrade()
-    return fw_def.SUPPLY_2
+function psu_slot:power_upgrade(upgrade_path, upgrade_process, para_tab)
+    self:psm_monitor_stop()
+    self:dal_refresh_property('Health', IS_NOT_HEALTH)
+    local ok, resp = pcall(function()
+        return self.protocol:upgrade(upgrade_path, upgrade_process, para_tab)
+    end)
+    self:sleep_ms(self.read_interval * 10)
+    self:get_power_supply_info('firmware_version')
+    self:update_health_event()
+    self:power_monitor_start()
+    self:sleep_ms(self.read_interval * 20)
+    if not ok then
+        error(resp)
+    end
+    return resp
 end
 
 function psu_slot:get_fru_data(value)

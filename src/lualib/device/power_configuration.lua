@@ -22,6 +22,15 @@ function power_configuration:get_single_ps_support_flag()
     return self.SinglePsuSupport
 end
 
+-- 电源升级时需要的最小在位的健康电源个数
+function power_configuration:get_min_allowed_psu_count(count)
+    --默认值为255，走默认的N+N模式，即需要一半电源在位
+    if not self.MinAvailablePSUCountForUpgrade or self.MinAvailablePSUCountForUpgrade == 255 then
+        return  math.ceil(count / 2)
+    end
+    return self.MinAvailablePSUCountForUpgrade
+end
+
 function power_configuration.create_mdb_object()
 end
 

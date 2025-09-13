@@ -155,7 +155,6 @@ function psu_slot:power_upgrade(upgrade_path, upgrade_process, para_tab)
         self.monitor:get_firmware_version()
     end
     self.monitor:update_health_event()
-    self:get_fru_data()
     self:power_monitor_start()
     self:sleep_ms(self.read_interval * 20)
     if not ok then
@@ -164,8 +163,8 @@ function psu_slot:power_upgrade(upgrade_path, upgrade_process, para_tab)
     return resp
 end
 
-function psu_slot:get_fru_data()
-    local fru_data = self.protocol:get_fru_data()
+function psu_slot:get_fru_data(value)
+    local fru_data = self.protocol:get_fru_data(value)
     self:dal_refresh_property('fru_data', fru_data)
     return fru_data
 end
