@@ -1324,7 +1324,7 @@ function canbus:get_event_log()
     local ok, data = pcall(function ()
         for i = 0, MAX_BLACK_BOX_BLOCK_NUMBER - 1 do
             table.insert(black_box_data_table, self:get_black_box_data(i))
-            skynet.sleep(100)
+            skynet.sleep(10)
         end
     end)
     if not ok then

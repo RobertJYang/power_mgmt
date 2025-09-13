@@ -186,7 +186,6 @@ return function (obj)
 
     local PS_TRY_CNT = 30 -- 重试次数
     function psu_slot:power_monitor_entry()
-        self:get_dynamic_data('rate', PS_TRY_CNT)
         self:add_monitor_tasks(function()
             while true do
                 self:refresh_batch_query_info()
@@ -202,6 +201,7 @@ return function (obj)
         )
         self.scan_status = self.scan_status | get_pbit(3)
         self:dal_refresh_property('scan_status', self.scan_status)
+        self:get_dynamic_data('rate', PS_TRY_CNT)
     end
 
     function psu_slot:power_monitor_start()

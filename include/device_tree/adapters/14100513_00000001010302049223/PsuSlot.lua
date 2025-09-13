@@ -366,7 +366,6 @@ function psu_slot:update_communication_status()
 end
 
 function psu_slot:power_monitor_entry()
-    self:get_dynamic_data('rate', PS_TRY_CNT)
     table.insert(self.monitor_tasks, self:next_tick(function()
         while true do
             self:refresh_batch_query_info()
@@ -385,6 +384,7 @@ function psu_slot:power_monitor_entry()
     end))
     self.scan_status = self.scan_status | get_pbit(3)
     self:dal_refresh_property('scan_status', self.scan_status)
+    self:get_dynamic_data('rate', PS_TRY_CNT)
 end
 
 function psu_slot:power_monitor_start()

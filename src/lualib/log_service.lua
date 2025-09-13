@@ -185,24 +185,8 @@ local function write_ps_black_box_log(bus, psu_id)
 end
 
 local function write_black_box_log(bus)
-    local collect_black_box_flag = 0
-    c_psu_slot_object.collection:fold(function (_, obj)
-        collect_black_box_flag = collect_black_box_flag | ((1 << obj['SlotNumber']) * obj['Presence'])
-    end)
-
     skynet.fork(function ()
-        local loop_cnt = 30
-        while collect_black_box_flag > 0 and loop_cnt > 0 do
-            c_psu_object.collection:fold(function (_, obj)
-                -- 需要收集黑匣子日志的电源
-                if collect_black_box_flag & (1 << obj['SlotNumber']) > 0 then
-                    pcall(write_ps_black_box_log, bus, obj['SlotNumber'])
-                    collect_black_box_flag = collect_black_box_flag & (~(1 << obj['SlotNumber']))
-                end
-            end)
-            loop_cnt = loop_cnt - 1
-            skynet.sleep(500)
-        end
+        pcall(write_ps_black_box_log, bus, nil) --一次性收集完黑匣子，不需要传槽位号
     end)
 end
 
