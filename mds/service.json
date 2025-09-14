@@ -2,7 +2,7 @@
     "name": "power_mgmt",
     "type": "application",
     "deployConfig": "hardware.service",
-    "version": "1.70.104",
+    "version": "1.70.105",
     "author": "Huawei",
     "license": "Mulan PSL v2",
     "codegen_policy": {
@@ -165,11 +165,6 @@
             "properties": {
                 "PerformanceSamplingIntervalMinutes": ["subscribe"]
             }
-        },
-        {
-            "path": "*",
-            "interface": "bmc.kepler.Managers.BMC",
-            "properties": {}
         }
     ]
 }

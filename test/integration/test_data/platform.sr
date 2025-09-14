@@ -3,8 +3,8 @@
     "DataVersion": 1.0,
     "Objects": {
         "IpmiCore": {},
-        "BMC": {
-            "SoftwareType": 0
+        "Chassis_1": {
+            "ChassisType": 0
         }
     }
 }

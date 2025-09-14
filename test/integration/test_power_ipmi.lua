@@ -11,7 +11,6 @@ local bs = require 'mc.bitstring'
 local ipmi = require 'ipmi'
 local mdb = require 'mc.mdb'
 require 'ipmi'
-require 'json_types.BMC'
 local context = require 'mc.context'
 local lu = require 'luaunit'
 local core = require 'dbus.core'
@@ -27,9 +26,9 @@ local channel_type = enums.ChannelType
 POWER_PATH = '/bmc/kepler/Systems/1/PowerMgmt/'
 POWER_INTF_STATUS = 'bmc.kepler.Systems.PowerMgmt.OnePower.Status'
 
-local BMC_PATH<const> = '/bmc/kepler/Managers/1/BMC'
-local BMC_INTF<const> = 'bmc.kepler.Managers.BMC'
-local BMC_SERVICE<const> = 'bmc.kepler.product_mgmt'
+local BMC_PATH<const> = '/bmc/kepler/Chassis/1'
+local BMC_INTF<const> = 'bmc.kepler.Chassis'
+local BMC_SERVICE<const> = 'bmc.kepler.chassis'
 local CUST_PROPERTIES_INTF<const> = 'bmc.kepler.Object.Properties'
 local SETWITHCTX_METHOD <const> = 'SetWithContext'
 
@@ -459,7 +458,7 @@ function test_power_ipmi.test_power_sleep_mode_1(bus)
     local setprop_ctx = context.new()
     setprop_ctx.OverrideMode = 'set'
     bus:call(BMC_SERVICE, BMC_PATH, CUST_PROPERTIES_INTF, SETWITHCTX_METHOD, 'a{ss}ssv',
-        setprop_ctx, BMC_INTF, 'SoftwareType', DBusVariant.new('y', 96))
+        setprop_ctx, BMC_INTF, 'ChassisType', DBusVariant.new('y', 6))
     req = { DestNetFn = 0x30, Cmd = 0x93, Payload = '\xdb\x07\x00\x1e\x01\x18\x00\x01\x00' }
     ok, rsp = ipmi_test_tool(bus, req)
     lu.assertEquals(ok, true)
@@ -497,7 +496,7 @@ function test_power_ipmi.test_power_sleep_mode_1(bus)
     data = get_resp_info_number:unpack(rsp)
     lu.assertEquals(data.CompletionCode, 0xc9)
     bus:call(BMC_SERVICE, BMC_PATH, CUST_PROPERTIES_INTF, SETWITHCTX_METHOD, 'a{ss}ssv',
-        setprop_ctx, BMC_INTF, 'SoftwareType', DBusVariant.new('y', 0))
+        setprop_ctx, BMC_INTF, 'ChassisType', DBusVariant.new('y', 0))
 end
 
 function test_power_ipmi.test_power_sleep_mode_2(bus)
@@ -505,7 +504,7 @@ function test_power_ipmi.test_power_sleep_mode_2(bus)
     local set_resp_info_number = bs.new([=[<<
         CompletionCode:1/unit:8,
         0x0007DB:3/unit:8>>]=])
-    -- SoftwareType为非96时，不支持设置休眠模式
+    -- ChassisType为非6时，不支持设置休眠模式
     req = { DestNetFn = 0x30, Cmd = 0x93, Payload = '\xdb\x07\x00\x2d\x01\x18\x00\x00\x01\x01\x00' }
     ok, rsp = ipmi_test_tool(bus, req)
     lu.assertEquals(ok, true)

@@ -278,7 +278,7 @@ function capacitor_mgmt:init()
     skynet.fork(
         function()
             skynet.sleep(START_WAIT_TIME_SECONDS) -- 启动时最长等待20min  避免无法拿到PSU对象
-            local software_type = power_mgmt_utils.get_instance():get_bmc_software_type()
+            local software_type = power_mgmt_utils.get_instance():get_chassis_type()
             if software_type == enums.SOFTWARE_TYPE.CABINET and self:check_capaticor_calibrate_supported() then
                 self:capacitor_calibrate_task()
             else

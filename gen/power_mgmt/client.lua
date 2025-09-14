@@ -34,7 +34,6 @@ local SerialManagement = require 'power_mgmt.json_types.SerialManagement'
 local Uart = require 'power_mgmt.json_types.Uart'
 local File = require 'power_mgmt.json_types.File'
 local Performance = require 'power_mgmt.json_types.Performance'
-local BMC = require 'power_mgmt.json_types.BMC'
 
 ---@class power_mgmt_client: BasicClient
 local power_mgmt_client = class(app_base.Client)
@@ -133,14 +132,6 @@ end
 
 function power_mgmt_client:ForeachPerformanceObjects(cb)
     return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Debug.Performance', cb, true)
-end
-
-function power_mgmt_client:GetBMCObjects()
-    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.BMC', true)
-end
-
-function power_mgmt_client:ForeachBMCObjects(cb)
-    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.BMC', cb, true)
 end
 
 function power_mgmt_client:GetUpdateServiceUpdateServiceObject()
@@ -393,16 +384,6 @@ end
 function power_mgmt_client:OnPerformanceInterfacesRemoved(cb)
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
         'bmc.kepler.Debug.Performance')
-end
-
-function power_mgmt_client:OnBMCInterfacesAdded(cb)
-    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
-        'bmc.kepler.Managers.BMC')
-end
-
-function power_mgmt_client:OnBMCInterfacesRemoved(cb)
-    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
-        'bmc.kepler.Managers.BMC')
 end
 
 ---@param FilePath string

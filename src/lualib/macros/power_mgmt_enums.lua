@@ -46,7 +46,7 @@ return {
         [1] = 'DeepSleep'
     },
     SOFTWARE_TYPE = {
-        CABINET = 0X60
+        CABINET = 6
     },
     SLEEP_MODE_RELATED_ERROR = {
         ACTION_NOT_SUPPORTED = 'ACTION_NOT_SUPPORTED',

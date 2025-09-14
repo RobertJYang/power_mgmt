@@ -175,7 +175,7 @@ function psu_service:set_power_sleep_mode(slot_id, deep_sleep_enable)
     if not psu_obj then
         return enums.SLEEP_MODE_RELATED_ERROR.PROPERTY_VALUE_OUT_OF_RANGE
     end
-    local software_type = power_mgmt_utils.get_instance():get_bmc_software_type()
+    local software_type = power_mgmt_utils.get_instance():get_chassis_type()
     local is_support_set_sleep_mode = true
     if not software_type then
         log:error('Get software type failed')
@@ -376,7 +376,7 @@ end
 
 -- 定时检查每个电源双输入供电故障恢复回切时间
 function psu_service:set_retransfer_delay_seconds()
-    local software_type = power_mgmt_utils.get_instance():get_bmc_software_type()
+    local software_type = power_mgmt_utils.get_instance():get_chassis_type()
     if software_type ~= enums.SOFTWARE_TYPE.CABINET then
         log:notice('software_type is %s, not support retransfer delay seconds', software_type)
         return
