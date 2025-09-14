@@ -33,7 +33,7 @@ local skynet = require 'skynet'
 local utils = require 'power_mgmt_utils'
 local split = utils.split
 local c_psu_object = require 'device.psu'
-local client = require 'power_mgmt.client'
+local debug_client_ok, debug_client = pcall(require, 'debug.client')
 local lock_chip = require 'lock_chip'
 local should_use_debug_service, debug_service = pcall(require, 'power_mgmt.debug.service')
 local power_mgmt_ok, power_mgmt_mock = pcall(require, 'power_mgmt.lualib.power_mgmt_mock')
@@ -175,9 +175,10 @@ function cpower_mgmt:init()
         self.log_service:dump_log(...)
     end)
     config_server.new(self.db, self.bus)
-    if starter_ok then
+    if starter_ok and debug_client_ok then
         -- 拉起malloc_info采集工具，每个进程只能一个组件拉起一次
-        local starter_obj = starter.new(client, client.GetPerformanceObjects, client.OnPerformancePropertiesChanged)
+        local starter_obj = starter.new(debug_client, debug_client.GetPerformanceObjects,
+            debug_client.OnPerformancePropertiesChanged)
         pcall(starter_obj.start, starter_obj, 'energy')
     end
 

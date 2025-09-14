@@ -24,6 +24,7 @@ local properties_intf_types = require 'power_mgmt.json_types.Properties'
 local power_mgmt_intf_types = require 'power_mgmt.json_types.PowerMgmt'
 local one_power_intf_types = require 'power_mgmt.json_types.OnePower'
 local one_power_metrics_intf_types = require 'power_mgmt.json_types.OnePowerMetrics'
+local output_control_intf_types = require 'power_mgmt.json_types.OutputControl'
 local temperatures_intf_types = require 'power_mgmt.json_types.Temperatures'
 local status_intf_types = require 'power_mgmt.json_types.Status'
 local efficiency_curve_intf_types = require 'power_mgmt.json_types.EfficiencyCurve'
@@ -33,7 +34,6 @@ local capacitor_intf_types = require 'power_mgmt.json_types.Capacitor'
 local capacitor_metrics_intf_types = require 'power_mgmt.json_types.CapacitorMetrics'
 local black_box_intf_types = require 'power_mgmt.json_types.BlackBox'
 local manufacture_intf_types = require 'power_mgmt.json_types.Manufacture'
-local output_control_intf_types = require 'power_mgmt.json_types.OutputControl'
 
 local PowerSupplies = {
     ['table_name'] = 't_power_supplies',
@@ -428,6 +428,14 @@ local OnePower = {
                 ['validator'] = one_power_metrics_intf_types.InputFrequencyHz
             }
         },
+        ['bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl'] = {
+            ['OutputPowerLimitWatts'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = output_control_intf_types.OutputPowerLimitWatts
+            }
+        },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures'] = {
             ['EnvTemperatureCelsius'] = {
                 ['baseType'] = 'Double',
@@ -628,14 +636,6 @@ local OnePower = {
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
                 ['validator'] = status_intf_types.OtherStatus
-            }
-        },
-        ['bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl'] = {
-            ['OutputPowerLimitWatts'] = {
-                ['baseType'] = 'U32',
-                ['readOnly'] = true,
-                ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['validator'] = output_control_intf_types.OutputPowerLimitWatts
             }
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve'] = {
@@ -876,6 +876,16 @@ local OnePower = {
             ['privileges'] = {['path'] = privilege.ReadOnly},
             ['interface_types'] = one_power_metrics_intf_types
         },
+        ['bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl'] = {
+            ['property_defaults'] = {
+                ['OutputPowerLimitWatts'] = output_control_intf_types.OutputPowerLimitWatts.default[1]
+            },
+            ['privileges'] = {
+                ['path'] = privilege.ReadOnly,
+                ['methods'] = {['SetOutputPowerLimitWatts'] = privilege.PowerMgmt}
+            },
+            ['interface_types'] = output_control_intf_types
+        },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures'] = {
             ['property_defaults'] = {
                 ['EnvTemperatureCelsius'] = temperatures_intf_types.EnvTemperatureCelsius.default[1],
@@ -929,16 +939,6 @@ local OnePower = {
             },
             ['privileges'] = {['path'] = privilege.ReadOnly},
             ['interface_types'] = efficiency_curve_intf_types
-        },
-        ['bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl'] = {
-            ['property_defaults'] = {
-                ['OutputPowerLimitWatts'] = output_control_intf_types.OutputPowerLimitWatts.default[1]
-            },
-            ['privileges'] = {
-                ['path'] = privilege.ReadOnly,
-                ['methods'] = {['SetOutputPowerLimitWatts'] = privilege.PowerMgmt}
-            },
-            ['interface_types'] = output_control_intf_types
         },
         ['bmc.kepler.Metric'] = {
             ['property_defaults'] = {},
@@ -2150,16 +2150,6 @@ function M.ImplOnePowerOnePowerSetPowerWorkMode(cb)
 end
 
 -- The callback needs to be registered during app initialization
-function M.ImplOnePowerOutputControlSetOutputPowerLimitWatts(cb)
-    class('OnePower')['bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl'].SetOutputPowerLimitWatts =
-        function(obj, ctx, ...)
-            local req = output_control_intf_types.SetOutputPowerLimitWattsReq.new(...):validate(nil, nil, true)
-            local rsp = output_control_intf_types.SetOutputPowerLimitWattsRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
-end
-
--- The callback needs to be registered during app initialization
 function M.ImplOnePowerOnePowerReset(cb)
     class('OnePower')['bmc.kepler.Systems.PowerMgmt.OnePower'].Reset = function(obj, ctx, ...)
         local req = one_power_intf_types.ResetReq.new(...):validate(nil, nil, true)
@@ -2173,6 +2163,16 @@ function M.ImplOnePowerOnePowerSetPowerSupplyCircuit(cb)
     class('OnePower')['bmc.kepler.Systems.PowerMgmt.OnePower'].SetPowerSupplyCircuit = function(obj, ctx, ...)
         local req = one_power_intf_types.SetPowerSupplyCircuitReq.new(...):validate(nil, nil, true)
         local rsp = one_power_intf_types.SetPowerSupplyCircuitRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplOnePowerOutputControlSetOutputPowerLimitWatts(cb)
+    class('OnePower')['bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl'].SetOutputPowerLimitWatts =
+        function(obj, ctx, ...)
+            local req = output_control_intf_types.SetOutputPowerLimitWattsReq.new(...):validate(nil, nil, true)
+            local rsp = output_control_intf_types.SetOutputPowerLimitWattsRsp.new(cb(obj, ctx, req:unpack())):validate()
             return rsp:unpack(true)
         end
 end
