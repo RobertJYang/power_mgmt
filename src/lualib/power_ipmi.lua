@@ -202,7 +202,7 @@ local function update_work_mode(ps_id)
 end
 
 local function set_psu_sleep_mode(req, ctx)
-    local software_type = power_mgmt_utils.get_instance():get_bmc_software_type()
+    local software_type = power_mgmt_utils.get_instance():get_chassis_type()
     if not software_type then
         ipmi.ipmi_operation_log(ctx, 'Power_Mgmt', "Set ps%s sleep mode failed", req['PsSelector'])
         return msg.SetPowerStatusRsp.new(comp_code.UnspecifiedError, req['ManufactureId'])

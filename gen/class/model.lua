@@ -54,7 +54,6 @@ local PowerSupplies = {
         }
     },
     ['default_props'] = {['Id'] = power_supplies_class_types.Id.default[1], ['RetransferDelaySeconds'] = 1800},
- 
     ['mdb_prop_configs'] = {
         ['bmc.kepler.Chassis.PowerSubsystem.PowerSupplies'] = {
             ['UpgradeStatus'] = {
@@ -201,12 +200,6 @@ local OnePower = {
             ['baseType'] = 'U8[]',
             ['refInterface'] = 'bmc.kepler.Chip.BlockIO',
             ['validator'] = one_power_class_types.RefSMCChip
-        },
-        ['UpgradeSupported'] = {
-            ['usage'] = {'CSR'},
-            ['default'] = true,
-            ['baseType'] = 'Boolean',
-            ['validator'] = one_power_class_types.UpgradeSupported
         },
         ['UpgradeSupported'] = {
             ['usage'] = {'CSR'},
@@ -622,7 +615,6 @@ local OnePower = {
                 ['readOnly'] = true,
                 ['default'] = 255,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['constraint'] = '取值定义与PMBUS规范中0x80寄存器的值保持一致',
                 ['validator'] = status_intf_types.MfrSpecificStatus
             },
             ['CMLStatus'] = {
@@ -1393,7 +1385,6 @@ local PowerConverter = {
                 ['readOnly'] = true,
                 ['default'] = 255,
                 ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['constraint'] = '取值定义与PMBUS规范中0x80寄存器的值保持一致',
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.MfrSpecificStatus
             },
@@ -1908,7 +1899,6 @@ local PowerConfiguration = {
             ['usage'] = {'CSR'},
             ['baseType'] = 'U8',
             ['default'] = 255,
-            ['description'] = '升级需要的最小在位且健康的电源个数，255:N+N冗余模式， 其余：指定需要在位的电源个数',
             ['validator'] = power_configuration_class_types.MinAvailablePSUCountForUpgrade
         }
     },
@@ -2165,7 +2155,7 @@ function M.ImplOnePowerOutputControlSetOutputPowerLimitWatts(cb)
         function(obj, ctx, ...)
             local req = output_control_intf_types.SetOutputPowerLimitWattsReq.new(...):validate(nil, nil, true)
             local rsp = output_control_intf_types.SetOutputPowerLimitWattsRsp.new(cb(obj, ctx, req:unpack())):validate()
-            return rsp:unpack(true)
+        return rsp:unpack(true)
     end
 end
 
@@ -2183,8 +2173,8 @@ function M.ImplOnePowerOnePowerSetPowerSupplyCircuit(cb)
     class('OnePower')['bmc.kepler.Systems.PowerMgmt.OnePower'].SetPowerSupplyCircuit = function(obj, ctx, ...)
         local req = one_power_intf_types.SetPowerSupplyCircuitReq.new(...):validate(nil, nil, true)
         local rsp = one_power_intf_types.SetPowerSupplyCircuitRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
+            return rsp:unpack(true)
+        end
 end
 
 -- The callback needs to be registered during app initialization

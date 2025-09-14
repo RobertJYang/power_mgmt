@@ -285,12 +285,12 @@ function power_mgmt_utils:get_bmc_time()
     return date_time
 end
 
-function power_mgmt_utils:get_bmc_software_type()
-    local software_type = nil
-    client:ForeachBMCObjects(function (obj)
-        software_type = obj['SoftwareType']
+function power_mgmt_utils:get_chassis_type()
+    local chassis_type = nil
+    client:ForeachChassisObjects(function (obj)
+        chassis_type = obj['ChassisType']
     end)
-    return software_type
+    return chassis_type
 end
 
 function power_mgmt_utils:sum(t)

@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.105] - 2025-9-14
+修复组件依赖关系
+
 ## [1.70.104] - 2025-9-13
 支持QB900电源砖升级
 
