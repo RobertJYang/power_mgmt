@@ -15,6 +15,9 @@ local bs = require 'mc.bitstring'
 local _, skynet = pcall(require, 'skynet')
 local utils = require 'power_mgmt_utils'
 local enums = require 'macros.power_mgmt_enums'
+local fw_def = require 'device_tree.adapters.power_mgmt.protocol.upgrade.fw_def'
+local upgrade = require 'device_tree.adapters.power_mgmt.protocol.upgrade.pmbus_upgrade'
+local c_tasks = require 'mc.orm.tasks'
 local utils_vos = require 'utils.vos'
 
 local pmbus = {}
@@ -100,6 +103,7 @@ pmbus.cmd = {
     TIME_SERVICE        = 0xFA,
     LOAD_INFO_INQUIRY   = 0xF8,
     QB_VERSION          = 0xF3,    -- 电源砖新增命令字，查询电源砖信息
+    TIME_SERVICE        = 0xFA,
     LOAD_CTRL           = 0xFC,
     LOAD_DATA           = 0xFD
 }
@@ -108,6 +112,10 @@ pmbus.firmware = {
     DCDC_SOFT = 0x80,
     PFC_SOFT  = 0x40,
     QB_SOFT   = 0x20
+}
+
+local PS_STANDARD_READ = {
+    DC_VERSION_OFFSET = 0xf3
 }
 
 local function get_pbit(val)
@@ -121,6 +129,7 @@ function pmbus.new(psu_slot)
         slot_i2c_addr = psu_slot['SlotI2cAddr'],
         fru_chip = psu_slot['FruChip'],
         fru_i2c_addr = psu_slot['FruI2cAddr'],
+        is_support_power_on_upgrade = psu_slot['IsSupportPowerOnUpgrade'],
         utils = utils.get_instance()
     }, pmbus)
 end
@@ -559,6 +568,52 @@ function pmbus:time_service()
     if not ok then
         self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60,
             'time service failed, psid: %s, error info: %s', self.ps_id, resp)
+    end
+end
+
+function pmbus:upgrade(upgrade_path, upgrade_process, para_tab)
+    local obj = upgrade(self).new(upgrade_process, para_tab)
+    local upgrade_ret = obj:process(upgrade_path)
+
+    if upgrade_ret ~= fw_def.SUPPLY_0 then
+        log:error('upgrade ps%u failed', self.ps_id)
+    else
+        log:notice('upgrade ps%u successfully', self.ps_id)
+    end
+    return  upgrade_ret
+end
+
+-- 查询软件版本
+function pmbus:inquiry_psu_version(soft_info)
+    -- QB900等电源砖，soft id是0x80，但是查询固件版本需要使用命令字0xf3
+    local cmd = ({
+        [fw_def.FIRMWARE.DCDC_SOFT] = PS_STANDARD_READ.DC_VERSION_OFFSET
+    })[soft_info.soft_id]
+    for _ = 1, fw_def.GET_RESULT_RETRY do
+        local ok, rsp = pcall(function()
+            return self:chip_wordread(cmd)
+        end)
+        log:notice("qurey softid:%s version ok, version num is %s", soft_info.soft_id, rsp)
+        if ok then
+            return nil
+        end
+        c_tasks.get_instance():sleep_ms(100)
+    end
+    return ''
+end
+
+function pmbus:time_service()
+    local sys_time_second = utils_vos.vos_get_cur_time_stamp()
+    if sys_time_second >= 0xffffffff then
+        self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60, 'sys_time_second is error, psid %d', self.ps_id)
+        return
+    end
+    -- 这里使用小端序
+    local current_time = string.pack('<I4', sys_time_second)
+    local ok, resp = pcall(self.chip_blkwrite, self, self.cmd.TIME_SERVICE, current_time)
+    if not ok then
+        self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60,
+            'time service failed, psid: %d, error info: %s', self.ps_id, resp)
     end
 end
 

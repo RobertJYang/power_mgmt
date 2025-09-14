@@ -1,5 +1,7 @@
 local lu = require 'luaunit'
 local c_psu_object = require 'device.psu'
+local c_power_configuration = require 'device.power_configuration'
+local c_psu_service = require 'psu_service'
 local client = require 'power_mgmt.client'
 local c_efficiency_curve_object = require 'efficiency_curve'
 local custom_msg = require 'messages.custom'
@@ -436,6 +438,16 @@ function TestPsu:test_set_retransfer_delay_seconds()
     lu.assertEquals(res, true)
 end
 
+function TestPsu:test_min_allowed_psu_count_check()
+    local tab = {MinAvailablePSUCountForUpgrade = nil}
+    local res = c_power_configuration.get_min_allowed_psu_count(tab, 2)
+    lu.assertEquals(res, 1)
+
+    local tab1 = {MinAvailablePSUCountForUpgrade = 10}
+    local res1 = c_power_configuration.get_min_allowed_psu_count(tab1, 2)
+    lu.assertEquals(res1, 10)
+end
+
 function TestPsu:test_get_retransfer_delay_seconds()
     local c_psu_object_mock = {
         Power = {
@@ -459,4 +471,25 @@ function TestPsu:test_get_retransfer_delay_seconds()
         return c_psu_object.get_retransfer_delay_seconds(c_psu_object_mock)
     end)
     lu.assertEquals(res, false)
+end
+
+function TestPsu:test_ps_num_exclude_ps_check()
+    local tab = {psu_slot = {1,2,3}}
+    local psu_objs = {}
+    local res = c_psu_service.check_ps_num_exclude_ps(tab, psu_objs)
+    lu.assertEquals(res, false)
+end
+
+function TestPsu:test_power_upgrade_check()
+    local psu_objs = {}
+    c_psu_object.position = "010109"
+    c_psu_object.PartNumber = "02313FNC"
+    c_psu_object.InputVoltage = 220
+    c_psu_object.PowerLevel = "80PLUS Platinum"
+    c_efficiency_curve_object.collection.find = function(...)
+           return { PowerLevel = "80PLUS Platinum" }
+        end
+    c_psu_object.update_efficiency_curve(c_psu_object)
+    local res = c_psu_object.power_upgrade(c_psu_object, '', 1 , psu_objs)
+    lu.assertEquals(res, 201)
 end

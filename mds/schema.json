@@ -1182,6 +1182,13 @@
                             ]
                         }
                     ]
+                },
+                "IsSupportPowerOnUpgrade": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Boolean"
+                        }
+                    ]
                 }
             },
             "type": "object",
@@ -1322,7 +1329,7 @@
                         }
                     ]
                 },
-                "MinAllowedPSUCount4Upgrade": {
+                "MinAvailablePSUCountForUpgrade": {
                     "allOf": [
                         {
                             "$ref": "base.json#/U8"
@@ -1583,6 +1590,39 @@
                         },
                         {
                             "readOnly": true
+                        }
+                    ]
+                }
+            }
+        },
+        "Options": {
+            "type": "object",
+            "properties": {
+                "volatile": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Boolean"
+                        }
+                    ]
+                },
+                "deprecated": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Boolean"
+                        }
+                    ]
+                },
+                "explicit": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/Boolean"
+                        }
+                    ]
+                },
+                "emitsChangedSignal": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
                         }
                     ]
                 }

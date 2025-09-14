@@ -207,6 +207,12 @@ local OnePower = {
             ['default'] = true,
             ['baseType'] = 'Boolean',
             ['validator'] = one_power_class_types.UpgradeSupported
+        },
+        ['UpgradeSupported'] = {
+            ['usage'] = {'CSR'},
+            ['default'] = true,
+            ['baseType'] = 'Boolean',
+            ['validator'] = one_power_class_types.UpgradeSupported
         }
     },
     ['default_props'] = {
@@ -1682,6 +1688,12 @@ local PsuSlot = {
             ['enum'] = {0, 1, 2},
             ['baseType'] = 'U8',
             ['validator'] = psu_slot_class_types.FruSource
+        },
+        ['IsSupportPowerOnUpgrade'] = {
+            ['usage'] = {'CSR'},
+            ['default'] = true,
+            ['baseType'] = 'Boolean',
+            ['validator'] = psu_slot_class_types.IsSupportPowerOnUpgrade
         }
     },
     ['default_props'] = {
@@ -1694,7 +1706,8 @@ local PsuSlot = {
         ['PsuBackupChip'] = psu_slot_class_types.PsuBackupChip.default[1],
         ['FruChip'] = psu_slot_class_types.FruChip.default[1],
         ['OutputState'] = psu_slot_class_types.OutputState.default[1],
-        ['FruSource'] = psu_slot_class_types.FruSource.default[1]
+        ['FruSource'] = psu_slot_class_types.FruSource.default[1],
+        ['IsSupportPowerOnUpgrade'] = true
     }
 }
 
@@ -1891,14 +1904,15 @@ local PowerConfiguration = {
             ['default'] = 1,
             ['validator'] = power_configuration_class_types.Id
         },
-        ['MinAllowedPSUCount4Upgrade'] = {
+        ['MinAvailablePSUCountForUpgrade'] = {
             ['usage'] = {'CSR'},
             ['baseType'] = 'U8',
             ['default'] = 255,
-            ['validator'] = power_configuration_class_types.MinAllowedPSUCount4Upgrade
+            ['description'] = '升级需要的最小在位且健康的电源个数，255:N+N冗余模式， 其余：指定需要在位的电源个数',
+            ['validator'] = power_configuration_class_types.MinAvailablePSUCountForUpgrade
         }
     },
-    ['default_props'] = {['SinglePsuSupport'] = 0, ['Id'] = 1, ['MinAllowedPSUCount4Upgrade'] = 255}
+    ['default_props'] = {['SinglePsuSupport'] = 0, ['Id'] = 1, ['MinAvailablePSUCountForUpgrade'] = 255}
 }
 
 local SystemPower = {

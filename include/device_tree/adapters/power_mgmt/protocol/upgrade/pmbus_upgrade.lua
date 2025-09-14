@@ -18,6 +18,7 @@ local c_tasks = require 'mc.orm.tasks'
 local _, skynet = pcall(require, 'skynet')
 local ctx = require 'mc.context'
 local mdb = require 'mc.mdb'
+local client = require 'power_mgmt.client'
 
 local MAX_LOAD_POWER_INFO_RETRY_TIMES<const> = 3
 local GET_RESULT_RETRY<const> = 6
@@ -48,7 +49,8 @@ local psu_cmd = {
 
 local PS_STANDARD_READ = {
     DC_VERSION_OFFSET  = 0xe4,
-    PFC_VERSION_OFFSET = 0xe7
+    PFC_VERSION_OFFSET = 0xe7,
+    QB_VERSION_OFFSET = 0xf3
 }
 
 local pmbus_upgrade = class()
@@ -117,20 +119,27 @@ end
 local function standard_get_soft_load_info_from_bin_file(soft_load_info, idx, file_path)
     if #file_path > fw_def.PATH_MAX then
         log:error('File path is invalid.')
-        return nil, nil, nil, E_FAILED
+        return nil, nil, nil, fw_def.SUPPLY_1
     end
-    local file = file_sec.open_s(file_path, 'a+')
+    -- 有两个电源固件的电源，升级只有一个电源固件的电源升级包的场景，返回电源升级包和电源型号不匹配
+    local file = file_sec.open_s(file_path, 'r')
     if not file then
         log:error('open bin file failed.')
-        return nil, nil, nil, E_FAILED
+        return nil, nil, nil, fw_def.SUPPLY_6
     end
 
     return utils.safe_close_file(file, function()
         local data = file:read('a')
         local soft_id = data:byte(1)
-        local power_type = string.unpack('I8', data:sub(9, 16))
+        local sub_data = data:sub(9, 16)
+        -- 防止文件为空, sub_data为空串，unpack失败
+        if #sub_data == 0 then
+            log:error("sub_data len is 0")
+            return nil, nil, nil, fw_def.SUPPLY_1
+        end
+        local power_type = string.unpack('I8', sub_data)
         local len = file:seek('end')
-        return data, { soft_id = soft_id, power_type = power_type }, len, E_OK
+        return data, { soft_id = soft_id, power_type = power_type }, len, fw_def.SUPPLY_0
     end)
 end
 
@@ -280,26 +289,6 @@ function pmbus_upgrade:restart_app_check(soft_info)
     return E_OK
 end
 
--- 查询软件版本
-function pmbus_upgrade:inquiry_psu_version(soft_info)
-    local cmd = ({
-        [fw_def.FIRMWARE.DCDC_SOFT] = PS_STANDARD_READ.DC_VERSION_OFFSET,
-        [fw_def.FIRMWARE.PFC_SOFT] = PS_STANDARD_READ.PFC_VERSION_OFFSET,
-        [fw_def.FIRMWARE.QB_SOFT] = PS_STANDARD_READ.PFC_VERSION_OFFSET
-    })[soft_info.soft_id]
-    for _ = 1, fw_def.GET_RESULT_RETRY do
-        local ok, rsp = pcall(function()
-            return self:chip_wordread(cmd)
-        end)
-        log:notice("qurey softid:%s version ok, version num is %s", soft_info.soft_id, rsp)
-        if ok then
-            return E_OK
-        end
-        c_tasks.get_instance():sleep_ms(100)
-    end
-    return E_FAILED
-end
-
 -- 加载电源固件的DCDC或者PFC软件
 function pmbus_upgrade:standard_load_app(soft_info, soft_info_from_bin, soft_info_len, frame_len, pro_percent)
     log:notice("start load app psu firmware")
@@ -390,23 +379,43 @@ function pmbus_upgrade:cal_percent_by_count(app_count)
         log:warn('module num is zero!')
     else
         app_percent = (self.call_back:get_step_progress() - self.call_back:get_comp_percent()) // app_count
-        log:debug('app upgrade progress : %d.', app_percent)
     end
     return app_percent
 end
 
-local function get_power_state(bus)
-    local path = "/bmc/kepler/Systems/1/FruCtrl"
-    local interface = "bmc.kepler.Systems.FruCtrl"
-    local ok, obj_list = pcall(mdb.get_sub_objects, bus, path, interface)
-    if not ok or not next(obj_list) then
-        log:debug("get fructrl object failed")
+local function get_power_state()
+    local ok, obj_list = pcall(client.GetFruCtrlObjects, client)
+    if not ok then
+        log:error("get power state failed, ok %s obj_list %s", ok, obj_list)
+        return nil
+    end
+    if not next(obj_list) then
+        log:error("get power state failed, obj_list is nil")
         return nil
     end
     for _, obj in pairs(obj_list) do
         return obj.PowerState
     end
 end
+
+function pmbus_upgrade:check_powerstate_before_upgrade(soft_id)
+    local power_state = get_power_state()
+    log:notice("power_state %s IsSupportPowerOnUpgrade %s", power_state, self.is_support_power_on_upgrade)
+    -- 判断是QB固件，且在单电源升级场景下，非下电状态时不升级该类型固件
+    if soft_id == fw_def.FIRMWARE.QB_SOFT and self.is_single_upgrade and
+        power_state ~= 'OFF' then
+        log:error("single psu, os is powerd on, forbid upgrade qb(soft_id: %#x) firmware", soft_id)
+        return false
+    end
+    -- 如果该槽位电源不支持上电升级，非下电状态时不升级
+    if self.is_support_power_on_upgrade == false and power_state ~= 'OFF' then
+        log:error("power is on, not support upgrade firmware, %s", self.is_support_power_on_upgrade)
+        return false
+    end
+
+    return true
+end
+
 -- 根据soft load info来加载电源固件app
 function pmbus_upgrade:standard_load_power_supply_app(soft_load_info, upgrade_path)
     local app_count = get_need_upgrade_app_cnt(soft_load_info)
@@ -423,22 +432,14 @@ function pmbus_upgrade:standard_load_power_supply_app(soft_load_info, upgrade_pa
         })[soft_id]
         local cur_percent = self.call_back:get_comp_percent()
         log:notice("[Power][Upgrade]cur upgrade progress : %d", cur_percent)
-        -- 判断是QB固件，且在单电源升级场景下，非下电状态时不升级该类型固件
-        if soft_id == fw_def.FIRMWARE.QB_SOFT and self.is_single_upgrade and
-            get_power_state(self.bus) ~= 'OFF' then
-            ret = fw_def.SUPPLY_2
-            log:error("single psu, os is powerd on, forbid upgrade qb(soft_id: %#x) firmware", soft_id)
-            self.call_back:set_comp_percent(cur_percent + app_percent, self.para_tab)
-            goto continue
-        end
         -- 从软件包中获取soft id和power type
         local soft_info_from_bin, check_data, soft_info_len, err =
             standard_get_soft_load_info_from_bin_file(soft_load_info, i, file_path)
 
-        if err ~= E_OK then
-            ret = fw_def.SUPPLY_1
+        if err ~= fw_def.SUPPLY_0 then
+            ret = err
             self.call_back:set_comp_percent(cur_percent + app_percent, self.para_tab)
-            log:error("Get soft load info from file failed")
+            log:error("Get soft load info from file failed, err %s", err)
             goto continue
         end
 
@@ -450,6 +451,13 @@ function pmbus_upgrade:standard_load_power_supply_app(soft_load_info, upgrade_pa
         end
         log:notice("check bin source is adapter to %s firmware, contains module num is %s",
             soft_load_info.soft_info[i].soft_id, soft_load_info.soft_info[i].module_num)
+        -- 部分电源不支持上电升级，需要进行处理
+        if self:check_powerstate_before_upgrade(soft_id) == false then
+            ret = fw_def.SUPPLY_2
+            self.call_back:set_comp_percent(cur_percent + app_percent, self.para_tab)
+            log:error("os is powerd on, forbid upgrade firmware")
+            goto continue
+        end
         if self:standard_load_module_app(
             soft_load_info.soft_info[i], soft_info_from_bin, soft_info_len, app_percent,
             1 << soft_load_info.frame_len + 3) ~= E_OK then
@@ -464,13 +472,20 @@ function pmbus_upgrade:standard_load_power_supply_app(soft_load_info, upgrade_pa
 end
 
 function pmbus_upgrade:process(upgrade_path)
-    local soft_load_info = self:standard_get_soft_load_info()
-    pcall(log_fru_info, soft_load_info)
+    local ok1, soft_load_info = self:standard_get_soft_load_info()
+    if not ok1 then
+        log:error('get soft load info failed, resp :%s', soft_load_info)
+        return fw_def.SUPPLY_1
+    end
+    local ok2, resp = pcall(log_fru_info, soft_load_info)
+    if not ok2 then
+        log:error('log fru info failed, resp :%s', resp)
+        return fw_def.SUPPLY_1
+    end
     -- 根据fru信息加载固件
     local ret = self:standard_load_power_supply_app(soft_load_info, upgrade_path)
     if ret ~= fw_def.SUPPLY_0 then
         log:error('Load app firmware failed, standard_load_power_supply_app return %d', ret)
-        error(ret)
     end
     return ret
 end
@@ -483,11 +498,13 @@ function pmbus_upgrade:standard_get_soft_load_info()
             return self:get_soft_load_info()
         end)
         if ok then
-            return resp
+            return ok, resp
         end
         log:error('read iic addr: 0x%x fail, try: %d', self.i2c_slot_addr, retry_times)
+        -- 查询失败，延时100ms
+        c_tasks.get_instance():sleep_ms(100)
     end
-    error('Get software load info from hardware failed, ret = %s', resp)
+    return ok, resp
 end
 
 function pmbus_upgrade:load_soft_bin_data_to_chip(soft_info_from_bin, frame_len, block_num, wait_time)

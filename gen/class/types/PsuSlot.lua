@@ -12,6 +12,55 @@ local utils = require 'mc.utils'
 
 local MPsuSlot = {}
 
+---@class MPsuSlot.IsSupportPowerOnUpgrade
+---@field IsSupportPowerOnUpgrade boolean
+local TIsSupportPowerOnUpgrade = {}
+TIsSupportPowerOnUpgrade.__index = TIsSupportPowerOnUpgrade
+TIsSupportPowerOnUpgrade.group = {}
+
+local function TIsSupportPowerOnUpgrade_from_obj(obj)
+    return setmetatable(obj, TIsSupportPowerOnUpgrade)
+end
+
+function TIsSupportPowerOnUpgrade.new(IsSupportPowerOnUpgrade)
+    return TIsSupportPowerOnUpgrade_from_obj({
+        IsSupportPowerOnUpgrade = IsSupportPowerOnUpgrade == nil and true or IsSupportPowerOnUpgrade
+    })
+end
+---@param obj MPsuSlot.IsSupportPowerOnUpgrade
+function TIsSupportPowerOnUpgrade:init_from_obj(obj)
+    self.IsSupportPowerOnUpgrade = obj.IsSupportPowerOnUpgrade == nil and true or obj.IsSupportPowerOnUpgrade
+end
+
+function TIsSupportPowerOnUpgrade:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TIsSupportPowerOnUpgrade.group)
+end
+
+TIsSupportPowerOnUpgrade.from_obj = TIsSupportPowerOnUpgrade_from_obj
+
+TIsSupportPowerOnUpgrade.proto_property = {'IsSupportPowerOnUpgrade'}
+
+TIsSupportPowerOnUpgrade.default = {false}
+
+TIsSupportPowerOnUpgrade.struct = {{name = 'IsSupportPowerOnUpgrade', is_array = false, struct = nil}}
+
+function TIsSupportPowerOnUpgrade:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'IsSupportPowerOnUpgrade', self.IsSupportPowerOnUpgrade, 'bool', false, errs,
+        need_convert)
+
+    TIsSupportPowerOnUpgrade:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TIsSupportPowerOnUpgrade.proto_property, errs, need_convert)
+    return self
+end
+
+function TIsSupportPowerOnUpgrade:unpack(_)
+    return self.IsSupportPowerOnUpgrade
+end
+
+MPsuSlot.IsSupportPowerOnUpgrade = TIsSupportPowerOnUpgrade
+
 ---@class MPsuSlot.FruSource
 ---@field FruSource integer
 local TFruSource = {}

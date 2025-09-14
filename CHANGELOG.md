@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.104] - 2025-9-13
+支持QB900电源砖升级
+
 ## [1.70.103] - 2025-9-13
 canbus黑匣子收集事件优化以及通信异常情况下拉起巡检时间优化
 

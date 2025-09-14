@@ -17,6 +17,7 @@ local utils = require 'power_mgmt_utils'
 local c_psu_slot_object = require 'device.psu_slot'
 local c_efficiency_curve_object = require 'efficiency_curve'
 local system_power = require 'system_power'
+local fw_def = require 'macros.fw_def'
 local mdb = require 'mc.mdb'
 local power_mgmt = require 'device.power_mgmt'
 local custom_msg = require 'messages.custom'
@@ -384,7 +385,7 @@ function psu_manager:power_upgrade(upgrade_path, upgrade_process, para_tab)
         return resp
     end
     log:error('ps%d upgrade failed, resp = %s', self.ps_id, resp)
-    return E_FAILED
+    return fw_def.SUPPLY_1
 end
 
 function psu_manager:psm_monitor_stop()

@@ -49,6 +49,8 @@ local upgrade_process = {
     start_process = 0,
     init = function(self, init_progress)
         self.cur_progress = init_progress
+        self.step_progress = init_progress
+        self.start_process = init_progress
     end,
     get_comp_percent = function(self)
         return self.cur_progress
@@ -148,16 +150,48 @@ local function upgrade_one_psu(upgrade_path, psu_obj, pro_percent, para_tab)
     end
     local ret = upgrade_psu(psu_obj, upgrade_path, upgrade_process, para_tab)
     if ret ~= fw_def.SUPPLY_0 then
-        upgrade_result = fw_def.ERROR_CODE.FirmwareUpgradeError
         if ret ~= fw_def.SUPPLY_3 and ret ~= fw_def.SUPPLY_6 then
             log:error('[power_mgmt] upgrade ps%d failed, ret = %s', psu_obj.ps_id, ret)
+            upgrade_result = fw_def.ERROR_CODE.FirmwareUpgradeError
             return false, upgrade_result
         end
         log:warn('[power_mgmt] ps%d upgrading unsupported, ret = %s', psu_obj.ps_id, ret)
     else
         log:notice('[power_mgmt] ps%d upgrade successfully', psu_obj.ps_id)
     end
-    return true, upgrade_result
+    return true, upgrade_result, ret
+end
+
+local function check_upgrade_result(result, psu_num)
+    local supply_6_num = 0
+    local supply_0_num = 0
+
+    -- 一个机型可能有多种型号电源，遍历电源升级时，会出现电源升级包和电源型号不匹配的场景，即SUPPLY_6，不属于升级失败
+    -- 需要分别统计SUPPLY_0（升级成功）和 SUPPLY_6（电源升级hpm包和电源型号不匹配）的电源个数
+    for psu_id, psu_res in pairs(result) do
+        if psu_res == fw_def.SUPPLY_6 then
+            supply_6_num = supply_6_num + 1
+        elseif psu_res == fw_def.SUPPLY_0 then
+            supply_0_num = supply_0_num + 1
+        end
+    end
+
+    log:notice('check_upgrade_result supply_6_num %s supply_0_num %s', supply_6_num, supply_0_num)
+
+    -- 所有电源升级报错都是SUPPLY_6（电源升级hpm包和电源型号不匹配）， 没有电源升级成功，此升级包是无效的升级包，返回升级失败
+    if supply_6_num == psu_num then
+        return fw_def.ERROR_CODE.FirmwareUpgradeError
+    -- 所有电源都升级成功，返回升级成功
+    elseif supply_0_num == psu_num then
+        return fw_def.ERROR_CODE.CommonFinish
+    -- 部分电源升级报错是SUPPLY_6（电源升级hpm包和电源型号不匹配），其余都升级成功
+    -- 电源升级包中类型的电源都已升级成功，返回升级成功
+    elseif supply_6_num + supply_0_num == psu_num then
+        return fw_def.ERROR_CODE.CommonFinish
+    -- 如果有其他类型升级报错，返回升级失败
+    else
+        return fw_def.ERROR_CODE.FirmwareUpgradeError
+    end
 end
 
 --支持双通道的电源需要再升级前设置其余电源的轮询通道，不支持则直接返回
@@ -193,21 +227,29 @@ end
 local function upgrade_each_psu(file_path, psu_objs, pro_percent, para_tab)
     local upgrade_result = fw_def.ERROR_CODE.CommonFinish
     local upgrade_path = extract_package(file_path)
+    local result = {}
     if not upgrade_path then
         utils.get_instance():set_upgrade_flag(false)
         upgrade_result = fw_def.ERROR_CODE.InvalidFirmwarePackage
         return upgrade_result
     end
-    local res, res1
+    local res, res1, ret
     for _, psu_obj in ipairs(psu_objs) do
         res1 = upgrade_set_psu_channle(psu_obj)
-        res, upgrade_result = upgrade_one_psu(upgrade_path, psu_obj, pro_percent, para_tab)
+        res, upgrade_result, ret = upgrade_one_psu(upgrade_path, psu_obj, pro_percent, para_tab)
         upgrade_recover_psu_channle(psu_obj, res1)
         if res == false then
             utils.get_instance():set_upgrade_flag(false)
             utils.operation_log(nil, 'Upgrade psu(%s) failed', psu_obj.ps_id)
             break
         end
+        result[psu_obj.ps_id] = ret
+    end
+
+    -- 根据每个电源的升级结果，对最终升级结果进行校验
+    if upgrade_result == fw_def.ERROR_CODE.CommonFinish then
+        upgrade_result = check_upgrade_result(result, #psu_objs)
+        log:notice('[power_mgmt] upgrade result %s', upgrade_result)
     end
     return upgrade_result
 end
@@ -243,7 +285,7 @@ end
 local function upgrade_power_process(system_id, firmware_type, file_path, component_idex, para_tab)
     -- 计算电源升级进度
     local psu_objs = c_psu_object.collection:fetch(function (object)
-        -- 获取协议和升级包匹配的电源
+        -- 获取协议和升级包匹配且支持升级的电源
         return COMPONENT_IDEX[object.Protocol] == component_idex and object.UpgradeSupported
     end)
 
@@ -413,8 +455,11 @@ power_upgrade.prepare_upgrade = prepare_upgrade
 power_upgrade.process_upgrade = process_upgrade
 power_upgrade.finish_upgrade = finish_upgrade
 power_upgrade.upgrade_power_process = upgrade_power_process
+power_upgrade.check_upgrade_result = check_upgrade_result
+power_upgrade.upgrade_each_psu = upgrade_each_psu
 power_upgrade.upgrade_set_psu_channle = upgrade_set_psu_channle
 power_upgrade.upgrade_recover_psu_channle = upgrade_recover_psu_channle
+power_upgrade.upgrade_process = upgrade_process
 
 function power_upgrade:ctor()
     signal.register_callback('upgrade_prepare_callback', nil, prepare_upgrade)

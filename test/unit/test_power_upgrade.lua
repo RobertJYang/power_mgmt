@@ -166,6 +166,43 @@ function TestPowerUpgrade:test_upgrade_check()
     lu.assertTrue(ok)
 end
 
+function TestPowerUpgrade:test_upgrade_result_check()
+    local result = {}
+    result[1] = 0
+    result[2] = 0
+    local psu_num = 2
+    local ok = pcall(function ()
+        power_upgrade.check_upgrade_result(result, psu_num)
+    end)
+    lu.assertTrue(ok)
+
+    local result1 = {}
+    local psu_num1 = 2
+    local ok1 = pcall(function ()
+        power_upgrade.check_upgrade_result(result1, psu_num1)
+    end)
+    lu.assertTrue(ok1)
+
+    local result2 = {}
+    result2[1] = 206
+    result2[2] = 0
+    local psu_num2 = 2
+    local ok2 = pcall(function ()
+        power_upgrade.check_upgrade_result(result2, psu_num2)
+    end)
+    lu.assertTrue(ok2)
+end
+
+function TestPowerUpgrade:test_upgrade_each_psu_check()
+    local tab = {}
+    local tab2 = {}
+    power_upgrade.upgrade_process.init(tab, 1)
+    local ok = pcall(function ()
+        power_upgrade.upgrade_each_psu('/root/test_upgrade', tab, 1, tab2)
+    end)
+    lu.assertTrue(ok)
+end
+
 function TestPowerUpgrade:test_signal()
     local ok = pcall(function ()
         signal.upgrade_prepare_callback()

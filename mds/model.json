@@ -991,6 +991,13 @@
                     2
                 ],
                 "baseType": "U8"
+            },
+            "IsSupportPowerOnUpgrade": {
+                "usage": [
+                    "CSR"
+                ],
+                "default": true,
+                "baseType": "Boolean"
             }
         }
     },
@@ -1081,11 +1088,11 @@
                 "primaryKey": true,
                 "default": 1
             },
-            "MinAllowedPSUCount4Upgrade": {
+            "MinAvailablePSUCountForUpgrade": {
                 "usage": ["CSR"],
                 "baseType": "U8",
                 "default": 255,
-                "description": "升级需要的最小在位且健康的电源个数， 255:N+N冗余模式， 其余：指定需要在位的电源个数"
+                "description": "升级需要的最小在位且健康的电源个数，255:N+N冗余模式， 其余：指定需要在位的电源个数"
             }
         }
     },
