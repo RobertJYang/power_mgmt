@@ -1,0 +1,15 @@
+{
+    "name": "power_mgmt",
+    "type": "application",
+    "deployConfig": "hardware.service",
+    "version": "1.70.106",
+    "required": [
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Debug.Performance",
+            "properties": {
+                "PerformanceSamplingIntervalMinutes": ["subscribe"]
+            }
+        }
+    ]
+}

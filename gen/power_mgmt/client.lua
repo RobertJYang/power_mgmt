@@ -33,7 +33,6 @@ local Chassis = require 'power_mgmt.json_types.Chassis'
 local SerialManagement = require 'power_mgmt.json_types.SerialManagement'
 local Uart = require 'power_mgmt.json_types.Uart'
 local File = require 'power_mgmt.json_types.File'
-local Performance = require 'power_mgmt.json_types.Performance'
 
 ---@class power_mgmt_client: BasicClient
 local power_mgmt_client = class(app_base.Client)
@@ -124,14 +123,6 @@ end
 
 function power_mgmt_client:ForeachUartObjects(cb)
     return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.Uart', cb, true)
-end
-
-function power_mgmt_client:GetPerformanceObjects()
-    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Debug.Performance', true)
-end
-
-function power_mgmt_client:ForeachPerformanceObjects(cb)
-    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Debug.Performance', cb, true)
 end
 
 function power_mgmt_client:GetUpdateServiceUpdateServiceObject()
@@ -369,21 +360,6 @@ function power_mgmt_client:OnFileInterfacesRemoved(cb, path_params)
                                '/bmc/kepler/Managers/:Id/Security/File'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
         cb, 'bmc.kepler.Managers.Security.File')
-end
-
-function power_mgmt_client:OnPerformancePropertiesChanged(cb)
-    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_properties_changed(self:get_bus(), '/bmc', cb,
-        'bmc.kepler.Debug.Performance')
-end
-
-function power_mgmt_client:OnPerformanceInterfacesAdded(cb)
-    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
-        'bmc.kepler.Debug.Performance')
-end
-
-function power_mgmt_client:OnPerformanceInterfacesRemoved(cb)
-    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
-        'bmc.kepler.Debug.Performance')
 end
 
 ---@param FilePath string

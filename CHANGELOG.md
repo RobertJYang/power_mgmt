@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.106] - 2025-9-15
+修复power_mgmt配置了调试版本依赖项的问题
+
 ## [1.70.105] - 2025-9-14
 修复组件依赖关系
 

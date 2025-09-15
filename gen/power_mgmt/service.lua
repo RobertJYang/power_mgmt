@@ -27,12 +27,12 @@ local PropertiesTypes = require 'power_mgmt.json_types.Properties'
 local PowerMgmtTypes = require 'power_mgmt.json_types.PowerMgmt'
 local OnePowerTypes = require 'power_mgmt.json_types.OnePower'
 local OnePowerMetricsTypes = require 'power_mgmt.json_types.OnePowerMetrics'
+local OutputControlTypes = require 'power_mgmt.json_types.OutputControl'
 local TemperaturesTypes = require 'power_mgmt.json_types.Temperatures'
 local StatusTypes = require 'power_mgmt.json_types.Status'
 local EfficiencyCurveTypes = require 'power_mgmt.json_types.EfficiencyCurve'
 local MetricTypes = require 'power_mgmt.json_types.Metric'
 local CollectorTypes = require 'power_mgmt.json_types.Collector'
-local OutputControlTypes = require 'power_mgmt.json_types.OutputControl'
 local CapacitorTypes = require 'power_mgmt.json_types.Capacitor'
 local CapacitorMetricsTypes = require 'power_mgmt.json_types.CapacitorMetrics'
 local BlackBoxTypes = require 'power_mgmt.json_types.BlackBox'
@@ -59,12 +59,12 @@ end
 local OnePower = mdb.register_object('/bmc/kepler/Systems/:SystemId/PowerMgmt/:ID', {
     {name = 'bmc.kepler.Systems.PowerMgmt.OnePower', interface = OnePowerTypes.interface},
     {name = 'bmc.kepler.Systems.PowerMgmt.OnePower.Metrics', interface = OnePowerMetricsTypes.interface},
+    {name = 'bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl', interface = OutputControlTypes.interface},
     {name = 'bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures', interface = TemperaturesTypes.interface},
     {name = 'bmc.kepler.Systems.PowerMgmt.OnePower.Status', interface = StatusTypes.interface},
     {name = 'bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve', interface = EfficiencyCurveTypes.interface},
     {name = 'bmc.kepler.Metric', interface = MetricTypes.interface},
     {name = 'bmc.kepler.Release.OnePower.Collector', interface = CollectorTypes.interface},
-    {name = 'bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl', interface = OutputControlTypes.interface},
     {name = 'bmc.kepler.Chassis.PowerSubsystem.Capacitor', interface = CapacitorTypes.interface},
     {name = 'bmc.kepler.Chassis.PowerSubsystem.Capacitor.Metrics', interface = CapacitorMetricsTypes.interface},
     {name = 'bmc.kepler.Object.Properties', interface = PropertiesTypes.interface}
@@ -154,12 +154,12 @@ function power_mgmt_service:ImplOnePowerOnePowerReset(cb)
     model.ImplOnePowerOnePowerReset(cb)
 end
 
-function power_mgmt_service:ImplOnePowerOutputControlSetOutputPowerLimitWatts(cb)
-    model.ImplOnePowerOutputControlSetOutputPowerLimitWatts(cb)
-end
-
 function power_mgmt_service:ImplOnePowerOnePowerSetPowerSupplyCircuit(cb)
     model.ImplOnePowerOnePowerSetPowerSupplyCircuit(cb)
+end
+
+function power_mgmt_service:ImplOnePowerOutputControlSetOutputPowerLimitWatts(cb)
+    model.ImplOnePowerOutputControlSetOutputPowerLimitWatts(cb)
 end
 
 function power_mgmt_service:ImplOnePowerStatusSetSleepMode(cb)

@@ -37,3 +37,7 @@ if(CONAN_DEFS_CHIPV2_ENABLE)
 else()
     install(FILES platforms/chipv1/log_def.lua DESTINATION ${APP_INSTALL_DIR}/lualib/macros)
 endif()
+
+if (NOT ${CMAKE_BUILD_TYPE} STREQUAL Release)
+    install(DIRECTORY gen/debug/ DESTINATION ${APP_INSTALL_DIR}/debug OPTIONAL)
+endif()
