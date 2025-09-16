@@ -301,8 +301,8 @@ function canbus:canbus_get_property_info()
         模块预告警信息
     --]]
     local property_tpsu_info = {
-        [0x010E] = {'TotalRunningHours',       'int',    1   },
-        [0x012F] = {'PowerSupplyType',         'char',   255 },
+        [0x010E] = {'TotalRunningHours',       'int',       1},
+        [0x012F] = {'PowerSupplyType',         'char',    255},
         [0x0170] = {'InputPowerWatts',         'int',    1024},
         [0x0171] = {'InputFrequencyHz',        'double', 1024},
         [0x0172] = {'InputCurrentAmps',        'double', 1024},
@@ -313,11 +313,11 @@ function canbus:canbus_get_property_info()
         [0x017F] = {'InnerTemperatureCelsius','double',  1024},
         [0x0180] = {'InletTemperatureCelsius', 'double', 1024},
         [0x0182] = {'OutputCurrentAmps',       'double', 1024},
-        [0x0183] = {'AlarmStatus',             'int',    1   },
+        [0x0183] = {'AlarmStatus',             'int',       1},
         [0x019c] = {'AInputVoltage',           'int',    1024},
         [0x019d] = {'BInputVoltage',           'int',    1024},
         [0x0510] = {'TruboMoni',               'double', 1024},
-        [0x0520] = {'PreAlarmStatus',          'int',    1   }
+        [0x0520] = {'PreAlarmStatus',          'int',       1}
     }
     return property_tpsu_info
 end

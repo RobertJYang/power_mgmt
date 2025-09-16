@@ -518,7 +518,7 @@ function cmds.canbus_load_firmware_by_frame_tpsu(chip, block_id, frame_num, bloc
         if ret ~= E_OK then
             log:error('send_download_frame, write %dth frame failed', frame_id)  -- 此处不退出，继续发送
         end
-        utils.msleep(2)
+        tasks.sleep_ms(2)
     end
     return E_OK
 end
