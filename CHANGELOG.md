@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.107] - 2025-9-16
+门禁问题清理
+
 ## [1.70.106] - 2025-9-15
 修复power_mgmt配置了调试版本依赖项的问题
 
