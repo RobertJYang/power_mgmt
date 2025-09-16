@@ -270,8 +270,8 @@ function log_service:aclost_check_task(bus, aclost_record)
                 log:maintenance(log.MLOG_WARN, log.FC__PUBLIC_OK, rec)
             end)
         end
-        -- 因为电源ACLOST没有进行防抖，保证至少10秒才能进行一次黑匣子收集, 掉电标识只要在10s内获取到就行
-        if collect_time >= 5 and aclost_flag then
+        -- AC后，先让电源组件保证电源告警轮询一遍再收集黑匣子日志，延时10分钟后再收集黑匣子
+        if collect_time >= 300 and aclost_flag then
             collect_time = 0
             ok = pcall(write_black_box_log, bus)
             aclost_flag = not ok -- 可能psu protocol未注册好，新增重试

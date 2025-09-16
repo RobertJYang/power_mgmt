@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.108] - 2025-9-16
+黑匣子收集长度和延时问题修复
+
 ## [1.70.107] - 2025-9-16
 门禁问题清理
 

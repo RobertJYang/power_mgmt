@@ -82,7 +82,7 @@ end
 function TestLogService:test_aclost_check_task_1()
     local aclost_record = {
         Id = "AclostRecord",
-        ResetFlag = 0,
+        ResetFlag = 2,
         Flag = 85,
         CurTime = 0}
     local bus

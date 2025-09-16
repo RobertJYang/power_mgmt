@@ -72,6 +72,9 @@ canbus.protocol = {
     CANBUS_QUERY_DATA_SIZE = 17, --0X40的消息长度
     CANBUS_BLACK_BOX_FRAME_SIZE = 0x15, --黑匣子一帧的长度
     CANBUS_BLACK_START_ADDR = 2, --黑匣子内容起始地址，从黑匣子读出来内容后有效内容的起始地址
+    CANBUS_BLACK_BOX_MAX_LEN = 3600, --支持的黑匣子最大长度，20（帧）*6（byte)*30(序列号)=3600
+    CANBUS_MAX_BLACK_BOX_BLOCK_NUMBER = 0x1D,
+    CANBUS_BLACK_BOX_DELAY = 20, --每个序列号黑匣子读取延时间隔，按照电源建议TPSU延时200MS
 }
 
 canbus.tpsu_cmd = {

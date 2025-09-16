@@ -22,8 +22,6 @@ local class = require 'mc.class'
 
 local canbus = class()
 
-local MAX_BLACK_BOX_BLOCK_NUMBER<const> = 0x1D
-local BLACK_BOX_MAX_LEN_CANBUS<const> = 2048
 local CANBUS_RETRY_COUNT <const> = 3
 local CAN_EXTENDED_FRAME <const> = 4
 local CAN_POWER_PROTOCOL <const> = 0x3f
@@ -102,6 +100,9 @@ canbus.protocol = {
     CANBUS_QUERY_DATA_SIZE = 12, --0X40的消息长度， 12个命令字
     CANBUS_BLACK_BOX_FRAME_SIZE = 0xb, --黑匣子一帧的长度
     CANBUS_BLACK_START_ADDR = 1, --黑匣子内容起始地址，从黑匣子读出来内容后有效内容的起始地址
+    CANBUS_BLACK_BOX_MAX_LEN = 2048, --支持的黑匣子最大长度
+    CANBUS_MAX_BLACK_BOX_BLOCK_NUMBER = 0x1D - 1, --和历史代码保持一致，最大支持序列号
+    CANBUS_BLACK_BOX_DELAY = 100, --每个序列号黑匣子读取延时间隔，历史板子延时1S
 }
 
 -- CAN读取读取多帧信息时的错误类型
@@ -1322,15 +1323,15 @@ end
 function canbus:get_event_log()
     local black_box_data_table = {}
     local ok, data = pcall(function ()
-        for i = 0, MAX_BLACK_BOX_BLOCK_NUMBER - 1 do
+        for i = 0, self.protocol.CANBUS_MAX_BLACK_BOX_BLOCK_NUMBER do
             table.insert(black_box_data_table, self:get_black_box_data(i))
-            skynet.sleep(10)
+            skynet.sleep(self.protocol.CANBUS_BLACK_BOX_DELAY)
         end
     end)
     if not ok then
         log:error('[pmbus]ps%d get event log failed, msg: %s', self.ps_id, data)
     end
-    return BLACK_BOX_MAX_LEN_CANBUS, table.concat(black_box_data_table)
+    return self.protocol.CANBUS_BLACK_BOX_MAX_LEN, table.concat(black_box_data_table)
 end
 
 local CRC16Lookup = {
