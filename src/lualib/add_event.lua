@@ -24,7 +24,7 @@ function c_add_event.generate_power_failure(assert, time_stamp)
     param[#param + 1] = { 'State', assert }
     param[#param + 1] = { 'EventKeyId', 'PSU.PSUServerPowerFailure' }
     param[#param + 1] = { 'MessageArgs', cjson.encode({time_stamp}) }
-    param[#param + 1] = { 'SystemId', '1' }
+    param[#param + 1] = { 'SystemId', '' }
     param[#param + 1] = { 'ManagerId', '' }
     param[#param + 1] = { 'ChassisId', '' }
     param[#param + 1] = { 'NodeId', '' }
