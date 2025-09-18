@@ -28,7 +28,7 @@ return function (obj)
             for prop, value in pairs(batch_query_info_resp) do
                 self:dal_refresh_property(prop, value)
             end
-            self:health_check(batch_query_info_resp.AlarmStatus)
+            self:health_check(batch_query_info_resp)
             self.protocol:canbus_ms_channel_switch(QUERY_INFO_OK)
         else
             self.protocol:canbus_ms_channel_switch(QUERY_INFO_FAIL)
@@ -39,7 +39,7 @@ return function (obj)
 
     function psu_slot:update_health_event(alarm_status)
         if not alarm_status then
-            return
+            return {}
         end
         local event = 0
         -- 输出过压
@@ -56,13 +56,12 @@ return function (obj)
             over_temper_fault = get_pbit(7)
             event = event | get_pbit(3)
         end
-        self:dal_refresh_property('health_event', {
+
+        return {
             event = event,
             output_voltage_fault = output_over_voltage,
             temper_fault = over_temper_fault,
-        })
-        self:dal_refresh_property('health', event)
-        return E_OK
+        }
     end
 
     function psu_slot:update_communication_status()
