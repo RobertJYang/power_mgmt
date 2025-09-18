@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.111] - 2025-9-16
+PSU电源部分相关告警通过修改参数值模拟故障注入测试，web依旧无法告警
+
 ## [1.70.110] - 2025-9-17
 门禁问题清理
 

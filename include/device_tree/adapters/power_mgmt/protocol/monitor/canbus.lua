@@ -104,15 +104,23 @@ return function (obj)
 
     function psu_slot:update_health_event(alarm_status)
         if not alarm_status then
-            return
+            return {}
         end
         local event = 0
+        -- 输出欠压
+        local output_under_voltage = alarm_status & get_pbit(10)
+        if output_under_voltage > 0 then
+            -- 根据canbus协议AlarmStatus属性bit10为1，代表输出欠压。但是根据电源告警，若输出欠压，OutputVoltageFault bit4需要置为1
+            output_under_voltage = get_pbit(4)
+        end
+ 
         -- 输出过压
         local output_over_voltage = alarm_status & get_pbit(8)
         if output_over_voltage > 0 then
             -- 根据canbus协议AlarmStatus属性bit8为1，代表输出过压。但是根据电源告警，若输出过压，OutputVoltageFault bit7需要置为1
             output_over_voltage = get_pbit(7)
         end
+        local output_voltage_fault = output_under_voltage | output_over_voltage
 
         -- 输入欠压
         local input_under_voltage = alarm_status & get_pbit(1)
@@ -144,19 +152,55 @@ return function (obj)
             -- 根据canbus协议AlarmStatus属性bit16为1，代表输出过流。但是根据电源告警，若输出过流，OutputCurrentFault bit7需要置为1
             output_over_current = get_pbit(7)
         end
-        self:dal_refresh_property('health_event', {
+        return {
             event = event,
-            output_voltage_fault = output_over_voltage,
+            output_voltage_fault = output_voltage_fault,
             output_current_fault = output_over_current,
             temper_fault = over_temper_fault,
             input_voltage_fault = input_voltage_fault
-        })
-        self:dal_refresh_property('health', event)
-        return E_OK
+        }
     end
 
-    function psu_slot:health_check(alarm_status)
-        self:update_health_event(alarm_status)
+    function psu_slot:update_pre_health_event(health_event, pre_alarm_status)
+        if not pre_alarm_status then
+            return health_event
+        end
+ 
+        local event = 0
+        -- 输入电压偏高
+        local input_over_voltage = pre_alarm_status & get_pbit(0)
+        if input_over_voltage > 0 then
+            -- 根据canbus协议AlarmStatus属性bit0为1，代表输入电压偏高。但是根据电源告警，若输入电压偏高，InputVoltageFault bit6需要置为1
+            input_over_voltage = get_pbit(6)
+        end
+ 
+        -- 输入电压偏低
+        local input_under_voltage = pre_alarm_status & get_pbit(1)
+        if input_under_voltage > 0 then
+            -- 根据canbus协议AlarmStatus属性bit1为1，代表输入电压偏低。但是根据电源告警，若输入电压偏低，InputVoltageFault bit5需要置为1
+            input_under_voltage = get_pbit(5)
+        end
+        local input_voltage_warn = input_under_voltage | input_over_voltage
+ 
+        -- 温度偏高
+        local over_temper_warn = pre_alarm_status & get_pbit(16)
+        if over_temper_warn > 0 then
+            -- 根据canbus协议AlarmStatus属性bit16为1，代表温度偏高。但是根据电源告警，若温度偏高，OverTemperature bit6需要置为1
+            over_temper_warn = get_pbit(6)
+            event = event | get_pbit(3)
+        end
+        
+        health_event.event = health_event.event | event
+        health_event.temper_fault = health_event.temper_fault | over_temper_warn
+        health_event.input_voltage_fault = health_event.input_voltage_fault | input_voltage_warn
+        return health_event
+    end
+ 
+    function psu_slot:health_check(batch_query_info_resp)
+        local health_event = self:update_health_event(batch_query_info_resp.AlarmStatus)
+        health_event = self:update_pre_health_event(health_event, batch_query_info_resp.PreAlarmStatus)
+        self:dal_refresh_property('health_event', health_event)
+        self:dal_refresh_property('health', health_event.event)
         self.scan_status = self.scan_status | get_pbit(0)
         self:dal_refresh_property('scan_status', self.scan_status)
     end
@@ -170,7 +214,7 @@ return function (obj)
             for prop, value in pairs(batch_query_info_resp) do
                 self:dal_refresh_property(prop, value)
             end
-            self:health_check(batch_query_info_resp.AlarmStatus)
+            self:health_check(batch_query_info_resp)
         else
             log:info('[power_mgmt]ps%s refresh_batch_query_info failed, response = %s', self.ps_id,
                         batch_query_info_resp)
