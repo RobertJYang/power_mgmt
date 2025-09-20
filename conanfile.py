@@ -9,6 +9,8 @@
 # See the Mulan PSL v2 for more details.
 from conanbase import ConanBase
 
+required_conan_version = ">=1.60.0"
+
 
 class AppConan(ConanBase):
     def package(self):
@@ -17,14 +19,3 @@ class AppConan(ConanBase):
 
     def package_info(self):
         pass
-        
-    def _configure_cmake(self):
-        super()._configure_cmake()
-        defs = {}
-        #当存在编译选项chipv2_enable=True时，编译chipv2芯片特性
-        if self.options.chipv2_enable:
-            defs["CONAN_DEFS_CHIPV2_ENABLE"] = True
-        else:
-            defs["CONAN_DEFS_CHIPV2_ENABLE"] = False
-        self._cmake.configure(args=["--no-warn-unused-cli"], defs=defs)
-        return self._cmake
