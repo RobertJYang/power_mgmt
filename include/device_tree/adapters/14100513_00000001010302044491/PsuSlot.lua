@@ -464,7 +464,8 @@ function psu_slot:time_service_task()
 end
 
 function psu_slot:update_firmware_info_task()
-    local input_type_old = 0
+    local input_type_old
+    local input_type_new
     while true do
         input_type_new = self.protocol:get_power_supply_type()
         if input_type_new ~= input_type_old then
