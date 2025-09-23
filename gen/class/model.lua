@@ -730,7 +730,7 @@ local OnePower = {
                 ['req'] = {
                     {
                         ['baseType'] = 'String',
-                        ['enum'] = {'ForceRestart', 'ForceOn', 'ForceOff'},
+                        ['enum'] = {'ForceRestart', 'ForceOff', 'ForceOn', 'On', 'PowerCycle'},
                         ['param'] = 'ResetType'
                     }
                 },
@@ -1468,7 +1468,7 @@ local PowerConverter = {
                 ['req'] = {
                     {
                         ['baseType'] = 'String',
-                        ['enum'] = {'ForceRestart', 'ForceOn', 'ForceOff'},
+                        ['enum'] = {'ForceRestart', 'ForceOff', 'ForceOn', 'On', 'PowerCycle'},
                         ['param'] = 'ResetType'
                     }
                 },

@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.115] - 2025-9-23
+新增电源开关机设置方法参数取值及错误引擎
+
 ## [1.70.114] - 2025-9-22
 刷新电源固件版本号时，使用全局变量，需优化
 

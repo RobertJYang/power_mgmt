@@ -62,7 +62,7 @@ local SLEEP_MODE_VALUE = {
 
 local RESET_TYPE = {
     ['ForceOff'] = 0x01,
-    ['ForceOn'] = 0x00
+    ['On'] = 0x00
 }
 
 --cabbus的协议信息

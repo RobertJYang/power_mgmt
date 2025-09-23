@@ -10,7 +10,8 @@
                         {
                             "options": {
                                 "emitsChangedSignal": "true"
-                            }
+                            },
+                            "example": 0
                         }
                     ]
                 }
@@ -31,6 +32,10 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U32"
+                        },
+                        {
+                            "example": 1,
+                            "constraint": "\u7528\u4e8e\u552f\u4e00\u6807\u8bc6OnePower\u5bf9\u8c61"
                         }
                     ]
                 },
@@ -87,6 +92,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/String"
+                        },
+                        {
+                            "example": "pmbus"
                         }
                     ]
                 },
@@ -94,6 +102,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/String"
+                        },
+                        {
+                            "example": "PSU1"
                         }
                     ]
                 },
@@ -101,6 +112,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/String"
+                        },
+                        {
+                            "example": "2020-10-31"
                         }
                     ]
                 },
@@ -108,6 +122,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/String"
+                        },
+                        {
+                            "example": "EXU"
                         }
                     ]
                 },
@@ -189,7 +206,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 149
                         }
                     ]
                 },
@@ -202,7 +220,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 162
                         }
                     ]
                 },
@@ -215,7 +234,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 223
                         }
                     ]
                 },
@@ -228,7 +248,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 12.26
                         }
                     ]
                 },
@@ -241,7 +262,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 0.72
                         }
                     ]
                 },
@@ -254,7 +276,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 12.18
                         }
                     ]
                 },
@@ -267,7 +290,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 900
                         }
                     ]
                 },
@@ -280,7 +304,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 26
                         }
                     ]
                 },
@@ -293,7 +318,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 43
                         }
                     ]
                 },
@@ -306,7 +332,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 39
                         }
                     ]
                 },
@@ -314,6 +341,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U8"
+                        },
+                        {
+                            "example": 1
                         }
                     ]
                 },
@@ -342,6 +372,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U8"
+                        },
+                        {
+                            "example": 0
                         }
                     ]
                 },
@@ -349,6 +382,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U16"
+                        },
+                        {
+                            "example": 0
                         }
                     ]
                 },
@@ -363,6 +399,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U8"
+                        },
+                        {
+                            "example": 0
                         }
                     ]
                 },
@@ -370,6 +409,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U8"
+                        },
+                        {
+                            "example": 0
                         }
                     ]
                 },
@@ -384,6 +426,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/String"
+                        },
+                        {
+                            "example": "Normal"
                         }
                     ]
                 },
@@ -413,6 +458,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U8"
+                        },
+                        {
+                            "example": 15
                         }
                     ]
                 },
@@ -424,7 +472,8 @@
                         {
                             "options": {
                                 "emitsChangedSignal": "true"
-                            }
+                            },
+                            "example": 0
                         }
                     ]
                 },
@@ -436,7 +485,8 @@
                         {
                             "options": {
                                 "emitsChangedSignal": "true"
-                            }
+                            },
+                            "example": 2097154
                         }
                     ]
                 },
@@ -448,7 +498,8 @@
                         {
                             "options": {
                                 "emitsChangedSignal": "true"
-                            }
+                            },
+                            "example": 0
                         }
                     ]
                 },
@@ -603,6 +654,10 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U32"
+                        },
+                        {
+                            "example": 1,
+                            "constraint": "\u7528\u4e8e\u552f\u4e00\u6807\u8bc6OnePower\u5bf9\u8c61"
                         }
                     ]
                 },
@@ -659,6 +714,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/String"
+                        },
+                        {
+                            "example": "pmbus"
                         }
                     ]
                 },
@@ -666,6 +724,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/String"
+                        },
+                        {
+                            "example": "PSU1"
                         }
                     ]
                 },
@@ -673,6 +734,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/String"
+                        },
+                        {
+                            "example": "2020-10-31"
                         }
                     ]
                 },
@@ -680,6 +744,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/String"
+                        },
+                        {
+                            "example": "EXU"
                         }
                     ]
                 },
@@ -716,7 +783,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 149
                         }
                     ]
                 },
@@ -729,7 +797,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 162
                         }
                     ]
                 },
@@ -742,7 +811,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 223
                         }
                     ]
                 },
@@ -755,7 +825,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 12.26
                         }
                     ]
                 },
@@ -768,7 +839,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 0.72
                         }
                     ]
                 },
@@ -781,7 +853,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 12.18
                         }
                     ]
                 },
@@ -794,7 +867,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 900
                         }
                     ]
                 },
@@ -807,7 +881,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 26
                         }
                     ]
                 },
@@ -820,7 +895,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 43
                         }
                     ]
                 },
@@ -833,7 +909,8 @@
                             "options": {
                                 "emitsChangedSignal": "true",
                                 "volatile": true
-                            }
+                            },
+                            "example": 39
                         }
                     ]
                 },
@@ -841,6 +918,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U8"
+                        },
+                        {
+                            "example": 1
                         }
                     ]
                 },
@@ -869,6 +949,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U8"
+                        },
+                        {
+                            "example": 0
                         }
                     ]
                 },
@@ -876,6 +959,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U16"
+                        },
+                        {
+                            "example": 0
                         }
                     ]
                 },
@@ -890,6 +976,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U8"
+                        },
+                        {
+                            "example": 0
                         }
                     ]
                 },
@@ -897,6 +986,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U8"
+                        },
+                        {
+                            "example": 0
                         }
                     ]
                 },
@@ -911,6 +1003,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/String"
+                        },
+                        {
+                            "example": "Normal"
                         }
                     ]
                 },
@@ -940,6 +1035,9 @@
                     "allOf": [
                         {
                             "$ref": "base.json#/U8"
+                        },
+                        {
+                            "example": 15
                         }
                     ]
                 },
@@ -951,7 +1049,8 @@
                         {
                             "options": {
                                 "emitsChangedSignal": "true"
-                            }
+                            },
+                            "example": 0
                         }
                     ]
                 },
@@ -963,7 +1062,8 @@
                         {
                             "options": {
                                 "emitsChangedSignal": "true"
-                            }
+                            },
+                            "example": 0
                         }
                     ]
                 },

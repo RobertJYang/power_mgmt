@@ -22,7 +22,7 @@ function TestCanbusTpsu:test_reset()
         }
     }
     local ok, _ = pcall(function()
-        return canbus_tpsu.reset(canbus_tpsu_mock, 'On')
+        return canbus_tpsu.reset(canbus_tpsu_mock, 'ForceOn')
     end)
     lu.assertEquals(ok, false)
 
@@ -33,7 +33,7 @@ function TestCanbusTpsu:test_reset()
     lu.assertTrue(ok)
 
     ok, _ = pcall(function()
-        return canbus_tpsu.reset(canbus_tpsu_mock, 'ForceOn')
+        return canbus_tpsu.reset(canbus_tpsu_mock, 'On')
     end)
     lu.assertTrue(ok)
 end

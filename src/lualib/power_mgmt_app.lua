@@ -323,6 +323,9 @@ function cpower_mgmt:set_power_sleep_mode(ctx, obj, sleep_mode)
 end
 
 function cpower_mgmt:set_power_reset_type(ctx, obj, reset_type)
+    if reset_type ~= "On" and  reset_type ~= "ForceOff" and reset_type ~= "ForceRestart" then
+        error(base_msg.PropertyValueNotInList(reset_type, "%ResetType"))
+    end
     local err_info = self.psu_service:set_power_reset_type(obj.SlotNumber, reset_type)
     if err_info then
         log_operation(ctx, 'Set psu%s reset failed', obj.SlotNumber)
