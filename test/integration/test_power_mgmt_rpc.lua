@@ -224,10 +224,10 @@ local function test_set_power_reset(bus)
         onepower_obj:Reset_PACKED(ctx.new(), "ForceOff")
     end)
     lu.assertErrorMsgContains("ActionNotSupported", function ()
-        onepower_obj:Reset_PACKED(ctx.new(), "ForceOn")
+        onepower_obj:Reset_PACKED(ctx.new(), "On")
     end)
     lu.assertErrorMsgContains("PropertyValueNotInList", function ()
-        onepower_obj:Reset_PACKED(ctx.new(), "On")
+        onepower_obj:Reset_PACKED(ctx.new(), "ForceOn")
     end)
 end
 

@@ -1207,8 +1207,8 @@ function TResetReq:validate(prefix, errs, need_convert)
     validate.Optional(prefix .. 'ResetType', self.ResetType, 'string', false, errs, need_convert)
 
     if self.ResetType ~= nil then
-        validate.Enum(prefix .. 'ResetType', self.ResetType, '', {'ForceRestart', 'ForceOn', 'ForceOff'}, errs,
-            need_convert)
+        validate.Enum(prefix .. 'ResetType', self.ResetType, '',
+            {'ForceRestart', 'ForceOff', 'ForceOn', 'On', 'PowerCycle'}, errs, need_convert)
     end
 
     TResetReq:remove_error_props(errs, self)
