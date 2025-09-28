@@ -55,6 +55,12 @@ local can_data_info = bs.new([[<<
     sigid_and_error:16/big,
     data/string
 >>]])
+
+local can_frame_data = bs.new([[<<
+    sigid_and_error:16/big,
+    data/string
+>>]])
+
 local SLEEP_MODE_VALUE = {
     [0x55] = 'DeepSleep',
     [0xAA] = 'Normal'
@@ -579,14 +585,16 @@ function canbus:canbus_load_firmware_by_frame_plugin(block_id, frame_num, block_
 end
 
 function canbus:canbus_get_factory_type()
-    local canbus_sigid = canbus.cmd.CANBUS_CMD_MODULE_FETURES
-    local data = self:get_signal_data(canbus_sigid)
-    if not data then
+    local recv_data = self:get_canbus_basic_info()
+    if not recv_data then
         log:error('canbus_get_factory_type failed, psid: %s', self.ps_id)
         return E_FAILED, -1
     end
+    --硬件特征值在批量命令0x50的第一个位置，在HD或者ZY的APP被擦除情况下，只能0x50可以读取硬件特征值
+    local canbus_data = recv_data.canbus_data:sub(1, self.protocol.CANBUS_FRAME_DATA_SIZE)
+    canbus_data = can_frame_data:unpack(canbus_data)
     --40-43为多元化场景bit域
-    local version1 = data:sub(1, 1)  --对应协议的byte2的低4bit，byte0-byte1解包时已经去掉
+    local version1 = canbus_data.data:sub(1, 1)  --对应协议的byte2的低4bit，byte0-byte1解包时已经去掉
     local ver2 = string.unpack('B', version1)
     return E_OK, (ver2 & 0xf)
 end

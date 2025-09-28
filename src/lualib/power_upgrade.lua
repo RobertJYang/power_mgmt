@@ -119,9 +119,13 @@ local function is_support_upgrade(psu_obj)
     return is_singal_psu_support() or psu_service.get_instance():check_ps_num_exclude_ps({[psu_obj.ps_id] = 1})
 end
 
-local function upgrade_psu(psu_obj, upgrade_path, process, para_tab)
+local function upgrade_psu(psu_obj, upgrade_path, process, para_tab, upgrade_channel)
+    local chip = psu_obj.psu_slot.PsuChip[enums.PSU_CHIP_OBJECT.CHIP]
+    if upgrade_channel == 1 then
+        chip = psu_obj.psu_slot.PsuBackupChip[enums.PSU_CHIP_OBJECT.CHIP]
+    end
     local ok, res = pcall(function ()
-        return lock_chip.get_instance():retry_lock_chip(psu_obj.psu_slot.PsuChip[enums.PSU_CHIP_OBJECT.CHIP])
+        return lock_chip.get_instance():retry_lock_chip(chip)
     end)
     if not ok then
         log:error('[power_mgmt] upgrade ps%d failed, ret = %s', psu_obj.ps_id, res)
@@ -129,7 +133,7 @@ local function upgrade_psu(psu_obj, upgrade_path, process, para_tab)
     end
     local ret = psu_obj:power_upgrade(upgrade_path, process, para_tab)
     ok, res = pcall(function ()
-        return lock_chip.get_instance():retry_unlock_chip(psu_obj.psu_slot.PsuChip[enums.PSU_CHIP_OBJECT.CHIP])
+        return lock_chip.get_instance():retry_unlock_chip(chip)
     end)
     -- 认为升级执行完成，仅解锁失败，记录解锁失败日志
     if not ok then
@@ -138,7 +142,7 @@ local function upgrade_psu(psu_obj, upgrade_path, process, para_tab)
     return ret
 end
 
-local function upgrade_one_psu(upgrade_path, psu_obj, pro_percent, para_tab)
+local function upgrade_one_psu(upgrade_path, psu_obj, pro_percent, para_tab, upgrade_channel)
     local upgrade_result = fw_def.ERROR_CODE.CommonFinish
     upgrade_process:set_step_progress(upgrade_process:get_step_progress() + pro_percent)
     log:notice('[power_mgmt] upgrade ps%d', psu_obj.ps_id)
@@ -148,7 +152,7 @@ local function upgrade_one_psu(upgrade_path, psu_obj, pro_percent, para_tab)
         upgrade_result = fw_def.ERROR_CODE.InsufficientPowerSupply
         return false, upgrade_result
     end
-    local ret = upgrade_psu(psu_obj, upgrade_path, upgrade_process, para_tab)
+    local ret = upgrade_psu(psu_obj, upgrade_path, upgrade_process, para_tab, upgrade_channel)
     if ret ~= fw_def.SUPPLY_0 then
         if ret ~= fw_def.SUPPLY_3 and ret ~= fw_def.SUPPLY_6 then
             log:error('[power_mgmt] upgrade ps%d failed, ret = %s', psu_obj.ps_id, ret)
@@ -206,13 +210,13 @@ local function upgrade_set_psu_channle(psu_obj)
         end
         psus_obj:change_polling_channel(upgrade_channel)
     end)
-    return nil -- 函数执行成功返回nil
+    return upgrade_channel
 end
 
 --升级完恢复电源轮询通道
-local function upgrade_recover_psu_channle(psu_obj, res1)
-    if res1 == E_FAILED then
-        return nil --res1 为 E_FAILED说明不支持双通道功能，不用切换备用通道
+local function upgrade_recover_psu_channle(psu_obj, upgrade_channel)
+    if upgrade_channel == E_FAILED then
+        return nil --upgrade_channel 为 E_FAILED说明不支持双通道功能，不用切换备用通道
     end
     c_psu_object.collection:fold(function (_, psus_obj)
         if psus_obj == psu_obj then
@@ -236,7 +240,7 @@ local function upgrade_each_psu(file_path, psu_objs, pro_percent, para_tab)
     local res, res1, ret
     for _, psu_obj in ipairs(psu_objs) do
         res1 = upgrade_set_psu_channle(psu_obj)
-        res, upgrade_result, ret = upgrade_one_psu(upgrade_path, psu_obj, pro_percent, para_tab)
+        res, upgrade_result, ret = upgrade_one_psu(upgrade_path, psu_obj, pro_percent, para_tab, res1)
         upgrade_recover_psu_channle(psu_obj, res1)
         if res == false then
             utils.get_instance():set_upgrade_flag(false)
@@ -460,6 +464,7 @@ power_upgrade.upgrade_each_psu = upgrade_each_psu
 power_upgrade.upgrade_set_psu_channle = upgrade_set_psu_channle
 power_upgrade.upgrade_recover_psu_channle = upgrade_recover_psu_channle
 power_upgrade.upgrade_process = upgrade_process
+power_upgrade.upgrade_psu = upgrade_psu
 
 function power_upgrade:ctor()
     signal.register_callback('upgrade_prepare_callback', nil, prepare_upgrade)

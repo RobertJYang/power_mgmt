@@ -1302,7 +1302,6 @@ function canbus:can_load_firmware(data, len)
         for retry = 1, 30 do  -- 每个block窗口发送重试30次
             ret = self:can_load_firmware_by_window(block_id, block_num, can_window_size, data, len, sended_frame)
             if ret == E_OK then
-                log:notice('load_firmware_by_window block_id %d successed', block_id)
                 sended_frame = sended_frame + INIT_SLIDE_WIN_LEN
                 skynet.sleep(2)  -- 20ms延时
                 break

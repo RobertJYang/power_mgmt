@@ -24,7 +24,8 @@ function lock_chip:lock(chip, timeout)
         return 0
     end
     if chip.LockStatus ~= enums.LOCK_TYPE.UNLOCK then
-        return -1
+        log:notice('Chip does not need to be lock')
+        return 0
     end
     local result = chip:SetLockStatus(context.new(), enums.LOCK_TYPE.LOCK, timeout)
     if result == enums.LOCK_RESULT_CODE.SUCCESS then
@@ -63,7 +64,8 @@ function lock_chip:unlock(chip)
         return 0
     end
     if chip.LockStatus ~= enums.LOCK_TYPE.LOCK then
-        return -1
+        log:notice('Chip does not need to be unlocked')
+        return 0
     end
     local result = chip:SetLockStatus(context.new(), enums.LOCK_TYPE.UNLOCK, 0)
     if result == enums.LOCK_RESULT_CODE.SUCCESS then

@@ -19,6 +19,7 @@ local client = require 'power_mgmt.client'
 local c_power_supplies_object = require 'device.power_supplies'
 local plugin = require 'hwproxy.plugins.power_mgmt.init'
 local canbus_tpsu = require 'device_tree.adapters.power_mgmt.protocol.canbus_tpsu'
+local lock_chip = (require 'lock_chip').get_instance()
 local E_OK <const> = nil -- 函数执行成功返回nil
 local E_FAILED <const> = '' -- 空错误信息
 
@@ -97,7 +98,7 @@ function TestPowerUpgrade:test_upgrade_set_psu_channle_2()
         return E_OK
     end
     local res = power_upgrade.upgrade_set_psu_channle(psj)
-    lu.assertEquals(res, E_OK)
+    lu.assertEquals(res, 1)
 end
 
 function TestPowerUpgrade:test_upgrade_recover_psu_channle_1()
@@ -153,6 +154,27 @@ function TestPowerUpgrade:test_upgrade_plugin_canbus_tpsu_2()
         lu.assertEquals(file_name, canbus_upgrade_tpsu_bin_table_test[i])
         i = i + 1
     end
+end
+
+function TestPowerUpgrade:test_upgrade_psu_check()
+    local psu_obj = {}
+    psu_obj.psu_slot = {
+        PsuChip = {},
+        PsuBackupChip = {}
+    }
+    psu_obj.power_upgrade = function (...)
+        return E_OK
+    end
+    lock_chip.retry_unlock_chip = function (...)
+        return E_OK
+    end
+    lock_chip.retry_lock_chip = function (...)
+        return E_OK
+    end
+    local res = power_upgrade.upgrade_psu(psu_obj, nil, nil, nil, 0)
+    lu.assertEquals(res, E_OK)
+    res = power_upgrade.upgrade_psu(psu_obj, nil, nil, nil, 1)
+    lu.assertEquals(res, E_OK)
 end
 
 function TestPowerUpgrade:test_upgrade_check()

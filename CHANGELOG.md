@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.117] - 2025-9-28
+机柜优化canbus电源升级时间
+
 ## [1.70.116] - 2025-9-28
 删除仓库级别的Issue模板 -- .gitcode 目录，不影响源码，使用组织级别模板
 

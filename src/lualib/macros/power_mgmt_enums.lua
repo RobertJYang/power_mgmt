@@ -33,7 +33,7 @@ return {
     },
     LOCK_PROPERTY = {
         RETRY_COUNT = 60,
-        LOCK_TIME = 300 -- 默认加锁时间为5分钟
+        LOCK_TIME = 600 -- 默认加锁时间为10分钟
     },
     SLEEP_MODE = {
         Normal = 0,
