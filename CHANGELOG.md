@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.118] - 2025-10-9
+修复canbus电源时间戳设置命令字下发问题
+
 ## [1.70.117] - 2025-9-28
 机柜优化canbus电源升级时间
 

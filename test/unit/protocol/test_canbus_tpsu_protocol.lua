@@ -36,4 +36,5 @@ function TestCanbusTpsu:test_reset()
         return canbus_tpsu.reset(canbus_tpsu_mock, 'On')
     end)
     lu.assertTrue(ok)
+    lu.assertEquals(canbus_tpsu.cmd.CANBUS_CMD_PSU_SET_TIME, 0x117)
 end
