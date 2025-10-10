@@ -23,8 +23,6 @@ local CANBUS_CAN0_CHANNEL <const>  = 0
 local CANBUS_CAN1_CHANNEL <const> = 1
 local CANBUS_RETRY_COUNT <const> = 3
 
-canbus.cmd.CANBUS_CMD_PSU_SET_TIME =  0x8-- psu模块设置时间 
-
 local can_data_info = bs.new([[<<
     cnt:1,
     reserve:6,
@@ -43,6 +41,7 @@ function canbus:ctor(psu_slot, protocol_name)
         log:error('canbus:ctor PsuChip error') --主备路都需要配置
         return
     end
+    canbus.cmd.CANBUS_CMD_PSU_SET_TIME =  0x8-- psu模块设置时间
     self.canbus_chip = {
         current_channel = (self.ps_id % 2 == 0) and CANBUS_CAN1_CHANNEL or CANBUS_CAN0_CHANNEL,--奇数槽是使用can0，偶数槽使用can1
         main_channel_fail_nums = 0, --主通道访问失败次数

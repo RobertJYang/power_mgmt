@@ -79,9 +79,9 @@ function psu_manager:register_fw_info()
         true, 1, 10 -- 电源固件包当前最大10MB
     )
     if not ok then
-        log:error('register PSU%d firmware failed, err = %s', self.ps_id, err)
+        log:error('register PSU%s firmware failed, err = %s', self.ps_id, err)
     else
-        log:notice('register PSU%d firmware successfully', self.ps_id)
+        log:notice('register PSU%s firmware successfully', self.ps_id)
     end
 end
 
@@ -152,7 +152,7 @@ function psu_manager:set_psu_fan_rpm(rpm)
         self.Cooling.methods.SetFanRPM(rpm)
     end)
     if not ok then
-        log:error('set ps%u psu_fan_rpm to %s failed, error: %s', self.ps_id, rpm, resp)
+        log:error('set ps%s psu_fan_rpm to %s failed, error: %s', self.ps_id, rpm, resp)
         return E_FAILED
     end
     return E_OK
@@ -351,7 +351,7 @@ function psu_manager:get_psu_register_info(cmd, length)
         return self.Power.methods.GetPsuRegisterInfo(cmd, length)
     end)
     if not ok then
-        log:error('get ps%u register info failed, error: %s', self.ps_id, resp)
+        log:error('get ps%s register info failed, error: %s', self.ps_id, resp)
         error(custom_msg.OperationFailed())
     end
     return resp
@@ -384,7 +384,7 @@ function psu_manager:power_upgrade(upgrade_path, upgrade_process, para_tab)
     if ok then
         return resp
     end
-    log:error('ps%d upgrade failed, resp = %s', self.ps_id, resp)
+    log:error('ps%s upgrade failed, resp = %s', self.ps_id, resp)
     return fw_def.SUPPLY_1
 end
 

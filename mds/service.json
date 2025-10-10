@@ -2,7 +2,7 @@
     "name": "power_mgmt",
     "type": "application",
     "deployConfig": "hardware.service",
-    "version": "1.70.117",
+    "version": "1.70.118",
     "author": "Huawei",
     "license": "Mulan PSL v2",
     "codegen_policy": {
@@ -19,7 +19,7 @@
     "dependencies": {
         "test": [
             {
-                "conan": "hwdiscovery/[>=1.26.0 < 1.90.0]"
+                "conan": "hwdiscovery/[>=1.26.0]"
             },
             {
                 "conan": "hwproxy/[>=1.26.0]"
@@ -67,7 +67,7 @@
                 "conan": "product_mgmt/[>=0.0.1]"
             },
             {
-                "conan": "libsomp/[>=0.0.1 <1.80.9]"
+                "conan": "libsomp/[>=0.0.1]"
             }
         ],
         "build": [

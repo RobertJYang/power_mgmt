@@ -1391,7 +1391,7 @@ function canbus:time_service()
     local ok, recv_data = pcall(self.set_signal_data, self, self.cmd.CANBUS_CMD_PSU_SET_TIME, canbus_req_data)
     if not ok or recv_data == nil then
         self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60,
-            'time service failed, psid: %d, error info: %s', self.ps_id, recv_data)
+            'time service failed, psid: %d, error info: %s cmd: %s', self.ps_id, recv_data, self.cmd.CANBUS_CMD_PSU_SET_TIME)
     end
 end
 
