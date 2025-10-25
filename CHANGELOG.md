@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.119] - 2025-10-25
+纠正复杂类型属性值设置方式错误问题
+
 ## [1.70.118] - 2025-10-9
 修复canbus电源时间戳设置命令字下发问题
 

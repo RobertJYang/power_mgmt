@@ -35,15 +35,15 @@ local DEFAULT <const> = -1
 local psu_manager = c_object('OnePower')
 
 function psu_manager:ctor()
-    self.ps_id = 0
-    self.psu_slot = c_psu_slot_object.collection:find({SlotNumber = self.SlotNumber})
-    self.firmware_id = ''
+    self.ps_id                 = 0
+    self.psu_slot              = c_psu_slot_object.collection:find({SlotNumber = self.SlotNumber})
+    self.firmware_id           = ''
     self.system_power_instance = system_power.get_instance()
-    self.power_mgmt_instance = power_mgmt.get_instance()
-    self.last_comm_status = 0
+    self.power_mgmt_instance   = power_mgmt.get_instance()
+    self.last_comm_status      = 0
     self.last_firmware_version = ''
-    self.last_rate = DEFAULT
-    self.last_input_voltage = DEFAULT
+    self.last_rate             = DEFAULT
+    self.last_input_voltage    = DEFAULT
 end
 
 function psu_manager:dtor()
@@ -467,11 +467,12 @@ function psu_manager:update_efficiency_curve()
         log:error('Power[%s] efficiency is configured incorrectly', self.PartNumber)
         return
     end
-    -- 插入数据前先清空资源树，保证数据干净
-    self.EfficiencyCurve = {}
+    local prop_value = {}
     for i = 1, #curve.LoadPercentRange do
-        table.insert(self.EfficiencyCurve, {curve.LoadPercentRange[i], curve.EfficiencyCurve[i]})
+        table.insert(prop_value, {curve.LoadPercentRange[i], curve.EfficiencyCurve[i]})
     end
+    -- 需要用修改后的数据显式地设置属性值，修改才会生效
+    self.EfficiencyCurve = prop_value
 end
 
 function psu_manager:is_attribute_mismatch(attribute)
