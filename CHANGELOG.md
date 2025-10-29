@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.121] - 2025-10-29
+保证删除、移动文件操作增加软连接后功能正常
+
 ## [1.70.120] - 2025-10-28
 新增PMBUS电源适配
 
