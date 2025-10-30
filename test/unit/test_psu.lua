@@ -7,6 +7,7 @@ local c_efficiency_curve_object = require 'efficiency_curve'
 local custom_msg = require 'messages.custom'
 local base_msg = require 'messages.base'
 local psu_service = require 'psu_service'
+local utils_core = require 'utils.core'
 local RET_OK <const> = 0
 local RET_ERR <const> = -1
 
@@ -492,4 +493,308 @@ function TestPsu:test_power_upgrade_check()
     c_psu_object.update_efficiency_curve(c_psu_object)
     local res = c_psu_object.power_upgrade(c_psu_object, '', 1 , psu_objs)
     lu.assertEquals(res, 201)
+end
+
+-- TPSU状态变化场景，刷新时间失败
+function TestPsu:test_tpsu_status_high_changed_callback_case_1()
+    local c_psu_object_mock = {
+        TPSUStatusHigh = 1,
+        last_tspu_status_high = 0,
+        next_tick = function (_, cb)
+            cb()
+        end,
+        collect_black_box_data = c_psu_object.collect_black_box_data,
+        last_collect_time = 1,
+        get_black_box_data = function ()
+            return nil, 3600, string.rep("\xFF", 3600)
+        end
+    }
+    local origin_func = client.ForeachTimeObjects
+    client.ForeachTimeObjects = function (_, cb)
+        cb({
+            DateTime = "2025-10-30T02:53:40"
+        })
+    end
+    utils_core.get_bmc_uptime = function ()
+        error('mock error')
+    end
+    local ok, _ = pcall(function ()
+        return c_psu_object.tpsu_status_high_changed_callback(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(c_psu_object_mock.last_collect_time, 1)
+    client.ForeachTimeObjects = origin_func
+end
+
+-- TPSU状态变化场景，刷新时间间隔不满足
+function TestPsu:test_tpsu_status_high_changed_callback_case_2()
+    local c_psu_object_mock = {
+        TPSUStatusHigh = 1,
+        last_tspu_status_high = 0,
+        next_tick = function (_, cb)
+            cb()
+        end,
+        collect_black_box_data = c_psu_object.collect_black_box_data,
+        last_collect_time = 1,
+        get_black_box_data = function ()
+            return nil, 3600, string.rep("\xFF", 3600)
+        end
+    }
+    local origin_func = client.ForeachTimeObjects
+    client.ForeachTimeObjects = function (_, cb)
+        cb({
+            DateTime = "2025-10-30T02:53:40"
+        })
+    end
+    utils_core.get_bmc_uptime = function ()
+        return 60
+    end
+    local ok, _ = pcall(function ()
+        return c_psu_object.tpsu_status_high_changed_callback(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(c_psu_object_mock.last_collect_time, 1)
+    client.ForeachTimeObjects = origin_func
+end
+
+-- TPSU状态变化场景，获取BMC时间失败
+function TestPsu:test_tpsu_status_high_changed_callback_case_3()
+    local c_psu_object_mock = {
+        TPSUStatusHigh = 1,
+        last_tspu_status_high = 0,
+        next_tick = function (_, cb)
+            cb()
+        end,
+        collect_black_box_data = c_psu_object.collect_black_box_data,
+        last_collect_time = 1,
+        get_black_box_data = function ()
+            return nil, 3600, string.rep("\xFF", 3600)
+        end
+    }
+    local origin_func = client.ForeachTimeObjects
+    client.ForeachTimeObjects = function (_, cb)
+    end
+    utils_core.get_bmc_uptime = function ()
+        return 61
+    end
+    local ok, _ = pcall(function ()
+        return c_psu_object.tpsu_status_high_changed_callback(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(c_psu_object_mock.last_collect_time, 1)
+    client.ForeachTimeObjects = origin_func
+end
+
+-- TPSU状态变化场景，状态恢复正常不触发收集
+function TestPsu:test_tpsu_status_high_changed_callback_case_4()
+    local c_psu_object_mock = {
+        TPSUStatusHigh = 0,
+        last_tspu_status_high = 1,
+        next_tick = function (_, cb)
+            cb()
+        end,
+        collect_black_box_data = c_psu_object.collect_black_box_data,
+        last_collect_time = 1,
+        get_black_box_data = function ()
+            return nil, 3600, string.rep("\xFF", 3600)
+        end
+    }
+    local origin_func = client.ForeachTimeObjects
+    client.ForeachTimeObjects = function (_, cb)
+        cb({
+            DateTime = "2025-10-30T02:53:40"
+        })
+    end
+    utils_core.get_bmc_uptime = function ()
+        return 61
+    end
+    local ok, _ = pcall(function ()
+        return c_psu_object.tpsu_status_high_changed_callback(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(c_psu_object_mock.last_collect_time, 1)
+    client.ForeachTimeObjects = origin_func
+end
+
+-- TPSU状态变化场景，正常触发收集
+function TestPsu:test_tpsu_status_high_changed_callback_case_5()
+    local c_psu_object_mock = {
+        TPSUStatusHigh = 1,
+        last_tspu_status_high = 0,
+        next_tick = function (_, cb)
+            cb()
+        end,
+        collect_black_box_data = c_psu_object.collect_black_box_data,
+        last_collect_time = 1,
+        get_black_box_data = function ()
+            return nil, 3600, string.rep("\xFF", 3600)
+        end
+    }
+    local origin_func = client.ForeachTimeObjects
+    client.ForeachTimeObjects = function (_, cb)
+        cb({
+            DateTime = "2025-10-30T02:53:40"
+        })
+    end
+    utils_core.get_bmc_uptime = function ()
+        return 61
+    end
+    local ok, _ = pcall(function ()
+        return c_psu_object.tpsu_status_high_changed_callback(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(c_psu_object_mock.last_collect_time, 61)
+    client.ForeachTimeObjects = origin_func
+end
+
+-- TPSU状态变化场景，刷新时间失败
+function TestPsu:test_tpsu_status_low_changed_callback_case_1()
+    local c_psu_object_mock = {
+        TPSUStatusLow = 1,
+        last_tspu_status_low = 0,
+        next_tick = function (_, cb)
+            cb()
+        end,
+        collect_black_box_data = c_psu_object.collect_black_box_data,
+        last_collect_time = 1,
+        get_black_box_data = function ()
+            return nil, 3600, string.rep("\xFF", 3600)
+        end
+    }
+    local origin_func = client.ForeachTimeObjects
+    client.ForeachTimeObjects = function (_, cb)
+        cb({
+            DateTime = "2025-10-30T02:53:40"
+        })
+    end
+    utils_core.get_bmc_uptime = function ()
+        error('mock error')
+    end
+    local ok, _ = pcall(function ()
+        return c_psu_object.tpsu_status_low_changed_callback(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(c_psu_object_mock.last_collect_time, 1)
+    client.ForeachTimeObjects = origin_func
+end
+
+-- TPSU状态变化场景，刷新时间间隔不满足
+function TestPsu:test_tpsu_status_low_changed_callback_case_2()
+    local c_psu_object_mock = {
+        TPSUStatusLow = 1,
+        last_tspu_status_low = 0,
+        next_tick = function (_, cb)
+            cb()
+        end,
+        collect_black_box_data = c_psu_object.collect_black_box_data,
+        last_collect_time = 1,
+        get_black_box_data = function ()
+            return nil, 3600, string.rep("\xFF", 3600)
+        end
+    }
+    local origin_func = client.ForeachTimeObjects
+    client.ForeachTimeObjects = function (_, cb)
+        cb({
+            DateTime = "2025-10-30T02:53:40"
+        })
+    end
+    utils_core.get_bmc_uptime = function ()
+        return 60
+    end
+    local ok, _ = pcall(function ()
+        return c_psu_object.tpsu_status_low_changed_callback(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(c_psu_object_mock.last_collect_time, 1)
+    client.ForeachTimeObjects = origin_func
+end
+
+-- TPSU状态变化场景，获取BMC时间失败
+function TestPsu:test_tpsu_status_low_changed_callback_case_3()
+    local c_psu_object_mock = {
+        TPSUStatusLow = 1,
+        last_tspu_status_low = 0,
+        next_tick = function (_, cb)
+            cb()
+        end,
+        collect_black_box_data = c_psu_object.collect_black_box_data,
+        last_collect_time = 1,
+        get_black_box_data = function ()
+            return nil, 3600, string.rep("\xFF", 3600)
+        end
+    }
+    local origin_func = client.ForeachTimeObjects
+    client.ForeachTimeObjects = function (_, cb)
+    end
+    utils_core.get_bmc_uptime = function ()
+        return 61
+    end
+    local ok, _ = pcall(function ()
+        return c_psu_object.tpsu_status_low_changed_callback(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(c_psu_object_mock.last_collect_time, 1)
+    client.ForeachTimeObjects = origin_func
+end
+
+-- TPSU状态变化场景，状态恢复正常不触发收集
+function TestPsu:test_tpsu_status_low_changed_callback_case_4()
+    local c_psu_object_mock = {
+        TPSUStatusLow = 0,
+        last_tspu_status_low = 1,
+        next_tick = function (_, cb)
+            cb()
+        end,
+        collect_black_box_data = c_psu_object.collect_black_box_data,
+        last_collect_time = 1,
+        get_black_box_data = function ()
+            return nil, 3600, string.rep("\xFF", 3600)
+        end
+    }
+    local origin_func = client.ForeachTimeObjects
+    client.ForeachTimeObjects = function (_, cb)
+        cb({
+            DateTime = "2025-10-30T02:53:40"
+        })
+    end
+    utils_core.get_bmc_uptime = function ()
+        return 61
+    end
+    local ok, _ = pcall(function ()
+        return c_psu_object.tpsu_status_low_changed_callback(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(c_psu_object_mock.last_collect_time, 1)
+    client.ForeachTimeObjects = origin_func
+end
+
+-- TPSU状态变化场景，正常触发收集
+function TestPsu:test_tpsu_status_low_changed_callback_case_5()
+    local c_psu_object_mock = {
+        TPSUStatusLow = 1,
+        last_tspu_status_low = 0,
+        next_tick = function (_, cb)
+            cb()
+        end,
+        collect_black_box_data = c_psu_object.collect_black_box_data,
+        last_collect_time = 1,
+        get_black_box_data = function ()
+            return nil, 3600, string.rep("\xFF", 3600)
+        end
+    }
+    local origin_func = client.ForeachTimeObjects
+    client.ForeachTimeObjects = function (_, cb)
+        cb({
+            DateTime = "2025-10-30T02:53:40"
+        })
+    end
+    utils_core.get_bmc_uptime = function ()
+        return 61
+    end
+    local ok, _ = pcall(function ()
+        return c_psu_object.tpsu_status_low_changed_callback(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(c_psu_object_mock.last_collect_time, 61)
+    client.ForeachTimeObjects = origin_func
 end
