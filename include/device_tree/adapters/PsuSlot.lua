@@ -524,6 +524,9 @@ function psu_slot:power_monitor_start()
 end
 
 function psu_slot:get_black_box_data()
+    if self.monitor and self.monitor.get_event_log then
+        return self.monitor:get_event_log()
+    end
     return self.protocol:get_event_log()
 end
 

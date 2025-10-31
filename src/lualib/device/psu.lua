@@ -25,6 +25,8 @@ local FWINVENTORY_PATH = '/bmc/kepler/UpdateService/FirmwareInventory/'
 local FWINFO_INTERFACE = 'bmc.kepler.UpdateService.FirmwareInfo'
 local enums = require 'macros.power_mgmt_enums'
 local base_msg = require 'messages.base'
+local log_def = require 'macros.log_def'
+local utils_core = require 'utils.core'
 
 local E_OK <const> = nil -- 函数执行成功返回nil
 local E_FAILED <const> = '' -- 空错误信息
@@ -44,6 +46,9 @@ function psu_manager:ctor()
     self.last_firmware_version = ''
     self.last_rate             = DEFAULT
     self.last_input_voltage    = DEFAULT
+    self.last_collect_time = 0
+    self.last_tspu_status_high = 0
+    self.last_tspu_status_low = 0
 end
 
 function psu_manager:dtor()
@@ -517,6 +522,68 @@ function psu_manager:update_rate()
     self.last_input_voltage = self.InputVoltage
 end
 
+function psu_manager:collect_black_box_data()
+    local ok, uptime = pcall(utils_core.get_bmc_uptime)
+    if not ok then
+        log:error('Get bmc uptime failed')
+        return
+    end
+    if self.last_collect_time ~= 0 and uptime - self.last_collect_time < 60 then
+        log:error('Insuffcient time since the last collection, uptime: %s, last collect time: %s', uptime,
+            self.last_collect_time)
+        return
+    end
+    local bmc_time
+    client:ForeachTimeObjects(function (obj)
+        bmc_time = obj['DateTime']
+    end)
+    if not bmc_time then
+        log:error('Get bmc time failed')
+        return
+    end
+    local ret, black_box_max_length, black_box_data = self:get_black_box_data()
+    if ret == E_FAILED then
+        return
+    end
+    log:ps_black_box_print('PSU%s black box info:', self.ps_id)
+    log:ps_black_box_print('BMC Time:%s    Power SN:%s', bmc_time, self.SerialNumber)
+    for i = 1, black_box_max_length // log_def.BLACK_BOX_LINE_LEN do
+        local str_tmp = black_box_data:sub(
+            (i - 1) * log_def.BLACK_BOX_LINE_LEN + 1, i * log_def.BLACK_BOX_LINE_LEN)
+        local str_len = #str_tmp
+        log:ps_black_box_print(string.format('0x%03x: ' .. string.rep('0x%02x ', str_len), i - 1,
+            string.unpack(string.rep('B', str_len), str_tmp)) ..
+            string.rep('0x00 ', log_def.BLACK_BOX_LINE_LEN - str_len))
+    end
+    self.last_collect_time = uptime
+end
+
+function psu_manager:tpsu_status_high_changed_callback()
+    -- 当电源故障状态存在bit位从0变1时，重新进行黑匣子收集
+    local new_ps_status = self.TPSUStatusHigh ~ self.last_tspu_status_high
+    if (self.TPSUStatusHigh & new_ps_status) ~= 0 then
+        self:next_tick(function()
+            self:collect_black_box_data()
+        end)
+    end
+    log:notice('The tpsu status high of psu%s changes from %s to %s', self.ps_id,
+        self.last_tspu_status_high, self.TPSUStatusHigh)
+    self.last_tspu_status_high = self.TPSUStatusHigh
+end
+
+function psu_manager:tpsu_status_low_changed_callback()
+    -- 当电源故障状态存在bit位从0变1时，重新进行黑匣子收集
+    local new_ps_status = self.TPSUStatusLow ~ self.last_tspu_status_low
+    if (self.TPSUStatusLow & new_ps_status) ~= 0 then
+        self:next_tick(function()
+            self:collect_black_box_data()
+        end)
+    end
+    log:notice('The tpsu status low of psu%s changes from %s to %s', self.ps_id,
+        self.last_tspu_status_low, self.TPSUStatusLow)
+    self.last_tspu_status_low = self.TPSUStatusLow
+end
+
 function psu_manager:prop_listening_register()
     self:listen('CommunicationStatus', function ()
         log:notice('The commuinication status of PSU%s changes from %s to %s', self.ps_id,
@@ -531,11 +598,19 @@ function psu_manager:prop_listening_register()
     end)
     self:listen('FirmwareVersion', function() self:update_firmware() end)
     self:listen('Rate', function() self:update_rate() end)
+    self:listen('TPSUStatusHigh', function()
+        self:tpsu_status_high_changed_callback()
+    end)
+    self:listen('TPSUStatusLow', function()
+        self:tpsu_status_low_changed_callback()
+     end)
 end
 
 function psu_manager:init()
     self.ps_id = self.SlotNumber
     self.last_comm_status = self.CommunicationStatus
+    self.last_tspu_status_high = self.TPSUStatusHigh
+    self.last_tspu_status_low = self.TPSUStatusLow
     self:connect_signal(self.on_add_object_complete, function()
         self:next_tick(function()
             self:register_fw_info()

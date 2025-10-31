@@ -8,11 +8,17 @@
 -- See the Mulan PSL v2 for more details.
 local canbus_base = require 'device_tree.adapters.power_mgmt.protocol.monitor.canbus'
 local log = require 'mc.logging'
+local utils_core = require 'utils.core'
 
 local E_OK = nil -- 函数执行成功返回nil
 local E_FAILED = '' -- 空错误信息
 local QUERY_INFO_OK<const> = 0
 local QUERY_INFO_FAIL<const> = 1
+local BLACK_BOX_REFRESH_INTERVAL <const> = 24 * 60 * 60 --黑匣子刷新间隔周期24小时
+local ONE_BLACK_BOX_RECORD_LEN <const> = 120
+local MAX_BLACK_BOX_RECORD_INDEX <const> = 29
+local MAX_BLACK_BOX_RECORD_NUM <const> = 30
+
 local function get_pbit(val)
     return 1 << val
 end
@@ -235,6 +241,174 @@ return function (obj)
        end
     end
 
+    function psu_slot:get_black_box_event_time(one_black_box_record)
+        local event_time_str = one_black_box_record:sub(1, 4)
+        -- 黑匣子数据为空时，事件时间为全FF
+        if event_time_str == "\xFF\xFF\xFF\xFF" then
+            return nil
+        end
+        return string.unpack('<I4', event_time_str)
+    end
+
+    function psu_slot:get_black_box_event(one_black_box_record)
+        local event_str = one_black_box_record:sub(5, 12)
+        return string.unpack('<I8', event_str)
+    end
+
+    function psu_slot:get_black_box_old_idx_by_event_info(event_time, event)
+        for index, one_black_box_record in ipairs(self.black_box_data) do
+            if one_black_box_record.event_time == event_time and one_black_box_record.event == event then
+                return index
+            end
+        end
+        -- 0表示当前内存中找不到对应黑匣子数据
+        return 0
+    end
+
+    function psu_slot:get_black_box_data()
+        local ok, black_box_len, black_box_data = pcall(self.protocol.get_event_log, self.protocol)
+        if not ok then
+            log:error('Get event log failed, psid %s, err info: %s', self.ps_id, black_box_len)
+            return
+        end
+        local one_black_box_record, event_time, event
+        local new_black_box_data = {}
+        for i = 1, #black_box_data // ONE_BLACK_BOX_RECORD_LEN do
+            one_black_box_record = black_box_data:sub(
+                (i - 1) * ONE_BLACK_BOX_RECORD_LEN + 1, i * ONE_BLACK_BOX_RECORD_LEN)
+            event_time = self:get_black_box_event_time(one_black_box_record)
+            if not event_time then
+                break
+            end
+            event = self:get_black_box_event(one_black_box_record)
+            new_black_box_data[#new_black_box_data + 1] = {
+                event_time = event_time,
+                event = event,
+                black_box_data = one_black_box_record
+            }
+        end
+        self.black_box_data = new_black_box_data
+        log:notice('Get black box data successfully, ps_id: %s', self.ps_id)
+    end
+
+    function psu_slot:refresh_blask_box_data()
+        local ok, one_black_box_record, event_time, event, new_black_box_data, remain_valid_num
+        -- 计算新增黑匣子数据条数
+        local new_record_num = 0
+        for i = MAX_BLACK_BOX_RECORD_INDEX, 0, -1 do
+            ok, one_black_box_record = pcall(self.protocol.get_black_box_data, self.protocol, i)
+            if not ok then
+                log:error('Get black box data failed, psid %s, err info: %s', self.ps_id, one_black_box_record)
+                return
+            end
+            event_time = self:get_black_box_event_time(one_black_box_record)
+            if event_time then
+                event = self:get_black_box_event(one_black_box_record)
+                new_record_num = i + 1 - self:get_black_box_old_idx_by_event_info(event_time, event)
+                break
+            end
+        end
+        if new_record_num < 1 then
+            goto continue
+        end
+        -- 获取新增的黑匣子数据，并维护在内存
+        new_black_box_data = {}
+        for i = 1, new_record_num, 1 do
+            ok, one_black_box_record = pcall(self.protocol.get_black_box_data, self.protocol, i - 1)
+            if not ok then
+                log:error('Get black box data failed, psid %s, err info: %s', self.ps_id, one_black_box_record)
+                return
+            end
+            event_time = self:get_black_box_event_time(one_black_box_record)
+            if not event_time then
+                log:error('Get black box event time failed, psid %s', self.ps_id)
+                return
+            end
+            event = self:get_black_box_event(one_black_box_record)
+            new_black_box_data[#new_black_box_data + 1] = {
+                event_time = event_time,
+                event = event,
+                black_box_data = one_black_box_record
+            }
+        end
+        -- 计算上次内存中黑匣子数据剩余的有效数量
+        remain_valid_num = new_record_num + #self.black_box_data > MAX_BLACK_BOX_RECORD_NUM and
+            MAX_BLACK_BOX_RECORD_NUM * 2 - new_record_num - #self.black_box_data or #self.black_box_data
+        if remain_valid_num < 1 then
+            goto continue
+        end
+        -- 将剩余有效黑匣子数据合并维护在内存中
+        for i = 1, remain_valid_num, 1 do
+            new_black_box_data[#new_black_box_data + 1] = self.black_box_data[i]
+        end
+        self.black_box_data = new_black_box_data
+        ::continue::
+        log:notice('Refresh black box data successfully, new record num: %s, ps_id: %s', new_record_num, self.ps_id)
+    end
+
+    function psu_slot:get_event_log()
+        if self.refresh_black_box_task then
+            self.refresh_black_box_task:stop()
+            self.refresh_black_box_task = nil
+        end
+        if not next(self.black_box_data) then
+            self:get_black_box_data()
+        else
+            self:refresh_blask_box_data()
+        end
+        local ret, uptime = pcall(utils_core.get_bmc_time)
+        if ret then
+            self.last_fresh_time = uptime
+        end
+        local black_box_data_table = {}
+        for _, item in ipairs(self.black_box_data) do
+            table.insert(black_box_data_table, item.black_box_data)
+        end
+        -- 对于黑匣子数据未记录满的场景补充默认数据
+        if #self.black_box_data < MAX_BLACK_BOX_RECORD_NUM then
+            for _ = 1, MAX_BLACK_BOX_RECORD_NUM - #self.black_box_data, 1 do
+                table.insert(black_box_data_table, string.rep("\xFF", ONE_BLACK_BOX_RECORD_LEN))
+            end
+        end
+        return self.protocol.protocol.CANBUS_BLACK_BOX_MAX_LEN, table.concat(black_box_data_table)
+    end
+
+    function psu_slot:task_refresh_blask_box_data()
+        -- 内存维护的黑匣子数据
+        self.black_box_data = self.black_box_data or {}
+        -- 上一次刷新黑匣子数据的时间
+        self.last_fresh_time = self.last_fresh_time or 0
+        -- 黑匣子数据获取或刷新任务
+        self.refresh_black_box_task = nil
+        local ret, uptime
+        while true do
+            ret, uptime = pcall(utils_core.get_bmc_uptime)
+            if not ret then
+                goto continue
+            end
+            if self.refresh_black_box_task then
+                goto continue
+            end
+            if not next(self.black_box_data) then
+                self.refresh_black_box_task = self:next_tick(function ()
+                    self:get_black_box_data()
+                    self.refresh_black_box_task = nil
+                    self.last_fresh_time = uptime
+                end)
+                goto continue
+            end
+            if uptime - self.last_fresh_time > BLACK_BOX_REFRESH_INTERVAL then
+                self.refresh_black_box_task = self:next_tick(function ()
+                    self:refresh_blask_box_data()
+                    self.refresh_black_box_task = nil
+                    self.last_fresh_time = uptime
+                end)
+            end
+           ::continue::
+           self:sleep_time(600000, 600000)
+       end
+    end
+
     local PS_TRY_CNT = 30 -- 重试次数
     function psu_slot:power_monitor_entry()
         self.refresh_info_nums = 0
@@ -280,6 +454,11 @@ return function (obj)
         self:add_monitor_tasks(
             function ()
                 self:psm_task_refresh_capacitor_info()
+            end
+        )
+        self:add_monitor_tasks(
+            function ()
+                self:task_refresh_blask_box_data()
             end
         )
         self.scan_status = self.scan_status | get_pbit(3)

@@ -53,7 +53,6 @@ function TestpPowerSuppliesService:test_get_retransfer_delay_seconds()
     local ok, rsp = pcall(function ()
         return power_supplies_service.get_retransfer_delay_seconds(power_suppliest_mock)
     end)
-    print(rsp)
     lu.assertTrue(ok)
     lu.assertEquals(rsp, 1800)
 end
