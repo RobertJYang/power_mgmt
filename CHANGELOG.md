@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.123] - 2025-11-3
+修复Cpld升级产生0x0300001F告警
+
 ## [1.70.122] - 2025-10-29
 支持优化TPSU电源黑匣子收集方案
 

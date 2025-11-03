@@ -52,15 +52,13 @@ function signal.upgrade_process_callback(ctx, system_id, firmware_type, file_pat
     end
 end
 
-local COMP_CPLD_TYPE <const> = 'Cpld'           -- 主板CPLD
-local COMP_BP_CPLD_TYPE <const> = 'BP_Cpld'     -- 背板CPLD包含内置和后置，天池除EXU外其他组件都认为是背板
 function signal.upgrade_finish_callback(ctx, system_id, firmware_type, para_tab)
     local aclost_record
     if signal.db ~= nil then
         aclost_record = signal.db.AclostRecordTable({Id = 'AclostRecord'})
     end
     
-    if firmware_type == COMP_CPLD_TYPE or firmware_type == COMP_BP_CPLD_TYPE then
+    if string.find(firmware_type, "Cpld") then
         if aclost_record then
             aclost_record.ShieldAclostEventRecord = 1
             local ok, rsp = pcall(function ()
