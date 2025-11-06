@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.124] - 2025-11-6
+支持EB1000电源砖信息读取、电源砖授时，清除锁存信号
+
 ## [1.70.123] - 2025-11-3
 修复Cpld升级产生0x0300001F告警
 
