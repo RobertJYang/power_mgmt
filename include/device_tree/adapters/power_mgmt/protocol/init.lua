@@ -23,6 +23,10 @@ local protocol = {
     pmbus_qb900 = {
         'pmbus', require (base_content .. 'pmbus_qb900'), base_content .. 'monitor.pmbus_qb900'
     },
+    -- eb1000电源砖pmbus协议，电源砖功率不计入总功率
+    pmbus_eb1000_1 = {
+        'pmbus', require (base_content .. 'pmbus_eb1000_1'), base_content .. 'monitor.pmbus_qb900'
+    },
     -- 电源pmbus协议，电源型号PDC3KD5412_LC，电源功率不计入总功率
     pmbus_PDC3KD5412_LC = { 'pmbus', require (base_content .. 'pmbus_PDC3KD5412_LC'),
                             base_content .. 'monitor.pmbus' },
