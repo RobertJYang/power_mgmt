@@ -102,7 +102,7 @@ pmbus.cmd = {
     -- LOAD_INFO_INQUIRY，查询电源砖固件信息，电源砖使用0xF8，pmbus电源使用0xFB
     TIME_SERVICE        = 0xFA,
     LOAD_INFO_INQUIRY   = 0xF8,
-    QB_VERSION          = 0xF3,    -- eb1000电源砖新增命令字，查询eb1000电源砖信息
+    EB_VERSION          = 0xF3,    -- eb1000电源砖新增命令字，查询eb1000电源砖信息
     LOAD_CTRL           = 0xFC,
     LOAD_DATA           = 0xFD
 }
@@ -455,7 +455,7 @@ end
 
 function pmbus:get_soft_version(soft_id)
     local cmd = ({
-        [self.firmware.QB_SOFT] = self.cmd.QB_VERSION
+        [self.firmware.QB_SOFT] = self.cmd.EB_VERSION
     })[soft_id]
     for _ = 1, RETRY_TIMES, 1 do
         local ok, ver = pcall(function()
@@ -476,7 +476,7 @@ function pmbus:get_firmware_version()
     if not fw_version then
         return 'N/A'
     end
-    return string.format('QB:%x%02x', ((fw_version >> 8) & 0xff), fw_version & 0xff)
+    return string.format('EB:%x%02x', ((fw_version >> 8) & 0xff), fw_version & 0xff)
 end
 
 function pmbus:get_linear_16(cmd, vout_mode)

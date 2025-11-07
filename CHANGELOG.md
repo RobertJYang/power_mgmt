@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.125] - 2025-11-7
+EB1000电源砖固件版本命名修正
+
 ## [1.70.124] - 2025-11-6
 支持EB1000电源砖信息读取、电源砖授时，清除锁存信号
 
