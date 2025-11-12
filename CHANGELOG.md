@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.126] - 2025-11-12
+优化电源升级，对于未插线电源直接跳过
+
 ## [1.70.125] - 2025-11-7
 EB1000电源砖固件版本命名修正
 
