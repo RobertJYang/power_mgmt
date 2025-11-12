@@ -120,6 +120,10 @@ local function is_support_upgrade(psu_obj)
 end
 
 local function upgrade_psu(psu_obj, upgrade_path, process, para_tab, upgrade_channel)
+    if psu_obj.LossOfInput ~= 0 then
+        log:error('[power_mgmt] upgrade ps%s failed, input loss state is %s', psu_obj.ps_id, psu_obj.LossOfInput)
+        return fw_def.SUPPLY_3
+    end
     local chip = psu_obj.psu_slot.PsuChip[enums.PSU_CHIP_OBJECT.CHIP]
     if upgrade_channel == 1 then
         chip = psu_obj.psu_slot.PsuBackupChip[enums.PSU_CHIP_OBJECT.CHIP]

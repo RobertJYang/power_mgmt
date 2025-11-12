@@ -20,6 +20,7 @@ local c_power_supplies_object = require 'device.power_supplies'
 local plugin = require 'hwproxy.plugins.power_mgmt.init'
 local canbus_tpsu = require 'device_tree.adapters.power_mgmt.protocol.canbus_tpsu'
 local lock_chip = (require 'lock_chip').get_instance()
+local fw_def = require 'macros.fw_def'
 local E_OK <const> = nil -- 函数执行成功返回nil
 local E_FAILED <const> = '' -- 空错误信息
 
@@ -171,10 +172,20 @@ function TestPowerUpgrade:test_upgrade_psu_check()
     lock_chip.retry_lock_chip = function (...)
         return E_OK
     end
+    psu_obj.LossOfInput = 0
     local res = power_upgrade.upgrade_psu(psu_obj, nil, nil, nil, 0)
     lu.assertEquals(res, E_OK)
     res = power_upgrade.upgrade_psu(psu_obj, nil, nil, nil, 1)
     lu.assertEquals(res, E_OK)
+end
+
+function TestPowerUpgrade:test_upgrade_psu_loss_of_input()
+    local psu_obj = {
+        ps_id = 1,
+        LossOfInput = 1
+    }
+    local ret = power_upgrade.upgrade_psu(psu_obj, nil, nil, nil, 0)
+    lu.assertEquals(ret, fw_def.SUPPLY_3)
 end
 
 function TestPowerUpgrade:test_upgrade_check()
