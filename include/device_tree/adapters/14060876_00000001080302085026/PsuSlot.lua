@@ -21,8 +21,7 @@ local debounce = require 'mc.debounce.debounce'
 local enums = require 'macros.power_mgmt_enums'
 local utils_vos = require 'utils.vos'
 
-local TIME_SERVICE_INTERVAL<const> = 1000 * 60 * 5
-local SYNC_INTERVAL<const> = 1000 * 60 * 10
+local TIME_SERVICE_INTERVAL<const> = 1000 * 60 * 10
 local REMOTE_POWER_MONITOR_SIG_PATH<const> = '/bmc/kepler/power_mgmt/psu'
 local is_utf8 = utils_core.utf8_validate
 local HEALTH_UPDATE_FAIL <const> = 0
@@ -137,17 +136,13 @@ function psu_slot:is_present()
 end
 
 function psu_slot:set_sleep_mode(sleep_mode)
-    self.protocol:set_sleep_mode(sleep_mode)
-    self:next_tick(function ()
-        self:get_dynamic_data('sleep_mode')
-    end)
+    -- 不支持休眠模式，直接返回
+    error(base_msg.ActionNotSupported('%SetSleepMode'))
 end
 
 function psu_slot:set_work_mode(mode)
-    self.protocol:set_power_mode(mode)
-    self:next_tick(function ()
-        self:get_dynamic_data('work_mode')
-    end)
+    -- 不支持主备切换，直接返回
+    return
 end
 
 function psu_slot:set_psu_fan_rpm(mode)
@@ -707,11 +702,6 @@ function psu_slot:power_monitor_entry()
             self:psm_task_status()
         end
     ))
-    table.insert(self.monitor_tasks, self:next_tick(
-        function()
-            self:sync_power_time()
-        end
-    ))
 end
 
 function psu_slot:power_monitor_start()
@@ -721,15 +711,6 @@ end
 
 function psu_slot:get_black_box_data()
     return self.protocol:get_event_log()
-end
-
-function psu_slot:sync_power_time()
-    while ture do
-        local sys_time_second = utils_vos.vos_get_cur_time_stamp()
-        local data = string.pack('I4', sys_time_second)
-        self.protocol:sync_time(data)
-        self:sleep_ms(SYNC_INTERVAL)
-    end
 end
 
 function psu_slot:presence_detect()
