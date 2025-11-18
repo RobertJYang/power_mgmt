@@ -261,6 +261,11 @@ function pmbus:get_output_current_amps()
     return self:get_linear_11(self.cmd.READ_12VIOUT) / 100
 end
 
+-- get_input_current 输入电流
+function pmbus:get_input_current_amps()
+    return self:get_linear_11(self.cmd.READ_IIN) / 100
+end
+
 -- get_input_voltage 输入电压
 function pmbus:get_input_voltage()
     return self:get_linear_11(self.cmd.READ_VIN)

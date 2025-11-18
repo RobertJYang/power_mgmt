@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.127] - 2025-11-18
+支持EB1000输入电流获取，修复输入功率无法获取的问题
+
 ## [1.70.126] - 2025-11-12
 优化电源升级，对于未插线电源直接跳过
 
