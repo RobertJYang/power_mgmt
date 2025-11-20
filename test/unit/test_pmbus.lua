@@ -121,6 +121,26 @@ function TestPmbus:test_status_output()
     lu.assertEquals(pmbus:check_input_loss(health_event.event), 0)
 end
 
+function TestPmbus:test_update_mfr_specific_status_success()
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new(psu_slot)
+
+    pmbus.get_specific = function()
+        return 0x5a
+    end
+    pmbus:update_mfr_specific_status()
+    lu.assertEquals(pmbus.health_event.mfr_specific_status, 0x5a)
+end
+
+function TestPmbus:test_update_mfr_specific_status_failed()
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new(psu_slot)
+
+    pmbus.get_specific = function()
+        error('chip read failed')
+    end
+    pmbus:update_mfr_specific_status()
+    lu.assertEquals(pmbus.health_event.mfr_specific_status, 255)
+end
+
 function TestPmbus:test_check_input_loss()
     local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new(psu_slot)
 

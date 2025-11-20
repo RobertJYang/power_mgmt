@@ -551,6 +551,13 @@
                             "$ref": "base.json#/Boolean"
                         }
                     ]
+                },
+                "InputState": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
                 }
             },
             "type": "object",

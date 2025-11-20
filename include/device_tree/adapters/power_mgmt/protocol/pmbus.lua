@@ -635,6 +635,8 @@ function pmbus:update_mfr_specific_status()
     end)
     if ok then
         self.health_event.mfr_specific_status = mfr_specific_status
+    else
+        self.health_event.mfr_specific_status = 255
     end
 end
 

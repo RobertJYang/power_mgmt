@@ -565,6 +565,12 @@
                 ],
                 "default": true,
                 "baseType": "Boolean"
+            },
+            "InputState": {
+                "usage": [
+                    "CSR"
+                ],
+                "baseType": "U8"
             }
         }
     },

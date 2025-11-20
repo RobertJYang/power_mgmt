@@ -95,6 +95,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field PreAlarmStatus FieldBase
 ---@field RefSMCChip FieldBase
 ---@field UpgradeSupported FieldBase
+---@field InputState FieldBase
 
 ---@class PsuSlotTable: Table
 ---@field SlotNumber FieldBase
@@ -230,7 +231,8 @@ function Power_mgmtDBDatabase.new(path, datas)
         AlarmStatus = Col.IntegerField():cid(74):null():max_length(32),
         PreAlarmStatus = Col.IntegerField():cid(75):null():max_length(32),
         RefSMCChip = Col.JsonField():cid(76):null(),
-        UpgradeSupported = Col.BooleandField():cid(77):null():default(true)
+        UpgradeSupported = Col.BooleandField():cid(77):null():default(true),
+        InputState = Col.IntegerField():cid(78):null():max_length(8)
     }):create_if_not_exist(datas and datas['t_onepower'])
     obj.PsuSlot = db:Table('t_psu_slot', {
         SlotNumber = Col.IntegerField():cid(1):primary_key():max_length(8),
