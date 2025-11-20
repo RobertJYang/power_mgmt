@@ -12,6 +12,52 @@ local utils = require 'mc.utils'
 
 local MOnePower = {}
 
+---@class MOnePower.InputState
+---@field InputState integer
+local TInputState = {}
+TInputState.__index = TInputState
+TInputState.group = {}
+
+local function TInputState_from_obj(obj)
+    return setmetatable(obj, TInputState)
+end
+
+function TInputState.new(InputState)
+    return TInputState_from_obj({InputState = InputState})
+end
+---@param obj MOnePower.InputState
+function TInputState:init_from_obj(obj)
+    self.InputState = obj.InputState
+end
+
+function TInputState:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TInputState.group)
+end
+
+TInputState.from_obj = TInputState_from_obj
+
+TInputState.proto_property = {'InputState'}
+
+TInputState.default = {0}
+
+TInputState.struct = {{name = 'InputState', is_array = false, struct = nil}}
+
+function TInputState:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'InputState', self.InputState, 'uint8', false, errs, need_convert)
+
+    TInputState:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TInputState.proto_property, errs, need_convert)
+    return self
+end
+
+function TInputState:unpack(_)
+    return self.InputState
+end
+
+MOnePower.InputState = TInputState
+
 ---@class MOnePower.UpgradeSupported
 ---@field UpgradeSupported boolean
 local TUpgradeSupported = {}

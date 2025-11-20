@@ -362,6 +362,10 @@ function psu:set_output_limit_point_watts(output_power_limit_watts)
 end
 
 function psu:set_resource(prop, value)
+    if prop == "DeepSleepEnabled"  and value == 0 and self.DeepSleepEnabled == 1 then
+        self.debounce.health_event[PS_HEALTH_EVENT.MFR_STATUS]:clear_debounced_val()
+        self.MfrSpecificStatus = 255
+    end
     if type(value) == 'string' and not is_utf8(value) then
         value = 'N/A'
     end
@@ -390,9 +394,9 @@ function psu:fetch_property()
         self.SleepMode = value
         if value == 'DeepSleep' then
             self.WorkMode = 'StandbySpare'
-            self.DeepSleepEnabled = 1
+            self:set_resource('DeepSleepEnabled', 1)
         else
-            self.DeepSleepEnabled = 0
+            self:set_resource('DeepSleepEnabled', 0)
         end
     end)
     self.psu_slot:fetch_property('part_number', function(value)
@@ -431,8 +435,9 @@ function psu:init_debounce()
     local health_event_debounce = {}
     for _, idx in pairs(PS_HEALTH_EVENT) do
         health_event_debounce[idx] = debounce['Cont'].new(DEBOUNCE.DBD_CONT.CONT_NUM, 0)
-        health_event_debounce[PS_HEALTH_EVENT.MFR_STATUS] = debounce['Cont'].new(DEBOUNCE.DBD_CONT.CONT_NUM, 255)
     end
+    health_event_debounce[PS_HEALTH_EVENT.VOUT_STATUS] = debounce['Cont'].new(DEBOUNCE.DBD_CONT.CONT_NUM, 255)
+    health_event_debounce[PS_HEALTH_EVENT.MFR_STATUS] = debounce['Cont'].new(13, 255)
     health_event_debounce[PS_HEALTH_EVENT.VIN_STATUS] =
                 debounce['Cont'].new(DEBOUNCE.DBD_CONT.CONT_NUM, 32768)
     self.debounce = {
@@ -447,6 +452,7 @@ function psu:init_debounce()
             DEBOUNCE.DBD_CONBIN.CONTNUM_H, DEBOUNCE.DBD_CONBIN.CONTNUM_L, 0),
         turbo_status_high = debounce['Cont'].new(DEBOUNCE.DBD_CONT.CONT_TURBO_NUM, 0),
         turbo_status_low = debounce['Cont'].new(DEBOUNCE.DBD_CONT.CONT_TURBO_NUM, 0),
+        output_voltage_fault_extend = debounce['Cont'].new(15, 255)
     }
 end
 
@@ -500,6 +506,22 @@ function psu:handle_health_event(health_event)
     self:check_internal_fault(health_event)
 end
 
+function psu:check_output_voltage_fault_extend_condition(health_event)
+    if not health_event.mfr_specific_status or not health_event.output_current_fault or
+        not health_event.input_voltage_fault or not health_event.temper_fault or not health_event.fan_fault or
+        not health_event.output_voltage_fault then
+        return 0
+    end
+    if self.InputState == 1 and not self.IsUpgrading and self.DeepSleepEnabled == 0 and self.OutputState == 0 and
+        (health_event.mfr_specific_status & 88) == 64 and health_event.output_current_fault == 0 and
+        health_event.input_voltage_fault == 0 and health_event.temper_fault == 0 and health_event.fan_fault == 0 and
+        health_event.output_voltage_fault == 0 then
+        return 1
+    else
+        return 0
+    end
+end
+
 function psu:check_input_output_fault(health_event)
     if health_event.output_current_fault ~= nil then
         local output_current_fault = self.debounce.health_event[PS_HEALTH_EVENT.IOUT_STATUS]:get_debounced_val(
@@ -509,7 +531,24 @@ function psu:check_input_output_fault(health_event)
     if health_event.output_voltage_fault ~= nil then
         local output_voltage_fault = self.debounce.health_event[PS_HEALTH_EVENT.VOUT_STATUS]:get_debounced_val(
             health_event.output_voltage_fault)
-        self.OutputVoltageFault = output_voltage_fault
+        local output_voltage_fault_extend = self.debounce.output_voltage_fault_extend:get_debounced_val(
+            self:check_output_voltage_fault_extend_condition(health_event))
+        if output_voltage_fault ~= 255 and output_voltage_fault_extend ~= 255 then
+            if (output_voltage_fault & get_pbit(4)) ~= 16 then
+                output_voltage_fault = output_voltage_fault_extend == 1 and
+                    (output_voltage_fault | get_pbit(4)) or output_voltage_fault
+            end
+            if output_voltage_fault ~= self.OutputVoltageFault then
+                log:notice('PS%s output voltage fault status changed from %s to %s, InputState: %s, IsUpgrading: %s' ..
+                ', DeepSleepEnabled: %s, mfr_specific_status: %s, OutputState: %s, output_current_fault: %s, ' ..
+                'input_voltage_fault: %s, temper_fault: %s, fan_fault: %s, output_voltage_fault: %s', self.ps_id,
+                self.OutputVoltageFault, output_voltage_fault, self.InputState, self.IsUpgrading,
+                self.DeepSleepEnabled, health_event.mfr_specific_status, self.OutputState,
+                health_event.output_current_fault, health_event.input_voltage_fault, health_event.temper_fault,
+                health_event.fan_fault, health_event.output_voltage_fault)
+            end
+            self.OutputVoltageFault = output_voltage_fault
+        end
     end
     if health_event.input_voltage_fault ~= nil then
         local input_voltage_fault = self.debounce.health_event[PS_HEALTH_EVENT.VIN_STATUS]:get_debounced_val(
@@ -552,7 +591,7 @@ function psu:check_internal_fault(health_event)
             health_event.other_fault)
         self.OtherStatus = other_fault
     end
-    if health_event.mfr_specific_status ~= nil then 
+    if health_event.mfr_specific_status ~= nil then
         local mfr_specific_status = self.debounce.health_event[PS_HEALTH_EVENT.MFR_STATUS]:get_debounced_val(
             health_event.mfr_specific_status)
         self.MfrSpecificStatus = mfr_specific_status
@@ -584,6 +623,8 @@ end
 
 function psu:power_upgrade(...)
     self:set_resource('IsUpgrading', true)
+    self.debounce.health_event[PS_HEALTH_EVENT.MFR_STATUS]:clear_debounced_val()
+    self.MfrSpecificStatus = 255
     local ret = self.psu_slot:power_upgrade(...)
     self:set_resource('IsUpgrading', false)
     return ret

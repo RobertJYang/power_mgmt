@@ -206,7 +206,8 @@ local OnePower = {
             ['default'] = true,
             ['baseType'] = 'Boolean',
             ['validator'] = one_power_class_types.UpgradeSupported
-        }
+        },
+        ['InputState'] = {['usage'] = {'CSR'}, ['baseType'] = 'U8', ['validator'] = one_power_class_types.InputState}
     },
     ['default_props'] = {
         ['PhysicalInterface'] = one_power_class_types.PhysicalInterface.default[1],
@@ -215,7 +216,8 @@ local OnePower = {
         ['AlarmStatus'] = one_power_class_types.AlarmStatus.default[1],
         ['PreAlarmStatus'] = one_power_class_types.PreAlarmStatus.default[1],
         ['RefSMCChip'] = one_power_class_types.RefSMCChip.default[1],
-        ['UpgradeSupported'] = true
+        ['UpgradeSupported'] = true,
+        ['InputState'] = one_power_class_types.InputState.default[1]
     },
     ['mdb_prop_configs'] = {
         ['bmc.kepler.Systems.PowerMgmt.OnePower'] = {

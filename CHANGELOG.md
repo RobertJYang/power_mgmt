@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.128] - 2025-11-19
+支持电源模块接触不良告警及输出欠压告警优化 
+
 ## [1.70.127] - 2025-11-18
 支持EB1000输入电流获取，修复输入功率无法获取的问题
 
