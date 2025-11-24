@@ -231,6 +231,15 @@ function psu:register_methods()
     self:declare_method('Power', 'bmc.dev.psu', 'SetPowerCapacitorEnable', function (...)
         return self:set_power_capacitor_enable(...)
     end)
+    self:declare_method('Power', 'bmc.dev.psu', 'GetLifePredictionLevel', function (...)
+        return self:get_life_prediction_level(...)
+    end)
+    self:declare_method('Power', 'bmc.dev.psu', 'GetLifePredictionCount', function (...)
+        return self:get_life_prediction_count(...)
+    end)
+    self:declare_method('Power', 'bmc.dev.psu', 'SetLifePredictionCountIndex', function (...)
+        return self:set_life_prediction_count_index(...)
+    end)
 end
 
 function psu:register_capacitor_methods()
@@ -262,6 +271,27 @@ function psu:init()
     else
         run_probe()
     end
+end
+
+function psu:get_life_prediction_level()
+    if not self.psu_slot or not self.psu_slot.get_life_prediction_level then
+        return base_msg.ActionNotSupported('life prediction')
+    end
+    return self.psu_slot:get_life_prediction_level()
+end
+
+function psu:get_life_prediction_count()
+    if not self.psu_slot or not self.psu_slot.get_life_prediction_count then
+        return base_msg.ActionNotSupported('life prediction')
+    end
+    return self.psu_slot:get_life_prediction_count()
+end
+
+function psu:set_life_prediction_count_index(dod_level, vout_level, current_level)
+    if not self.psu_slot or not self.psu_slot.set_life_prediction_count_index then
+        return base_msg.ActionNotSupported('life prediction')
+    end
+    return self.psu_slot:set_life_prediction_count_index(dod_level, vout_level, current_level)
 end
 
 function psu:reset(reset_type)

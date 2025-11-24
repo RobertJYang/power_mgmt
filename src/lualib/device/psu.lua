@@ -105,6 +105,39 @@ function psu_manager:update_firmware_info()
     end
 end
 
+function psu_manager:get_life_prediction_level()
+    local ok, err_info, level = pcall(function ()
+        return self.Power.methods.GetLifePredictionLevel()
+    end)
+    if not ok or err_info then
+        log:error('get ps%s life prediction level failed, error: %s', self.ps_id, err_info)
+        return E_FAILED
+    end
+    return E_OK, level
+end
+
+function psu_manager:get_life_prediction_count()
+    local ok, err_info, index, count = pcall(function ()
+        return self.Power.methods.GetLifePredictionCount()
+    end)
+    if not ok or err_info then
+        log:error('get ps%s life prediction count failed, error: %s', self.ps_id, err_info)
+        return E_FAILED
+    end
+    return E_OK, index, count
+end
+
+function psu_manager:set_life_prediction_count_index(dod_level, vout_level, current_level)
+    local ok, err_info = pcall(function ()
+        return self.Power.methods.SetLifePredictionCountIndex(dod_level, vout_level, current_level)
+    end)
+    if not ok or err_info then
+        log:error('set ps%s life prediction count index failed, error: %s', self.ps_id, err_info)
+        return E_FAILED
+    end
+    return E_OK
+end
+
 function psu_manager:get_black_box_data()
     local ok, black_box_max_length, black_box_data = pcall(function ()
         return self.BlackBox.methods.GetBlackBoxData()

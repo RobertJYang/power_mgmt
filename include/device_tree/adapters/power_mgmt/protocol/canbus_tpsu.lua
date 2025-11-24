@@ -80,8 +80,9 @@ canbus.tpsu_cmd = {
     CANBUS_CMD_RELAY_SWITCHED_COUNT                      = 0x504,  -- 双输入继电器切换次数上报
     CANBUS_CMD_CAPACITOR_CALIBRATE                       = 0x51E,   -- Turbo电容充放电校准 0x00:不充放电 0x01执行一次电容充放电校准
     CANBUS_CMD_CAPACITOR_CALIBRATE_TIME                  = 0x51F,   -- Turbo电容充放电校准命令下发时间
-    CANBUS_CMD_OUTPUT_LIMIT_POINT                        = 0x105    -- 输出限功率点设定值
-
+    CANBUS_CMD_OUTPUT_LIMIT_POINT                        = 0x105,   -- 输出限功率点设定值
+    CANBUS_CMD_LIFE_PREDICTION_LEVEL                     = 0x515,   -- Turbo电容寿命预测档位
+    CANBUS_CMD_LIFE_PREDICTION_COUNT                     = 0x516    -- Turbo电容寿命预测次数
 }
 
 function canbus:ctor(psu_slot, protocol_name)
@@ -910,6 +911,36 @@ function canbus:get_retransfer_delay_seconds()
         return
     end
     return string.unpack('>I4',data:sub(3, #data))
+end
+
+function canbus:get_life_prediction_level()
+    local data = self:get_signal_data(canbus.tpsu_cmd.CANBUS_CMD_LIFE_PREDICTION_LEVEL)
+    if not data then
+        log:error('canbus get life prediction level fail, psid: %s', self.ps_id)
+        return
+    end
+    return string.unpack('>H', data:sub(1, 2))
+end
+
+function canbus:get_life_prediction_count()
+    local data = self:get_signal_data(canbus.tpsu_cmd.CANBUS_CMD_LIFE_PREDICTION_COUNT)
+    if not data then
+        log:error('canbus get life prediction count fail, psid: %s', self.ps_id)
+        return
+    end
+    return string.unpack('>H>I4', data:sub(1, #data))
+end
+
+function canbus:set_life_prediction_count_index(dod_level, vout_level, current_level)
+    local canbus_req_data = string.pack('>H', dod_level << 8 | vout_level << 4 | current_level) ..
+        string.rep(string.char(0), 4)
+    local ok, recv_data = pcall(self.set_signal_data, self, canbus.tpsu_cmd.CANBUS_CMD_LIFE_PREDICTION_COUNT,
+        canbus_req_data)
+    if not ok or recv_data == nil then
+        log:error('set life prediction count index(dod_level: %s, vout_level: %s, current_level: %s) failed, ' ..
+            'psid: %s, error info: %s', dod_level, vout_level, current_level, self.ps_id, recv_data)
+        error('set life prediction count index failed')
+    end
 end
 
 return canbus

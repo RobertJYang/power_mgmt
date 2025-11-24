@@ -798,3 +798,114 @@ function TestPsu:test_tpsu_status_low_changed_callback_case_5()
     lu.assertEquals(c_psu_object_mock.last_collect_time, 61)
     client.ForeachTimeObjects = origin_func
 end
+
+function TestPsu:test_get_life_prediction_level_success()
+    local c_psu_object_mock = {
+        ps_id = 1,
+        Power = {
+            methods = {
+                GetLifePredictionLevel = function()
+                    return nil, 0x568
+                end
+            }
+        }
+    }
+    local ok, ret, level = pcall(function()
+        return c_psu_object.get_life_prediction_level(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(ret, nil)
+    lu.assertEquals(level, 0x568)
+end
+
+function TestPsu:test_get_life_prediction_level_failed()
+    local c_psu_object_mock = {
+        ps_id = 1,
+        Power = {
+            methods = {
+                GetLifePredictionLevel = function()
+                    error("failed")
+                end
+            }
+        }
+    }
+    local ok, ret = pcall(function()
+        return c_psu_object.get_life_prediction_level(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(ret, "")
+end
+
+function TestPsu:test_get_life_prediction_count_success()
+    local c_psu_object_mock = {
+        ps_id = 1,
+        Power = {
+            methods = {
+                GetLifePredictionCount = function()
+                    return nil, 0x000, 100
+                end
+            }
+        }
+    }
+    local ok, ret, index, count = pcall(function()
+        return c_psu_object.get_life_prediction_count(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(ret, nil)
+    lu.assertEquals(index, 0x000)
+    lu.assertEquals(count, 100)
+end
+
+function TestPsu:test_get_life_prediction_count_failed()
+    local c_psu_object_mock = {
+        ps_id = 1,
+        Power = {
+            methods = {
+                GetLifePredictionCount = function()
+                    error("failed")
+                end
+            }
+        }
+    }
+    local ok, ret = pcall(function()
+        return c_psu_object.get_life_prediction_count(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(ret, "")
+end
+
+function TestPsu:test_set_life_prediction_count_index_success()
+    local c_psu_object_mock = {
+        ps_id = 1,
+        Power = {
+            methods = {
+                SetLifePredictionCountIndex = function(dod_level, vout_level, current_level)
+                    return nil
+                end
+            }
+        }
+    }
+    local ok, ret = pcall(function()
+        return c_psu_object.set_life_prediction_count_index(c_psu_object_mock, 0, 0, 0)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(ret, nil)
+end
+
+function TestPsu:test_set_life_prediction_count_index_failed()
+    local c_psu_object_mock = {
+        ps_id = 1,
+        Power = {
+            methods = {
+                SetLifePredictionCountIndex = function(dod_level, vout_level, current_level)
+                    error("failed")
+                end
+            }
+        }
+    }
+    local ok, ret = pcall(function()
+        return c_psu_object.set_life_prediction_count_index(c_psu_object_mock, 0, 0, 0)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(ret, "")
+end

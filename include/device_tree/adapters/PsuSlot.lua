@@ -383,6 +383,45 @@ function psu_slot:set_power_capacitor_enable(enable)
     return E_OK
 end
 
+function psu_slot:get_life_prediction_level()
+    if not self.protocol or not self.protocol.get_life_prediction_level then
+        return base_msg.ActionNotSupported('life prediction')
+    end
+    local ok, rsp = pcall(function ()
+        return self.protocol:get_life_prediction_level()
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK, rsp
+end
+
+function psu_slot:get_life_prediction_count()
+    if not self.protocol or not self.protocol.get_life_prediction_count then
+        return base_msg.ActionNotSupported('life prediction')
+    end
+    local ok, index, count = pcall(function ()
+        return self.protocol:get_life_prediction_count()
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK, index, count
+end
+
+function psu_slot:set_life_prediction_count_index(dod_level, vout_level, current_level)
+    if not self.protocol or not self.protocol.set_life_prediction_count_index then
+        return base_msg.ActionNotSupported('life prediction')
+    end
+    local ok, _ = pcall(function ()
+        self.protocol:set_life_prediction_count_index(dod_level, vout_level, current_level)
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK
+end
+
 function psu_slot:stop_monitor_tasks()
     local ts = self.monitor_tasks
     self.monitor_tasks = {}
