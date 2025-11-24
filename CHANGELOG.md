@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.129] - 2025-11-23
+支持TPSU turbo电容寿命预测功能
+
 ## [1.70.128] - 2025-11-19
 支持电源模块接触不良告警及输出欠压告警优化 
 

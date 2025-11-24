@@ -173,6 +173,7 @@ function cpower_mgmt:init()
     end)
     intf_debug.on_dump(function (...)
         self.log_service:dump_log(...)
+        self.capacitor_mgmt:dump_log()
     end)
     config_server.new(self.db, self.bus)
     if starter_ok and debug_client_ok then

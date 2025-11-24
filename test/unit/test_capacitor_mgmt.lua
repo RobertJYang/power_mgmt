@@ -583,3 +583,246 @@ function TestCapacitorMgmt:test_capaticor_calibrate_execute()
     lu.assertTrue(ok)
     lu.assertTrue(rsp)
 end
+
+function TestCapacitorMgmt:test_set_life_prediction_status()
+    local capacitor_mgmt_mock = {
+        life_prediction_status = "Null"
+    }
+
+    local ok = pcall(function ()
+        capacitor_mgmt.set_life_prediction_status(capacitor_mgmt_mock, "In progress")
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(capacitor_mgmt_mock.life_prediction_status, "In progress")
+
+    ok = pcall(function ()
+        capacitor_mgmt.set_life_prediction_status(capacitor_mgmt_mock, "In progress")
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(capacitor_mgmt_mock.life_prediction_status, "In progress")
+end
+
+function TestCapacitorMgmt:test_dump_log()
+    local capacitor_mgmt_mock = {
+        dod_freq_count_map = {
+            [1] = {
+                [1] = {
+                    [1] = 100,
+                    [2] = 200
+                },
+                [2] = {
+                    [1] = 150
+                }
+            }
+        }
+    }
+
+    local ok = pcall(function ()
+        capacitor_mgmt.dump_log(capacitor_mgmt_mock)
+    end)
+    lu.assertTrue(ok)
+
+    capacitor_mgmt_mock.dod_freq_count_map = {}
+    ok = pcall(function ()
+        capacitor_mgmt.dump_log(capacitor_mgmt_mock)
+    end)
+    lu.assertTrue(ok)
+end
+
+function TestCapacitorMgmt:test_predicted_lifespan_success()
+    local capacitor_mgmt_mock = {
+        dod_freq_count_map = {}
+    }
+    local model_level = 0x568
+    local current_dod, current_freq, current_temp = 1, 1, 1
+    local psu_obj = {
+        ps_id = 1,
+        SlotNumber = 1,
+        set_life_prediction_count_index = function(self, dod, freq, temp)
+            current_dod = dod + 1
+            current_freq = freq + 1
+            current_temp = temp + 1
+            return nil
+        end,
+        get_life_prediction_count = function(self)
+            local index = (current_dod - 1) << 8 | (current_freq - 1) << 4 | (current_temp - 1)
+            return nil, index, 10
+        end
+    }
+
+    local ok, _, _ = pcall(function ()
+        return capacitor_mgmt.predicted_lifespan(capacitor_mgmt_mock, model_level, psu_obj)
+    end)
+    lu.assertTrue(ok)
+end
+
+function TestCapacitorMgmt:test_predicted_lifespan_set_index_failed()
+    local capacitor_mgmt_mock = {}
+    local model_level = 0x568
+    local psu_obj = {
+        ps_id = 1,
+        set_life_prediction_count_index = function(self, dod, freq, temp)
+            return "failed"
+        end
+    }
+
+    local ok, ret = pcall(function ()
+        return capacitor_mgmt.predicted_lifespan(capacitor_mgmt_mock, model_level, psu_obj)
+    end)
+    lu.assertTrue(ok)
+    lu.assertNotEquals(ret, nil)
+end
+
+function TestCapacitorMgmt:test_predicted_lifespan_get_count_failed()
+    local capacitor_mgmt_mock = {}
+    local model_level = 0x568
+    local psu_obj = {
+        ps_id = 1,
+        set_life_prediction_count_index = function(self, dod, freq, temp)
+            return nil
+        end,
+        get_life_prediction_count = function(self)
+            return "failed"
+        end
+    }
+
+    local ok, ret = pcall(function ()
+        return capacitor_mgmt.predicted_lifespan(capacitor_mgmt_mock, model_level, psu_obj)
+    end)
+    lu.assertTrue(ok)
+    lu.assertNotEquals(ret, nil)
+end
+
+function TestCapacitorMgmt:test_predicted_lifespan_index_mismatch()
+    local capacitor_mgmt_mock = {}
+    local model_level = 0x568
+    local psu_obj = {
+        ps_id = 1,
+        set_life_prediction_count_index = function(self, dod, freq, temp)
+            return nil
+        end,
+        get_life_prediction_count = function(self)
+            return nil, 0x999, 10
+        end
+    }
+
+    local ok, ret = pcall(function ()
+        return capacitor_mgmt.predicted_lifespan(capacitor_mgmt_mock, model_level, psu_obj)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(ret, "")
+end
+
+function TestCapacitorMgmt:test_life_prediction_execute_level_match()
+    local skynet = require 'skynet'
+    local origin_sleep = skynet.sleep
+    skynet.sleep = function() end
+    
+    local capacitor_mgmt_mock = {
+        dod_freq_count_map = {}
+    }
+    -- 使用setmetatable确保方法调用正确
+    setmetatable(capacitor_mgmt_mock, {
+        __index = function(t, k)
+            if k == "predicted_lifespan" then
+                return capacitor_mgmt.predicted_lifespan
+            end
+            return capacitor_mgmt[k]
+        end
+    })
+    
+    local c_psu_object = require 'device.psu'
+    local origin_fold_func = c_psu_object.collection.fold
+    
+    local current_dod, current_freq, current_temp = 0, 0, 0
+    local psu_objs = {
+        {
+            ps_id = 1,
+            SlotNumber = 1,
+            get_life_prediction_level = function(self)
+                return nil, 0x568
+            end,
+            set_life_prediction_count_index = function(self, dod, freq, temp)
+                current_dod = dod
+                current_freq = freq
+                current_temp = temp
+                return nil
+            end,
+            get_life_prediction_count = function(self)
+                local index = current_dod << 8 | current_freq << 4 | current_temp
+                return nil, index, 10
+            end
+        }
+    }
+    c_psu_object.collection.fold = function (_, func, acc)
+        for _, psu_obj in pairs(psu_objs) do
+            acc = func(acc, psu_obj)
+        end
+        return acc
+    end
+
+    local ok, err = pcall(function ()
+        capacitor_mgmt.life_prediction_execute(capacitor_mgmt_mock)
+    end)
+    if not ok then
+        print("Error in test_life_prediction_execute_level_match: " .. tostring(err))
+    end
+    lu.assertTrue(ok, "life_prediction_execute should execute without error")
+
+    c_psu_object.collection.fold = origin_fold_func
+    skynet.sleep = origin_sleep
+end
+
+function TestCapacitorMgmt:test_life_prediction_execute_level_mismatch()
+    local capacitor_mgmt_mock = {}
+    local c_psu_object = require 'device.psu'
+    local origin_fold_func = c_psu_object.collection.fold
+    local psu_objs = {
+        {
+            ps_id = 1,
+            get_life_prediction_level = function(self)
+                return nil, 0x567
+            end
+        }
+    }
+    c_psu_object.collection.fold = function (_, func, acc)
+        for _, psu_obj in pairs(psu_objs) do
+            acc = func(acc, psu_obj)
+        end
+        return acc
+    end
+
+    local ok = pcall(function ()
+        capacitor_mgmt.life_prediction_execute(capacitor_mgmt_mock)
+    end)
+    lu.assertTrue(ok)
+
+    c_psu_object.collection.fold = origin_fold_func
+end
+
+function TestCapacitorMgmt:test_life_prediction_execute_get_level_failed()
+    local capacitor_mgmt_mock = {}
+    local c_psu_object = require 'device.psu'
+    local origin_fold_func = c_psu_object.collection.fold
+    local psu_objs = {
+        {
+            ps_id = 1,
+            get_life_prediction_level = function(self)
+                return "failed"
+            end
+        }
+    }
+    c_psu_object.collection.fold = function (_, func, acc)
+        for _, psu_obj in pairs(psu_objs) do
+            acc = func(acc, psu_obj)
+        end
+        return acc
+    end
+
+    local ok = pcall(function ()
+        capacitor_mgmt.life_prediction_execute(capacitor_mgmt_mock)
+    end)
+    lu.assertTrue(ok)
+
+    c_psu_object.collection.fold = origin_fold_func
+end
