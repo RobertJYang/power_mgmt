@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.130] - 2025-11-25
+DC4000W电源设备树适配
+
 ## [1.70.129] - 2025-11-23
 支持TPSU turbo电容寿命预测功能
 
