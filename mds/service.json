@@ -2,11 +2,11 @@
     "name": "power_mgmt",
     "type": "application",
     "deployConfig": "hardware.service",
-    "version": "1.70.130",
+    "version": "1.70.131",
     "author": "Huawei",
     "license": "Mulan PSL v2",
-    "codegen_policy": {
-        "version": "18"
+    "codeGenPolicy": {
+        "version": "19"
     },
     "options": {
         "chipv2_enable": {

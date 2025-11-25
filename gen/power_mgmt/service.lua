@@ -23,7 +23,7 @@ if not ok then
 end
 
 local PowerSuppliesTypes = require 'power_mgmt.json_types.PowerSupplies'
-local PropertiesTypes = require 'power_mgmt.json_types.Properties'
+local PropertiesTypes = require 'mdb.bmc.kepler.Object.PropertiesInterface'
 local PowerMgmtTypes = require 'power_mgmt.json_types.PowerMgmt'
 local OnePowerTypes = require 'power_mgmt.json_types.OnePower'
 local OnePowerMetricsTypes = require 'power_mgmt.json_types.OnePowerMetrics'

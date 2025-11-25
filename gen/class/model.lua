@@ -20,7 +20,7 @@ local power_configuration_class_types = require 'class.types.PowerConfiguration'
 local system_power_class_types = require 'class.types.SystemPower'
 local power_output_efficiency_curve_class_types = require 'class.types.PowerOutputEfficiencyCurve'
 local power_supplies_intf_types = require 'power_mgmt.json_types.PowerSupplies'
-local properties_intf_types = require 'power_mgmt.json_types.Properties'
+local properties_intf_types = require 'mdb.bmc.kepler.Object.PropertiesInterface'
 local power_mgmt_intf_types = require 'power_mgmt.json_types.PowerMgmt'
 local one_power_intf_types = require 'power_mgmt.json_types.OnePower'
 local one_power_metrics_intf_types = require 'power_mgmt.json_types.OnePowerMetrics'
@@ -65,24 +65,7 @@ local PowerSupplies = {
                 ['validator'] = power_supplies_intf_types.UpgradeStatus
             }
         },
-        ['bmc.kepler.Object.Properties'] = {
-            ['ClassName'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ClassName
-            },
-            ['ObjectName'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ObjectName
-            },
-            ['ObjectIdentifier'] = {
-                ['baseType'] = 'Struct',
-                ['$ref'] = '#/defs/StructIdentifier',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ObjectIdentifier
-            }
-        }
+        ['bmc.kepler.Object.Properties'] = mdb.OBJECT_PROPERTIES_INTERFACE_PROP_CONFIGS
     },
     ['mdb_method_configs'] = {
         ['bmc.kepler.Chassis.PowerSubsystem.PowerSupplies'] = {
@@ -97,8 +80,7 @@ local PowerSupplies = {
     ['new_mdb_objects'] = mdb.new_objects_builder({
         ['bmc.kepler.Chassis.PowerSubsystem.PowerSupplies'] = {
             ['property_defaults'] = {['UpgradeStatus'] = 0},
-            ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] =
-            {['SetPsusFanMinPWM'] = privilege.PowerMgmt}},
+            ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] = {['SetPsusFanMinPWM'] = privilege.PowerMgmt}},
             ['interface_types'] = power_supplies_intf_types
         },
         ['bmc.kepler.Object.Properties'] = {
@@ -129,24 +111,7 @@ local PowerMgmt = {
                 ['validator'] = power_mgmt_intf_types.IsModelMismatch
             }
         },
-        ['bmc.kepler.Object.Properties'] = {
-            ['ClassName'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ClassName
-            },
-            ['ObjectName'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ObjectName
-            },
-            ['ObjectIdentifier'] = {
-                ['baseType'] = 'Struct',
-                ['$ref'] = '#/defs/StructIdentifier',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ObjectIdentifier
-            }
-        }
+        ['bmc.kepler.Object.Properties'] = mdb.OBJECT_PROPERTIES_INTERFACE_PROP_CONFIGS
     },
     ['mdb_classes'] = mdb.get_class_obj('/bmc/kepler/Systems/:SystemId/PowerMgmt'),
     ['new_mdb_objects'] = mdb.new_objects_builder({
@@ -620,6 +585,11 @@ local OnePower = {
                 ['readOnly'] = true,
                 ['validator'] = status_intf_types.NormalAndRedundancySupported
             },
+            ['DualInputVoltageStatus'] = {
+                ['baseType'] = 'U16',
+                ['readOnly'] = true,
+                ['validator'] = status_intf_types.DualInputVoltageStatus
+            },
             ['MfrSpecificStatus'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
@@ -702,24 +672,7 @@ local OnePower = {
                 ['validator'] = capacitor_metrics_intf_types.CapacityMicrofarads
             }
         },
-        ['bmc.kepler.Object.Properties'] = {
-            ['ClassName'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ClassName
-            },
-            ['ObjectName'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ObjectName
-            },
-            ['ObjectIdentifier'] = {
-                ['baseType'] = 'Struct',
-                ['$ref'] = '#/defs/StructIdentifier',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ObjectIdentifier
-            }
-        }
+        ['bmc.kepler.Object.Properties'] = mdb.OBJECT_PROPERTIES_INTERFACE_PROP_CONFIGS
     },
     ['mdb_method_configs'] = {
         ['bmc.kepler.Systems.PowerMgmt.OnePower'] = {
@@ -924,6 +877,7 @@ local OnePower = {
                 ['Health'] = 255,
                 ['IsUpgrading'] = status_intf_types.IsUpgrading.default[1],
                 ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1],
+                ['DualInputVoltageStatus'] = status_intf_types.DualInputVoltageStatus.default[1],
                 ['MfrSpecificStatus'] = 255,
                 ['CMLStatus'] = status_intf_types.CMLStatus.default[1],
                 ['OtherStatus'] = status_intf_types.OtherStatus.default[1]
@@ -1143,8 +1097,7 @@ local PowerConverter = {
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.LineInputVoltageType
             },
-            ['WorkMode'] = {['baseType'] = 'String', ['readOnly'] = true,
-                ['validator'] = one_power_intf_types.WorkMode},
+            ['WorkMode'] = {['baseType'] = 'String', ['readOnly'] = true, ['validator'] = one_power_intf_types.WorkMode},
             ['RedundancyGroupId'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
@@ -1161,8 +1114,7 @@ local PowerConverter = {
                 ['readOnly'] = true,
                 ['validator'] = one_power_intf_types.DMTFPowerSupplyType
             },
-            ['SourceType'] = {['baseType'] = 'U8', ['readOnly'] = true,
-                ['validator'] = one_power_intf_types.SourceType},
+            ['SourceType'] = {['baseType'] = 'U8', ['readOnly'] = true, ['validator'] = one_power_intf_types.SourceType},
             ['IsPartOfSysPower'] = {
                 ['baseType'] = 'Boolean',
                 ['readOnly'] = true,
@@ -1406,6 +1358,11 @@ local PowerConverter = {
                 ['readOnly'] = true,
                 ['validator'] = status_intf_types.NormalAndRedundancySupported
             },
+            ['DualInputVoltageStatus'] = {
+                ['baseType'] = 'U16',
+                ['readOnly'] = true,
+                ['validator'] = status_intf_types.DualInputVoltageStatus
+            },
             ['EquipmentMode'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
@@ -1440,24 +1397,7 @@ local PowerConverter = {
         },
         ['bmc.kepler.Metric'] = {},
         ['bmc.kepler.Debug.BlackBox'] = {},
-        ['bmc.kepler.Object.Properties'] = {
-            ['ClassName'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ClassName
-            },
-            ['ObjectName'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ObjectName
-            },
-            ['ObjectIdentifier'] = {
-                ['baseType'] = 'Struct',
-                ['$ref'] = '#/defs/StructIdentifier',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ObjectIdentifier
-            }
-        }
+        ['bmc.kepler.Object.Properties'] = mdb.OBJECT_PROPERTIES_INTERFACE_PROP_CONFIGS
     },
     ['mdb_method_configs'] = {
         ['bmc.kepler.Systems.PowerMgmt.OnePower'] = {
@@ -1603,6 +1543,7 @@ local PowerConverter = {
                 ['Health'] = 255,
                 ['IsUpgrading'] = status_intf_types.IsUpgrading.default[1],
                 ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1],
+                ['DualInputVoltageStatus'] = status_intf_types.DualInputVoltageStatus.default[1],
                 ['EquipmentMode'] = 255,
                 ['TPSUStatusHigh'] = status_intf_types.TPSUStatusHigh.default[1],
                 ['TPSUStatusLow'] = status_intf_types.TPSUStatusLow.default[1],
@@ -1819,24 +1760,7 @@ local DftPowerSupply = {
                 ['validator'] = manufacture_intf_types.Status
             }
         },
-        ['bmc.kepler.Object.Properties'] = {
-            ['ClassName'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ClassName
-            },
-            ['ObjectName'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ObjectName
-            },
-            ['ObjectIdentifier'] = {
-                ['baseType'] = 'Struct',
-                ['$ref'] = '#/defs/StructIdentifier',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ObjectIdentifier
-            }
-        }
+        ['bmc.kepler.Object.Properties'] = mdb.OBJECT_PROPERTIES_INTERFACE_PROP_CONFIGS
     },
     ['mdb_method_configs'] = {
         ['bmc.kepler.Manufacture'] = {
@@ -2004,24 +1928,7 @@ local DftCanChannel = {
                 ['validator'] = manufacture_intf_types.Status
             }
         },
-        ['bmc.kepler.Object.Properties'] = {
-            ['ClassName'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ClassName
-            },
-            ['ObjectName'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ObjectName
-            },
-            ['ObjectIdentifier'] = {
-                ['baseType'] = 'Struct',
-                ['$ref'] = '#/defs/StructIdentifier',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ObjectIdentifier
-            }
-        }
+        ['bmc.kepler.Object.Properties'] = mdb.OBJECT_PROPERTIES_INTERFACE_PROP_CONFIGS
     },
     ['mdb_method_configs'] = {
         ['bmc.kepler.Manufacture'] = {

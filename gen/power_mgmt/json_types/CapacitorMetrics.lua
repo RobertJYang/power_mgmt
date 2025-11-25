@@ -60,6 +60,6 @@ end
 CapacitorMetrics.CapacityMicrofarads = TCapacityMicrofarads
 
 CapacitorMetrics.interface = mdb.register_interface('bmc.kepler.Chassis.PowerSubsystem.Capacitor.Metrics',
-    {CapacityMicrofarads = {'u', {}, true, nil, false}}, {}, {})
+    {CapacityMicrofarads = {'u', {}, true, nil}}, {}, {})
 
 return CapacitorMetrics

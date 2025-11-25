@@ -28,7 +28,7 @@ local Component = require 'power_mgmt.json_types.Component'
 local Frudata = require 'power_mgmt.json_types.Frudata'
 local FruCtrl = require 'power_mgmt.json_types.FruCtrl'
 local Events = require 'power_mgmt.json_types.Events'
-local Task = require 'power_mgmt.json_types.Task'
+local Task = require 'mdb.bmc.kepler.TaskService.TaskInterface'
 local Chassis = require 'power_mgmt.json_types.Chassis'
 local SerialManagement = require 'power_mgmt.json_types.SerialManagement'
 local Uart = require 'power_mgmt.json_types.Uart'
@@ -409,8 +409,7 @@ end
 function power_mgmt_client:UpdateServiceUpdateServicePrepareReply(ctx, SystemId, FirmwareType, VersionStr,
     PrepareResult, AdditionalOptions)
     local req =
-    UpdateService.PrepareReplyReq.new(SystemId, FirmwareType, VersionStr, PrepareResult,	
-    AdditionalOptions):validate()
+        UpdateService.PrepareReplyReq.new(SystemId, FirmwareType, VersionStr, PrepareResult, AdditionalOptions):validate()
     local obj = self:GetUpdateServiceUpdateServiceObject()
 
     return UpdateService.PrepareReplyRsp.new(obj:PrepareReply(ctx, req:unpack(true)))
@@ -1090,6 +1089,25 @@ function power_mgmt_client:PFileFileIsPermitted(ctx, path_params, DstFile, Permi
         local obj = self:GetFileFileObject(path_params)
 
         return File.IsPermittedRsp.new(obj:IsPermitted(ctx, req:unpack(true)))
+    end)
+end
+
+---@param Path string
+---@param Mode integer
+---@return File.AccessRsp
+function power_mgmt_client:FileFileAccess(ctx, path_params, Path, Mode)
+    local req = File.AccessReq.new(Path, Mode):validate()
+    local obj = self:GetFileFileObject(path_params)
+
+    return File.AccessRsp.new(obj:Access(ctx, req:unpack(true)))
+end
+
+function power_mgmt_client:PFileFileAccess(ctx, path_params, Path, Mode)
+    return pcall(function()
+        local req = File.AccessReq.new(Path, Mode):validate()
+        local obj = self:GetFileFileObject(path_params)
+
+        return File.AccessRsp.new(obj:Access(ctx, req:unpack(true)))
     end)
 end
 
