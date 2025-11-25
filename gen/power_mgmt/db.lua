@@ -78,6 +78,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field Health FieldBase
 ---@field IsUpgrading FieldBase
 ---@field NormalAndRedundancySupported FieldBase
+---@field DualInputVoltageStatus FieldBase
 ---@field MfrSpecificStatus FieldBase
 ---@field CMLStatus FieldBase
 ---@field OtherStatus FieldBase
@@ -215,24 +216,25 @@ function Power_mgmtDBDatabase.new(path, datas)
         Health = Col.IntegerField():cid(58):null():max_length(8):default(255),
         IsUpgrading = Col.BooleandField():cid(59):null(),
         NormalAndRedundancySupported = Col.BooleandField():cid(60):null(),
-        MfrSpecificStatus = Col.IntegerField():cid(61):null():max_length(8):default(255),
-        CMLStatus = Col.IntegerField():cid(62):null():max_length(8),
-        OtherStatus = Col.IntegerField():cid(63):null():max_length(8),
-        EfficiencyCurve = Col.JsonField():cid(64):null(),
-        PowerLevel = Col.TextField():cid(65):null():default('\'N/A\''),
-        HardwareVersion = Col.TextField():cid(66):null(),
-        PowerState = Col.TextField():cid(67):null():default('\'N/A\''),
-        VOUTDebounceMilliseconds = Col.IntegerField():cid(68):null():max_length(32),
-        DepthOfDischargeVolts = Col.IntegerField():cid(69):null():max_length(32),
-        CapacityMicrofarads = Col.IntegerField():cid(70):null():max_length(32),
-        PhysicalInterface = Col.TextField():cid(71):null(),
-        RefFrudata = Col.JsonField():cid(72):null(),
-        UnsupportedProperties = Col.JsonField():cid(73):null(),
-        AlarmStatus = Col.IntegerField():cid(74):null():max_length(32),
-        PreAlarmStatus = Col.IntegerField():cid(75):null():max_length(32),
-        RefSMCChip = Col.JsonField():cid(76):null(),
-        UpgradeSupported = Col.BooleandField():cid(77):null():default(true),
-        InputState = Col.IntegerField():cid(78):null():max_length(8)
+        DualInputVoltageStatus = Col.IntegerField():cid(61):null():max_length(16),
+        MfrSpecificStatus = Col.IntegerField():cid(62):null():max_length(8):default(255),
+        CMLStatus = Col.IntegerField():cid(63):null():max_length(8),
+        OtherStatus = Col.IntegerField():cid(64):null():max_length(8),
+        EfficiencyCurve = Col.JsonField():cid(65):null(),
+        PowerLevel = Col.TextField():cid(66):null():default('\'N/A\''),
+        HardwareVersion = Col.TextField():cid(67):null(),
+        PowerState = Col.TextField():cid(68):null():default('\'N/A\''),
+        VOUTDebounceMilliseconds = Col.IntegerField():cid(69):null():max_length(32),
+        DepthOfDischargeVolts = Col.IntegerField():cid(70):null():max_length(32),
+        CapacityMicrofarads = Col.IntegerField():cid(71):null():max_length(32),
+        PhysicalInterface = Col.TextField():cid(72):null(),
+        RefFrudata = Col.JsonField():cid(73):null(),
+        UnsupportedProperties = Col.JsonField():cid(74):null(),
+        AlarmStatus = Col.IntegerField():cid(75):null():max_length(32),
+        PreAlarmStatus = Col.IntegerField():cid(76):null():max_length(32),
+        RefSMCChip = Col.JsonField():cid(77):null(),
+        UpgradeSupported = Col.BooleandField():cid(78):null():default(true),
+        InputState = Col.IntegerField():cid(79):null():max_length(8)
     }):create_if_not_exist(datas and datas['t_onepower'])
     obj.PsuSlot = db:Table('t_psu_slot', {
         SlotNumber = Col.IntegerField():cid(1):primary_key():max_length(8),

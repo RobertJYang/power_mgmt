@@ -134,8 +134,7 @@ TSetOutputPowerLimitWattsReq.struct = {{name = 'OutputPowerLimitWatts', is_array
 function TSetOutputPowerLimitWattsReq:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'OutputPowerLimitWatts', 
-        self.OutputPowerLimitWatts, 'uint32', false, errs, need_convert)
+    validate.Optional(prefix .. 'OutputPowerLimitWatts', self.OutputPowerLimitWatts, 'uint32', false, errs, need_convert)
 
     TSetOutputPowerLimitWattsReq:remove_error_props(errs, self)
     validate.CheckUnknowProperty(self, TSetOutputPowerLimitWattsReq.proto_property, errs, need_convert)
@@ -149,7 +148,7 @@ end
 OutputControl.SetOutputPowerLimitWattsReq = TSetOutputPowerLimitWattsReq
 
 OutputControl.interface = mdb.register_interface('bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl',
-    {OutputPowerLimitWatts = {'u', {}, true, nil, false}}, {
+    {OutputPowerLimitWatts = {'u', {}, true, nil}}, {
         SetOutputPowerLimitWatts = {'a{ss}u', '', TSetOutputPowerLimitWattsReq, TSetOutputPowerLimitWattsRsp}
     }, {})
 

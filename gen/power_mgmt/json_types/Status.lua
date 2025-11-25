@@ -151,6 +151,53 @@ end
 
 Status.MfrSpecificStatus = TMfrSpecificStatus
 
+---@class Status.DualInputVoltageStatus
+---@field DualInputVoltageStatus integer
+local TDualInputVoltageStatus = {}
+TDualInputVoltageStatus.__index = TDualInputVoltageStatus
+TDualInputVoltageStatus.group = {}
+
+local function TDualInputVoltageStatus_from_obj(obj)
+    return setmetatable(obj, TDualInputVoltageStatus)
+end
+
+function TDualInputVoltageStatus.new(DualInputVoltageStatus)
+    return TDualInputVoltageStatus_from_obj({DualInputVoltageStatus = DualInputVoltageStatus})
+end
+---@param obj Status.DualInputVoltageStatus
+function TDualInputVoltageStatus:init_from_obj(obj)
+    self.DualInputVoltageStatus = obj.DualInputVoltageStatus
+end
+
+function TDualInputVoltageStatus:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TDualInputVoltageStatus.group)
+end
+
+TDualInputVoltageStatus.from_obj = TDualInputVoltageStatus_from_obj
+
+TDualInputVoltageStatus.proto_property = {'DualInputVoltageStatus'}
+
+TDualInputVoltageStatus.default = {0}
+
+TDualInputVoltageStatus.struct = {{name = 'DualInputVoltageStatus', is_array = false, struct = nil}}
+
+function TDualInputVoltageStatus:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'DualInputVoltageStatus', self.DualInputVoltageStatus, 'uint16', true, errs,
+        need_convert)
+
+    TDualInputVoltageStatus:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TDualInputVoltageStatus.proto_property, errs, need_convert)
+    return self
+end
+
+function TDualInputVoltageStatus:unpack(_)
+    return self.DualInputVoltageStatus
+end
+
+Status.DualInputVoltageStatus = TDualInputVoltageStatus
+
 ---@class Status.NormalAndRedundancySupported
 ---@field NormalAndRedundancySupported boolean
 local TNormalAndRedundancySupported = {}
@@ -323,8 +370,7 @@ TBackupCircuitVINStatus.struct = {{name = 'BackupCircuitVINStatus', is_array = f
 function TBackupCircuitVINStatus:validate(prefix, errs, need_convert)
     prefix = prefix or ''
 
-    validate.Optional(prefix .. 'BackupCircuitVINStatus', self.BackupCircuitVINStatus, 'uint8', true,
-        errs, need_convert)
+    validate.Optional(prefix .. 'BackupCircuitVINStatus', self.BackupCircuitVINStatus, 'uint8', true, errs, need_convert)
 
     TBackupCircuitVINStatus:remove_error_props(errs, self)
     validate.CheckUnknowProperty(self, TBackupCircuitVINStatus.proto_property, errs, need_convert)
@@ -1400,32 +1446,33 @@ end
 Status.SetSleepModeReq = TSetSleepModeReq
 
 Status.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower.Status', {
-    OutputState = {'y', nil, true, nil, false},
-    CommunicationStatus = {'y', {'EMIT_CHANGE'}, true, nil, false},
-    Failure = {'y', nil, true, nil, false},
-    Fan1Fault = {'y', nil, true, nil, false},
-    Fan2Fault = {'y', nil, true, nil, false},
-    FanFault = {'y', nil, true, nil, false},
-    InputVoltageFault = {'q', nil, true, 32768, false},
-    LossOfInput = {'y', nil, true, nil, false},
-    OutputCurrentFault = {'y', nil, true, nil, false},
-    OutputVoltageFault = {'y', nil, true, nil, false},
-    OverTemperature = {'y', nil, true, nil, false},
-    SleepMode = {'s', nil, true, nil, false},
-    DeepSleepEnabled = {'y', nil, true, nil, false},
-    InputVoltageStatus = {'y', nil, true, nil, false},
-    ScanStatus = {'y', nil, true, nil, false},
-    CMLStatus = {'y', {'EMIT_CHANGE'}, true, nil, false},
-    OtherStatus = {'y', {'EMIT_CHANGE'}, true, nil, false},
-    MfrSpecificStatus = {'y', {'EMIT_CHANGE'}, true, 255, false},
-    Health = {'y', nil, true, 255, false},
-    IsUpgrading = {'b', nil, true, nil, false},
-    NormalAndRedundancySupported = {'b', nil, true, nil, false},
-    EquipmentMode = {'y', {'EMIT_CHANGE'}, true, 255, false},
-    TPSUStatusHigh = {'u', {'EMIT_CHANGE'}, true, nil, false},
-    TPSUStatusLow = {'u', {'EMIT_CHANGE'}, true, nil, false},
-    MainCircuitVINStatus = {'y', {'EMIT_CHANGE'}, true, nil, false},
-    BackupCircuitVINStatus = {'y', {'EMIT_CHANGE'}, true, nil, false}
+    OutputState = {'y', nil, true, nil},
+    CommunicationStatus = {'y', {'EMIT_CHANGE'}, true, nil},
+    Failure = {'y', nil, true, nil},
+    Fan1Fault = {'y', nil, true, nil},
+    Fan2Fault = {'y', nil, true, nil},
+    FanFault = {'y', nil, true, nil},
+    InputVoltageFault = {'q', nil, true, 32768},
+    LossOfInput = {'y', nil, true, nil},
+    OutputCurrentFault = {'y', nil, true, nil},
+    OutputVoltageFault = {'y', nil, true, nil},
+    OverTemperature = {'y', nil, true, nil},
+    SleepMode = {'s', nil, true, nil},
+    DeepSleepEnabled = {'y', nil, true, nil},
+    InputVoltageStatus = {'y', nil, true, nil},
+    ScanStatus = {'y', nil, true, nil},
+    CMLStatus = {'y', {'EMIT_CHANGE'}, true, nil},
+    OtherStatus = {'y', {'EMIT_CHANGE'}, true, nil},
+    MfrSpecificStatus = {'y', {'EMIT_CHANGE'}, true, 255},
+    Health = {'y', nil, true, 255},
+    IsUpgrading = {'b', nil, true, nil},
+    NormalAndRedundancySupported = {'b', nil, true, nil},
+    DualInputVoltageStatus = {'q', nil, true, nil},
+    EquipmentMode = {'y', {'EMIT_CHANGE'}, true, 255},
+    TPSUStatusHigh = {'u', {'EMIT_CHANGE'}, true, nil},
+    TPSUStatusLow = {'u', {'EMIT_CHANGE'}, true, nil},
+    MainCircuitVINStatus = {'y', {'EMIT_CHANGE'}, true, nil},
+    BackupCircuitVINStatus = {'y', {'EMIT_CHANGE'}, true, nil}
 }, {
     SetSleepMode = {'a{ss}s', 'y', TSetSleepModeReq, TSetSleepModeRsp},
     SetAlarmLatch = {'a{ss}y', '', TSetAlarmLatchReq, TSetAlarmLatchRsp}

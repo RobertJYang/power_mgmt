@@ -631,6 +631,7 @@
                     "Health",
                     "IsUpgrading",
                     "NormalAndRedundancySupported",
+                    "DualInputVoltageStatus",
                     "MfrSpecificStatus",
                     "CMLStatus",
                     "OtherStatus"
@@ -1184,6 +1185,7 @@
                     "Health",
                     "IsUpgrading",
                     "NormalAndRedundancySupported",
+                    "DualInputVoltageStatus",
                     "EquipmentMode",
                     "TPSUStatusHigh",
                     "TPSUStatusLow",

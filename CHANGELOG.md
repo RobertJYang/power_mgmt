@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.131] - 2025-11-25
+支持使用最新模版生成代码
+
 ## [1.70.130] - 2025-11-25
 DC4000W电源设备树适配
 

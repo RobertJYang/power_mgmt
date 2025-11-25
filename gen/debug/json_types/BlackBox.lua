@@ -109,8 +109,7 @@ BlackBox.DumpPsuBlackboxReq = TDumpPsuBlackboxReq
 BlackBox.interface = mdb.register_interface('bmc.kepler.Debug.BlackBox', {}, {
     DumpPsuBlackbox = {
         'a{ss}', 'u', TDumpPsuBlackboxReq, TDumpPsuBlackboxRsp,
-        [=[Dump PSU blackbox data. (file path: /var/log/ps_black_box.log). 
-            For example: dumppsublackbox OnePowerDebug_0_010109.]=]
+        [=[Dump PSU blackbox data. (file path: /var/log/ps_black_box.log). For example: dumppsublackbox OnePowerDebug_0_010109.]=]
     }
 }, {})
 
