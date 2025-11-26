@@ -105,6 +105,53 @@ end
 
 OnePower.RedundancyGroupId = TRedundancyGroupId
 
+---@class OnePower.DeepSleepStandbyPowerWatts
+---@field DeepSleepStandbyPowerWatts integer
+local TDeepSleepStandbyPowerWatts = {}
+TDeepSleepStandbyPowerWatts.__index = TDeepSleepStandbyPowerWatts
+TDeepSleepStandbyPowerWatts.group = {}
+
+local function TDeepSleepStandbyPowerWatts_from_obj(obj)
+    return setmetatable(obj, TDeepSleepStandbyPowerWatts)
+end
+
+function TDeepSleepStandbyPowerWatts.new(DeepSleepStandbyPowerWatts)
+    return TDeepSleepStandbyPowerWatts_from_obj({DeepSleepStandbyPowerWatts = DeepSleepStandbyPowerWatts or 65535})
+end
+---@param obj OnePower.DeepSleepStandbyPowerWatts
+function TDeepSleepStandbyPowerWatts:init_from_obj(obj)
+    self.DeepSleepStandbyPowerWatts = obj.DeepSleepStandbyPowerWatts or 65535
+end
+
+function TDeepSleepStandbyPowerWatts:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TDeepSleepStandbyPowerWatts.group)
+end
+
+TDeepSleepStandbyPowerWatts.from_obj = TDeepSleepStandbyPowerWatts_from_obj
+
+TDeepSleepStandbyPowerWatts.proto_property = {'DeepSleepStandbyPowerWatts'}
+
+TDeepSleepStandbyPowerWatts.default = {0}
+
+TDeepSleepStandbyPowerWatts.struct = {{name = 'DeepSleepStandbyPowerWatts', is_array = false, struct = nil}}
+
+function TDeepSleepStandbyPowerWatts:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'DeepSleepStandbyPowerWatts', self.DeepSleepStandbyPowerWatts, 'uint16', true, errs,
+        need_convert)
+
+    TDeepSleepStandbyPowerWatts:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TDeepSleepStandbyPowerWatts.proto_property, errs, need_convert)
+    return self
+end
+
+function TDeepSleepStandbyPowerWatts:unpack(_)
+    return self.DeepSleepStandbyPowerWatts
+end
+
+OnePower.DeepSleepStandbyPowerWatts = TDeepSleepStandbyPowerWatts
+
 ---@class OnePower.WorkMode
 ---@field WorkMode string
 local TWorkMode = {}
@@ -1315,28 +1362,29 @@ end
 OnePower.SetPowerWorkModeReq = TSetPowerWorkModeReq
 
 OnePower.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower', {
-    SlotNumber = {'u', nil, true, 0},
-    Manufacturer = {'s', nil, true, nil},
-    Model = {'s', nil, true, nil},
-    PowerSupplyType = {'u', nil, true, 0},
-    Presence = {'y', nil, true, 0},
-    PowerSupplyChannel = {'y', nil, true, 0},
-    SerialNumber = {'s', nil, true, nil},
-    PartNumber = {'s', nil, true, nil},
-    FirmwareVersion = {'s', nil, true, nil},
-    Protocol = {'s', nil, true, nil},
-    DeviceLocator = {'s', nil, true, nil},
-    ProductionDate = {'s', nil, true, nil},
-    Position = {'s', nil, true, nil},
-    TotalRunningHours = {'u', {'EMIT_CHANGE', 'VOLATILE'}, true, nil},
-    LineInputVoltageType = {'s', {}, true, 'Unknown'},
-    WorkMode = {'s', nil, true, nil},
-    RedundancyGroupId = {'y', nil, true, nil},
-    InputVoltageType = {'y', nil, true, nil},
-    DMTFPowerSupplyType = {'y', nil, true, nil},
-    SourceType = {'y', nil, true, nil},
-    IsPartOfSysPower = {'b', {}, true, true},
-    RelaySwitchedCount = {'q', {}, true, nil}
+    SlotNumber = {'u', nil, true, 0, false},
+    Manufacturer = {'s', nil, true, nil, false},
+    Model = {'s', nil, true, nil, false},
+    PowerSupplyType = {'u', nil, true, 0, false},
+    Presence = {'y', nil, true, 0, false},
+    PowerSupplyChannel = {'y', nil, true, 0, false},
+    SerialNumber = {'s', nil, true, nil, false},
+    PartNumber = {'s', nil, true, nil, false},
+    FirmwareVersion = {'s', nil, true, nil, false},
+    Protocol = {'s', nil, true, nil, false},
+    DeviceLocator = {'s', nil, true, nil, false},
+    ProductionDate = {'s', nil, true, nil, false},
+    Position = {'s', nil, true, nil, false},
+    TotalRunningHours = {'u', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
+    LineInputVoltageType = {'s', {}, true, 'Unknown', false},
+    WorkMode = {'s', nil, true, nil, false},
+    RedundancyGroupId = {'y', nil, true, nil, false},
+    InputVoltageType = {'y', nil, true, nil, false},
+    DMTFPowerSupplyType = {'y', nil, true, nil, false},
+    SourceType = {'y', nil, true, nil, false},
+    IsPartOfSysPower = {'b', {}, true, true, false},
+    RelaySwitchedCount = {'q', {}, true, nil, false},
+    DeepSleepStandbyPowerWatts = {'q', {}, true, 65535, false}
 }, {
     SetPowerWorkMode = {'a{ss}y', 'y', TSetPowerWorkModeReq, TSetPowerWorkModeRsp},
     Reset = {'a{ss}s', '', TResetReq, TResetRsp},
