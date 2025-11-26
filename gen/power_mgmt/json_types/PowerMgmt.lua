@@ -106,8 +106,8 @@ end
 PowerMgmt.IsManufacturerMismatch = TIsManufacturerMismatch
 
 PowerMgmt.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt', {
-    IsManufacturerMismatch = {'b', {'EMIT_CHANGE'}, true, nil},
-    IsModelMismatch = {'b', {'EMIT_CHANGE'}, true, nil}
+    IsManufacturerMismatch = {'b', {'EMIT_CHANGE'}, true, nil, false},
+    IsModelMismatch = {'b', {'EMIT_CHANGE'}, true, nil, false}
 }, {}, {})
 
 return PowerMgmt

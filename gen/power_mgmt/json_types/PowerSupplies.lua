@@ -148,7 +148,7 @@ end
 PowerSupplies.SetPsusFanMinPWMReq = TSetPsusFanMinPWMReq
 
 PowerSupplies.interface = mdb.register_interface('bmc.kepler.Chassis.PowerSubsystem.PowerSupplies',
-    {UpgradeStatus = {'y', {'EMIT_CHANGE'}, true, 0}}, {
+    {UpgradeStatus = {'y', {'EMIT_CHANGE'}, true, 0, false}}, {
         SetPsusFanMinPWM = {'a{ss}y', '', TSetPsusFanMinPWMReq, TSetPsusFanMinPWMRsp}
     }, {})
 

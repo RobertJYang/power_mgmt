@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.132] - 2025-11-26
+新增资源协作属性DeepSleepStandbyPowerWatts
+
 ## [1.70.131] - 2025-11-25
 支持使用最新模版生成代码
 

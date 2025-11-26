@@ -17,7 +17,7 @@ local class = require 'mc.class'
 local object_manage = require 'mc.mdb.object_manage'
 
 local BlackBoxTypes = require 'debug.json_types.BlackBox'
-local PropertiesTypes = require 'mdb.bmc.kepler.Object.PropertiesInterface'
+local PropertiesTypes = require 'debug.json_types.Properties'
 
 local OnePowerDebug = mdb.register_object('/bmc/kepler/Debug/Chassis/:ChassisId/PowerMgmt/:ID', {
     {name = 'bmc.kepler.Debug.BlackBox', interface = BlackBoxTypes.interface},

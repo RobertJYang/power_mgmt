@@ -17,12 +17,29 @@ local class = require 'mc.class_mgnt'
 local privilege = require 'mc.privilege'
 
 local black_box_intf_types = require 'debug.json_types.BlackBox'
-local properties_intf_types = require 'mdb.bmc.kepler.Object.PropertiesInterface'
+local properties_intf_types = require 'debug.json_types.Properties'
 
 local OnePowerDebug = {
     ['mdb_prop_configs'] = {
         ['bmc.kepler.Debug.BlackBox'] = {},
-        ['bmc.kepler.Object.Properties'] = mdb.OBJECT_PROPERTIES_INTERFACE_PROP_CONFIGS
+        ['bmc.kepler.Object.Properties'] = {
+            ['ClassName'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['validator'] = properties_intf_types.ClassName
+            },
+            ['ObjectName'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['validator'] = properties_intf_types.ObjectName
+            },
+            ['ObjectIdentifier'] = {
+                ['baseType'] = 'Struct',
+                ['$ref'] = '#/defs/StructIdentifier',
+                ['readOnly'] = true,
+                ['validator'] = properties_intf_types.ObjectIdentifier
+            }
+        }
     },
     ['mdb_method_configs'] = {
         ['bmc.kepler.Debug.BlackBox'] = {

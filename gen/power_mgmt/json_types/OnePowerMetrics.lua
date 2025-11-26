@@ -428,15 +428,15 @@ end
 OnePowerMetrics.OutputPowerWatts = TOutputPowerWatts
 
 OnePowerMetrics.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower.Metrics', {
-    OutputPowerWatts = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil},
-    InputPowerWatts = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil},
-    InputVoltage = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil},
-    OutputVoltage = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil},
-    InputCurrentAmps = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil},
-    OutputCurrentAmps = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil},
-    Rate = {'q', {'EMIT_CHANGE', 'VOLATILE'}, true, nil},
-    RatedCurrentAmps = {'q', {'EMIT_CHANGE', 'VOLATILE'}, true, nil},
-    InputFrequencyHz = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil}
+    OutputPowerWatts = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
+    InputPowerWatts = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
+    InputVoltage = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
+    OutputVoltage = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
+    InputCurrentAmps = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
+    OutputCurrentAmps = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
+    Rate = {'q', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
+    RatedCurrentAmps = {'q', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false},
+    InputFrequencyHz = {'d', {'EMIT_CHANGE', 'VOLATILE'}, true, nil, false}
 }, {}, {})
 
 return OnePowerMetrics
