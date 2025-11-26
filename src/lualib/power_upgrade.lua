@@ -135,7 +135,14 @@ local function upgrade_psu(psu_obj, upgrade_path, process, para_tab, upgrade_cha
         log:error('[power_mgmt] upgrade ps%d failed, ret = %s', psu_obj.ps_id, res)
         return false
     end
-    local ret = psu_obj:power_upgrade(upgrade_path, process, para_tab)
+    local ret
+    for retry_time = 1, fw_def.UPGRADE_ONE_PSU_RETRY_TIMES do
+        ret = psu_obj:power_upgrade(upgrade_path, process, para_tab)
+        if ret ~= fw_def.SUPPLY_1 then
+            break
+        end
+        log:notice("Ps%s upgrade failed, upgrade times is %s.", psu_obj.ps_id, retry_time)
+    end
     ok, res = pcall(function ()
         return lock_chip.get_instance():retry_unlock_chip(chip)
     end)
