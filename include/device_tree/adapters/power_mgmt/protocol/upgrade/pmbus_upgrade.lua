@@ -279,9 +279,16 @@ local RESTART_CMD = {
 
 function pmbus_upgrade:restart_app_check(soft_info)
     local single_cmd = RESTART_CMD[soft_info.soft_id]
-    local ok, ret = pcall(function()
-        return self:load_app_ctrl_cmd(0xFC, single_cmd)
-    end)
+    local ok, ret
+    for retry_time = 1, fw_def.RESTART_APP_RETRY_TIMES do
+        ok, ret = pcall(function()
+            return self:load_app_ctrl_cmd(0xFC, single_cmd)
+        end)
+        if ok then
+            break
+        end
+        log:notice("Restart app failed, times is %s.", retry_time)
+    end
     if not ok then
         log:error('Restart app failed, soft id: 0x%x, cmd = 0x%4x, ret = %s', soft_info.soft_id, single_cmd, ret)
         return E_FAILED
@@ -338,6 +345,20 @@ function pmbus_upgrade:standard_load_app(soft_info, soft_info_from_bin, soft_inf
     return self:inquiry_psu_version(soft_info)
 end
 
+function pmbus_upgrade:switch_app(data)
+    local ok, resp
+    for retry_time = 1, fw_def.SWITCH_APP_RETRY_TIMES do
+        ok, resp = pcall(function()
+            return self:load_app_ctrl_cmd(self.cmd.LOAD_CTRL, data)
+        end)
+        if ok then
+            break
+        end
+        log:notice("Switch app failed, times is %s.", retry_time)
+    end
+    return ok, resp
+end
+
 -- 根据soft load info来加载电源固件模块app
 function pmbus_upgrade:standard_load_module_app(soft_info, soft_info_from_bin, soft_info_len, app_percent, frame_len)
     for i = 1, soft_info.module_num do
@@ -351,9 +372,7 @@ function pmbus_upgrade:standard_load_module_app(soft_info, soft_info_from_bin, s
                 [fw_def.FIRMWARE.PFC_SOFT] = psu_cmd.PFC_APP_MODULE,
                 [fw_def.FIRMWARE.QB_SOFT] = psu_cmd.QB_APP_MODULE,
             })[soft_info.soft_id]
-            local ok, resp = pcall(function()
-                return self:load_app_ctrl_cmd(self.cmd.LOAD_CTRL, cmd | i)
-            end)
+            local ok, resp = self:switch_app(cmd | i)
             if not ok then
                 log:error('switch app failed, soft id: 0x%x, cmd = 0x%4x, ret = %s', soft_info.soft_id, cmd | i, resp)
                 return E_FAILED

@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.133] - 2025-11-27
+电源升级可靠性增强
+
 ## [1.70.132] - 2025-11-26
 新增资源协作属性DeepSleepStandbyPowerWatts
 
