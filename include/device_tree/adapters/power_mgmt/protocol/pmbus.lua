@@ -81,6 +81,7 @@ local MAX_MDU_NUM <const> = 2
 local VOUT_EXPONENT<const> = 5
 local TWO_BYTE<const> = 16
 local ONE_BYTE<const> = 8
+local POWER_OPERATION_RESET<const> = 0x00
 
 -- 电源寄存器地址
 pmbus.cmd = {
@@ -132,7 +133,8 @@ pmbus.cmd = {
     TIME_SERVICE        = 0xFA,
     LOAD_INFO_INQUIRY   = 0xFB,
     LOAD_CTRL           = 0xFC,
-    LOAD_DATA           = 0xFD
+    LOAD_DATA           = 0xFD,
+    OPERATION           = 0x01
 }
 
 -- 读/写、只读电源寄存器地址
@@ -743,6 +745,16 @@ function pmbus.reg_vout_by_mode(mode)
         return PMBUS_MODE_ACTIVE_VOUT
     end
     return PMBUS_MODE_STANDBY_VOUT
+end
+
+function pmbus:reset(reset_type)
+    if reset_type ~= "ForceRestart" then
+        log:error('call power reset function, invalid reset_type: %s', reset_type)
+        return custom_msg.ResetOperationNotAllowed('%ResetType')
+    end
+
+    self:chip_bytewrite(self.cmd.OPERATION, POWER_OPERATION_RESET)
+    log:notice('call power reset function, success')
 end
 
 -- 设置单个电源主备工作模式

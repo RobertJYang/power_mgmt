@@ -44,6 +44,9 @@ return {
     IS_HEALTH = 0,
     IS_NOT_HEALTH = 0xff,
 
+    CAN_NOT_RESET = 0,
+    CAN_RESET = 0x1,
+
     PROTOCOL = {
         PSMI = 0,
         PMBUS = 1,
