@@ -217,9 +217,8 @@ local function test_set_power_reset(bus)
     local _, onepower_obj = pcall(
         mdb.get_object, bus, POWER_PATH .. object_name, POWER_INTF
     )
-    lu.assertErrorMsgContains("ActionNotSupported", function ()
-        onepower_obj:Reset_PACKED(ctx.new(), "ForceRestart")
-    end)
+    local ok, _ = pcall(onepower_obj.Reset_PACKED, onepower_obj, ctx.new(), "ForceRestart")
+    lu.assertTrue(ok, true)
     lu.assertErrorMsgContains("ResetOperationNotAllowed", function ()
         onepower_obj:Reset_PACKED(ctx.new(), "ForceOff")
     end)

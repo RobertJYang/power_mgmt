@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.134] - 2025-11-27
+新增PMBus协议的电源强制复位函数
+
 ## [1.70.133] - 2025-11-27
 电源升级可靠性增强
 

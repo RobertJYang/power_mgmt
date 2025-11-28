@@ -42,6 +42,7 @@ function psu_service:ctor(bus)
     self.upgrade_flag = 0
     self.psu_slot = {}
     self.power_latch = 0 --0：未锁存， 1：锁存
+    self.psu_reset_flag = psu_def.CAN_RESET
 end
 
 -- 依次下发每个电源风扇转速
@@ -166,6 +167,23 @@ function psu_service:is_support_cabinet_sleep_mode(ps_id)
     return false
 end
 
+-- 检查是否存在其他的正常电源
+function psu_service:has_other_healthy_psu(ps_id)
+    local has_other_healthy_psu_flag = false
+    c_psu_object.collection:fold(function(_, psu_obj)
+        if psu_obj.ps_id ~= ps_id then
+            if psu_obj:is_healthy() then
+                log:notice('find other psu%d, is healthy', psu_obj.ps_id)
+                has_other_healthy_psu_flag = true
+            else
+                log:notice('find other psu%d, is not healthy', psu_obj.ps_id)
+            end
+        end
+    end)
+
+    return has_other_healthy_psu_flag
+end
+
 -- set_power_sleep_mode 设置睡眠模式
 function psu_service:set_power_sleep_mode(slot_id, deep_sleep_enable)
     if deep_sleep_enable ~= enums.SLEEP_MODE.DEEP_SLEEP_STR and deep_sleep_enable ~= enums.SLEEP_MODE.NORMAL_STR then
@@ -203,11 +221,28 @@ end
 
 function psu_service:set_power_reset_type(slot_id, reset_type)
     local psu_obj = c_psu_object.collection:find({SlotNumber = slot_id})
+    local ret
     if psu_obj then
         if reset_type == "ForceOff" and not self:is_support_cabinet_sleep_mode(slot_id) then
             return custom_msg.ResetOperationNotAllowed('%ResetType')
         end
-        return psu_obj:reset(reset_type)
+        if reset_type == "ForceRestart" and 
+            (not self:has_other_healthy_psu(slot_id) or self.psu_reset_flag == psu_def.CAN_NOT_RESET) then
+            return custom_msg.ResetOperationNotAllowed('%ResetType')
+        end
+        ret = psu_obj:reset(reset_type)
+        
+        if ret == E_OK then
+            -- ret不为空说明复位成功，60秒内禁止再复位PSU，防止同时复位多个PSU导致环境掉电
+            log:notice('psu_reset_flag is set to CAN_NOT_RESET')
+            self.psu_reset_flag = psu_def.CAN_NOT_RESET
+            skynet.fork(function()
+                skynet.sleep(6000)
+                self.psu_reset_flag = psu_def.CAN_RESET
+                log:notice('psu_reset_flag is set to CAN_RESET')
+            end)
+        end
+        return ret
     else
         return base_msg.InternalError()
     end

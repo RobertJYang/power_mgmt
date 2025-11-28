@@ -20,6 +20,8 @@ local protocol = require 'device_tree.adapters.power_mgmt.protocol'
 local match_rule = org_freedesktop_dbus.MatchRule
 local debounce = require 'mc.debounce.debounce'
 local enums = require 'macros.power_mgmt_enums'
+local base_msg = require 'messages.base'
+local custom_msg = require 'messages.custom'
 
 local TIME_SERVICE_INTERVAL<const> = 1000 * 60 * 5
 local REMOTE_POWER_MONITOR_SIG_PATH<const> = '/bmc/kepler/power_mgmt/psu'
@@ -100,6 +102,25 @@ end
 
 function psu_slot:is_present()
     return self.Presence == 1
+end
+
+function psu_slot:reset(reset_type)
+    -- 当前pmbus的复位接口仅支持强制复位，如果入参传入不为ForceRestart，则报错返回，保持逻辑不变
+    if reset_type ~= "ForceRestart" then
+        log:error('invalid reset_type: %s', reset_type)
+        return base_msg.ActionNotSupported('%ResetType')
+    end
+
+    if not self.protocol or not self.protocol.reset then
+        return base_msg.ActionNotSupported('%ResetType')
+    end
+    local ok, _ = pcall(function ()
+        self.protocol:reset(reset_type)
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK
 end
 
 function psu_slot:set_sleep_mode(sleep_mode)
