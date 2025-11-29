@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.135] - 2025-11-29
+支持双路电源电压获取
+
 ## [1.70.134] - 2025-11-27
 新增PMBus协议的电源强制复位函数
 

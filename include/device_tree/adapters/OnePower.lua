@@ -104,6 +104,7 @@ local onepower_properties = {
     'WorkMode',
     'NormalAndRedundancySupported',
     'CommunicationStatus',
+    'DualInputVoltageStatus',
     "EquipmentMode",
     "HardwareVersion", -- 电容硬件版本号
     "PowerState", --TURBO使能标记 Off：电容使能关闭 On：电容使能打开
@@ -584,6 +585,11 @@ function psu:check_input_output_fault(health_event)
         local input_voltage_fault = self.debounce.health_event[PS_HEALTH_EVENT.VIN_STATUS]:get_debounced_val(
             health_event.input_voltage_fault)
         self.InputVoltageFault = input_voltage_fault
+    end
+    if health_event.input_dual_voltage_fault ~= nil then
+        local dual_input_voltage_fault = self.debounce.health_event[PS_HEALTH_EVENT.DUAL_VIN_STATUS]get_debounced_val(
+            health_event.input_dual_voltage_fault)
+        self.DualInputVoltageStatus = dual_input_voltage_fault
     end
 end
 

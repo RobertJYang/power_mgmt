@@ -381,6 +381,12 @@
                             "CSR"
                         ]
                     },
+                    "DualInputVoltageStatus": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U16"
+                    },
                     "ScanStatus": {
                         "usage": [
                             "CSR"
@@ -844,6 +850,12 @@
                         "usage": [
                             "CSR"
                         ]
+                    },
+                    "DualInputVoltageStatus": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "baseType": "U16"
                     },
                     "ScanStatus": {
                         "usage": [
