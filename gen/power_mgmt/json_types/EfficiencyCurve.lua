@@ -168,8 +168,8 @@ end
 EfficiencyCurve.EfficiencyCurve = TEfficiencyCurve
 
 EfficiencyCurve.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve', {
-    EfficiencyCurve = {'a(yd)', {'CONST'}, true, nil, false},
-    PowerLevel = {'s', {}, true, 'N/A', false}
+    EfficiencyCurve = {'a(yd)', {'CONST'}, true, nil},
+    PowerLevel = {'s', {}, true, 'N/A'}
 }, {}, {})
 
 return EfficiencyCurve

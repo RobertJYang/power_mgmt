@@ -23,7 +23,8 @@ if not ok then
 end
 
 local PowerSuppliesTypes = require 'power_mgmt.json_types.PowerSupplies'
-local PropertiesTypes = require 'power_mgmt.json_types.Properties'
+local PropertiesTypes = require 'mdb.bmc.kepler.Object.PropertiesInterface'
+local CircuitTypes = require 'power_mgmt.json_types.Circuit'
 local PowerMgmtTypes = require 'power_mgmt.json_types.PowerMgmt'
 local OnePowerTypes = require 'power_mgmt.json_types.OnePower'
 local OnePowerMetricsTypes = require 'power_mgmt.json_types.OnePowerMetrics'
@@ -45,6 +46,16 @@ local PowerSupplies = mdb.register_object('/bmc/kepler/Chassis/:ChassisId/PowerS
 
 function PowerSupplies:ctor(ChassisId)
     self.path = '/bmc/kepler/Chassis/' .. ChassisId .. '/PowerSubsystem/PowerSupplies'
+end
+
+local Circuit = mdb.register_object(
+    '/bmc/kepler/PowerEquipment/PowerDistributions/:PowerDistributionId/Circuits/:CircuitId', {
+        {name = 'bmc.kepler.PowerEquipment.Circuit', interface = CircuitTypes.interface},
+        {name = 'bmc.kepler.Object.Properties', interface = PropertiesTypes.interface}
+    })
+
+function Circuit:ctor(PowerDistributionId, CircuitId)
+    self.path = '/bmc/kepler/PowerEquipment/PowerDistributions/' .. PowerDistributionId .. '/Circuits/' .. CircuitId
 end
 
 local PowerMgmt = mdb.register_object('/bmc/kepler/Systems/:SystemId/PowerMgmt', {
@@ -115,6 +126,11 @@ power_mgmt_service.package = 'power_mgmt'
 function power_mgmt_service:CreatePowerSupplies(ChassisId, prop_setting_cb)
     local path = '/bmc/kepler/Chassis/' .. ChassisId .. '/PowerSubsystem/PowerSupplies'
     return object_manage.create_object('PowerSupplies', path, path, prop_setting_cb)
+end
+
+function power_mgmt_service:CreateCircuit(PowerDistributionId, CircuitId, prop_setting_cb)
+    local path = '/bmc/kepler/PowerEquipment/PowerDistributions/' .. PowerDistributionId .. '/Circuits/' .. CircuitId
+    return object_manage.create_object('Circuit', path, path, prop_setting_cb)
 end
 
 function power_mgmt_service:CreatePowerMgmt(SystemId, prop_setting_cb)
@@ -314,6 +330,7 @@ function power_mgmt_service:pre_init()
     power_mgmt_service.super.pre_init(self)
     self.persist = persist_client.new(self.bus, self.db, self, {
         ['t_power_supplies'] = true,
+        ['t_circuit'] = true,
         ['t_onepower'] = true,
         ['t_psu_slot'] = true,
         ['t_power_configuration'] = true,

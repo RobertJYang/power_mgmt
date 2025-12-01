@@ -82,7 +82,11 @@ canbus.tpsu_cmd = {
     CANBUS_CMD_CAPACITOR_CALIBRATE_TIME                  = 0x51F,   -- Turbo电容充放电校准命令下发时间
     CANBUS_CMD_OUTPUT_LIMIT_POINT                        = 0x105,   -- 输出限功率点设定值
     CANBUS_CMD_LIFE_PREDICTION_LEVEL                     = 0x515,   -- Turbo电容寿命预测档位
-    CANBUS_CMD_LIFE_PREDICTION_COUNT                     = 0x516    -- Turbo电容寿命预测次数
+    CANBUS_CMD_LIFE_PREDICTION_COUNT                     = 0x516,    -- Turbo电容寿命预测次数
+    CANBUS_CMD_CIRCUIT_A_INPUT_VOLTAGE_TYPE              = 0x12D,    -- A路输入电压状态
+    CANBUS_CMD_CIRCUIT_B_INPUT_VOLTAGE_TYPE              = 0x12E,    -- B路输入电压状态
+    CANBUS_CMD_CIRCUIT_A_INPUT_VOLTAGE                   = 0x19C,    -- A路输入电压
+    CANBUS_CMD_CIRCUIT_B_INPUT_VOLTAGE                   = 0x19D     -- B路输入电压
 }
 
 function canbus:ctor(psu_slot, protocol_name)
@@ -941,6 +945,42 @@ function canbus:set_life_prediction_count_index(dod_level, vout_level, current_l
             'psid: %s, error info: %s', dod_level, vout_level, current_level, self.ps_id, recv_data)
         error('set life prediction count index failed')
     end
+end
+
+function canbus:get_main_circuit_input_voltage_type()
+    local data = self:get_signal_data(canbus.tpsu_cmd.CANBUS_CMD_CIRCUIT_A_INPUT_VOLTAGE_TYPE)
+    if not data then
+        log:error('canbus get power supply circuit a input voltage type fail, psid: %s', self.ps_id)
+        error('get power supply circuit a input voltage type fail')
+    end
+    return string.unpack('B', data:sub(2, 2))
+end
+
+function canbus:get_backup_circuit_input_voltage_type()
+    local data = self:get_signal_data(canbus.tpsu_cmd.CANBUS_CMD_CIRCUIT_B_INPUT_VOLTAGE_TYPE)
+    if not data then
+        log:error('canbus get power supply circuit b input voltage type fail, psid: %s', self.ps_id)
+        error('get power supply circuit b input voltage type fail')
+    end
+    return string.unpack('B', data:sub(2, 2))
+end
+
+function canbus:get_main_circuit_input_voltage()
+    local data = self:get_signal_data(canbus.tpsu_cmd.CANBUS_CMD_CIRCUIT_A_INPUT_VOLTAGE)
+    if not data then
+        log:error('canbus get power supply circuit a input voltage fail, psid: %s', self.ps_id)
+        error('get power supply circuit a input voltage fail')
+    end
+    return math.floor(string.unpack('>I4', data:sub(3, #data)) / 1024 + 0.5)
+end
+
+function canbus:get_backup_circuit_input_voltage()
+    local data = self:get_signal_data(canbus.tpsu_cmd.CANBUS_CMD_CIRCUIT_B_INPUT_VOLTAGE)
+    if not data then
+        log:error('canbus get power supply circuit b input voltage fail, psid: %s', self.ps_id)
+        error('get power supply circuit b input voltage fail')
+    end
+    return math.floor(string.unpack('>I4', data:sub(3, #data)) / 1024 + 0.5)
 end
 
 return canbus

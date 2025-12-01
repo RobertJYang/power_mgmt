@@ -149,6 +149,50 @@ function psu_manager:get_black_box_data()
     return E_OK, black_box_max_length, black_box_data
 end
 
+function psu_manager:get_main_circuit_input_voltage_type()
+    local ok, err_info, resp = pcall(function ()
+        return self.Power.methods.GetMainCircuitInputVoltageType()
+    end)
+    if not ok or err_info then
+        log:error('get ps%s main circuit input voltage type failed, error: %s', self.ps_id, err_info)
+        return E_FAILED
+    end
+    return E_OK, resp
+end
+
+function psu_manager:get_backup_circuit_input_voltage_type()
+    local ok, err_info, resp = pcall(function ()
+        return self.Power.methods.GetBackupCircuitInputVoltageType()
+    end)
+    if not ok or err_info then
+        log:error('get ps%s backup circuit input voltage type failed, error: %s', self.ps_id, err_info)
+        return E_FAILED
+    end
+    return E_OK, resp
+end
+
+function psu_manager:get_main_circuit_input_voltage()
+    local ok, err_info, resp = pcall(function ()
+        return self.Power.methods.GetMainCircuitInputVoltage()
+    end)
+    if not ok or err_info then
+        log:error('get ps%s main circuit input voltage failed, error: %s', self.ps_id, err_info)
+        return E_FAILED
+    end
+    return E_OK, resp
+end
+
+function psu_manager:get_backup_circuit_input_voltage()
+    local ok, err_info, resp = pcall(function ()
+        return self.Power.methods.GetBackupCircuitInputVoltage()
+    end)
+    if not ok or err_info then
+        log:error('get ps%s backup circuit input voltage failed, error: %s', self.ps_id, err_info)
+        return E_FAILED
+    end
+    return E_OK, resp
+end
+
 function psu_manager:set_work_mode(work_mode)
     local ok, resp = pcall(function ()
         self.PowerMode.methods.SetWorkMode(work_mode)

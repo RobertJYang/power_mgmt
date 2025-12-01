@@ -44,6 +44,8 @@ local base_service = require 'power_mgmt.service'
 local enums = require 'macros.power_mgmt_enums'
 local custom_msg = require 'messages.custom'
 local base_msg = require 'messages.base'
+local circuit_mgmt = require 'circuit_mgmt'
+local circuit = require 'device.circuit'
 local starter_ok, starter = pcall(require, 'mc.mem_collect.starter')
 
 local E_OK <const> = nil -- 函数执行成功返回nil
@@ -94,6 +96,14 @@ function cpower_mgmt:register_rpc_methods()
     end)
 end
 
+function cpower_mgmt:create_circuit_object(class_name, csr_obj, position)
+    self.circuit_mgmt:object_add_callback(class_name, base_service:CreateCircuit(1, csr_obj.Id, function (object)
+        object.Id = csr_obj.Id
+        object.CircuitType = csr_obj.CircuitType
+        object.ObjectName = csr_obj.ObjectName
+    end), position)
+end
+
 function cpower_mgmt:on_add_object(class_name, object, position)
     (({
         ['OnePower'] = function ()
@@ -111,6 +121,9 @@ function cpower_mgmt:on_add_object(class_name, object, position)
         ['PowerConfiguration'] = function ()
             self.psu_service:add_psu_object(class_name, object)
         end,
+        ['Circuit'] = function ()
+            self:create_circuit_object(class_name, object, position)
+        end
     })[class_name] or function() end)()
 end
 
@@ -128,6 +141,7 @@ function cpower_mgmt:ctor()
     self.power_supplies = power_supplies.new(self.db)
     self.power_mgmt_metric = power_mgmt_metric.new()
     self.capacitor_mgmt = capacitor_mgmt.new()
+    self.circuit_mgmt = circuit_mgmt.new()
     self.power_mgmt:set_obj(base_service:CreatePowerMgmt(1, function (object) object.ObjectName = 'PowerMgmt_0'
         object.IsManufacturerMismatch = false object.IsModelMismatch = false end))
     self.object_manage:start()

@@ -178,6 +178,90 @@ end
 
 local E_OK <const> = nil -- 函数执行成功返回nil
 local E_FAILED <const> = '' -- 空错误信息
+
+-- 场景：PSU 主路接口正常返回电压类型
+function TestPsu:test_get_main_circuit_input_voltage_type_success()
+    c_psu_object.Power = {methods = {}}
+    c_psu_object.Power.methods.GetMainCircuitInputVoltageType = function ()
+        return nil, 1
+    end
+    local ret, value = c_psu_object.get_main_circuit_input_voltage_type(c_psu_object)
+    lu.assertEquals(ret, E_OK)
+    lu.assertEquals(value, 1)
+end
+
+-- 场景：PSU 主路接口异常返回，需向上抛出失败
+function TestPsu:test_get_main_circuit_input_voltage_type_failed()
+    c_psu_object.Power = {methods = {}}
+    c_psu_object.Power.methods.GetMainCircuitInputVoltageType = function ()
+        error('mock failed')
+    end
+    local ret = c_psu_object.get_main_circuit_input_voltage_type(c_psu_object)
+    lu.assertEquals(ret, E_FAILED)
+end
+
+-- 场景：PSU 备路接口正常返回电压类型
+function TestPsu:test_get_backup_circuit_input_voltage_type_success()
+    c_psu_object.Power = {methods = {}}
+    c_psu_object.Power.methods.GetBackupCircuitInputVoltageType = function ()
+        return nil, 2
+    end
+    local ret, value = c_psu_object.get_backup_circuit_input_voltage_type(c_psu_object)
+    lu.assertEquals(ret, E_OK)
+    lu.assertEquals(value, 2)
+end
+
+-- 场景：PSU 备路接口异常返回，需向上抛出失败
+function TestPsu:test_get_backup_circuit_input_voltage_type_failed()
+    c_psu_object.Power = {methods = {}}
+    c_psu_object.Power.methods.GetBackupCircuitInputVoltageType = function ()
+        error('mock failed')
+    end
+    local ret = c_psu_object.get_backup_circuit_input_voltage_type(c_psu_object)
+    lu.assertEquals(ret, E_FAILED)
+end
+
+-- 场景：PSU 主路正常返回输入电压数值
+function TestPsu:test_get_main_circuit_input_voltage_success()
+    c_psu_object.Power = {methods = {}}
+    c_psu_object.Power.methods.GetMainCircuitInputVoltage = function ()
+        return nil, 265
+    end
+    local ret, value = c_psu_object.get_main_circuit_input_voltage(c_psu_object)
+    lu.assertEquals(ret, E_OK)
+    lu.assertEquals(value, 265)
+end
+
+-- 场景：PSU 主路获取输入电压失败
+function TestPsu:test_get_main_circuit_input_voltage_failed()
+    c_psu_object.Power = {methods = {}}
+    c_psu_object.Power.methods.GetMainCircuitInputVoltage = function ()
+        error('mock failed')
+    end
+    local ret = c_psu_object.get_main_circuit_input_voltage(c_psu_object)
+    lu.assertEquals(ret, E_FAILED)
+end
+
+-- 场景：PSU 备路正常返回输入电压数值
+function TestPsu:test_get_backup_circuit_input_voltage_success()
+    c_psu_object.Power = {methods = {}}
+    c_psu_object.Power.methods.GetBackupCircuitInputVoltage = function ()
+        return nil, 270
+    end
+    local ret, value = c_psu_object.get_backup_circuit_input_voltage(c_psu_object)
+    lu.assertEquals(ret, E_OK)
+    lu.assertEquals(value, 270)
+end
+
+-- 场景：PSU 备路获取输入电压失败
+function TestPsu:test_get_backup_circuit_input_voltage_failed()
+    c_psu_object.Power = {methods = {}}
+    c_psu_object.Power.methods.GetBackupCircuitInputVoltage = function ()
+        error('mock failed')
+    end
+    local ret = c_psu_object.get_backup_circuit_input_voltage(c_psu_object)
+    lu.assertEquals(ret, E_FAILED)
+end
 function TestPsu:test_set_power_latch()
     c_psu_object.collection.fold = function (...)
         error('set failed')

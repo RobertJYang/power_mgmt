@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.136] - 2025-12-01
+新增Circuit对象管理
+
 ## [1.70.135] - 2025-11-29
 支持双路电源电压获取
 

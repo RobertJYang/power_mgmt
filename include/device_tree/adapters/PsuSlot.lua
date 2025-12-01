@@ -383,6 +383,58 @@ function psu_slot:set_power_capacitor_enable(enable)
     return E_OK
 end
 
+function psu_slot:get_main_circuit_input_voltage_type()
+    if not self.protocol or not self.protocol.get_main_circuit_input_voltage_type then
+        return base_msg.ActionNotSupported('get main circuit input voltage type')
+    end
+    local ok, rsp = pcall(function ()
+        return self.protocol:get_main_circuit_input_voltage_type()
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK, rsp
+end
+
+function psu_slot:get_backup_circuit_input_voltage_type()
+    if not self.protocol or not self.protocol.get_backup_circuit_input_voltage_type then
+        return base_msg.ActionNotSupported('get backup circuit input voltage type')
+    end
+    local ok, rsp = pcall(function ()
+        return self.protocol:get_backup_circuit_input_voltage_type()
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK, rsp
+end
+
+function psu_slot:get_main_circuit_input_voltage()
+    if not self.protocol or not self.protocol.get_main_circuit_input_voltage then
+        return base_msg.ActionNotSupported('get main circuit input voltage')
+    end
+    local ok, rsp = pcall(function ()
+        return self.protocol:get_main_circuit_input_voltage()
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK, rsp
+end
+
+function psu_slot:get_backup_circuit_input_voltage()
+    if not self.protocol or not self.protocol.get_backup_circuit_input_voltage then
+        return base_msg.ActionNotSupported('get backup circuit input voltage')
+    end
+    local ok, rsp = pcall(function ()
+        return self.protocol:get_backup_circuit_input_voltage()
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK, rsp
+end
+
 function psu_slot:get_life_prediction_level()
     if not self.protocol or not self.protocol.get_life_prediction_level then
         return base_msg.ActionNotSupported('life prediction')

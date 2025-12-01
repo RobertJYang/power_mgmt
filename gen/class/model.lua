@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2025 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -20,7 +20,8 @@ local power_configuration_class_types = require 'class.types.PowerConfiguration'
 local system_power_class_types = require 'class.types.SystemPower'
 local power_output_efficiency_curve_class_types = require 'class.types.PowerOutputEfficiencyCurve'
 local power_supplies_intf_types = require 'power_mgmt.json_types.PowerSupplies'
-local properties_intf_types = require 'power_mgmt.json_types.Properties'
+local properties_intf_types = require 'mdb.bmc.kepler.Object.PropertiesInterface'
+local circuit_intf_types = require 'power_mgmt.json_types.Circuit'
 local power_mgmt_intf_types = require 'power_mgmt.json_types.PowerMgmt'
 local one_power_intf_types = require 'power_mgmt.json_types.OnePower'
 local one_power_metrics_intf_types = require 'power_mgmt.json_types.OnePowerMetrics'
@@ -99,6 +100,102 @@ local PowerSupplies = {
             ['property_defaults'] = {['UpgradeStatus'] = 0},
             ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] = {['SetPsusFanMinPWM'] = privilege.PowerMgmt}},
             ['interface_types'] = power_supplies_intf_types
+        },
+        ['bmc.kepler.Object.Properties'] = {
+            ['property_defaults'] = {
+                ['ClassName'] = properties_intf_types.ClassName.default[1],
+                ['ObjectName'] = properties_intf_types.ObjectName.default[1],
+                ['ObjectIdentifier'] = properties_intf_types.ObjectIdentifier.default[1]
+            },
+            ['privileges'] = {['path'] = privilege.ReadOnly},
+            ['interface_types'] = properties_intf_types
+        }
+    })
+}
+
+local Circuit = {
+    ['table_name'] = 't_circuit',
+    ['mdb_prop_configs'] = {
+        ['bmc.kepler.PowerEquipment.Circuit'] = {
+            ['Id'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['usage'] = {'CSR'},
+                ['primaryKey'] = true,
+                ['validator'] = circuit_intf_types.Id
+            },
+            ['CircuitType'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['enum'] = {'Mains', 'Branch', 'Bus', 'Feeder', 'Subfeed', ''},
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['usage'] = {'CSR'},
+                ['validator'] = circuit_intf_types.CircuitType
+            },
+            ['PhaseWiringType'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['enum'] = {
+                    'OneOrTwoPhase3Wire', 'OnePhase3Wire', 'ThreePhase4Wire', 'ThreePhase5Wire', 'TwoPhase3Wire',
+                    'TwoPhase4Wire', ''
+                },
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['usage'] = {'CSR'},
+                ['validator'] = circuit_intf_types.PhaseWiringType
+            },
+            ['NominalVoltage'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['enum'] = {
+                    'AC100To127V', 'AC100To240V', 'AC100To277V', 'AC120V', 'AC200To240V', 'AC200To277V', 'AC208V',
+                    'AC230V', 'AC240AndDC380V', 'AC240V', 'AC277AndDC380V', 'AC277V', 'AC400V', 'AC480V', 'DC12V',
+                    'DC16V', 'DC1_8V', 'DC240V', 'DC380V', 'DC3_3V', 'DC48V', 'DC5V', 'DC9V', 'DCNeg48V', ''
+                },
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['usage'] = {'CSR'},
+                ['validator'] = circuit_intf_types.NominalVoltage
+            },
+            ['InputVoltageStatus'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['usage'] = {'CSR'},
+                ['validator'] = circuit_intf_types.InputVoltageStatus
+            }
+        },
+        ['bmc.kepler.Object.Properties'] = {
+            ['ClassName'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['validator'] = properties_intf_types.ClassName
+            },
+            ['ObjectName'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['validator'] = properties_intf_types.ObjectName
+            },
+            ['ObjectIdentifier'] = {
+                ['baseType'] = 'Struct',
+                ['$ref'] = '#/defs/StructIdentifier',
+                ['readOnly'] = true,
+                ['validator'] = properties_intf_types.ObjectIdentifier
+            }
+        }
+    },
+    ['mdb_classes'] = mdb.get_class_obj(
+        '/bmc/kepler/PowerEquipment/PowerDistributions/:PowerDistributionId/Circuits/:CircuitId'),
+    ['new_mdb_objects'] = mdb.new_objects_builder({
+        ['bmc.kepler.PowerEquipment.Circuit'] = {
+            ['property_defaults'] = {
+                ['Id'] = circuit_intf_types.Id.default[1],
+                ['CircuitType'] = circuit_intf_types.CircuitType.default[1],
+                ['PhaseWiringType'] = circuit_intf_types.PhaseWiringType.default[1],
+                ['NominalVoltage'] = circuit_intf_types.NominalVoltage.default[1],
+                ['InputVoltageStatus'] = circuit_intf_types.InputVoltageStatus.default[1]
+            },
+            ['privileges'] = {['path'] = privilege.ReadOnly},
+            ['interface_types'] = circuit_intf_types
         },
         ['bmc.kepler.Object.Properties'] = {
             ['property_defaults'] = {
@@ -2147,6 +2244,7 @@ local M = {}
 
 function M.init(bus)
     class('PowerSupplies', PowerSupplies):set_bus(bus)
+    class('Circuit', Circuit):set_bus(bus)
     class('PowerMgmt', PowerMgmt):set_bus(bus)
     class('OnePower', OnePower):set_bus(bus)
     class('PowerConverter', PowerConverter):set_bus(bus)

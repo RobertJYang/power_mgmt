@@ -148,7 +148,7 @@ end
 OutputControl.SetOutputPowerLimitWattsReq = TSetOutputPowerLimitWattsReq
 
 OutputControl.interface = mdb.register_interface('bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl',
-    {OutputPowerLimitWatts = {'u', {}, true, nil, false}}, {
+    {OutputPowerLimitWatts = {'u', {}, true, nil}}, {
         SetOutputPowerLimitWatts = {'a{ss}u', '', TSetOutputPowerLimitWattsReq, TSetOutputPowerLimitWattsRsp}
     }, {})
 

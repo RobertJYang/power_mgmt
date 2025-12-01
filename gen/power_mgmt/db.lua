@@ -17,6 +17,13 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field Id FieldBase
 ---@field RetransferDelaySeconds FieldBase
 
+---@class CircuitTable: Table
+---@field Id FieldBase
+---@field CircuitType FieldBase
+---@field PhaseWiringType FieldBase
+---@field NominalVoltage FieldBase
+---@field InputVoltageStatus FieldBase
+
 ---@class OnePowerTable: Table
 ---@field SlotNumber FieldBase
 ---@field Manufacturer FieldBase
@@ -138,6 +145,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field update fun(db:DataBase, table: any, ...): UpdateStatement
 ---@field insert fun(db:DataBase, table: any, ...): InsertStatement
 ---@field PowerSupplies PowerSuppliesTable
+---@field Circuit CircuitTable
 ---@field OnePower OnePowerTable
 ---@field PsuSlot PsuSlotTable
 ---@field AclostRecordTable AclostRecordTableTable
@@ -156,6 +164,13 @@ function Power_mgmtDBDatabase.new(path, datas)
         RetransferDelaySeconds = Col.IntegerField():cid(3):persistence_key('protect_power_off'):null():max_length(32)
             :default(1800)
     }):create_if_not_exist(datas and datas['t_power_supplies'])
+    obj.Circuit = db:Table('t_circuit', {
+        Id = Col.IntegerField():cid(1):primary_key():max_length(8),
+        CircuitType = Col.TextField():cid(2):null(),
+        PhaseWiringType = Col.TextField():cid(3):null(),
+        NominalVoltage = Col.TextField():cid(4):null(),
+        InputVoltageStatus = Col.IntegerField():cid(5):null():max_length(8)
+    }):create_if_not_exist(datas and datas['t_circuit'])
     obj.OnePower = db:Table('t_onepower', {
         SlotNumber = Col.IntegerField():cid(1):primary_key():max_length(32):default(0),
         Manufacturer = Col.TextField():cid(2):null(),

@@ -17,7 +17,7 @@ local class = require 'mc.class_mgnt'
 local privilege = require 'mc.privilege'
 
 local black_box_intf_types = require 'debug.json_types.BlackBox'
-local properties_intf_types = require 'debug.json_types.Properties'
+local properties_intf_types = require 'mdb.bmc.kepler.Object.PropertiesInterface'
 
 local OnePowerDebug = {
     ['mdb_prop_configs'] = {

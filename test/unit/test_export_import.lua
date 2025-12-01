@@ -32,6 +32,11 @@ local psu = {
     end
 }
 psu.__index = psu
+
+if not c_psu_object.collection then
+    c_psu_object.collection = {}
+end
+
 c_psu_object.collection.objects = {
     setmetatable({
         SlotNumber = 1, ps_id = 1, ObjectName = 'PSU1', tb = {test = 1},
@@ -40,6 +45,15 @@ c_psu_object.collection.objects = {
     }, {__index = psu}),
     setmetatable({SlotNumber = 2, ps_id = 2, ObjectName = 'PSU1'}, {__index = psu})
 }
+
+-- 为 psu_service.dump_obj_infos 提供简单的 fold 实现
+if not c_psu_object.collection.fold then
+    c_psu_object.collection.fold = function (_, fn)
+        for _, obj in ipairs(c_psu_object.collection.objects or {}) do
+            fn(nil, obj)
+        end
+    end
+end
 
 TestExportImport = {}
 
@@ -61,8 +75,20 @@ function TestExportImport:test_log_dump()
     local fp = {
         write = function()end
     }
+    -- 为 dump_obj_infos 临时打桩 fold，只遍历本文件构造的 PSU 对象
+    local old_fold = c_psu_object.collection.fold
+    c_psu_object.collection.fold = function (_, fn)
+        for _, obj in ipairs(c_psu_object.collection.objects or {}) do
+            if obj.ps_id and obj.ObjectName then
+                fn(nil, obj)
+            end
+        end
+    end
+
     local ok = pcall(function ()
         psu_service:dump_obj_infos(fp)
     end)
+
+    c_psu_object.collection.fold = old_fold
     lu.assertTrue(ok)
 end

@@ -241,6 +241,18 @@ function psu:register_methods()
     self:declare_method('Power', 'bmc.dev.psu', 'SetLifePredictionCountIndex', function (...)
         return self:set_life_prediction_count_index(...)
     end)
+    self:declare_method('Power', 'bmc.dev.psu', 'GetMainCircuitInputVoltageType', function (...)
+        return self:get_main_circuit_input_voltage_type(...)
+    end)
+    self:declare_method('Power', 'bmc.dev.psu', 'GetBackupCircuitInputVoltageType', function (...)
+        return self:get_backup_circuit_input_voltage_type(...)
+    end)
+    self:declare_method('Power', 'bmc.dev.psu', 'GetMainCircuitInputVoltage', function (...)
+        return self:get_main_circuit_input_voltage(...)
+    end)
+    self:declare_method('Power', 'bmc.dev.psu', 'GetBackupCircuitInputVoltage', function (...)
+        return self:get_backup_circuit_input_voltage(...)
+    end)
 end
 
 function psu:register_capacitor_methods()
@@ -272,6 +284,34 @@ function psu:init()
     else
         run_probe()
     end
+end
+
+function psu:get_main_circuit_input_voltage_type()
+    if not self.psu_slot or not self.psu_slot.get_main_circuit_input_voltage_type then
+        return base_msg.ActionNotSupported('getmain circuit input voltage type')
+    end
+    return self.psu_slot:get_main_circuit_input_voltage_type()
+end
+
+function psu:get_backup_circuit_input_voltage_type()
+    if not self.psu_slot or not self.psu_slot.get_backup_circuit_input_voltage_type then
+        return base_msg.ActionNotSupported('getbackup circuit input voltage type')
+    end
+    return self.psu_slot:get_backup_circuit_input_voltage_type()
+end
+
+function psu:get_main_circuit_input_voltage()
+    if not self.psu_slot or not self.psu_slot.get_main_circuit_input_voltage then
+        return base_msg.ActionNotSupported('get main circuit input voltage')
+    end
+    return self.psu_slot:get_main_circuit_input_voltage()
+end
+
+function psu:get_backup_circuit_input_voltage()
+    if not self.psu_slot or not self.psu_slot.get_backup_circuit_input_voltage then
+        return base_msg.ActionNotSupported('get backup circuit input voltage')
+    end
+    return self.psu_slot:get_backup_circuit_input_voltage()
 end
 
 function psu:get_life_prediction_level()

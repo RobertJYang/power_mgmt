@@ -41,6 +41,45 @@
             }
         }
     },
+    "Circuit": {
+        "path": "/bmc/kepler/PowerEquipment/PowerDistributions/:PowerDistributionId/Circuits/:CircuitId",
+        "privilege":["ReadOnly"],
+        "tableName": "t_circuit",
+        "tableType": "Memory",
+        "interfaces": {
+            "bmc.kepler.PowerEquipment.Circuit": {
+                "properties": {
+                    "Id": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "default": 0,
+                        "primaryKey": true
+                    },
+                    "CircuitType": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "PhaseWiringType": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "NominalVoltage": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    },
+                    "InputVoltageStatus": {
+                        "usage": [
+                            "CSR"
+                        ]
+                    }
+                }
+            }
+        }
+    },
     "PowerMgmt": {
         "path": "/bmc/kepler/Systems/:SystemId/PowerMgmt",
         "privilege": ["ReadOnly"],

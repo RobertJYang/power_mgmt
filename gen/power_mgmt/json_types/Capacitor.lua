@@ -472,10 +472,10 @@ end
 Capacitor.ResetReq = TResetReq
 
 Capacitor.interface = mdb.register_interface('bmc.kepler.Chassis.PowerSubsystem.Capacitor', {
-    HardwareVersion = {'s', {}, true, nil, false},
-    PowerState = {'s', {'EMIT_CHANGE'}, true, 'N/A', false},
-    VOUTDebounceMilliseconds = {'u', {}, true, nil, false},
-    DepthOfDischargeVolts = {'u', {}, true, nil, false}
+    HardwareVersion = {'s', {}, true, nil},
+    PowerState = {'s', {'EMIT_CHANGE'}, true, 'N/A'},
+    VOUTDebounceMilliseconds = {'u', {}, true, nil},
+    DepthOfDischargeVolts = {'u', {}, true, nil}
 }, {
     Reset = {'a{ss}s', '', TResetReq, TResetRsp},
     SetVOUTDebounceMilliseconds = {'a{ss}u', '', TSetVOUTDebounceMillisecondsReq, TSetVOUTDebounceMillisecondsRsp},
