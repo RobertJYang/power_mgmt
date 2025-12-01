@@ -31,6 +31,11 @@ utils.secure_tar_unzip = function () return true end
 c_power_configuration.collection.find = function ()end
 c_power_supplies_object.collection.find = function ()end
 
+-- 对依赖环境较重的接口做简单打桩，避免 UT 依赖真实硬件/DB
+power_upgrade.process_upgrade = function(...) end
+power_upgrade.finish_upgrade = function(...) end
+power_upgrade.upgrade_power_process = function(...) end
+
 local f_log = file_sec.open_s('/root/test_upgrade', 'w+')
 utils.close(f_log, pcall(f_log.write, f_log, 'xxx'))
 

@@ -192,6 +192,11 @@ end
 function TestPmbus:test_get_soft_version_with_return_nil()
     local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'.new(psu_slot)
 
+    -- 打桩 utils，避免访问真实 frequency_limit_log
+    pmbus.utils = {
+        frequency_limit_log = function(...) end
+    }
+
     lu.assertEquals(pmbus:get_soft_version(nil), nil)
 end
 

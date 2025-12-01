@@ -26,6 +26,127 @@
             "path": "/bmc/kepler/Chassis/${ChassisId}/PowerSubsystem/PowerSupplies",
             "additionalProperties": false
         },
+        "Circuit": {
+            "properties": {
+                "Id": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            }
+                        }
+                    ]
+                },
+                "CircuitType": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "enum": [
+                                "Mains",
+                                "Branch",
+                                "Bus",
+                                "Feeder",
+                                "Subfeed",
+                                ""
+                            ],
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            }
+                        }
+                    ]
+                },
+                "PhaseWiringType": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "enum": [
+                                "OneOrTwoPhase3Wire",
+                                "OnePhase3Wire",
+                                "ThreePhase4Wire",
+                                "ThreePhase5Wire",
+                                "TwoPhase3Wire",
+                                "TwoPhase4Wire",
+                                ""
+                            ],
+                            "options": {
+                                "emitsChangedSignal": "false"
+                            }
+                        }
+                    ]
+                },
+                "NominalVoltage": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/String"
+                        },
+                        {
+                            "enum": [
+                                "AC100To127V",
+                                "AC100To240V",
+                                "AC100To277V",
+                                "AC120V",
+                                "AC200To240V",
+                                "AC200To277V",
+                                "AC208V",
+                                "AC230V",
+                                "AC240AndDC380V",
+                                "AC240V",
+                                "AC277AndDC380V",
+                                "AC277V",
+                                "AC400V",
+                                "AC480V",
+                                "DC12V",
+                                "DC16V",
+                                "DC1_8V",
+                                "DC240V",
+                                "DC380V",
+                                "DC3_3V",
+                                "DC48V",
+                                "DC5V",
+                                "DC9V",
+                                "DCNeg48V",
+                                ""
+                            ],
+                            "options": {
+                                "emitsChangedSignal": "true"
+                            }
+                        }
+                    ]
+                },
+                "InputVoltageStatus": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "true"
+                            }
+                        }
+                    ]
+                }
+            },
+            "type": "object",
+            "interfaces": {
+                "bmc.kepler.PowerEquipment.Circuit": [
+                    "Id",
+                    "CircuitType",
+                    "PhaseWiringType",
+                    "NominalVoltage",
+                    "InputVoltageStatus"
+                ],
+                "bmc.kepler.Object.Properties": []
+            },
+            "path": "/bmc/kepler/PowerEquipment/PowerDistributions/${PowerDistributionId}/Circuits/${CircuitId}",
+            "additionalProperties": false
+        },
         "OnePower": {
             "properties": {
                 "SlotNumber": {
@@ -1683,6 +1804,9 @@
     "patternProperties": {
         "^PowerSupplies_": {
             "$ref": "#/defs/PowerSupplies"
+        },
+        "^Circuit_": {
+            "$ref": "#/defs/Circuit"
         },
         "^OnePower_": {
             "$ref": "#/defs/OnePower"
