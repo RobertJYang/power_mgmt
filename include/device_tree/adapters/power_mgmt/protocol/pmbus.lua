@@ -95,6 +95,7 @@ pmbus.cmd = {
     STATUS_VOUT         = 0x7A,
     STATUS_IOUT         = 0x7B,
     STATUS_INPUT        = 0x7C,
+    STATUS_DUAL_INPUT   = 0xF6,
     STATUS_TEMPERATURE  = 0x7D,
     STATUS_CML          = 0x7E,
     STATUS_OTHER        = 0x7F,
@@ -512,6 +513,10 @@ function pmbus:get_status_input()
     return self:chip_byteread(self.cmd.STATUS_INPUT)
 end
 
+function pmbus:get_dual_status_input()
+    return self:chip_wordread(self.cmd.STATUS_DUAL_INPUT)
+end
+
 -- get_status_temperature 温度状态信息
 function pmbus:get_status_temperature()
     return self:chip_byteread(self.cmd.STATUS_TEMPERATURE)
@@ -544,6 +549,15 @@ end
 -- get_status_vin 输入电压状态
 function pmbus.get_status_vin()
     return pmbus:get_status_input()
+end
+
+function pmbus:update_dual_status_input()
+    local ok, dual_vin_status = pcall(function()
+        return self:get_dual_status_input()
+    end)
+    if ok then
+        self.health_event.input_dual_voltage_fault = dual_vin_status
+    end
 end
 
 function pmbus:update_status_input(event, failed_flag)
@@ -661,6 +675,7 @@ function pmbus:get_health_event()
     self:update_mfr_specific_status()
     self:update_status_cml()
     self:update_status_other()
+    self:update_dual_status_input()
     self.health_event.event = event
     return self.health_event, failed_flag
 end

@@ -467,6 +467,16 @@
                         }
                     ]
                 },
+                "DualInputVoltageStatus": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U16"
+                        },
+                        {
+                            "description": "\u53cc\u901a\u9053\u8f93\u5165\u7535\u538b\u72b6\u6001\uff1a0x0000\u8868\u793a\u6b63\u5e38(\u9ed8\u8ba4)\uff0c0x0010\u8868\u793aA\u8def\u6b20\u538b\uff0c0x0020\u8868\u793aA\u8def\u9884\u6b20\u538b\uff0c0x0040\u8868\u793aA\u8def\u9884\u8fc7\u538b\uff0c0x0080\u8868\u793aA\u8def\u8fc7\u538b\uff0c0x1000\u8868\u793aB\u8def\u6b20\u538b\uff0c0x2000\u8868\u793aB\u8def\u9884\u6b20\u538b\uff0c0x4000\u8868\u793aB\u8def\u9884\u8fc7\u538b\uff0c0x8000\u8868\u793aB\u8def\u8fc7\u538b"
+                        }
+                    ]
+                },
                 "ScanStatus": {
                     "allOf": [
                         {
@@ -1050,6 +1060,16 @@
                                 2,
                                 3
                             ]
+                        }
+                    ]
+                },
+                "DualInputVoltageStatus": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U16"
+                        },
+                        {
+                            "description": "\u53cc\u901a\u9053\u8f93\u5165\u7535\u538b\u72b6\u6001\uff1a0x0000\u8868\u793a\u6b63\u5e38(\u9ed8\u8ba4)\uff0c0x0010\u8868\u793aA\u8def\u6b20\u538b\uff0c0x0020\u8868\u793aA\u8def\u9884\u6b20\u538b\uff0c0x0040\u8868\u793aA\u8def\u9884\u8fc7\u538b\uff0c0x0080\u8868\u793aA\u8def\u8fc7\u538b\uff0c0x1000\u8868\u793aB\u8def\u6b20\u538b\uff0c0x2000\u8868\u793aB\u8def\u9884\u6b20\u538b\uff0c0x4000\u8868\u793aB\u8def\u9884\u8fc7\u538b\uff0c0x8000\u8868\u793aB\u8def\u8fc7\u538b"
                         }
                     ]
                 },
