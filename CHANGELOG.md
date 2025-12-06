@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.137] - 2025-12-06
+修复拔插扩框管理板后电源升级失败问题
+
 ## [1.70.136] - 2025-12-01
 新增Circuit对象管理
 

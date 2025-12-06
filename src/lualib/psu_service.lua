@@ -21,6 +21,7 @@ local fw_def = require 'macros.fw_def'
 local custom_msg = require 'messages.custom'
 local base_msg = require 'messages.base'
 local enums = require 'macros.power_mgmt_enums'
+local c_psu_slot_object = require 'device.psu_slot'
 
 local E_OK <const> = nil -- 函数执行成功返回nil
 local E_FAILED <const> = '' -- 空错误信息
@@ -34,6 +35,15 @@ function psu_service:add_psu_object(class_name, object)
     if self[utils.camel_to_snake(class_name)] then
         table.insert(self[utils.camel_to_snake(class_name)], object)
     end
+end
+
+function psu_service:delete_psu_slot_object(class_name, object)
+    local tmp_psu_slot = {}
+    c_psu_slot_object.collection:fold(function (_, psu_slot_obj)
+        table.insert(tmp_psu_slot, psu_slot_obj)
+    end)
+    self.psu_slot = tmp_psu_slot
+    log:notice('Refresh psu slot count to %s', #self.psu_slot)
 end
 
 function psu_service:ctor(bus)
