@@ -116,3 +116,19 @@ function TestPowerMgmtApp:test_set_power_capacitor_enable_1()
     end)
     lu.assertEquals(ok, false)
 end
+
+function TestPowerMgmtApp:test_on_delete_object()
+    local mock_data = {
+        psu_service = {
+            delete_psu_slot_object = function()
+                return true
+            end
+        }
+    }
+    local power_mgmt_app = require 'power_mgmt_app'
+    lu.assertEquals(power_mgmt_app ~= nil, true)
+    local ok = pcall(function()
+        return power_mgmt_app.on_delete_object(mock_data, 'PsuSlot', '', '')
+    end)
+    lu.assertEquals(ok, true)
+end

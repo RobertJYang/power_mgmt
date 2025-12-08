@@ -127,6 +127,14 @@ function cpower_mgmt:on_add_object(class_name, object, position)
     })[class_name] or function() end)()
 end
 
+function cpower_mgmt:on_delete_object(class_name, object, position)
+    (({
+        ['PsuSlot'] = function()
+            self.psu_service:delete_psu_slot_object(class_name, object)
+        end
+    })[class_name] or function() end)()
+end
+
 function cpower_mgmt:ctor()
     utils.new()
     self.debug_service_enable = false
@@ -152,6 +160,7 @@ function cpower_mgmt:ctor()
     end)
     -- 删除对象回调
     object_manage.on_delete_object(self.bus, function(class_name, object, position)
+        self:on_delete_object(class_name, object, position)
     end)
     -- 添加对象完成回调
     object_manage.on_add_object_complete(self.bus, function(position)
