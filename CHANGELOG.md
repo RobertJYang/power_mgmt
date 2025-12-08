@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.139] - 2025-12-08
+修复OnePower.lua导致的日志刷屏问题
+
 ## [1.70.138] - 2025-12-08
 power_mgmt增加reboot前的停止动作，确保在reboot阶段不产生告警
 
