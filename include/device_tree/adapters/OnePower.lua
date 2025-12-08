@@ -627,7 +627,7 @@ function psu:check_input_output_fault(health_event)
         self.InputVoltageFault = input_voltage_fault
     end
     if health_event.input_dual_voltage_fault ~= nil then
-        local dual_input_voltage_fault = self.debounce.health_event[PS_HEALTH_EVENT.DUAL_VIN_STATUS]get_debounced_val(
+        local dual_input_voltage_fault = self.debounce.health_event[PS_HEALTH_EVENT.DUAL_VIN_STATUS]:get_debounced_val(
             health_event.input_dual_voltage_fault)
         self.DualInputVoltageStatus = dual_input_voltage_fault
     end
