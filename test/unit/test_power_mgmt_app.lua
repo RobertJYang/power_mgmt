@@ -71,6 +71,44 @@ function TestPowerMgmtApp:test_register_debug_rpc_methods()
     lu.assertEquals(ok, true)
 end
 
+function TestPowerMgmtApp:test_on_reboot_prepare()
+    local power_mgmt_app = require 'power_mgmt_app'
+    lu.assertEquals(power_mgmt_app ~= nil, true)
+    local monitor_stop_status = false
+    local tmp = {
+        psu_service = {
+            psm_monitor_stop = function ()
+                monitor_stop_status = true
+                return
+            end
+        }
+    }
+    local ok = pcall(function ()
+        power_mgmt_app.on_reboot_prepare(tmp)
+    end)
+    lu.assertEquals(ok, true)
+    lu.assertEquals(monitor_stop_status, true)
+end
+
+function TestPowerMgmtApp:test_on_reboot_cancel()
+    local power_mgmt_app = require 'power_mgmt_app'
+    lu.assertEquals(power_mgmt_app ~= nil, true)
+    local monitor_start_status = false
+    local tmp = {
+        psu_service = {
+            psm_monitor_start = function ()
+                monitor_start_status = true
+                return
+            end
+        }
+    }
+    local ok = pcall(function ()
+        power_mgmt_app.on_reboot_cancel(tmp)
+    end)
+    lu.assertEquals(ok, true)
+    lu.assertEquals(monitor_start_status, true)
+end
+
 function TestPowerMgmtApp:test_set_power_reset_type()
     local power_mgmt_app = require 'power_mgmt_app'
     lu.assertEquals(power_mgmt_app ~= nil, true)
