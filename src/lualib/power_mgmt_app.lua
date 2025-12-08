@@ -266,11 +266,13 @@ function  cpower_mgmt:get_bmc_reset_type()
 end
 
 function cpower_mgmt:on_reboot_prepare()
-    log:notice("[power_mgmt] reboot prepare")
+    log:notice("[power_mgmt] reboot prepare, stop psm monitor")
+    self.psu_service:psm_monitor_stop()
 end
 
 function cpower_mgmt:on_reboot_cancel()
-    log:notice("[power_mgmt] reboot cancel")
+    log:notice("[power_mgmt] reboot cancel, restart psm monitor")
+    self.psu_service:psm_monitor_start()
 end
 
 function cpower_mgmt:on_reboot_action()
