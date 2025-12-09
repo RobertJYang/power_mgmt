@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.143] - 2025-12-09
+电源数据启动前120s不进行监控
+
 ## [1.70.142] - 2025-12-09
 修复BMC记录的电源拔线时间和实际时间相差过大
 

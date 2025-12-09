@@ -59,5 +59,6 @@ return {
     },
     POWER_MODEL = {
         FP1600 = '03027YAT'
-    }
+    },
+    UPTIME = 120 -- BMC启动前120s
 }
