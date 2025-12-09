@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2025 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -150,53 +150,6 @@ function TMfrSpecificStatus:unpack(_)
 end
 
 Status.MfrSpecificStatus = TMfrSpecificStatus
-
----@class Status.DualInputVoltageStatus
----@field DualInputVoltageStatus integer
-local TDualInputVoltageStatus = {}
-TDualInputVoltageStatus.__index = TDualInputVoltageStatus
-TDualInputVoltageStatus.group = {}
-
-local function TDualInputVoltageStatus_from_obj(obj)
-    return setmetatable(obj, TDualInputVoltageStatus)
-end
-
-function TDualInputVoltageStatus.new(DualInputVoltageStatus)
-    return TDualInputVoltageStatus_from_obj({DualInputVoltageStatus = DualInputVoltageStatus})
-end
----@param obj Status.DualInputVoltageStatus
-function TDualInputVoltageStatus:init_from_obj(obj)
-    self.DualInputVoltageStatus = obj.DualInputVoltageStatus
-end
-
-function TDualInputVoltageStatus:remove_error_props(errs, obj)
-    utils.remove_obj_error_property(obj, errs, TDualInputVoltageStatus.group)
-end
-
-TDualInputVoltageStatus.from_obj = TDualInputVoltageStatus_from_obj
-
-TDualInputVoltageStatus.proto_property = {'DualInputVoltageStatus'}
-
-TDualInputVoltageStatus.default = {0}
-
-TDualInputVoltageStatus.struct = {{name = 'DualInputVoltageStatus', is_array = false, struct = nil}}
-
-function TDualInputVoltageStatus:validate(prefix, errs, need_convert)
-    prefix = prefix or ''
-
-    validate.Optional(prefix .. 'DualInputVoltageStatus', self.DualInputVoltageStatus, 'uint16', true, errs,
-        need_convert)
-
-    TDualInputVoltageStatus:remove_error_props(errs, self)
-    validate.CheckUnknowProperty(self, TDualInputVoltageStatus.proto_property, errs, need_convert)
-    return self
-end
-
-function TDualInputVoltageStatus:unpack(_)
-    return self.DualInputVoltageStatus
-end
-
-Status.DualInputVoltageStatus = TDualInputVoltageStatus
 
 ---@class Status.NormalAndRedundancySupported
 ---@field NormalAndRedundancySupported boolean
@@ -612,6 +565,53 @@ function TScanStatus:unpack(_)
 end
 
 Status.ScanStatus = TScanStatus
+
+---@class Status.DualInputVoltageStatus
+---@field DualInputVoltageStatus integer
+local TDualInputVoltageStatus = {}
+TDualInputVoltageStatus.__index = TDualInputVoltageStatus
+TDualInputVoltageStatus.group = {}
+
+local function TDualInputVoltageStatus_from_obj(obj)
+    return setmetatable(obj, TDualInputVoltageStatus)
+end
+
+function TDualInputVoltageStatus.new(DualInputVoltageStatus)
+    return TDualInputVoltageStatus_from_obj({DualInputVoltageStatus = DualInputVoltageStatus})
+end
+---@param obj Status.DualInputVoltageStatus
+function TDualInputVoltageStatus:init_from_obj(obj)
+    self.DualInputVoltageStatus = obj.DualInputVoltageStatus
+end
+
+function TDualInputVoltageStatus:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TDualInputVoltageStatus.group)
+end
+
+TDualInputVoltageStatus.from_obj = TDualInputVoltageStatus_from_obj
+
+TDualInputVoltageStatus.proto_property = {'DualInputVoltageStatus'}
+
+TDualInputVoltageStatus.default = {0}
+
+TDualInputVoltageStatus.struct = {{name = 'DualInputVoltageStatus', is_array = false, struct = nil}}
+
+function TDualInputVoltageStatus:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'DualInputVoltageStatus', self.DualInputVoltageStatus, 'uint16', true, errs,
+        need_convert)
+
+    TDualInputVoltageStatus:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TDualInputVoltageStatus.proto_property, errs, need_convert)
+    return self
+end
+
+function TDualInputVoltageStatus:unpack(_)
+    return self.DualInputVoltageStatus
+end
+
+Status.DualInputVoltageStatus = TDualInputVoltageStatus
 
 ---@class Status.InputVoltageStatus
 ---@field InputVoltageStatus integer
@@ -1460,6 +1460,7 @@ Status.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower
     SleepMode = {'s', nil, true, nil},
     DeepSleepEnabled = {'y', nil, true, nil},
     InputVoltageStatus = {'y', nil, true, nil},
+    DualInputVoltageStatus = {'q', nil, true, nil},
     ScanStatus = {'y', nil, true, nil},
     CMLStatus = {'y', {'EMIT_CHANGE'}, true, nil},
     OtherStatus = {'y', {'EMIT_CHANGE'}, true, nil},
@@ -1467,7 +1468,6 @@ Status.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePower
     Health = {'y', nil, true, 255},
     IsUpgrading = {'b', nil, true, nil},
     NormalAndRedundancySupported = {'b', nil, true, nil},
-    DualInputVoltageStatus = {'q', nil, true, nil},
     EquipmentMode = {'y', {'EMIT_CHANGE'}, true, 255},
     TPSUStatusHigh = {'u', {'EMIT_CHANGE'}, true, nil},
     TPSUStatusLow = {'u', {'EMIT_CHANGE'}, true, nil},

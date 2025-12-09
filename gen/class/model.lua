@@ -665,6 +665,12 @@ local OnePower = {
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.InputVoltageStatus
             },
+            ['DualInputVoltageStatus'] = {
+                ['baseType'] = 'U16',
+                ['readOnly'] = true,
+                ['usage'] = {'CSR'},
+                ['validator'] = status_intf_types.DualInputVoltageStatus
+            },
             ['ScanStatus'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
@@ -723,11 +729,6 @@ local OnePower = {
                 ['baseType'] = 'Boolean',
                 ['readOnly'] = true,
                 ['validator'] = status_intf_types.NormalAndRedundancySupported
-            },
-            ['DualInputVoltageStatus'] = {
-                ['baseType'] = 'U16',
-                ['readOnly'] = true,
-                ['validator'] = status_intf_types.DualInputVoltageStatus
             },
             ['MfrSpecificStatus'] = {
                 ['baseType'] = 'U8',
@@ -1025,6 +1026,7 @@ local OnePower = {
                 ['SleepMode'] = status_intf_types.SleepMode.default[1],
                 ['DeepSleepEnabled'] = status_intf_types.DeepSleepEnabled.default[1],
                 ['InputVoltageStatus'] = status_intf_types.InputVoltageStatus.default[1],
+                ['DualInputVoltageStatus'] = status_intf_types.DualInputVoltageStatus.default[1],
                 ['ScanStatus'] = status_intf_types.ScanStatus.default[1],
                 ['EquipmentMode'] = 255,
                 ['TPSUStatusHigh'] = status_intf_types.TPSUStatusHigh.default[1],
@@ -1034,7 +1036,6 @@ local OnePower = {
                 ['Health'] = 255,
                 ['IsUpgrading'] = status_intf_types.IsUpgrading.default[1],
                 ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1],
-                ['DualInputVoltageStatus'] = status_intf_types.DualInputVoltageStatus.default[1],
                 ['MfrSpecificStatus'] = 255,
                 ['CMLStatus'] = status_intf_types.CMLStatus.default[1],
                 ['OtherStatus'] = status_intf_types.OtherStatus.default[1]
@@ -1478,6 +1479,12 @@ local PowerConverter = {
                 ['usage'] = {'CSR'},
                 ['validator'] = status_intf_types.InputVoltageStatus
             },
+            ['DualInputVoltageStatus'] = {
+                ['baseType'] = 'U16',
+                ['readOnly'] = true,
+                ['usage'] = {'CSR'},
+                ['validator'] = status_intf_types.DualInputVoltageStatus
+            },
             ['ScanStatus'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
@@ -1521,11 +1528,6 @@ local PowerConverter = {
                 ['baseType'] = 'Boolean',
                 ['readOnly'] = true,
                 ['validator'] = status_intf_types.NormalAndRedundancySupported
-            },
-            ['DualInputVoltageStatus'] = {
-                ['baseType'] = 'U16',
-                ['readOnly'] = true,
-                ['validator'] = status_intf_types.DualInputVoltageStatus
             },
             ['EquipmentMode'] = {
                 ['baseType'] = 'U8',
@@ -1718,6 +1720,7 @@ local PowerConverter = {
                 ['SleepMode'] = status_intf_types.SleepMode.default[1],
                 ['DeepSleepEnabled'] = status_intf_types.DeepSleepEnabled.default[1],
                 ['InputVoltageStatus'] = status_intf_types.InputVoltageStatus.default[1],
+                ['DualInputVoltageStatus'] = status_intf_types.DualInputVoltageStatus.default[1],
                 ['ScanStatus'] = status_intf_types.ScanStatus.default[1],
                 ['CMLStatus'] = status_intf_types.CMLStatus.default[1],
                 ['OtherStatus'] = status_intf_types.OtherStatus.default[1],
@@ -1725,7 +1728,6 @@ local PowerConverter = {
                 ['Health'] = 255,
                 ['IsUpgrading'] = status_intf_types.IsUpgrading.default[1],
                 ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1],
-                ['DualInputVoltageStatus'] = status_intf_types.DualInputVoltageStatus.default[1],
                 ['EquipmentMode'] = 255,
                 ['TPSUStatusHigh'] = status_intf_types.TPSUStatusHigh.default[1],
                 ['TPSUStatusLow'] = status_intf_types.TPSUStatusLow.default[1],
@@ -1841,6 +1843,11 @@ local AclostRecordTable = {
             ['baseType'] = 'U32',
             ['validator'] = aclost_record_table_class_types.CurTime
         },
+        ['CurTimeSource'] = {
+            ['usage'] = {'PoweroffPer'},
+            ['baseType'] = 'String',
+            ['validator'] = aclost_record_table_class_types.CurTimeSource
+        },
         ['Flag'] = {
             ['usage'] = {'PoweroffPer'},
             ['baseType'] = 'U32',
@@ -1862,6 +1869,7 @@ local AclostRecordTable = {
     ['default_props'] = {
         ['Id'] = aclost_record_table_class_types.Id.default[1],
         ['CurTime'] = aclost_record_table_class_types.CurTime.default[1],
+        ['CurTimeSource'] = aclost_record_table_class_types.CurTimeSource.default[1],
         ['Flag'] = aclost_record_table_class_types.Flag.default[1],
         ['ResetFlag'] = 0,
         ['ShieldAclostEventRecord'] = 255
