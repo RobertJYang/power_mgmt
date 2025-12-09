@@ -741,7 +741,7 @@ end
 function pmbus:get_ps_control_data()
     local control = self:chip_wordread(self.cmd.CONTROL_CMD)
     return {
-        work_mode = control & 0x880 > 0 and POWER_STANDBY_MODE_STR or POWER_ACTIVE_MODE_STR,
+        work_mode = (control & 0x80 > 0 or control & 0x800 > 0) and POWER_STANDBY_MODE_STR or POWER_ACTIVE_MODE_STR,
         sleep_mode = control & 0x800 > 0 and POWER_DEEP_SLEEP_MODE or POWER_NORMAL_MODE,
         normal_and_redundancy_supported = control & 0x4000 > 0 and POWER_SUPPORT_NAR or POWER_NOT_SUPPORT_NAR
     }

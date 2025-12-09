@@ -461,6 +461,17 @@ function psu:fetch_property()
     self.psu_slot:fetch_property('health_event', function (...)
         self:handle_health_event(...)
     end)
+    self.psu_slot:fetch_property('ps_control_data', function (value)
+        if value.sleep_mode then
+            self:set_resource('SleepMode', value.sleep_mode)
+        end
+        if value.work_mode then
+            self:set_resource('WorkMode', value.work_mode)
+        end
+        if value.normal_and_redundancy_supported ~= nil then
+            self:set_resource('NormalAndRedundancySupported', value.normal_and_redundancy_supported)
+        end
+    end)
     self.psu_slot:fetch_property('sleep_mode', function (value)
         self.SleepMode = value
         if value == 'DeepSleep' then
