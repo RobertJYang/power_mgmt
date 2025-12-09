@@ -489,6 +489,16 @@ function psu_slot:power_monitor_entry()
 end
 
 function psu_slot:power_monitor_start()
+    local ok, uptime = pcall(utils_core.get_bmc_uptime)
+    if not ok then
+        log:error('Get bmc uptime failed')
+    else
+        log:notice('Current bmc uptime is %s', uptime)
+        local wait_time = enums.UPTIME - uptime
+        if wait_time > 0 then
+            skynet.sleep(wait_time * 100) -- BMC启动前UPTIME时间内不进行电源数据采集
+        end
+    end
     log:notice('ps%d power monitor start', self.ps_id)
     self:power_monitor_entry()
 end
