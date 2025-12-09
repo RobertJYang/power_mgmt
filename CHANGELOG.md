@@ -1,4 +1,8 @@
 All notable changes to this project will be documented in this file.
+
+## [1.70.140] - 2025-12-08
+修复电源概率升级失败和固件不更新问题
+
 ## [1.70.139] - 2025-12-08
 修复OnePower.lua导致的日志刷屏问题
 
