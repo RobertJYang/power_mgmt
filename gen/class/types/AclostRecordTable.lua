@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2025 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -150,6 +150,52 @@ function TFlag:unpack(_)
 end
 
 MAclostRecordTable.Flag = TFlag
+
+---@class MAclostRecordTable.CurTimeSource
+---@field CurTimeSource string
+local TCurTimeSource = {}
+TCurTimeSource.__index = TCurTimeSource
+TCurTimeSource.group = {}
+
+local function TCurTimeSource_from_obj(obj)
+    return setmetatable(obj, TCurTimeSource)
+end
+
+function TCurTimeSource.new(CurTimeSource)
+    return TCurTimeSource_from_obj({CurTimeSource = CurTimeSource})
+end
+---@param obj MAclostRecordTable.CurTimeSource
+function TCurTimeSource:init_from_obj(obj)
+    self.CurTimeSource = obj.CurTimeSource
+end
+
+function TCurTimeSource:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TCurTimeSource.group)
+end
+
+TCurTimeSource.from_obj = TCurTimeSource_from_obj
+
+TCurTimeSource.proto_property = {'CurTimeSource'}
+
+TCurTimeSource.default = {''}
+
+TCurTimeSource.struct = {{name = 'CurTimeSource', is_array = false, struct = nil}}
+
+function TCurTimeSource:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'CurTimeSource', self.CurTimeSource, 'string', false, errs, need_convert)
+
+    TCurTimeSource:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TCurTimeSource.proto_property, errs, need_convert)
+    return self
+end
+
+function TCurTimeSource:unpack(_)
+    return self.CurTimeSource
+end
+
+MAclostRecordTable.CurTimeSource = TCurTimeSource
 
 ---@class MAclostRecordTable.CurTime
 ---@field CurTime integer

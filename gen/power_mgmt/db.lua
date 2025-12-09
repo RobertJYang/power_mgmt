@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2025 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -77,6 +77,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field SleepMode FieldBase
 ---@field DeepSleepEnabled FieldBase
 ---@field InputVoltageStatus FieldBase
+---@field DualInputVoltageStatus FieldBase
 ---@field ScanStatus FieldBase
 ---@field EquipmentMode FieldBase
 ---@field TPSUStatusHigh FieldBase
@@ -86,7 +87,6 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field Health FieldBase
 ---@field IsUpgrading FieldBase
 ---@field NormalAndRedundancySupported FieldBase
----@field DualInputVoltageStatus FieldBase
 ---@field MfrSpecificStatus FieldBase
 ---@field CMLStatus FieldBase
 ---@field OtherStatus FieldBase
@@ -122,6 +122,7 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@class AclostRecordTableTable: Table
 ---@field Id FieldBase
 ---@field CurTime FieldBase
+---@field CurTimeSource FieldBase
 ---@field Flag FieldBase
 ---@field ResetFlag FieldBase
 ---@field ShieldAclostEventRecord FieldBase
@@ -224,16 +225,16 @@ function Power_mgmtDBDatabase.new(path, datas)
         SleepMode = Col.TextField():cid(50):null(),
         DeepSleepEnabled = Col.IntegerField():cid(51):null():max_length(8),
         InputVoltageStatus = Col.IntegerField():cid(52):null():max_length(8),
-        ScanStatus = Col.IntegerField():cid(53):null():max_length(8),
-        EquipmentMode = Col.IntegerField():cid(54):null():max_length(8):default(255),
-        TPSUStatusHigh = Col.IntegerField():cid(55):null():max_length(32),
-        TPSUStatusLow = Col.IntegerField():cid(56):null():max_length(32),
-        MainCircuitVINStatus = Col.IntegerField():cid(57):null():max_length(8):default(255),
-        BackupCircuitVINStatus = Col.IntegerField():cid(58):null():max_length(8):default(255),
-        Health = Col.IntegerField():cid(59):null():max_length(8):default(255),
-        IsUpgrading = Col.BooleandField():cid(60):null(),
-        NormalAndRedundancySupported = Col.BooleandField():cid(61):null(),
-        DualInputVoltageStatus = Col.IntegerField():cid(62):null():max_length(16),
+        DualInputVoltageStatus = Col.IntegerField():cid(53):null():max_length(16),
+        ScanStatus = Col.IntegerField():cid(54):null():max_length(8),
+        EquipmentMode = Col.IntegerField():cid(55):null():max_length(8):default(255),
+        TPSUStatusHigh = Col.IntegerField():cid(56):null():max_length(32),
+        TPSUStatusLow = Col.IntegerField():cid(57):null():max_length(32),
+        MainCircuitVINStatus = Col.IntegerField():cid(58):null():max_length(8):default(255),
+        BackupCircuitVINStatus = Col.IntegerField():cid(59):null():max_length(8):default(255),
+        Health = Col.IntegerField():cid(60):null():max_length(8):default(255),
+        IsUpgrading = Col.BooleandField():cid(61):null(),
+        NormalAndRedundancySupported = Col.BooleandField():cid(62):null(),
         MfrSpecificStatus = Col.IntegerField():cid(63):null():max_length(8):default(255),
         CMLStatus = Col.IntegerField():cid(64):null():max_length(8),
         OtherStatus = Col.IntegerField():cid(65):null():max_length(8),
@@ -269,9 +270,10 @@ function Power_mgmtDBDatabase.new(path, datas)
     obj.AclostRecordTable = db:Table('t_aclost_record', {
         Id = Col.TextField():cid(1):primary_key():persistence_key('protect_power_off'),
         CurTime = Col.IntegerField():cid(2):persistence_key('protect_power_off'):null():max_length(32),
-        Flag = Col.IntegerField():cid(3):persistence_key('protect_power_off'):null():max_length(32),
-        ResetFlag = Col.IntegerField():cid(4):persistence_key('protect_reset'):null():max_length(8):default(0),
-        ShieldAclostEventRecord = Col.IntegerField():cid(5):persistence_key('protect_power_off'):null():max_length(8)
+        CurTimeSource = Col.TextField():cid(3):persistence_key('protect_power_off'):null(),
+        Flag = Col.IntegerField():cid(4):persistence_key('protect_power_off'):null():max_length(32),
+        ResetFlag = Col.IntegerField():cid(5):persistence_key('protect_reset'):null():max_length(8):default(0),
+        ShieldAclostEventRecord = Col.IntegerField():cid(6):persistence_key('protect_power_off'):null():max_length(8)
             :default(255)
     }):create_if_not_exist(datas and datas['t_aclost_record'])
     obj.PowerConfiguration = db:Table('t_power_configuration', {

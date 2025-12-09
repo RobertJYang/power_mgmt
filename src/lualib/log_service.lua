@@ -40,6 +40,7 @@ local log_service = {}
 log_service.__index = log_service
 
 local ONE_YEAR_SECOND <const> = 31536000
+local GPIO <const> = "gpio"
 local INPUT_MODE <const> = {
     [0] = "DC",
     [1] = "AC",
@@ -190,12 +191,14 @@ local function write_black_box_log(bus)
     end)
 end
 
-local function cal_ac_timestamps(aclost_record)
-    local history_time = aclost_record.CurTime
+function log_service:cal_ac_timestamps()
     local record_time = os.time()
+    if self.event_time_source == GPIO then
+        record_time = self.event_time
+        log:notice("last record time source is gpio")
     -- 上次记录的存活时间到现在时间超过10min，记录历史时间之后的5分钟为掉电时间，否则认为当前时间的三分钟前为掉电时间
-    if history_time > ONE_YEAR_SECOND and record_time - history_time > 600 then
-        record_time = history_time + 300
+    elseif self.event_time > ONE_YEAR_SECOND and record_time - self.event_time > 600 then
+        record_time = self.event_time + 300
         log:notice("last record time is before 10 mins")
     else
         record_time = record_time - 180
@@ -220,6 +223,7 @@ function log_service:aclost_int_task(aclost_record)
         log:notice('Get AC lost signal')
         aclost_record.CurTime = os.time()
         aclost_record.Flag = log_def.PS_POWER_DROP_FLAG
+        aclost_record.CurTimeSource = GPIO
         client:ForeachFruCtrlObjects(function (obj)
             pcall(obj.SetACLost_PACKED, obj, context, 1)
         end)
@@ -246,10 +250,11 @@ function log_service:aclost_check_task(bus, aclost_record)
         skynet.sleep(200)
         collect_time = collect_time + 1
         if aclost_record.Flag == log_def.PS_POWER_DROP_FLAG then
-            log:notice('detect drop flag: %s, cur_time: %s',
-                log_def.PS_POWER_DROP_FLAG, os.date("%c", aclost_record.CurTime))
+            log:notice('detect drop flag: %s, cur_time: %s, event_time: %s',
+                log_def.PS_POWER_DROP_FLAG, os.date("%c", aclost_record.CurTime), os.date("%c", self.event_time))
             aclost_flag = true
             aclost_record.Flag = 0
+            aclost_record.CurTimeSource = ""
             ok, rsp = pcall(function()
                 aclost_record:save()
             end)
@@ -260,7 +265,7 @@ function log_service:aclost_check_task(bus, aclost_record)
             skynet.fork(function ()
                 -- event准备需要较长时间
                 skynet.sleep(10000)
-                local time_stamp = cal_ac_timestamps(aclost_record)
+                local time_stamp = self:cal_ac_timestamps()
                 add_event.get_instance().generate_power_failure('true', time_stamp)
                 -- 告警产生2s之后，由组件进行消除
                 skynet.sleep(200)
@@ -339,7 +344,11 @@ function log_service:init()
     -- 获取db数据
     self.aclost_record = self.db.AclostRecordTable({Id = 'AclostRecord'})
     self:get_ac_lost_flag()
+    self.event_time = 0
+    self.event_time_source = ""
     if self.aclost_record then
+        self.event_time = self.aclost_record.CurTime
+        self.event_time_source = self.aclost_record.CurTimeSource
         self:aclost_int_task(self.aclost_record)
         self.gpio_work:start_module("gpio_drived")
         skynet.fork(

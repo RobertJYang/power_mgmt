@@ -92,6 +92,31 @@ function TestLogService:test_aclost_check_task_1()
     lu.assertTrue(ok)
 end
 
+function TestLogService:test_cal_ac_timestamps()
+    log_service.event_time = 31536666
+    log_service.event_time_source = "gpio"
+    local ok, time = pcall(function ()
+        return log_service:cal_ac_timestamps()
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(time, "1971-01-01 08:11:06 UTC")
+
+    log_service.event_time = 31536666
+    log_service.event_time_source = ""
+    local ok, time = pcall(function ()
+        return log_service:cal_ac_timestamps()
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(time, "1971-01-01 08:16:06 UTC")
+
+    log_service.event_time = 0
+    local ok, time = pcall(function ()
+        return log_service:cal_ac_timestamps()
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(time, os.date("%Y-%m-%d %H:%M:%S UTC", os.time() - 180))
+end
+
 function TestLogService:test_dump_log()
     local path = '/'
     log_service.dump_psu_info = function (path)
