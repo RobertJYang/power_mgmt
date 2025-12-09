@@ -1,4 +1,6 @@
 All notable changes to this project will be documented in this file.
+## [1.70.141] - 2025-12-09
+电源数据获取优化
 
 ## [1.70.140] - 2025-12-08
 修复电源概率升级失败和固件不更新问题

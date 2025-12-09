@@ -407,6 +407,7 @@ end
 function psu_slot:psm_task_v_i()
     local ret, rsp, _
     local read_fail_count = 0
+    self:get_dynamic_data('line_input_voltage_type')
     while true do
         rsp, _ = self:get_dynamic_data('equipment_mode')
         ret = ret or rsp
@@ -425,8 +426,6 @@ function psu_slot:psm_task_v_i()
         rsp, _ = self:get_dynamic_data('output_voltage')
         ret = ret or rsp
         rsp, _ = self:get_dynamic_data('power_supply_type')
-        ret = ret or rsp
-        rsp, _ = self:get_dynamic_data('line_input_voltage_type')
         ret = ret or rsp
         rsp, _ = self:get_dynamic_data('env_temperature_celsius')
         ret = ret or rsp
@@ -455,11 +454,7 @@ function psu_slot:psm_task_power_mode()
     local ret, rsp, _
     local read_fail_count = 0
     while true do
-        rsp, _ = self:get_dynamic_data('work_mode')
-        ret = ret or rsp
-        rsp, _ = self:get_dynamic_data('sleep_mode')
-        ret = ret or rsp
-        rsp, _ = self:get_dynamic_data('normal_and_redundancy_supported')
+        rsp, _ = self:get_dynamic_data('ps_control_data')
         ret = ret or rsp
         if ret ~= E_OK then
             if read_fail_count < READ_FAIL_DEBOUNCE_COUNT then
