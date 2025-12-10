@@ -926,7 +926,7 @@ function pmbus:set_psu_fan_speed_rpm(speed_rpm)
 end
 
 function pmbus:get_psu_fan_speed_rpm()
-    return self:chip_wordread(self.cmd.READ_FAN_SPEED)
+    return self:get_linear_11(self.cmd.READ_FAN_SPEED)
 end
 
 local function is_read_cmd(self, cmd)

@@ -1,4 +1,6 @@
 All notable changes to this project will be documented in this file.
+## [1.70.154] - 2025-12-18
+修复电源管理电源接口OnePower.Collect获取电源风扇转速方法GetFanSpeed方法逻辑
 ## [1.70.153] - 2025-12-18
 修复电源必现告警
 
