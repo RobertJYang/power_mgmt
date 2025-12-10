@@ -561,6 +561,9 @@ function pmbus:update_status_vout(event, failed_flag)
         failed_flag = true
     else
         self.health_event.output_voltage_fault = vout_status
+        if vout_status & 0x90 > 0 then
+            event = event | get_pbit(1)
+        end
     end
     return event, failed_flag
 end
@@ -573,6 +576,9 @@ function pmbus:update_status_iout(event, failed_flag)
         failed_flag = true
     else
         self.health_event.output_current_fault = iout_status
+        if iout_status & 0x88 > 0 then
+            event = event | get_pbit(2)
+        end
     end
     return event, failed_flag
 end
