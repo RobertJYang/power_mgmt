@@ -18,6 +18,7 @@ local org_freedesktop_dbus = require 'sd_bus.org_freedesktop_dbus'
 local protocol = require 'device_tree.adapters.power_mgmt.protocol'
 local fw_def = require 'device_tree.adapters.power_mgmt.protocol.upgrade.fw_def'
 local base_msg = require 'messages.base'
+local enums = require 'macros.power_mgmt_enums'
 local match_rule = org_freedesktop_dbus.MatchRule
 
 local is_utf8 = utils_core.utf8_validate

@@ -21,6 +21,7 @@ local log = require 'mc.logging'
 local org_freedesktop_dbus = require 'sd_bus.org_freedesktop_dbus'
 local fw_def = require 'device_tree.adapters.power_mgmt.protocol.upgrade.fw_def'
 local match_rule = org_freedesktop_dbus.MatchRule
+local enums = require 'macros.power_mgmt_enums'
 
 local REMOTE_POWER_MONITOR_SIG_PATH<const> = '/bmc/kepler/power_mgmt/psu'
 

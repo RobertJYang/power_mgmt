@@ -17,6 +17,7 @@ local ctx = require 'mc.context'
 local log = require 'mc.logging'
 local org_freedesktop_dbus = require 'sd_bus.org_freedesktop_dbus'
 local match_rule = org_freedesktop_dbus.MatchRule
+local enums = require 'macros.power_mgmt_enums'
 
 local TIME_SERVICE_INTERVAL<const> = 1000 * 60 * 5
 local IS_NOT_HEALTH<const> = 0xff
