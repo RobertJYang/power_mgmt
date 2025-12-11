@@ -13,6 +13,8 @@ local utils_core = require 'utils.core'
 local ctx = require 'mc.context'
 local log = require 'mc.logging'
 local skynet = require 'skynet'
+local enums = require 'macros.power_mgmt_enums'
+
 
 local TIME_SERVICE_INTERVAL<const> = 1000 * 60 * 5
 local READ_FAIL_DEBOUNCE_COUNT <const> = 3

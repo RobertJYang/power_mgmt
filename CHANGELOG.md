@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.145] - 2025-12-10
+修复启动前120s不进行监控不生效
+
 ## [1.70.144] - 2025-12-10
 修复电源电流/电压输出故障健康状态不更新，主备供电模式下不会切到负载均衡
 
