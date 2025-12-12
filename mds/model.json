@@ -20,6 +20,12 @@
                         ]
                     }
                 }
+            },
+            "bmc.kepler.Chassis.PowerSubsystem.PowerSupplies.Metrics": {
+                "properties": {
+                    "AllocatedWatts": {},
+                    "RequestedWatts": {}
+                }
             }
         },
         "properties": {

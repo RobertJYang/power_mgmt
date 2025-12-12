@@ -1,4 +1,4 @@
--- Copyright (c) 2025 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2024 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -20,6 +20,7 @@ local power_configuration_class_types = require 'class.types.PowerConfiguration'
 local system_power_class_types = require 'class.types.SystemPower'
 local power_output_efficiency_curve_class_types = require 'class.types.PowerOutputEfficiencyCurve'
 local power_supplies_intf_types = require 'power_mgmt.json_types.PowerSupplies'
+local power_supplies_metrics_intf_types = require 'power_mgmt.json_types.PowerSuppliesMetrics'
 local properties_intf_types = require 'mdb.bmc.kepler.Object.PropertiesInterface'
 local circuit_intf_types = require 'power_mgmt.json_types.Circuit'
 local power_mgmt_intf_types = require 'power_mgmt.json_types.PowerMgmt'
@@ -66,6 +67,22 @@ local PowerSupplies = {
                 ['validator'] = power_supplies_intf_types.UpgradeStatus
             }
         },
+        ['bmc.kepler.Chassis.PowerSubsystem.PowerSupplies.Metrics'] = {
+            ['AllocatedWatts'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = true,
+                ['default'] = 4294967295,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_supplies_metrics_intf_types.AllocatedWatts
+            },
+            ['RequestedWatts'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = true,
+                ['default'] = 4294967295,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_supplies_metrics_intf_types.RequestedWatts
+            }
+        },
         ['bmc.kepler.Object.Properties'] = {
             ['ClassName'] = {
                 ['baseType'] = 'String',
@@ -100,6 +117,11 @@ local PowerSupplies = {
             ['property_defaults'] = {['UpgradeStatus'] = 0},
             ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] = {['SetPsusFanMinPWM'] = privilege.PowerMgmt}},
             ['interface_types'] = power_supplies_intf_types
+        },
+        ['bmc.kepler.Chassis.PowerSubsystem.PowerSupplies.Metrics'] = {
+            ['property_defaults'] = {['AllocatedWatts'] = 4294967295, ['RequestedWatts'] = 4294967295},
+            ['privileges'] = {['path'] = privilege.ReadOnly},
+            ['interface_types'] = power_supplies_metrics_intf_types
         },
         ['bmc.kepler.Object.Properties'] = {
             ['property_defaults'] = {

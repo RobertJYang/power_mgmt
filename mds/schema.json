@@ -21,6 +21,10 @@
                 "bmc.kepler.Chassis.PowerSubsystem.PowerSupplies": [
                     "UpgradeStatus"
                 ],
+                "bmc.kepler.Chassis.PowerSubsystem.PowerSupplies.Metrics": [
+                    "AllocatedWatts",
+                    "RequestedWatts"
+                ],
                 "bmc.kepler.Object.Properties": []
             },
             "path": "/bmc/kepler/Chassis/${ChassisId}/PowerSubsystem/PowerSupplies",
