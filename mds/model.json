@@ -23,8 +23,12 @@
             },
             "bmc.kepler.Chassis.PowerSubsystem.PowerSupplies.Metrics": {
                 "properties": {
-                    "AllocatedWatts": {},
-                    "RequestedWatts": {}
+                    "AllocatedWatts": {
+                        "usage": []
+                    },
+                    "RequestedWatts": {
+                        "usage": []
+                    }
                 }
             }
         },
@@ -317,7 +321,7 @@
                     }
                 }
             },
-             "bmc.kepler.Chassis.PowerSubsystem.PowerSupply.Metrics": {
+            "bmc.kepler.Chassis.PowerSubsystem.PowerSupply.Metrics": {
                 "properties": {
                     "EnergykWh": {
                         "options": {
@@ -421,8 +425,8 @@
                         "privilege": [
                             "PowerMgmt"
                         ]
+                   }
                 }
-            }
             },
             "bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures": {
                 "properties": {
@@ -1390,5 +1394,326 @@
 
             }
         }
+    },
+    "PowerDistribution": {
+        "path": "/bmc/kepler/PowerEquipment/PowerDistribution",
+        "privilege": [
+            "ReadOnly"
+        ],
+        "interfaces": {
+            "bmc.kepler.PowerEquipment.PowerDistribution.TransferConfiguration": {
+                "properties": {
+                    "ExpectedPowerSupplyCircuit": {
+                        "usage": []
+                    },
+                    "CurrentPowerSupplyCircuit": {
+                        "usage": []
+                    },
+                    "RetransferDelaySeconds": {
+                        "usage": []
+                    }
+                },
+                "methods": {
+                    "SetExpectedPowerSupplyCircuit": {
+                    "privilege": [
+                        "PowerMgmt"
+                        ]
+                    }
+                }
+            }
+        }
+    },
+    "PowerDistributionId": {
+        "path": "/bmc/kepler/PowerEquipment/PowerDistribution/:Id",
+        "privilege": [
+            "ReadOnly"
+        ],
+        "interfaces": {
+            "bmc.kepler.PowerEquipment.PowerDistribution": {
+                "properties": {
+                    "Health": {
+                        "usage": []
+                    },
+                    "Version": {
+                        "usage": []
+                    },
+                    "UUID": {
+                        "usage": []
+                    },
+                    "UserLabel": {
+                        "usage": []
+                    },
+                    "EquipmentType": {
+                        "usage": []
+                    },
+                    "AssetTag": {
+                        "privilege": {
+                            "read": [
+                                "ReadOnly"
+                            ],
+                            "write": [
+                                "PowerMgmt"
+                            ]
+                        },
+                        "usage": []                      
+                    },
+                    "FirmwareVersion": {
+                        "usage": []
+                    },
+                    "Manufacturer": {
+                        "usage": []
+                    },
+                    "Model": {
+                        "usage": []
+                    },
+                    "PartNumber": {
+                        "usage": []
+                    },
+                    "SerialNumber": {
+                        "usage": []
+                    },
+                    "ProductionDate": {
+                        "usage": []
+                    },
+                    "PowerCapacityVA": {
+                        "usage": []
+                    },
+                    "LocationServiceLabel": {
+                        "usage": []
+                    },
+                    "LocationReference": {
+                        "usage": []
+                    },
+                    "LocationOrientation": {
+                        "usage": []
+                    },
+                    "LocationType": {
+                        "usage": []
+                    },
+                    "LocationOrdinalValue": {
+                        "usage": []
+                    }
+                }
+            },
+            "bmc.kepler.PowerEquipment.PowerDistribution.TransferConfig": {
+                "properties": {
+                    "ActiveMainsId": {
+                        "privilege": {
+                            "read": [
+                                "ReadOnly"
+                            ],
+                            "write": [
+                                "PowerMgmt"
+                            ]
+                        },
+                        "usage": []
+                    },
+                    "AutoTransferEnabled": {
+                        "privilege": {
+                            "read": [
+                                "ReadOnly"
+                            ],
+                            "write": [
+                                "PowerMgmt"
+                            ]
+                        },
+                        "usage": []
+                    },
+                    "ClosedTransitionAllowed": {
+                        "privilege": {
+                            "read": [
+                                "ReadOnly"
+                            ],
+                            "write": [
+                                "PowerMgmt"
+                            ]
+                        },
+                        "usage": []
+                    },
+                    "ClosedTransitionTimeoutSeconds": {
+                        "privilege": {
+                            "read": [
+                                "ReadOnly"
+                            ],
+                            "write": [
+                                "PowerMgmt"
+                            ]
+                        },
+                        "usage": []
+                    },
+                    "PreferredMainsId": {
+                        "privilege": {
+                            "read": [
+                                "ReadOnly"
+                            ],
+                            "write": [
+                                "PowerMgmt"
+                            ]
+                        },
+                        "usage": []
+                    },
+                    "RetransferDelaySeconds": {
+                        "privilege": {
+                            "read": [
+                                "ReadOnly"
+                            ],
+                            "write": [
+                                "PowerMgmt"
+                            ]
+                        },
+                        "usage": []
+                    },
+                    "RetransferEnabled": {
+                        "privilege": {
+                            "read": [
+                                "ReadOnly"
+                            ],
+                            "write": [
+                                "PowerMgmt"
+                            ]
+                        },
+                        "usage": []
+                    },
+                    "TransferInhibit": {
+                        "privilege": {
+                            "read": [
+                                "ReadOnly"
+                            ],
+                            "write": [
+                                "PowerMgmt"
+                            ]
+                        },
+                        "usage": []
+                    },
+                    "TransferDelaySeconds": {
+                        "privilege": {
+                            "read": [
+                                "ReadOnly"
+                            ],
+                            "write": [
+                                "PowerMgmt"
+                            ]
+                        },
+                        "usage": []
+                    },
+                    "OverNominalFrequencyHz": {
+                        "privilege": {
+                            "read": [
+                                "ReadOnly"
+                            ],
+                            "write": [
+                                "PowerMgmt"
+                            ]
+                        },
+                        "usage": []
+                    },
+                    "OverVoltageRMSPercent": {
+                        "privilege": {
+                            "read": [
+                                "ReadOnly"
+                            ],
+                            "write": [
+                                "PowerMgmt"
+                            ]
+                        },
+                        "usage": []
+                    },
+                    "TransferSensitivity": {
+                        "privilege": {
+                            "read": [
+                                "ReadOnly"
+                            ],
+                            "write": [
+                                "PowerMgmt"
+                            ]
+                        },
+                        "usage": []
+                    },
+                    "UnderNominalFrequencyHz": {
+                        "privilege": {
+                            "read": [
+                                "ReadOnly"
+                            ],
+                            "write": [
+                                "PowerMgmt"
+                            ]
+                        },
+                        "usage": []
+                    },
+                    "UnderVoltageRMSPercent": {
+                        "privilege": {
+                            "read": [
+                                "ReadOnly"
+                            ],
+                            "write": [
+                                "PowerMgmt"
+                            ]
+                        },
+                        "usage": []
+                    }
+                },
+                "methods": {
+                    "TransferControl": {
+                        "privilege": [
+                            "PowerMgmt"
+                        ]
+                    }
+                }
+            },
+            "bmc.kepler.PowerEquipment.PowerDistribution.Metrics": {
+                "properties": {
+                    "AbsoluteHumidity": {
+                        "usage": []
+                    },
+                    "EnergyApparentkVAh": {
+                        "usage": []
+                    },
+                    "EnergyLifetimekWh": {
+                        "usage": []
+                    },
+                    "EnergyReactivekVARh": {
+                        "usage": []
+                    },
+                    "EnergykWh": {
+                        "usage": []
+                    },
+                    "EnergySensorResetTime": {
+                        "usage": []
+                    },
+                    "HumidityPercent": {
+                        "usage": []
+                    },
+                    "PowerLoadPercent": {
+                        "usage": []
+                    },
+                    "PowerApparentVA": {
+                        "usage": []
+                    },
+                    "PowerPhaseAngleDegrees": {
+                        "usage": []
+                    },
+                    "PowerFactor": {
+                        "usage": []
+                    },
+                    "PowerReactiveVAR": {
+                        "usage": []
+                    },
+                    "PowerWatts": {
+                        "usage": []
+                    },
+                    "TemperatureCelsius": {
+                        "usage": []
+                    }
+                },
+                "methods": {
+                    "ResetMetrics": {
+                        "privilege": [
+                            "PowerMgmt"
+                        ]
+                    }
+                }
+            }
+        },
+        "properties": {}
     }
 }

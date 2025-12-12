@@ -50,5 +50,6 @@ require 'monitor.test_canbus_tpsu_monitor'
 require 'test_onepower'
 require 'test_circuit_mgmt'
 require 'test_psu_service'
+require 'test_power_distribution_mgmt'
 
 os.exit(lu.LuaUnit.run())

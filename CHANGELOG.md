@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.151] - 2025-12-18
+新增PowerDistribution资源协作接口
+
 ## [1.70.150] - 2025-12-17
 支持PowerSupplyMetrics接口
 

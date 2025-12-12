@@ -37,6 +37,10 @@ local capacitor_intf_types = require 'power_mgmt.json_types.Capacitor'
 local capacitor_metrics_intf_types = require 'power_mgmt.json_types.CapacitorMetrics'
 local black_box_intf_types = require 'power_mgmt.json_types.BlackBox'
 local manufacture_intf_types = require 'power_mgmt.json_types.Manufacture'
+local transfer_configuration_intf_types = require 'power_mgmt.json_types.TransferConfiguration'
+local power_distribution_intf_types = require 'power_mgmt.json_types.PowerDistribution'
+local transfer_config_intf_types = require 'power_mgmt.json_types.TransferConfig'
+local power_distribution_metrics_intf_types = require 'power_mgmt.json_types.PowerDistributionMetrics'
 
 local PowerSupplies = {
     ['table_name'] = 't_power_supplies',
@@ -2396,6 +2400,568 @@ local PowerOutputEfficiencyCurve = {
     }
 }
 
+local PowerDistribution = {
+    ['mdb_prop_configs'] = {
+        ['bmc.kepler.PowerEquipment.PowerDistribution.TransferConfiguration'] = {
+            ['ExpectedPowerSupplyCircuit'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['enum'] = {
+                    'MainCircuit', 'BackupCircuit', 'HalfCrossRedundant', 'QuarterCrossRedundant',
+                    'ParityCrossRedundant'
+                },
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['validator'] = transfer_configuration_intf_types.ExpectedPowerSupplyCircuit
+            },
+            ['CurrentPowerSupplyCircuit'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['enum'] = {
+                    'MainCircuit', 'BackupCircuit', 'HalfCrossRedundant', 'QuarterCrossRedundant',
+                    'ParityCrossRedundant'
+                },
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['validator'] = transfer_configuration_intf_types.CurrentPowerSupplyCircuit
+            },
+            ['RetransferDelaySeconds'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = false,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = transfer_configuration_intf_types.RetransferDelaySeconds
+            }
+        },
+        ['bmc.kepler.Object.Properties'] = {
+            ['ClassName'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['validator'] = properties_intf_types.ClassName
+            },
+            ['ObjectName'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['validator'] = properties_intf_types.ObjectName
+            },
+            ['ObjectIdentifier'] = {
+                ['baseType'] = 'Struct',
+                ['$ref'] = '#/defs/StructIdentifier',
+                ['readOnly'] = true,
+                ['validator'] = properties_intf_types.ObjectIdentifier
+            }
+        }
+    },
+    ['mdb_method_configs'] = {
+        ['bmc.kepler.PowerEquipment.PowerDistribution.TransferConfiguration'] = {
+            ['SetExpectedPowerSupplyCircuit'] = {
+                ['req'] = {
+                    {
+                        ['baseType'] = 'String',
+                        ['enum'] = {
+                            'MainCircuit', 'BackupCircuit', 'HalfCrossRedundant', 'QuarterCrossRedundant',
+                            'ParityCrossRedundant'
+                        },
+                        ['param'] = 'PowerSupplyCircuit'
+                    }
+                },
+                ['rsp'] = {{['baseType'] = 'U32', ['param'] = 'TaskId'}},
+                ['privilege'] = {'PowerMgmt'}
+            }
+        }
+    },
+    ['mdb_classes'] = mdb.get_class_obj('/bmc/kepler/PowerEquipment/PowerDistribution'),
+    ['new_mdb_objects'] = mdb.new_objects_builder({
+        ['bmc.kepler.PowerEquipment.PowerDistribution.TransferConfiguration'] = {
+            ['property_defaults'] = {
+                ['ExpectedPowerSupplyCircuit'] = transfer_configuration_intf_types.ExpectedPowerSupplyCircuit.default[1],
+                ['CurrentPowerSupplyCircuit'] = transfer_configuration_intf_types.CurrentPowerSupplyCircuit.default[1],
+                ['RetransferDelaySeconds'] = transfer_configuration_intf_types.RetransferDelaySeconds.default[1]
+            },
+            ['privileges'] = {
+                ['path'] = privilege.ReadOnly,
+                ['methods'] = {['SetExpectedPowerSupplyCircuit'] = privilege.PowerMgmt}
+            },
+            ['interface_types'] = transfer_configuration_intf_types
+        },
+        ['bmc.kepler.Object.Properties'] = {
+            ['property_defaults'] = {
+                ['ClassName'] = properties_intf_types.ClassName.default[1],
+                ['ObjectName'] = properties_intf_types.ObjectName.default[1],
+                ['ObjectIdentifier'] = properties_intf_types.ObjectIdentifier.default[1]
+            },
+            ['privileges'] = {['path'] = privilege.ReadOnly},
+            ['interface_types'] = properties_intf_types
+        }
+    })
+}
+
+local PowerDistributionId = {
+    ['prop_configs'] = {},
+    ['default_props'] = {},
+    ['mdb_prop_configs'] = {
+        ['bmc.kepler.PowerEquipment.PowerDistribution'] = {
+            ['Health'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['default'] = 0,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['validator'] = power_distribution_intf_types.Health
+            },
+            ['Version'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_intf_types.Version
+            },
+            ['UUID'] = {
+                ['baseType'] = 'String',
+                ['pattern'] = [=[^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$]=],
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_intf_types.UUID
+            },
+            ['UserLabel'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = false,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['minLength'] = 1,
+                ['maxLength'] = 20,
+                ['validator'] = power_distribution_intf_types.UserLabel
+            },
+            ['EquipmentType'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['enum'] = {
+                    'RackPDU', 'FloorPDU', 'Switchgear', 'PowerShelf', 'AutomaticTransferSwitch',
+                    'ManualTransferSwitch', ''
+                },
+                ['validator'] = power_distribution_intf_types.EquipmentType
+            },
+            ['AssetTag'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = false,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['minLength'] = 1,
+                ['maxLength'] = 20,
+                ['privilege'] = {['read'] = {'ReadOnly'}, ['write'] = {'PowerMgmt'}},
+                ['validator'] = power_distribution_intf_types.AssetTag
+            },
+            ['FirmwareVersion'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_intf_types.FirmwareVersion
+            },
+            ['Manufacturer'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_intf_types.Manufacturer
+            },
+            ['Model'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_intf_types.Model
+            },
+            ['PartNumber'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_intf_types.PartNumber
+            },
+            ['SerialNumber'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_intf_types.SerialNumber
+            },
+            ['ProductionDate'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['minLength'] = 1,
+                ['maxLength'] = 20,
+                ['validator'] = power_distribution_intf_types.ProductionDate
+            },
+            ['PowerCapacityVA'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = true,
+                ['default'] = 4294967295,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_intf_types.PowerCapacityVA
+            },
+            ['LocationServiceLabel'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_intf_types.LocationServiceLabel
+            },
+            ['LocationReference'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['enum'] = {'Top', 'Bottom', 'Front', 'Rear', 'Left', 'Right', 'Middle', ''},
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_intf_types.LocationReference
+            },
+            ['LocationOrientation'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['enum'] = {
+                    'BackToFront', 'BottomToTop', 'FrontToBack', 'LeftToRight', 'RightToLeft', 'TopToBottom', ''
+                },
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_intf_types.LocationOrientation
+            },
+            ['LocationType'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['enum'] = {'Backplane', 'Bay', 'Connector', 'Embedded', 'Slot', 'Socket', ''},
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_intf_types.LocationType
+            },
+            ['LocationOrdinalValue'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['default'] = 255,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_intf_types.LocationOrdinalValue
+            }
+        },
+        ['bmc.kepler.PowerEquipment.PowerDistribution.TransferConfig'] = {
+            ['ActiveMainsId'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = false,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['privilege'] = {['read'] = {'ReadOnly'}, ['write'] = {'PowerMgmt'}},
+                ['validator'] = transfer_config_intf_types.ActiveMainsId
+            },
+            ['AutoTransferEnabled'] = {
+                ['baseType'] = 'Boolean',
+                ['readOnly'] = false,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['privilege'] = {['read'] = {'ReadOnly'}, ['write'] = {'PowerMgmt'}},
+                ['validator'] = transfer_config_intf_types.AutoTransferEnabled
+            },
+            ['ClosedTransitionAllowed'] = {
+                ['baseType'] = 'Boolean',
+                ['readOnly'] = false,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['privilege'] = {['read'] = {'ReadOnly'}, ['write'] = {'PowerMgmt'}},
+                ['validator'] = transfer_config_intf_types.ClosedTransitionAllowed
+            },
+            ['ClosedTransitionTimeoutSeconds'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = false,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['default'] = 4294967295,
+                ['privilege'] = {['read'] = {'ReadOnly'}, ['write'] = {'PowerMgmt'}},
+                ['validator'] = transfer_config_intf_types.ClosedTransitionTimeoutSeconds
+            },
+            ['PreferredMainsId'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = false,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['privilege'] = {['read'] = {'ReadOnly'}, ['write'] = {'PowerMgmt'}},
+                ['validator'] = transfer_config_intf_types.PreferredMainsId
+            },
+            ['RetransferDelaySeconds'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = false,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['default'] = 4294967295,
+                ['privilege'] = {['read'] = {'ReadOnly'}, ['write'] = {'PowerMgmt'}},
+                ['validator'] = transfer_config_intf_types.RetransferDelaySeconds
+            },
+            ['RetransferEnabled'] = {
+                ['baseType'] = 'Boolean',
+                ['readOnly'] = false,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['privilege'] = {['read'] = {'ReadOnly'}, ['write'] = {'PowerMgmt'}},
+                ['validator'] = transfer_config_intf_types.RetransferEnabled
+            },
+            ['TransferInhibit'] = {
+                ['baseType'] = 'Boolean',
+                ['readOnly'] = false,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['privilege'] = {['read'] = {'ReadOnly'}, ['write'] = {'PowerMgmt'}},
+                ['validator'] = transfer_config_intf_types.TransferInhibit
+            },
+            ['TransferDelaySeconds'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = false,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['default'] = 4294967295,
+                ['privilege'] = {['read'] = {'ReadOnly'}, ['write'] = {'PowerMgmt'}},
+                ['validator'] = transfer_config_intf_types.TransferDelaySeconds
+            },
+            ['OverNominalFrequencyHz'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = false,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['privilege'] = {['read'] = {'ReadOnly'}, ['write'] = {'PowerMgmt'}},
+                ['validator'] = transfer_config_intf_types.OverNominalFrequencyHz
+            },
+            ['OverVoltageRMSPercent'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = false,
+                ['default'] = 255,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['privilege'] = {['read'] = {'ReadOnly'}, ['write'] = {'PowerMgmt'}},
+                ['validator'] = transfer_config_intf_types.OverVoltageRMSPercent
+            },
+            ['TransferSensitivity'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = false,
+                ['enum'] = {'Low', 'Medium', 'High', ''},
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['privilege'] = {['read'] = {'ReadOnly'}, ['write'] = {'PowerMgmt'}},
+                ['validator'] = transfer_config_intf_types.TransferSensitivity
+            },
+            ['UnderNominalFrequencyHz'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = false,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['privilege'] = {['read'] = {'ReadOnly'}, ['write'] = {'PowerMgmt'}},
+                ['validator'] = transfer_config_intf_types.UnderNominalFrequencyHz
+            },
+            ['UnderVoltageRMSPercent'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = false,
+                ['default'] = 255,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['privilege'] = {['read'] = {'ReadOnly'}, ['write'] = {'PowerMgmt'}},
+                ['validator'] = transfer_config_intf_types.UnderVoltageRMSPercent
+            }
+        },
+        ['bmc.kepler.PowerEquipment.PowerDistribution.Metrics'] = {
+            ['AbsoluteHumidity'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['default'] = -1,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_metrics_intf_types.AbsoluteHumidity
+            },
+            ['EnergyApparentkVAh'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['default'] = -1,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_metrics_intf_types.EnergyApparentkVAh
+            },
+            ['EnergyLifetimekWh'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['default'] = -1,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_metrics_intf_types.EnergyLifetimekWh
+            },
+            ['EnergyReactivekVARh'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['default'] = -1,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_metrics_intf_types.EnergyReactivekVARh
+            },
+            ['EnergykWh'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['default'] = -1,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_metrics_intf_types.EnergykWh
+            },
+            ['EnergySensorResetTime'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_metrics_intf_types.EnergySensorResetTime
+            },
+            ['HumidityPercent'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['default'] = 255,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_metrics_intf_types.HumidityPercent
+            },
+            ['PowerLoadPercent'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['default'] = 255,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_metrics_intf_types.PowerLoadPercent
+            },
+            ['PowerApparentVA'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['default'] = -1,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_metrics_intf_types.PowerApparentVA
+            },
+            ['PowerPhaseAngleDegrees'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['default'] = 1000,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_metrics_intf_types.PowerPhaseAngleDegrees
+            },
+            ['PowerFactor'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['default'] = -1,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_metrics_intf_types.PowerFactor
+            },
+            ['PowerReactiveVAR'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['default'] = -1,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_metrics_intf_types.PowerReactiveVAR
+            },
+            ['PowerWatts'] = {
+                ['baseType'] = 'U32',
+                ['readOnly'] = true,
+                ['default'] = 4294967295,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_metrics_intf_types.PowerWatts
+            },
+            ['TemperatureCelsius'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['default'] = 255,
+                ['options'] = {['emitsChangedSignal'] = 'false'},
+                ['validator'] = power_distribution_metrics_intf_types.TemperatureCelsius
+            }
+        },
+        ['bmc.kepler.Object.Properties'] = {
+            ['ClassName'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['validator'] = properties_intf_types.ClassName
+            },
+            ['ObjectName'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['validator'] = properties_intf_types.ObjectName
+            },
+            ['ObjectIdentifier'] = {
+                ['baseType'] = 'Struct',
+                ['$ref'] = '#/defs/StructIdentifier',
+                ['readOnly'] = true,
+                ['validator'] = properties_intf_types.ObjectIdentifier
+            }
+        }
+    },
+    ['mdb_method_configs'] = {
+        ['bmc.kepler.PowerEquipment.PowerDistribution.TransferConfig'] = {
+            ['TransferControl'] = {['req'] = {}, ['rsp'] = {}, ['privilege'] = {'PowerMgmt'}}
+        },
+        ['bmc.kepler.PowerEquipment.PowerDistribution.Metrics'] = {
+            ['ResetMetrics'] = {['req'] = {}, ['rsp'] = {}, ['privilege'] = {'PowerMgmt'}}
+        }
+    },
+    ['mdb_classes'] = mdb.get_class_obj('/bmc/kepler/PowerEquipment/PowerDistribution/:Id'),
+    ['new_mdb_objects'] = mdb.new_objects_builder({
+        ['bmc.kepler.PowerEquipment.PowerDistribution'] = {
+            ['property_defaults'] = {
+                ['Health'] = 0,
+                ['Version'] = power_distribution_intf_types.Version.default[1],
+                ['UUID'] = power_distribution_intf_types.UUID.default[1],
+                ['UserLabel'] = power_distribution_intf_types.UserLabel.default[1],
+                ['EquipmentType'] = power_distribution_intf_types.EquipmentType.default[1],
+                ['AssetTag'] = power_distribution_intf_types.AssetTag.default[1],
+                ['FirmwareVersion'] = power_distribution_intf_types.FirmwareVersion.default[1],
+                ['Manufacturer'] = power_distribution_intf_types.Manufacturer.default[1],
+                ['Model'] = power_distribution_intf_types.Model.default[1],
+                ['PartNumber'] = power_distribution_intf_types.PartNumber.default[1],
+                ['SerialNumber'] = power_distribution_intf_types.SerialNumber.default[1],
+                ['ProductionDate'] = power_distribution_intf_types.ProductionDate.default[1],
+                ['PowerCapacityVA'] = 4294967295,
+                ['LocationServiceLabel'] = power_distribution_intf_types.LocationServiceLabel.default[1],
+                ['LocationReference'] = power_distribution_intf_types.LocationReference.default[1],
+                ['LocationOrientation'] = power_distribution_intf_types.LocationOrientation.default[1],
+                ['LocationType'] = power_distribution_intf_types.LocationType.default[1],
+                ['LocationOrdinalValue'] = 255
+            },
+            ['privileges'] = {
+                ['path'] = privilege.ReadOnly,
+                ['props'] = {['AssetTag'] = {['read'] = privilege.ReadOnly, ['write'] = privilege.PowerMgmt}}
+            },
+            ['interface_types'] = power_distribution_intf_types
+        },
+        ['bmc.kepler.PowerEquipment.PowerDistribution.TransferConfig'] = {
+            ['property_defaults'] = {
+                ['ActiveMainsId'] = transfer_config_intf_types.ActiveMainsId.default[1],
+                ['AutoTransferEnabled'] = transfer_config_intf_types.AutoTransferEnabled.default[1],
+                ['ClosedTransitionAllowed'] = transfer_config_intf_types.ClosedTransitionAllowed.default[1],
+                ['ClosedTransitionTimeoutSeconds'] = 4294967295,
+                ['PreferredMainsId'] = transfer_config_intf_types.PreferredMainsId.default[1],
+                ['RetransferDelaySeconds'] = 4294967295,
+                ['RetransferEnabled'] = transfer_config_intf_types.RetransferEnabled.default[1],
+                ['TransferInhibit'] = transfer_config_intf_types.TransferInhibit.default[1],
+                ['TransferDelaySeconds'] = 4294967295,
+                ['OverNominalFrequencyHz'] = transfer_config_intf_types.OverNominalFrequencyHz.default[1],
+                ['OverVoltageRMSPercent'] = 255,
+                ['TransferSensitivity'] = transfer_config_intf_types.TransferSensitivity.default[1],
+                ['UnderNominalFrequencyHz'] = transfer_config_intf_types.UnderNominalFrequencyHz.default[1],
+                ['UnderVoltageRMSPercent'] = 255
+            },
+            ['privileges'] = {
+                ['path'] = privilege.ReadOnly,
+                ['props'] = {
+                    ['ActiveMainsId'] = {['read'] = privilege.ReadOnly, ['write'] = privilege.PowerMgmt},
+                    ['AutoTransferEnabled'] = {['read'] = privilege.ReadOnly, ['write'] = privilege.PowerMgmt},
+                    ['ClosedTransitionAllowed'] = {['read'] = privilege.ReadOnly, ['write'] = privilege.PowerMgmt},
+                    ['ClosedTransitionTimeoutSeconds'] = {
+                        ['read'] = privilege.ReadOnly,
+                        ['write'] = privilege.PowerMgmt
+                    },
+                    ['PreferredMainsId'] = {['read'] = privilege.ReadOnly, ['write'] = privilege.PowerMgmt},
+                    ['RetransferDelaySeconds'] = {['read'] = privilege.ReadOnly, ['write'] = privilege.PowerMgmt},
+                    ['RetransferEnabled'] = {['read'] = privilege.ReadOnly, ['write'] = privilege.PowerMgmt},
+                    ['TransferInhibit'] = {['read'] = privilege.ReadOnly, ['write'] = privilege.PowerMgmt},
+                    ['TransferDelaySeconds'] = {['read'] = privilege.ReadOnly, ['write'] = privilege.PowerMgmt},
+                    ['OverNominalFrequencyHz'] = {['read'] = privilege.ReadOnly, ['write'] = privilege.PowerMgmt},
+                    ['OverVoltageRMSPercent'] = {['read'] = privilege.ReadOnly, ['write'] = privilege.PowerMgmt},
+                    ['TransferSensitivity'] = {['read'] = privilege.ReadOnly, ['write'] = privilege.PowerMgmt},
+                    ['UnderNominalFrequencyHz'] = {['read'] = privilege.ReadOnly, ['write'] = privilege.PowerMgmt},
+                    ['UnderVoltageRMSPercent'] = {['read'] = privilege.ReadOnly, ['write'] = privilege.PowerMgmt}
+                },
+                ['methods'] = {['TransferControl'] = privilege.PowerMgmt}
+            },
+            ['interface_types'] = transfer_config_intf_types
+        },
+        ['bmc.kepler.PowerEquipment.PowerDistribution.Metrics'] = {
+            ['property_defaults'] = {
+                ['AbsoluteHumidity'] = -1,
+                ['EnergyApparentkVAh'] = -1,
+                ['EnergyLifetimekWh'] = -1,
+                ['EnergyReactivekVARh'] = -1,
+                ['EnergykWh'] = -1,
+                ['EnergySensorResetTime'] = power_distribution_metrics_intf_types.EnergySensorResetTime.default[1],
+                ['HumidityPercent'] = 255,
+                ['PowerLoadPercent'] = 255,
+                ['PowerApparentVA'] = -1,
+                ['PowerPhaseAngleDegrees'] = 1000,
+                ['PowerFactor'] = -1,
+                ['PowerReactiveVAR'] = -1,
+                ['PowerWatts'] = 4294967295,
+                ['TemperatureCelsius'] = 255
+            },
+            ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] = {['ResetMetrics'] = privilege.PowerMgmt}},
+            ['interface_types'] = power_distribution_metrics_intf_types
+        },
+        ['bmc.kepler.Object.Properties'] = {
+            ['property_defaults'] = {
+                ['ClassName'] = properties_intf_types.ClassName.default[1],
+                ['ObjectName'] = properties_intf_types.ObjectName.default[1],
+                ['ObjectIdentifier'] = properties_intf_types.ObjectIdentifier.default[1]
+            },
+            ['privileges'] = {['path'] = privilege.ReadOnly},
+            ['interface_types'] = properties_intf_types
+        }
+    })
+}
+
 local M = {}
 
 function M.init(bus)
@@ -2411,6 +2977,8 @@ function M.init(bus)
     class('SystemPower', SystemPower):set_bus(bus)
     class('DftCanChannel', DftCanChannel):set_bus(bus)
     class('PowerOutputEfficiencyCurve', PowerOutputEfficiencyCurve):set_bus(bus)
+    class('PowerDistribution', PowerDistribution):set_bus(bus)
+    class('PowerDistributionId', PowerDistributionId):set_bus(bus)
 end
 
 -- The callback needs to be registered during app initialization
@@ -2692,6 +3260,37 @@ function M.ImplDftCanChannelManufactureGetResult(cb)
         local rsp = manufacture_intf_types.GetResultRsp.new(cb(obj, ctx, req:unpack())):validate()
         return rsp:unpack(true)
     end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplPowerDistributionTransferConfigurationSetExpectedPowerSupplyCircuit(cb)
+    class('PowerDistribution')['bmc.kepler.PowerEquipment.PowerDistribution.TransferConfiguration']
+        .SetExpectedPowerSupplyCircuit = function(obj, ctx, ...)
+        local req = transfer_configuration_intf_types.SetExpectedPowerSupplyCircuitReq.new(...):validate(nil, nil, true)
+        local rsp =
+            transfer_configuration_intf_types.SetExpectedPowerSupplyCircuitRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplPowerDistributionIdTransferConfigTransferControl(cb)
+    class('PowerDistributionId')['bmc.kepler.PowerEquipment.PowerDistribution.TransferConfig'].TransferControl =
+        function(obj, ctx, ...)
+            local req = transfer_config_intf_types.TransferControlReq.new(...):validate(nil, nil, true)
+            local rsp = transfer_config_intf_types.TransferControlRsp.new(cb(obj, ctx, req:unpack())):validate()
+            return rsp:unpack(true)
+        end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplPowerDistributionIdPowerDistributionMetricsResetMetrics(cb)
+    class('PowerDistributionId')['bmc.kepler.PowerEquipment.PowerDistribution.Metrics'].ResetMetrics =
+        function(obj, ctx, ...)
+            local req = power_distribution_metrics_intf_types.ResetMetricsReq.new(...):validate(nil, nil, true)
+            local rsp = power_distribution_metrics_intf_types.ResetMetricsRsp.new(cb(obj, ctx, req:unpack())):validate()
+            return rsp:unpack(true)
+        end
 end
 
 return M
