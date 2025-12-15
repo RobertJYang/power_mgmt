@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.146] - 2025-12-15
+修复电源转换器中读取输出电压值错误
+
 ## [1.70.145] - 2025-12-10
 修复启动前120s不进行监控不生效
 
