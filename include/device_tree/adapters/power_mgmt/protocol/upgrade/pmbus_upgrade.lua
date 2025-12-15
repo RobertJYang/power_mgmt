@@ -336,10 +336,10 @@ function pmbus_upgrade:standard_load_app(soft_info, soft_info_from_bin, soft_inf
     end
     c_tasks.get_instance():sleep_ms(soft_info.restart_time * 1000)
     log:notice("send restart firmware cmd success, wait %ss", soft_info.restart_time)
-    local ret, resp = pcall(function()
+    ok, resp = pcall(function()
         return self:load_app_ctrl_cmd_read(self.cmd.LOAD_CTRL)
     end)
-    if not ret or resp ~= 0 then
+    if not ok or resp ~= 0 then
         return E_FAILED
     end
     return self:inquiry_psu_version(soft_info)
@@ -380,10 +380,10 @@ function pmbus_upgrade:standard_load_module_app(soft_info, soft_info_from_bin, s
 
             c_tasks.get_instance():sleep_ms(WAIT_MODULE_TIME)
 
-            local ret, resp = pcall(function()
+            ok, resp = pcall(function()
                 return self:load_app_ctrl_cmd_read(0xFC)
             end)
-            if not ret and resp ~= 0 then
+            if not ok and resp ~= 0 then
                 log:error('switch module fail, soft id: 0x%x, ret = %s', soft_info.soft_id, resp)
                 return E_FAILED
             end

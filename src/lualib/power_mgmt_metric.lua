@@ -9,7 +9,6 @@
 
 
 local class = require 'mc.class'
-local log = require 'mc.logging'
 local singleton = require 'mc.singleton'
 local c_psu_object = require 'device.psu'
 
@@ -25,7 +24,7 @@ function power_mgmt_metric:get_system_inputpower_consumption()
     c_psu_object.collection:fold(function (_, psu_obj)
         system_inputpower_consumption = system_inputpower_consumption + psu_obj.InputPowerWatts
     end)
-    
+
     return system_inputpower_consumption
 end
 

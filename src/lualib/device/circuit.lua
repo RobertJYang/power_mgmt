@@ -7,7 +7,6 @@
 -- MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
 -- See the Mulan PSL v2 for more details.
 
-local log = require 'mc.logging'
 local c_object = require 'mc.orm.object'
 
 local circuit_manager = c_object('Circuit')

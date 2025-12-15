@@ -306,10 +306,10 @@ end
 
 function power_mgmt_utils.uptime()
     local ret,uptime = pcall(utils_core.get_bmc_uptime)
-    if not ret then 
+    if not ret then
         return 0
     end
-    return uptime 
+    return uptime
 end
 
 power_mgmt_utils.cfgs = cfgs
