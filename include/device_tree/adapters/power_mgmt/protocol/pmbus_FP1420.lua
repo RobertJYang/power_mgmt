@@ -8,11 +8,10 @@
 -- See the Mulan PSL v2 for more details.
 
 local class = require 'mc.class'
-local log = require 'mc.logging'
 local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus'
 local psu_pmbus = class(pmbus)
 
-function psu_pmbus:get_linear_16(exponent, cmd) 
+function psu_pmbus:get_linear_16(exponent, cmd)
     return tonumber(string.format("%.2f", self:chip_wordread(cmd) / 4096))
 end
 

@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.147] - 2025-12-15
+cleancode问题扫描清理
+
 ## [1.70.146] - 2025-12-15
 修复电源转换器中读取输出电压值错误
 
