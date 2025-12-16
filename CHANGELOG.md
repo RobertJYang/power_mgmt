@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.148] - 2025-12-16
+电源升级后刷新电源静态信息
+
 ## [1.70.147] - 2025-12-15
 cleancode问题扫描清理
 
