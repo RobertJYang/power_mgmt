@@ -23,6 +23,7 @@ if not ok then
 end
 
 local PowerSuppliesTypes = require 'power_mgmt.json_types.PowerSupplies'
+local PowerSuppliesMetricsTypes = require 'power_mgmt.json_types.PowerSuppliesMetrics'
 local PropertiesTypes = require 'mdb.bmc.kepler.Object.PropertiesInterface'
 local CircuitTypes = require 'power_mgmt.json_types.Circuit'
 local PowerMgmtTypes = require 'power_mgmt.json_types.PowerMgmt'
@@ -41,6 +42,7 @@ local ManufactureTypes = require 'power_mgmt.json_types.Manufacture'
 
 local PowerSupplies = mdb.register_object('/bmc/kepler/Chassis/:ChassisId/PowerSubsystem/PowerSupplies', {
     {name = 'bmc.kepler.Chassis.PowerSubsystem.PowerSupplies', interface = PowerSuppliesTypes.interface},
+    {name = 'bmc.kepler.Chassis.PowerSubsystem.PowerSupplies.Metrics', interface = PowerSuppliesMetricsTypes.interface},
     {name = 'bmc.kepler.Object.Properties', interface = PropertiesTypes.interface}
 })
 

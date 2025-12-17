@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.149] - 2025-12-17
+新增资源协作接口bmc.kepler.Chassis.PowerSubsystem.PowerSupplies.Metrics
+
 ## [1.70.148] - 2025-12-16
 电源升级后刷新电源静态信息
 

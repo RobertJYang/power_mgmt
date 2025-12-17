@@ -1,4 +1,4 @@
--- Copyright (c) 2025 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2024 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -14,6 +14,8 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 
 ---@class PowerSuppliesTable: Table
 ---@field UpgradeStatus FieldBase
+---@field AllocatedWatts FieldBase
+---@field RequestedWatts FieldBase
 ---@field Id FieldBase
 ---@field RetransferDelaySeconds FieldBase
 
@@ -161,8 +163,10 @@ function Power_mgmtDBDatabase.new(path, datas)
 
     obj.PowerSupplies = db:Table('t_power_supplies', {
         UpgradeStatus = Col.IntegerField():cid(1):null():max_length(8):default(0),
-        Id = Col.IntegerField():cid(2):primary_key():persistence_key('protect_power_off'):max_length(8),
-        RetransferDelaySeconds = Col.IntegerField():cid(3):persistence_key('protect_power_off'):null():max_length(32)
+        AllocatedWatts = Col.IntegerField():cid(2):null():max_length(32):default(4294967295),
+        RequestedWatts = Col.IntegerField():cid(3):null():max_length(32):default(4294967295),
+        Id = Col.IntegerField():cid(4):primary_key():persistence_key('protect_power_off'):max_length(8),
+        RetransferDelaySeconds = Col.IntegerField():cid(5):persistence_key('protect_power_off'):null():max_length(32)
             :default(1800)
     }):create_if_not_exist(datas and datas['t_power_supplies'])
     obj.Circuit = db:Table('t_circuit', {
