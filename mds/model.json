@@ -317,6 +317,113 @@
                     }
                 }
             },
+             "bmc.kepler.Chassis.PowerSubsystem.PowerSupply.Metrics": {
+                "properties": {
+                    "EnergykWh": {
+                        "options": {
+                            "volatile": true
+                        },
+                        "default": 0
+                    },
+                    "EnergySensorResetTime": {
+                       "options": {
+                            "volatile": false
+                        },
+                        "default": ""
+                    },
+                    "EnergyApparentkVAh": {
+                       "options": {
+                            "volatile": false
+                        },
+                        "default": 0
+                    },
+                    "EnergyLifetimekWh": {
+                       "options": {
+                            "volatile": false
+                        },
+                        "default": 0
+                    },
+                    "EnergyReactivekVARh": {
+                       "options": {
+                            "volatile": false
+                        },
+                        "default": 0
+                    },
+                    "InputCurrentAmpsCrestFactor": {
+                       "options": {
+                            "volatile": false
+                        },
+                        "default": 0
+                    },
+                    "InputCurrentAmpsTHDPercent": {
+                       "options": {
+                            "volatile": false
+                        },
+                        "default": 0
+                    },
+                    "InputPowerWattsApparentVA": {
+                       "options": {
+                            "volatile": false
+                        },
+                        "default": 0
+                    },
+                    "InputPowerWattsPhaseAngleDegrees": {
+                       "options": {
+                            "volatile": false
+                        },
+                        "default": 0
+                    },
+                    "InputPowerWattsPowerFactor": {
+                       "options": {
+                            "volatile": false
+                        },
+                        "default": 0
+                    },
+                    "InputPowerWattsReactiveVAR": {
+                       "options": {
+                            "volatile": false
+                        },
+                        "default": 0
+                    },
+                    "InputVoltageCrestFactor": {
+                       "options": {
+                            "volatile": false
+                        },
+                        "default": 0
+                    },
+                    "OutputPowerWattsApparentVA": {
+                       "options": {
+                            "volatile": false
+                        },
+                        "default": 0
+                    },
+                    "OutputPowerWattsPhaseAngleDegrees": {
+                       "options": {
+                            "volatile": false
+                        },
+                        "default": 0
+                    },
+                    "OutputPowerWattsPowerFactor": {
+                       "options": {
+                            "volatile": false
+                        },
+                        "default": 0
+                    },
+                    "OutputPowerWattsReactiveVAR": {
+                       "options": {
+                            "volatile": false
+                        },
+                        "default": 0
+                    }     
+                },
+                "methods": {
+                   "Reset": {
+                        "privilege": [
+                            "PowerMgmt"
+                        ]
+                }
+            }
+            },
             "bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures": {
                 "properties": {
                     "EnvTemperatureCelsius": {

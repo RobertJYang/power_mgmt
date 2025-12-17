@@ -27,6 +27,7 @@ local power_mgmt_intf_types = require 'power_mgmt.json_types.PowerMgmt'
 local one_power_intf_types = require 'power_mgmt.json_types.OnePower'
 local one_power_metrics_intf_types = require 'power_mgmt.json_types.OnePowerMetrics'
 local output_control_intf_types = require 'power_mgmt.json_types.OutputControl'
+local power_supply_metrics_intf_types = require 'power_mgmt.json_types.PowerSupplyMetrics'
 local temperatures_intf_types = require 'power_mgmt.json_types.Temperatures'
 local status_intf_types = require 'power_mgmt.json_types.Status'
 local efficiency_curve_intf_types = require 'power_mgmt.json_types.EfficiencyCurve'
@@ -564,6 +565,104 @@ local OnePower = {
                 ['validator'] = output_control_intf_types.OutputPowerLimitWatts
             }
         },
+        ['bmc.kepler.Chassis.PowerSubsystem.PowerSupply.Metrics'] = {
+            ['EnergykWh'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false', ['volatile'] = true},
+                ['validator'] = power_supply_metrics_intf_types.EnergykWh
+            },
+            ['EnergySensorResetTime'] = {
+                ['baseType'] = 'String',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false', ['volatile'] = false},
+                ['validator'] = power_supply_metrics_intf_types.EnergySensorResetTime
+            },
+            ['EnergyApparentkVAh'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false', ['volatile'] = false},
+                ['validator'] = power_supply_metrics_intf_types.EnergyApparentkVAh
+            },
+            ['EnergyLifetimekWh'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false', ['volatile'] = false},
+                ['validator'] = power_supply_metrics_intf_types.EnergyLifetimekWh
+            },
+            ['EnergyReactivekVARh'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false', ['volatile'] = false},
+                ['validator'] = power_supply_metrics_intf_types.EnergyReactivekVARh
+            },
+            ['InputCurrentAmpsCrestFactor'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false', ['volatile'] = false},
+                ['validator'] = power_supply_metrics_intf_types.InputCurrentAmpsCrestFactor
+            },
+            ['InputCurrentAmpsTHDPercent'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false', ['volatile'] = false},
+                ['validator'] = power_supply_metrics_intf_types.InputCurrentAmpsTHDPercent
+            },
+            ['InputPowerWattsApparentVA'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false', ['volatile'] = false},
+                ['validator'] = power_supply_metrics_intf_types.InputPowerWattsApparentVA
+            },
+            ['InputPowerWattsPhaseAngleDegrees'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false', ['volatile'] = false},
+                ['validator'] = power_supply_metrics_intf_types.InputPowerWattsPhaseAngleDegrees
+            },
+            ['InputPowerWattsPowerFactor'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false', ['volatile'] = false},
+                ['validator'] = power_supply_metrics_intf_types.InputPowerWattsPowerFactor
+            },
+            ['InputPowerWattsReactiveVAR'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false', ['volatile'] = false},
+                ['validator'] = power_supply_metrics_intf_types.InputPowerWattsReactiveVAR
+            },
+            ['InputVoltageCrestFactor'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false', ['volatile'] = false},
+                ['validator'] = power_supply_metrics_intf_types.InputVoltageCrestFactor
+            },
+            ['OutputPowerWattsApparentVA'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false', ['volatile'] = false},
+                ['validator'] = power_supply_metrics_intf_types.OutputPowerWattsApparentVA
+            },
+            ['OutputPowerWattsPhaseAngleDegrees'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false', ['volatile'] = false},
+                ['validator'] = power_supply_metrics_intf_types.OutputPowerWattsPhaseAngleDegrees
+            },
+            ['OutputPowerWattsPowerFactor'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false', ['volatile'] = false},
+                ['validator'] = power_supply_metrics_intf_types.OutputPowerWattsPowerFactor
+            },
+            ['OutputPowerWattsReactiveVAR'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'false', ['volatile'] = false},
+                ['validator'] = power_supply_metrics_intf_types.OutputPowerWattsReactiveVAR
+            }
+        },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures'] = {
             ['EnvTemperatureCelsius'] = {
                 ['baseType'] = 'Double',
@@ -884,6 +983,9 @@ local OnePower = {
                 ['privilege'] = {'PowerMgmt'}
             }
         },
+        ['bmc.kepler.Chassis.PowerSubsystem.PowerSupply.Metrics'] = {
+            ['Reset'] = {['req'] = {}, ['rsp'] = {}, ['privilege'] = {'PowerMgmt'}}
+        },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Status'] = {
             ['SetSleepMode'] = {
                 ['req'] = {{['baseType'] = 'String', ['param'] = 'SleepMode'}},
@@ -1020,6 +1122,30 @@ local OnePower = {
                 ['methods'] = {['SetOutputPowerLimitWatts'] = privilege.PowerMgmt}
             },
             ['interface_types'] = output_control_intf_types
+        },
+        ['bmc.kepler.Chassis.PowerSubsystem.PowerSupply.Metrics'] = {
+            ['property_defaults'] = {
+                ['EnergykWh'] = power_supply_metrics_intf_types.EnergykWh.default[1],
+                ['EnergySensorResetTime'] = power_supply_metrics_intf_types.EnergySensorResetTime.default[1],
+                ['EnergyApparentkVAh'] = power_supply_metrics_intf_types.EnergyApparentkVAh.default[1],
+                ['EnergyLifetimekWh'] = power_supply_metrics_intf_types.EnergyLifetimekWh.default[1],
+                ['EnergyReactivekVARh'] = power_supply_metrics_intf_types.EnergyReactivekVARh.default[1],
+                ['InputCurrentAmpsCrestFactor'] = power_supply_metrics_intf_types.InputCurrentAmpsCrestFactor.default[1],
+                ['InputCurrentAmpsTHDPercent'] = power_supply_metrics_intf_types.InputCurrentAmpsTHDPercent.default[1],
+                ['InputPowerWattsApparentVA'] = power_supply_metrics_intf_types.InputPowerWattsApparentVA.default[1],
+                ['InputPowerWattsPhaseAngleDegrees'] = power_supply_metrics_intf_types.InputPowerWattsPhaseAngleDegrees
+                    .default[1],
+                ['InputPowerWattsPowerFactor'] = power_supply_metrics_intf_types.InputPowerWattsPowerFactor.default[1],
+                ['InputPowerWattsReactiveVAR'] = power_supply_metrics_intf_types.InputPowerWattsReactiveVAR.default[1],
+                ['InputVoltageCrestFactor'] = power_supply_metrics_intf_types.InputVoltageCrestFactor.default[1],
+                ['OutputPowerWattsApparentVA'] = power_supply_metrics_intf_types.OutputPowerWattsApparentVA.default[1],
+                ['OutputPowerWattsPhaseAngleDegrees'] = power_supply_metrics_intf_types.OutputPowerWattsPhaseAngleDegrees
+                    .default[1],
+                ['OutputPowerWattsPowerFactor'] = power_supply_metrics_intf_types.OutputPowerWattsPowerFactor.default[1],
+                ['OutputPowerWattsReactiveVAR'] = power_supply_metrics_intf_types.OutputPowerWattsReactiveVAR.default[1]
+            },
+            ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] = {['Reset'] = privilege.PowerMgmt}},
+            ['interface_types'] = power_supply_metrics_intf_types
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures'] = {
             ['property_defaults'] = {
@@ -2331,6 +2457,15 @@ function M.ImplOnePowerOutputControlSetOutputPowerLimitWatts(cb)
             local rsp = output_control_intf_types.SetOutputPowerLimitWattsRsp.new(cb(obj, ctx, req:unpack())):validate()
             return rsp:unpack(true)
         end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplOnePowerPowerSupplyMetricsReset(cb)
+    class('OnePower')['bmc.kepler.Chassis.PowerSubsystem.PowerSupply.Metrics'].Reset = function(obj, ctx, ...)
+        local req = power_supply_metrics_intf_types.ResetReq.new(...):validate(nil, nil, true)
+        local rsp = power_supply_metrics_intf_types.ResetRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
 end
 
 -- The callback needs to be registered during app initialization

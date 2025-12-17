@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.150] - 2025-12-17
+支持PowerSupplyMetrics接口
+
 ## [1.70.149] - 2025-12-17
 新增资源协作接口bmc.kepler.Chassis.PowerSubsystem.PowerSupplies.Metrics
 

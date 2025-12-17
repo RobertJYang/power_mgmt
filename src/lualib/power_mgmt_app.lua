@@ -94,6 +94,9 @@ function cpower_mgmt:register_rpc_methods()
     self:ImplOnePowerOutputControlSetOutputPowerLimitWatts(function(obj, ctx, ...)
         return self:set_output_limit_point_watts(ctx, obj, ...)
     end)
+    self:ImplOnePowerPowerSupplyMetricsReset(function(obj, ctx, ...)
+        return self.metric_collect:reset_psu_metrics(ctx,obj, ...)
+    end)
 end
 
 function cpower_mgmt:create_circuit_object(class_name, csr_obj, position)
