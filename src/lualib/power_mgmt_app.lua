@@ -31,6 +31,7 @@ local external_interface = require 'external_interface.handler'
 local intf_debug = require'mc.mdb.micro_component.debug'
 local skynet = require 'skynet'
 local utils = require 'power_mgmt_utils'
+local mc_utils = require 'mc.utils'
 local split = utils.split
 local c_psu_object = require 'device.psu'
 local debug_client_ok, debug_client = pcall(require, 'debug.client')
@@ -45,6 +46,7 @@ local enums = require 'macros.power_mgmt_enums'
 local custom_msg = require 'messages.custom'
 local base_msg = require 'messages.base'
 local circuit_mgmt = require 'circuit_mgmt'
+local power_distribution_mgmt = require 'power_distribution_mgmt'
 local circuit = require 'device.circuit'
 local starter_ok, starter = pcall(require, 'mc.mem_collect.starter')
 
@@ -94,6 +96,12 @@ function cpower_mgmt:register_rpc_methods()
     self:ImplOnePowerOutputControlSetOutputPowerLimitWatts(function(obj, ctx, ...)
         return self:set_output_limit_point_watts(ctx, obj, ...)
     end)
+    self:ImplPowerDistributionIdTransferConfigTransferControl(function(obj, ctx, ...)
+        return self:set_power_distribution_transfer_control(ctx, obj, ...)
+    end)
+    self:ImplPowerDistributionIdPowerDistributionMetricsResetMetrics(function(obj, ctx, ...)
+        return self:reset_power_distribution_metrics(ctx, obj, ...)
+    end)
     self:ImplOnePowerPowerSupplyMetricsReset(function(obj, ctx, ...)
         return self.metric_collect:reset_psu_metrics(ctx,obj, ...)
     end)
@@ -105,6 +113,13 @@ function cpower_mgmt:create_circuit_object(class_name, csr_obj, position)
         object.CircuitType = csr_obj.CircuitType
         object.ObjectName = csr_obj.ObjectName
     end), position)
+end
+
+function cpower_mgmt:create_pdu_object()
+    self.power_distribution_mgmt:object_add_callback(base_service:CreatePowerDistributionId(1, function (object)
+        object.EquipmentType = "PowerShelf"
+        object.ObjectName = "PowerShelf1"
+    end))
 end
 
 function cpower_mgmt:on_add_object(class_name, object, position)
@@ -152,6 +167,7 @@ function cpower_mgmt:ctor()
     self.power_supplies = power_supplies.new(self.db)
     self.power_mgmt_metric = power_mgmt_metric.new()
     self.capacitor_mgmt = capacitor_mgmt.new()
+    self.power_distribution_mgmt = power_distribution_mgmt.new()
     self.circuit_mgmt = circuit_mgmt.new()
     self.power_mgmt:set_obj(base_service:CreatePowerMgmt(1, function (object) object.ObjectName = 'PowerMgmt_0'
         object.IsManufacturerMismatch = false object.IsModelMismatch = false end))
@@ -212,6 +228,8 @@ function cpower_mgmt:init()
     if self.debug_service_enable then
         self:register_debug_rpc_methods()
     end
+    self:CreatePowerDistribution()
+    self:create_pdu_object()
     -- 创建PowerSupplies资源树,当前用于psu风扇转速下发
     self:CreatePowerSupplies(1)
     self:main()
@@ -438,6 +456,33 @@ function cpower_mgmt:set_depth_of_discharge_volts(ctx, obj, depth_of_discharge_v
     end
     log_operation(ctx, 'Set power supply %s depth of discharge to %s successfully',
         psu_obj.SlotNumber, depth_of_discharge_volts)
+end
+
+function cpower_mgmt:set_power_distribution_transfer_control(ctx, obj)
+    if not obj.ActiveMainsId or obj.ActiveMainsId == "" or (obj.ActiveMainsId ~= "0" and obj.ActiveMainsId ~= "1") then
+        log:error("Invalid ActiveMainsId value:%s", obj.ActiveMainsId)
+        return
+    end
+    local ActiveMainsId = 1 - tonumber(obj.ActiveMainsId)
+    c_psu_object.collection:fold(function (_, psu_obj)
+        if psu_obj and psu_obj.set_power_supply_circuit then
+            local err_info = psu_obj:set_power_supply_circuit(ActiveMainsId)
+            if err_info then
+                log_operation(ctx, 'Set power distribution transfer control failed')
+                error(err_info)
+            end
+        end
+    end)
+    log_operation(ctx, 'Set power distribution transfer control to mains %s successfully', ActiveMainsId)
+end
+
+function cpower_mgmt:reset_power_distribution_metrics(ctx, obj)
+    if obj then
+        obj.EnergykWh = 0
+        local current_time = mc_utils.time()
+        local time = mc_utils.date_format(current_time.tv_sec, '%Y-%m-%dT%H:%M:%SZ', false)  -- 提取 tv_sec
+        obj.EnergySensorResetTime = time
+    end
 end
 
 return cpower_mgmt

@@ -1,4 +1,4 @@
--- Copyright (c) 2025 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2024 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -852,21 +852,21 @@ PowerSupplyMetrics.ResetReq = TResetReq
 
 PowerSupplyMetrics.interface = mdb.register_interface('bmc.kepler.Chassis.PowerSubsystem.PowerSupply.Metrics', {
     EnergykWh = {'d', {'VOLATILE'}, true, nil},
-    EnergySensorResetTime = {'s', {'VOLATILE'}, true, nil},
-    EnergyApparentkVAh = {'d', {'VOLATILE'}, true, nil},
-    EnergyLifetimekWh = {'d', {'VOLATILE'}, true, nil},
-    EnergyReactivekVARh = {'d', {'VOLATILE'}, true, nil},
-    InputCurrentAmpsCrestFactor = {'d', {'VOLATILE'}, true, nil},
-    InputCurrentAmpsTHDPercent = {'d', {'VOLATILE'}, true, nil},
-    InputPowerWattsApparentVA = {'d', {'VOLATILE'}, true, nil},
-    InputPowerWattsPhaseAngleDegrees = {'d', {'VOLATILE'}, true, nil},
-    InputPowerWattsPowerFactor = {'d', {'VOLATILE'}, true, nil},
-    InputPowerWattsReactiveVAR = {'d', {'VOLATILE'}, true, nil},
-    InputVoltageCrestFactor = {'d', {'VOLATILE'}, true, nil},
-    OutputPowerWattsApparentVA = {'d', {'VOLATILE'}, true, nil},
-    OutputPowerWattsPhaseAngleDegrees = {'d', {'VOLATILE'}, true, nil},
-    OutputPowerWattsPowerFactor = {'d', {'VOLATILE'}, true, nil},
-    OutputPowerWattsReactiveVAR = {'d', {'VOLATILE'}, true, nil}
+    EnergySensorResetTime = {'s', {}, true, nil},
+    EnergyApparentkVAh = {'d', {}, true, nil},
+    EnergyLifetimekWh = {'d', {}, true, nil},
+    EnergyReactivekVARh = {'d', {}, true, nil},
+    InputCurrentAmpsCrestFactor = {'d', {}, true, nil},
+    InputCurrentAmpsTHDPercent = {'d', {}, true, nil},
+    InputPowerWattsApparentVA = {'d', {}, true, nil},
+    InputPowerWattsPhaseAngleDegrees = {'d', {}, true, nil},
+    InputPowerWattsPowerFactor = {'d', {}, true, nil},
+    InputPowerWattsReactiveVAR = {'d', {}, true, nil},
+    InputVoltageCrestFactor = {'d', {}, true, nil},
+    OutputPowerWattsApparentVA = {'d', {}, true, nil},
+    OutputPowerWattsPhaseAngleDegrees = {'d', {}, true, nil},
+    OutputPowerWattsPowerFactor = {'d', {}, true, nil},
+    OutputPowerWattsReactiveVAR = {'d', {}, true, nil}
 }, {Reset = {'a{ss}', '', TResetReq, TResetRsp}}, {})
 
 return PowerSupplyMetrics

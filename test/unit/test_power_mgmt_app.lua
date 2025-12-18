@@ -50,6 +50,7 @@ function TestPowerMgmtApp:test_create_debug_service()
     lu.assertEquals(ok, true)
 end
 
+
 function TestPowerMgmtApp:test_register_debug_rpc_methods()
     local power_mgmt_app = require 'power_mgmt_app'
     lu.assertEquals(power_mgmt_app ~= nil, true)
@@ -170,3 +171,69 @@ function TestPowerMgmtApp:test_on_delete_object()
     end)
     lu.assertEquals(ok, true)
 end
+
+function TestPowerMgmtApp:test_reset_power_distribution_metrics()
+    local power_mgmt_app = require 'power_mgmt_app'
+    lu.assertEquals(power_mgmt_app ~= nil, true)
+    
+    -- 保存原始的mc_utils.time函数
+    local mc_utils = require 'mc.utils'
+    local original_time = mc_utils.time
+    local original_date_format = mc_utils.date_format
+    
+    -- 模拟当前时间
+    local mock_time = { tv_sec = 1234567890, tv_usec = 0 }
+    mc_utils.time = function() return mock_time end
+    
+    -- 模拟日期格式化
+    local expected_time_str = '2009-02-13T23:31:30Z'
+    mc_utils.date_format = function(sec, format, utc) return expected_time_str end
+    
+    -- 测试用对象
+    local test_obj = {
+        EnergykWh = 100.5,
+        EnergySensorResetTime = ''
+    }
+    
+    -- 调用被测试函数
+    power_mgmt_app:reset_power_distribution_metrics(nil, test_obj)
+    
+    -- 验证结果
+    lu.assertEquals(test_obj.EnergykWh, 0)
+    lu.assertEquals(test_obj.EnergySensorResetTime, expected_time_str)
+    
+    -- 测试当obj为nil时的情况（不应该出错）
+    local ok = pcall(function()
+        power_mgmt_app:reset_power_distribution_metrics(nil, nil)
+    end)
+    lu.assertEquals(ok, true)
+    
+    -- 恢复原始函数
+    mc_utils.time = original_time
+    mc_utils.date_format = original_date_format
+end
+
+function TestPowerMgmtApp:test_set_power_distribution_transfer_control()
+    local power_mgmt_app = require 'power_mgmt_app'
+    lu.assertEquals(power_mgmt_app ~= nil, true)
+    
+    -- 模拟c_psu_object.collection.fold方法
+    local c_psu_object = require 'device.psu'
+    lu.assertEquals(c_psu_object ~= nil, true)
+    
+    -- 仅测试没有set_power_supply_circuit方法的PSU对象的情况
+    c_psu_object.collection.fold = function(self, func)
+        -- 模拟没有set_power_supply_circuit方法的PSU对象
+        func(nil, {})
+    end
+    
+    local obj = { ActiveMainsId = "0" }
+    local ctx = {}
+    
+    local ok = pcall(function()
+        power_mgmt_app:set_power_distribution_transfer_control(ctx, obj)
+    end)
+    
+    lu.assertEquals(ok, true)
+end
+

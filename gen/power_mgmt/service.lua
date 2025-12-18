@@ -40,6 +40,10 @@ local CapacitorTypes = require 'power_mgmt.json_types.Capacitor'
 local CapacitorMetricsTypes = require 'power_mgmt.json_types.CapacitorMetrics'
 local BlackBoxTypes = require 'power_mgmt.json_types.BlackBox'
 local ManufactureTypes = require 'power_mgmt.json_types.Manufacture'
+local TransferConfigurationTypes = require 'power_mgmt.json_types.TransferConfiguration'
+local PowerDistributionTypes = require 'power_mgmt.json_types.PowerDistribution'
+local TransferConfigTypes = require 'power_mgmt.json_types.TransferConfig'
+local PowerDistributionMetricsTypes = require 'power_mgmt.json_types.PowerDistributionMetrics'
 
 local PowerSupplies = mdb.register_object('/bmc/kepler/Chassis/:ChassisId/PowerSubsystem/PowerSupplies', {
     {name = 'bmc.kepler.Chassis.PowerSubsystem.PowerSupplies', interface = PowerSuppliesTypes.interface},
@@ -121,6 +125,28 @@ function DftCanChannel:ctor(Id)
     self.path = '/bmc/kepler/Manufacture/InteractTest/DftCanChannel/' .. Id
 end
 
+local PowerDistribution = mdb.register_object('/bmc/kepler/PowerEquipment/PowerDistribution', {
+    {
+        name = 'bmc.kepler.PowerEquipment.PowerDistribution.TransferConfiguration',
+        interface = TransferConfigurationTypes.interface
+    }, {name = 'bmc.kepler.Object.Properties', interface = PropertiesTypes.interface}
+})
+
+function PowerDistribution:ctor()
+    self.path = '/bmc/kepler/PowerEquipment/PowerDistribution'
+end
+
+local PowerDistributionId = mdb.register_object('/bmc/kepler/PowerEquipment/PowerDistribution/:Id', {
+    {name = 'bmc.kepler.PowerEquipment.PowerDistribution', interface = PowerDistributionTypes.interface},
+    {name = 'bmc.kepler.PowerEquipment.PowerDistribution.TransferConfig', interface = TransferConfigTypes.interface},
+    {name = 'bmc.kepler.PowerEquipment.PowerDistribution.Metrics', interface = PowerDistributionMetricsTypes.interface},
+    {name = 'bmc.kepler.Object.Properties', interface = PropertiesTypes.interface}
+})
+
+function PowerDistributionId:ctor(Id)
+    self.path = '/bmc/kepler/PowerEquipment/PowerDistribution/' .. Id
+end
+
 local model = require 'class.model'
 
 local power_mgmt_service = class(app_base.Service)
@@ -160,6 +186,16 @@ end
 function power_mgmt_service:CreateDftCanChannel(Id, prop_setting_cb)
     local path = '/bmc/kepler/Manufacture/InteractTest/DftCanChannel/' .. Id
     return object_manage.create_object('DftCanChannel', path, path, prop_setting_cb)
+end
+
+function power_mgmt_service:CreatePowerDistribution(prop_setting_cb)
+    return object_manage.create_object('PowerDistribution', 'PowerDistribution_0',
+        '/bmc/kepler/PowerEquipment/PowerDistribution', prop_setting_cb)
+end
+
+function power_mgmt_service:CreatePowerDistributionId(Id, prop_setting_cb)
+    local path = '/bmc/kepler/PowerEquipment/PowerDistribution/' .. Id
+    return object_manage.create_object('PowerDistributionId', path, path, prop_setting_cb)
 end
 
 function power_mgmt_service:ImplPowerSuppliesPowerSuppliesSetPsusFanMinPWM(cb)
@@ -284,6 +320,18 @@ end
 
 function power_mgmt_service:ImplDftCanChannelManufactureGetResult(cb)
     model.ImplDftCanChannelManufactureGetResult(cb)
+end
+
+function power_mgmt_service:ImplPowerDistributionTransferConfigurationSetExpectedPowerSupplyCircuit(cb)
+    model.ImplPowerDistributionTransferConfigurationSetExpectedPowerSupplyCircuit(cb)
+end
+
+function power_mgmt_service:ImplPowerDistributionIdTransferConfigTransferControl(cb)
+    model.ImplPowerDistributionIdTransferConfigTransferControl(cb)
+end
+
+function power_mgmt_service:ImplPowerDistributionIdPowerDistributionMetricsResetMetrics(cb)
+    model.ImplPowerDistributionIdPowerDistributionMetricsResetMetrics(cb)
 end
 
 ---@param mdb_object object
