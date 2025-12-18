@@ -12,6 +12,7 @@ local singleton = require 'mc.singleton'
 local log = require 'mc.logging'
 local mdb = require 'mc.mdb'
 local psu_service = require 'psu_service'
+local initiator = require 'mc.initiator'
 local c_psu_object = require 'device.psu'
 local c_psu_slot_object = require 'device.psu_slot'
 
@@ -162,6 +163,28 @@ function metric_collect:get_psu_data_collection_data(obj, metric_name)
         end
     end
     return Val
+end
+
+function metric_collect:reset_psu_metrics(ctx, obj)
+    local psu_obj = c_psu_object.collection:find(function(object)
+        return object.path == obj.path
+    end)
+    if not psu_obj then
+        log:error('psu object not found, path = %s', obj.path)
+        error('psu object not found')
+    end
+    psu_obj.EnergykWh = 0
+    psu_obj.EnergySensorResetTime = ""
+    log:operation(
+        initiator.new(
+            ctx and ctx.Interface or 'N/A',
+            ctx and ctx.UserName or 'N/A',
+            ctx and ctx.ClientAddr or 'N/A'
+        ),
+        'power_mgmt',
+        'Reset PSU %s energy metrics successfully',
+        psu_obj.SlotNumber
+    )
 end
 
 return singleton(metric_collect)

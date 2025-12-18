@@ -16,8 +16,9 @@ if not c_psu_object.collection then
 end
 
 local objects = {
-    { path = 1, InputPowerWatts = 88, OutputPowerWatts = 66 },
-    { path = 2 }
+        { path = 1, InputPowerWatts = 88, OutputPowerWatts = 66,
+            EnergykWh = 123, EnergySensorResetTime = "2025-01-01T00:00:00Z", SlotNumber = 1 },
+        { path = 2 }
 }
 c_psu_object.collection.objects = objects
 c_psu_object.collection.find = function (_, cond)
@@ -53,4 +54,20 @@ function TestMetricCollect:test_get_psu_data_collection_data()
     )
     -- 对于 path = 2 的 PSU 对象，当前实现会插入两条 \"nil\" 字符串数据
     lu.assertEquals(#ans2, 2)
+end
+
+function TestMetricCollect:test_reset_psu_metrics_success()
+    local psu1 = { path = 1 }
+    -- ensure pre-conditions
+    local psu_obj = c_psu_object.collection:find(function(o) return o.path == psu1.path end)
+    lu.assertNotNil(psu_obj)
+    lu.assertEquals(psu_obj.EnergykWh, 123)
+    lu.assertEquals(psu_obj.EnergySensorResetTime, "2025-01-01T00:00:00Z")
+
+    -- call reset (no ctx)
+    metric_collect:reset_psu_metrics(nil, psu1)
+
+    -- verify reset
+    lu.assertEquals(psu_obj.EnergykWh, 0)
+    lu.assertEquals(psu_obj.EnergySensorResetTime, "")
 end

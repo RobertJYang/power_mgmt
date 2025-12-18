@@ -60,6 +60,22 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field RatedCurrentAmps FieldBase
 ---@field InputFrequencyHz FieldBase
 ---@field OutputPowerLimitWatts FieldBase
+---@field EnergykWh FieldBase
+---@field EnergySensorResetTime FieldBase
+---@field EnergyApparentkVAh FieldBase
+---@field EnergyLifetimekWh FieldBase
+---@field EnergyReactivekVARh FieldBase
+---@field InputCurrentAmpsCrestFactor FieldBase
+---@field InputCurrentAmpsTHDPercent FieldBase
+---@field InputPowerWattsApparentVA FieldBase
+---@field InputPowerWattsPhaseAngleDegrees FieldBase
+---@field InputPowerWattsPowerFactor FieldBase
+---@field InputPowerWattsReactiveVAR FieldBase
+---@field InputVoltageCrestFactor FieldBase
+---@field OutputPowerWattsApparentVA FieldBase
+---@field OutputPowerWattsPhaseAngleDegrees FieldBase
+---@field OutputPowerWattsPowerFactor FieldBase
+---@field OutputPowerWattsReactiveVAR FieldBase
 ---@field EnvTemperatureCelsius FieldBase
 ---@field PrimaryChipTemperatureCelsius FieldBase
 ---@field SecondaryChipTemperatureCelsius FieldBase
@@ -210,53 +226,69 @@ function Power_mgmtDBDatabase.new(path, datas)
         RatedCurrentAmps = Col.IntegerField():cid(31):null():max_length(16),
         InputFrequencyHz = Col.RealField():cid(32):null(),
         OutputPowerLimitWatts = Col.IntegerField():cid(33):null():max_length(32),
-        EnvTemperatureCelsius = Col.RealField():cid(34):null(),
-        PrimaryChipTemperatureCelsius = Col.RealField():cid(35):null(),
-        SecondaryChipTemperatureCelsius = Col.RealField():cid(36):null(),
-        InletTemperatureCelsius = Col.RealField():cid(37):null(),
-        InnerTemperatureCelsius = Col.RealField():cid(38):null(),
-        OutputState = Col.IntegerField():cid(39):null():max_length(8),
-        CommunicationStatus = Col.IntegerField():cid(40):null():max_length(8),
-        Failure = Col.IntegerField():cid(41):null():max_length(8),
-        Fan1Fault = Col.IntegerField():cid(42):null():max_length(8),
-        Fan2Fault = Col.IntegerField():cid(43):null():max_length(8),
-        FanFault = Col.IntegerField():cid(44):null():max_length(8),
-        InputVoltageFault = Col.IntegerField():cid(45):null():max_length(16):default(32768),
-        LossOfInput = Col.IntegerField():cid(46):null():max_length(8),
-        OutputCurrentFault = Col.IntegerField():cid(47):null():max_length(8),
-        OutputVoltageFault = Col.IntegerField():cid(48):null():max_length(8),
-        OverTemperature = Col.IntegerField():cid(49):null():max_length(8),
-        SleepMode = Col.TextField():cid(50):null(),
-        DeepSleepEnabled = Col.IntegerField():cid(51):null():max_length(8),
-        InputVoltageStatus = Col.IntegerField():cid(52):null():max_length(8),
-        DualInputVoltageStatus = Col.IntegerField():cid(53):null():max_length(16),
-        ScanStatus = Col.IntegerField():cid(54):null():max_length(8),
-        EquipmentMode = Col.IntegerField():cid(55):null():max_length(8):default(255),
-        TPSUStatusHigh = Col.IntegerField():cid(56):null():max_length(32),
-        TPSUStatusLow = Col.IntegerField():cid(57):null():max_length(32),
-        MainCircuitVINStatus = Col.IntegerField():cid(58):null():max_length(8):default(255),
-        BackupCircuitVINStatus = Col.IntegerField():cid(59):null():max_length(8):default(255),
-        Health = Col.IntegerField():cid(60):null():max_length(8):default(255),
-        IsUpgrading = Col.BooleandField():cid(61):null(),
-        NormalAndRedundancySupported = Col.BooleandField():cid(62):null(),
-        MfrSpecificStatus = Col.IntegerField():cid(63):null():max_length(8):default(255),
-        CMLStatus = Col.IntegerField():cid(64):null():max_length(8),
-        OtherStatus = Col.IntegerField():cid(65):null():max_length(8),
-        EfficiencyCurve = Col.JsonField():cid(66):null(),
-        PowerLevel = Col.TextField():cid(67):null():default('\'N/A\''),
-        HardwareVersion = Col.TextField():cid(68):null(),
-        PowerState = Col.TextField():cid(69):null():default('\'N/A\''),
-        VOUTDebounceMilliseconds = Col.IntegerField():cid(70):null():max_length(32),
-        DepthOfDischargeVolts = Col.IntegerField():cid(71):null():max_length(32),
-        CapacityMicrofarads = Col.IntegerField():cid(72):null():max_length(32),
-        PhysicalInterface = Col.TextField():cid(73):null(),
-        RefFrudata = Col.JsonField():cid(74):null(),
-        UnsupportedProperties = Col.JsonField():cid(75):null(),
-        AlarmStatus = Col.IntegerField():cid(76):null():max_length(32),
-        PreAlarmStatus = Col.IntegerField():cid(77):null():max_length(32),
-        RefSMCChip = Col.JsonField():cid(78):null(),
-        UpgradeSupported = Col.BooleandField():cid(79):null():default(true),
-        InputState = Col.IntegerField():cid(80):null():max_length(8)
+        EnergykWh = Col.RealField():cid(34):null(),
+        EnergySensorResetTime = Col.TextField():cid(35):null(),
+        EnergyApparentkVAh = Col.RealField():cid(36):null(),
+        EnergyLifetimekWh = Col.RealField():cid(37):null(),
+        EnergyReactivekVARh = Col.RealField():cid(38):null(),
+        InputCurrentAmpsCrestFactor = Col.RealField():cid(39):null(),
+        InputCurrentAmpsTHDPercent = Col.RealField():cid(40):null(),
+        InputPowerWattsApparentVA = Col.RealField():cid(41):null(),
+        InputPowerWattsPhaseAngleDegrees = Col.RealField():cid(42):null(),
+        InputPowerWattsPowerFactor = Col.RealField():cid(43):null(),
+        InputPowerWattsReactiveVAR = Col.RealField():cid(44):null(),
+        InputVoltageCrestFactor = Col.RealField():cid(45):null(),
+        OutputPowerWattsApparentVA = Col.RealField():cid(46):null(),
+        OutputPowerWattsPhaseAngleDegrees = Col.RealField():cid(47):null(),
+        OutputPowerWattsPowerFactor = Col.RealField():cid(48):null(),
+        OutputPowerWattsReactiveVAR = Col.RealField():cid(49):null(),
+        EnvTemperatureCelsius = Col.RealField():cid(50):null(),
+        PrimaryChipTemperatureCelsius = Col.RealField():cid(51):null(),
+        SecondaryChipTemperatureCelsius = Col.RealField():cid(52):null(),
+        InletTemperatureCelsius = Col.RealField():cid(53):null(),
+        InnerTemperatureCelsius = Col.RealField():cid(54):null(),
+        OutputState = Col.IntegerField():cid(55):null():max_length(8),
+        CommunicationStatus = Col.IntegerField():cid(56):null():max_length(8),
+        Failure = Col.IntegerField():cid(57):null():max_length(8),
+        Fan1Fault = Col.IntegerField():cid(58):null():max_length(8),
+        Fan2Fault = Col.IntegerField():cid(59):null():max_length(8),
+        FanFault = Col.IntegerField():cid(60):null():max_length(8),
+        InputVoltageFault = Col.IntegerField():cid(61):null():max_length(16):default(32768),
+        LossOfInput = Col.IntegerField():cid(62):null():max_length(8),
+        OutputCurrentFault = Col.IntegerField():cid(63):null():max_length(8),
+        OutputVoltageFault = Col.IntegerField():cid(64):null():max_length(8),
+        OverTemperature = Col.IntegerField():cid(65):null():max_length(8),
+        SleepMode = Col.TextField():cid(66):null(),
+        DeepSleepEnabled = Col.IntegerField():cid(67):null():max_length(8),
+        InputVoltageStatus = Col.IntegerField():cid(68):null():max_length(8),
+        DualInputVoltageStatus = Col.IntegerField():cid(69):null():max_length(16),
+        ScanStatus = Col.IntegerField():cid(70):null():max_length(8),
+        EquipmentMode = Col.IntegerField():cid(71):null():max_length(8):default(255),
+        TPSUStatusHigh = Col.IntegerField():cid(72):null():max_length(32),
+        TPSUStatusLow = Col.IntegerField():cid(73):null():max_length(32),
+        MainCircuitVINStatus = Col.IntegerField():cid(74):null():max_length(8):default(255),
+        BackupCircuitVINStatus = Col.IntegerField():cid(75):null():max_length(8):default(255),
+        Health = Col.IntegerField():cid(76):null():max_length(8):default(255),
+        IsUpgrading = Col.BooleandField():cid(77):null(),
+        NormalAndRedundancySupported = Col.BooleandField():cid(78):null(),
+        MfrSpecificStatus = Col.IntegerField():cid(79):null():max_length(8):default(255),
+        CMLStatus = Col.IntegerField():cid(80):null():max_length(8),
+        OtherStatus = Col.IntegerField():cid(81):null():max_length(8),
+        EfficiencyCurve = Col.JsonField():cid(82):null(),
+        PowerLevel = Col.TextField():cid(83):null():default('\'N/A\''),
+        HardwareVersion = Col.TextField():cid(84):null(),
+        PowerState = Col.TextField():cid(85):null():default('\'N/A\''),
+        VOUTDebounceMilliseconds = Col.IntegerField():cid(86):null():max_length(32),
+        DepthOfDischargeVolts = Col.IntegerField():cid(87):null():max_length(32),
+        CapacityMicrofarads = Col.IntegerField():cid(88):null():max_length(32),
+        PhysicalInterface = Col.TextField():cid(89):null(),
+        RefFrudata = Col.JsonField():cid(90):null(),
+        UnsupportedProperties = Col.JsonField():cid(91):null(),
+        AlarmStatus = Col.IntegerField():cid(92):null():max_length(32),
+        PreAlarmStatus = Col.IntegerField():cid(93):null():max_length(32),
+        RefSMCChip = Col.JsonField():cid(94):null(),
+        UpgradeSupported = Col.BooleandField():cid(95):null():default(true),
+        InputState = Col.IntegerField():cid(96):null():max_length(8)
     }):create_if_not_exist(datas and datas['t_onepower'])
     obj.PsuSlot = db:Table('t_psu_slot', {
         SlotNumber = Col.IntegerField():cid(1):primary_key():max_length(8),

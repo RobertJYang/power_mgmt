@@ -746,6 +746,24 @@
                 "bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl": [
                     "OutputPowerLimitWatts"
                 ],
+                "bmc.kepler.Chassis.PowerSubsystem.PowerSupply.Metrics": [
+                    "EnergykWh",
+                    "EnergySensorResetTime",
+                    "EnergyApparentkVAh",
+                    "EnergyLifetimekWh",
+                    "EnergyReactivekVARh",
+                    "InputCurrentAmpsCrestFactor",
+                    "InputCurrentAmpsTHDPercent",
+                    "InputPowerWattsApparentVA",
+                    "InputPowerWattsPhaseAngleDegrees",
+                    "InputPowerWattsPowerFactor",
+                    "InputPowerWattsReactiveVAR",
+                    "InputVoltageCrestFactor",
+                    "OutputPowerWattsApparentVA",
+                    "OutputPowerWattsPhaseAngleDegrees",
+                    "OutputPowerWattsPowerFactor",
+                    "OutputPowerWattsReactiveVAR"
+                ],
                 "bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures": [
                     "EnvTemperatureCelsius",
                     "PrimaryChipTemperatureCelsius",

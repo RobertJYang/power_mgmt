@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2025 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -30,6 +30,7 @@ local PowerMgmtTypes = require 'power_mgmt.json_types.PowerMgmt'
 local OnePowerTypes = require 'power_mgmt.json_types.OnePower'
 local OnePowerMetricsTypes = require 'power_mgmt.json_types.OnePowerMetrics'
 local OutputControlTypes = require 'power_mgmt.json_types.OutputControl'
+local PowerSupplyMetricsTypes = require 'power_mgmt.json_types.PowerSupplyMetrics'
 local TemperaturesTypes = require 'power_mgmt.json_types.Temperatures'
 local StatusTypes = require 'power_mgmt.json_types.Status'
 local EfficiencyCurveTypes = require 'power_mgmt.json_types.EfficiencyCurve'
@@ -73,6 +74,7 @@ local OnePower = mdb.register_object('/bmc/kepler/Systems/:SystemId/PowerMgmt/:I
     {name = 'bmc.kepler.Systems.PowerMgmt.OnePower', interface = OnePowerTypes.interface},
     {name = 'bmc.kepler.Systems.PowerMgmt.OnePower.Metrics', interface = OnePowerMetricsTypes.interface},
     {name = 'bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl', interface = OutputControlTypes.interface},
+    {name = 'bmc.kepler.Chassis.PowerSubsystem.PowerSupply.Metrics', interface = PowerSupplyMetricsTypes.interface},
     {name = 'bmc.kepler.Systems.PowerMgmt.OnePower.Temperatures', interface = TemperaturesTypes.interface},
     {name = 'bmc.kepler.Systems.PowerMgmt.OnePower.Status', interface = StatusTypes.interface},
     {name = 'bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve', interface = EfficiencyCurveTypes.interface},
@@ -178,6 +180,10 @@ end
 
 function power_mgmt_service:ImplOnePowerOutputControlSetOutputPowerLimitWatts(cb)
     model.ImplOnePowerOutputControlSetOutputPowerLimitWatts(cb)
+end
+
+function power_mgmt_service:ImplOnePowerPowerSupplyMetricsReset(cb)
+    model.ImplOnePowerPowerSupplyMetricsReset(cb)
 end
 
 function power_mgmt_service:ImplOnePowerStatusSetSleepMode(cb)
