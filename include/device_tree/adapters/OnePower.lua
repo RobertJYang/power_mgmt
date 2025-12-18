@@ -557,17 +557,17 @@ function psu:update_fru_data(value)
     self.frudata = ret
 
     local prop = {}
-    local value = {}
+    local fru_value = {}
     for elabel_prop, val in pairs(self.frudata) do
         table.insert(prop, elabel_prop)
-        table.insert(value, val)
+        table.insert(fru_value, val)
     end
 
     -- 增加失败重试，在方法调用失败之后等待3s，重新发起更新，重试次数为100次
     local RETRY_TIMES = 100
     for _ = 1, RETRY_TIMES do
         ok, ret = pcall(function()
-            return self.RefFrudata:Update(ctx.new(), prop, value)
+            return self.RefFrudata:Update(ctx.new(), prop, fru_value)
         end)
         if ok then
             log:notice('PS%s set frudata successfully', self.ps_id)
