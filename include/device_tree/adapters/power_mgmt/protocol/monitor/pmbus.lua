@@ -146,7 +146,8 @@ return function (obj)
             return
         end
 
-        if self:is_present() and self.comm_status[HEALTH_UPDATE_FAIL] and self.comm_status[POWER_WATTS_UPDATE_FAIL] then
+        if self:is_present() and self.comm_status[HEALTH_UPDATE_FAIL] == 1 and
+            self.comm_status[POWER_WATTS_UPDATE_FAIL] == 1 then
             log:debug('update communication_status to 1')
             self:dal_refresh_property('communication_status', 1)
         else
