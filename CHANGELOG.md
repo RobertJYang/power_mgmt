@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.153] - 2025-12-18
+修复电源必现告警
+
 ## [1.70.152] - 2025-12-18
 cleancode
 
