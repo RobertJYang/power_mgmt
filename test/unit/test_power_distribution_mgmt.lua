@@ -8,6 +8,20 @@ local c_psu_object = require 'device.psu'
 -- PowerDistributionMgmt 测试用例
 TestPowerDistributionMgmt = {}
 
+local function mock_cabinet_software_type()
+    local old_get_instance = power_mgmt_utils.get_instance
+    power_mgmt_utils.get_instance = function ()
+        return {
+            get_chassis_type = function ()
+                return enums.SOFTWARE_TYPE.CABINET
+            end
+        }
+    end
+    return function ()
+        power_mgmt_utils.get_instance = old_get_instance
+    end
+end
+
 -- 场景：新增 PowerDistribution 对象时，按 Id 正常加入缓存
 function TestPowerDistributionMgmt:test_object_add_callback_add_new_object()
     local power_distribution_mgmt = require 'power_distribution_mgmt'
