@@ -8,8 +8,26 @@
 -- See the Mulan PSL v2 for more details.
 
 local lu = require 'luaunit'
+local power_mgmt_app = require 'power_mgmt_app'
+local c_psu_object = require 'device.psu'
+local enums = require 'macros.power_mgmt_enums'
+local power_mgmt_utils = require 'power_mgmt_utils'
 
 TestPowerMgmtApp = {}
+
+local function mock_cabinet_software_type()
+    local old_get_instance = power_mgmt_utils.get_instance
+    power_mgmt_utils.get_instance = function ()
+        return {
+            get_chassis_type = function ()
+                return enums.SOFTWARE_TYPE.CABINET
+            end
+        }
+    end
+    return function ()
+        power_mgmt_utils.get_instance = old_get_instance
+    end
+end
 
 function TestPowerMgmtApp:test_init_debug_service()
     local power_mgmt_app = require 'power_mgmt_app'
@@ -189,6 +207,9 @@ function TestPowerMgmtApp:test_reset_power_distribution_metrics()
     local expected_time_str = '2009-02-13T23:31:30Z'
     mc_utils.date_format = function(sec, format, utc) return expected_time_str end
     
+    -- 模拟机柜软件类型
+    local restore = mock_cabinet_software_type()
+    
     -- 测试用对象
     local test_obj = {
         EnergykWh = 100.5,
@@ -211,6 +232,7 @@ function TestPowerMgmtApp:test_reset_power_distribution_metrics()
     -- 恢复原始函数
     mc_utils.time = original_time
     mc_utils.date_format = original_date_format
+    restore()
 end
 
 function TestPowerMgmtApp:test_set_power_distribution_transfer_control()
@@ -220,6 +242,9 @@ function TestPowerMgmtApp:test_set_power_distribution_transfer_control()
     -- 模拟c_psu_object.collection.fold方法
     local c_psu_object = require 'device.psu'
     lu.assertEquals(c_psu_object ~= nil, true)
+    
+    -- 模拟机柜软件类型
+    local restore = mock_cabinet_software_type()
     
     -- 仅测试没有set_power_supply_circuit方法的PSU对象的情况
     c_psu_object.collection.fold = function(self, func)
@@ -235,5 +260,62 @@ function TestPowerMgmtApp:test_set_power_distribution_transfer_control()
     end)
     
     lu.assertEquals(ok, true)
+    
+    -- 恢复原始函数
+    restore()
 end
+
+function TestPowerMgmtApp:test_create_pdu_object()
+    local power_mgmt_app = require 'power_mgmt_app'
+    local base_service = require 'power_mgmt.service'
+    lu.assertEquals(power_mgmt_app ~= nil, true)
+    
+    -- 模拟机柜软件类型
+    local restore = mock_cabinet_software_type()
+    
+    -- 模拟CreatePowerDistribution方法
+    local create_power_distribution_called = false
+    power_mgmt_app.CreatePowerDistribution = function(self)
+        create_power_distribution_called = true
+    end
+    
+    -- 模拟power_distribution_mgmt和object_add_callback
+    local object_add_callback_called = false
+    local created_object
+    power_mgmt_app.power_distribution_mgmt = {
+        object_add_callback = function(self, object)
+            object_add_callback_called = true
+            -- object参数已经是创建好的对象，不需要再调用回调
+            created_object = object
+        end
+    }
+    
+    -- 模拟base_service:CreatePowerDistributionId
+    local original_create_power_distribution_id = base_service.CreatePowerDistributionId
+    base_service.CreatePowerDistributionId = function(self, id, callback)
+        -- 创建一个模拟对象
+        local obj = {}
+        -- 调用回调函数设置对象属性
+        callback(obj)
+        return obj  -- 返回创建的对象
+    end
+    
+    -- 调用被测试函数
+    power_mgmt_app:create_pdu_object()
+    
+    -- 验证结果
+    lu.assertEquals(create_power_distribution_called, true)
+    lu.assertEquals(object_add_callback_called, true)
+    lu.assertEquals(created_object ~= nil, true)
+    lu.assertEquals(created_object.EquipmentType, "PowerShelf")
+    lu.assertEquals(created_object.ObjectName, "PowerShelf1")
+    
+    -- 恢复原始函数
+    power_mgmt_app.CreatePowerDistribution = nil
+    power_mgmt_app.power_distribution_mgmt = nil
+    base_service.CreatePowerDistributionId = original_create_power_distribution_id
+    restore()
+end
+
+
 

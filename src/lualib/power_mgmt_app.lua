@@ -116,10 +116,14 @@ function cpower_mgmt:create_circuit_object(class_name, csr_obj, position)
 end
 
 function cpower_mgmt:create_pdu_object()
-    self.power_distribution_mgmt:object_add_callback(base_service:CreatePowerDistributionId(1, function (object)
-        object.EquipmentType = "PowerShelf"
-        object.ObjectName = "PowerShelf1"
-    end))
+    local software_type = utils.get_instance():get_chassis_type()
+    if software_type == enums.SOFTWARE_TYPE.CABINET then
+        self:CreatePowerDistribution()
+        self.power_distribution_mgmt:object_add_callback(base_service:CreatePowerDistributionId(1, function (object)
+            object.EquipmentType = "PowerShelf"
+            object.ObjectName = "PowerShelf1"
+        end))
+    end
 end
 
 function cpower_mgmt:on_add_object(class_name, object, position)
@@ -228,7 +232,6 @@ function cpower_mgmt:init()
     if self.debug_service_enable then
         self:register_debug_rpc_methods()
     end
-    self:CreatePowerDistribution()
     self:create_pdu_object()
     -- 创建PowerSupplies资源树,当前用于psu风扇转速下发
     self:CreatePowerSupplies(1)
