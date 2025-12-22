@@ -1441,7 +1441,15 @@
                         "usage": []
                     },
                     "UserLabel": {
-                        "usage": []
+                        "privilege": {
+                            "read": [
+                                "ReadOnly"
+                            ],
+                            "write": [
+                                "PowerMgmt"
+                            ]
+                        },
+                        "usage": []   
                     },
                     "EquipmentType": {
                         "usage": []

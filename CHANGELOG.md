@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.156] - 2025-12-22
+bmc.kepler.PowerEquipment.PowerDistribution下UserLabel属性增加PowerMgmt写权限
+
 ## [1.70.155] - 2025-12-19
 CreatePowerDistribution增加机型判断
 
