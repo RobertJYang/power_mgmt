@@ -2524,6 +2524,7 @@ local PowerDistributionId = {
                 ['options'] = {['emitsChangedSignal'] = 'false'},
                 ['minLength'] = 1,
                 ['maxLength'] = 20,
+                ['privilege'] = {['read'] = {'ReadOnly'}, ['write'] = {'PowerMgmt'}},
                 ['validator'] = power_distribution_intf_types.UserLabel
             },
             ['EquipmentType'] = {
@@ -2884,7 +2885,10 @@ local PowerDistributionId = {
             },
             ['privileges'] = {
                 ['path'] = privilege.ReadOnly,
-                ['props'] = {['AssetTag'] = {['read'] = privilege.ReadOnly, ['write'] = privilege.PowerMgmt}}
+                ['props'] = {
+                    ['UserLabel'] = {['read'] = privilege.ReadOnly, ['write'] = privilege.PowerMgmt},
+                    ['AssetTag'] = {['read'] = privilege.ReadOnly, ['write'] = privilege.PowerMgmt}
+                }
             },
             ['interface_types'] = power_distribution_intf_types
         },
