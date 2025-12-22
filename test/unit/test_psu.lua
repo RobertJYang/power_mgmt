@@ -993,3 +993,62 @@ function TestPsu:test_set_life_prediction_count_index_failed()
     lu.assertTrue(ok)
     lu.assertEquals(ret, "")
 end
+
+function TestPsu:test_refresh_psu_info()
+    local c_psu_object_mock = {
+        next_tick = function (_, cb)
+            cb()
+        end,
+        update_firmware_info = function ()
+        end,
+        Power = {
+            methods = {
+                UpdatePowerSupplyInfo = function ()
+                end,
+                GetFruData = function ()
+                end
+            }
+        },
+        system_power_instance = {
+            get_psu_fru_config = function ()
+            end
+        }
+    }
+    local ok, _ = pcall(function()
+        return c_psu_object.refresh_psu_info(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+end
+
+function TestPsu:test_clear_psu_run_data()
+    local c_psu_object_mock = {
+        InputPowerWatts = 100,
+        OutputPowerWatts = 50,
+        InputCurrentAmps = 5,
+        OutputCurrentAmps = 2,
+        InputVoltage = 220,
+        OutputVoltage = 54,
+        Rate = 2000,
+        EnvTemperatureCelsius = 25,
+        InletTemperatureCelsius = 25,
+        InnerTemperatureCelsius = 25,
+        PrimaryChipTemperatureCelsius = 25,
+        SecondaryChipTemperatureCelsius = 25,
+    }
+    local ok = pcall(function()
+        return c_psu_object.clear_psu_run_data(c_psu_object_mock)
+    end)
+    lu.assertTrue(ok)
+    lu.assertEquals(c_psu_object_mock.InputPowerWatts, 0)
+    lu.assertEquals(c_psu_object_mock.OutputPowerWatts, 0)
+    lu.assertEquals(c_psu_object_mock.InputCurrentAmps, 0)
+    lu.assertEquals(c_psu_object_mock.OutputCurrentAmps, 0)
+    lu.assertEquals(c_psu_object_mock.InputVoltage, 0)
+    lu.assertEquals(c_psu_object_mock.OutputVoltage, 0)
+    lu.assertEquals(c_psu_object_mock.Rate, 0)
+    lu.assertEquals(c_psu_object_mock.EnvTemperatureCelsius, 0)
+    lu.assertEquals(c_psu_object_mock.InletTemperatureCelsius, 0)
+    lu.assertEquals(c_psu_object_mock.InnerTemperatureCelsius, 0)
+    lu.assertEquals(c_psu_object_mock.PrimaryChipTemperatureCelsius, 0)
+    lu.assertEquals(c_psu_object_mock.SecondaryChipTemperatureCelsius, 0)
+end

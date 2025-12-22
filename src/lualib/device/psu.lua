@@ -661,15 +661,38 @@ function psu_manager:tpsu_status_low_changed_callback()
     self.last_tspu_status_low = self.TPSUStatusLow
 end
 
+function psu_manager:clear_psu_run_data()
+    self.InputPowerWatts = 0
+    self.OutputPowerWatts = 0
+    self.InputCurrentAmps = 0
+    self.OutputCurrentAmps = 0
+    self.InputVoltage = 0
+    self.OutputVoltage = 0
+    self.Rate = 0
+    self.EnvTemperatureCelsius = 0
+    self.InletTemperatureCelsius = 0
+    self.InnerTemperatureCelsius = 0
+    self.PrimaryChipTemperatureCelsius = 0
+    self.SecondaryChipTemperatureCelsius = 0
+end
+
+function psu_manager:refresh_psu_info()
+    self:next_tick(function ()
+        self.Power.methods.UpdatePowerSupplyInfo()
+        self:update_firmware_info()
+        local config_value = self.system_power_instance:get_psu_fru_config()
+        self.Power.methods.GetFruData(config_value)
+    end)
+end
+
 function psu_manager:prop_listening_register()
     self:listen('CommunicationStatus', function ()
         log:notice('The commuinication status of PSU%s changes from %s to %s', self.ps_id,
             self.last_comm_status, self.CommunicationStatus)
         if self.last_comm_status == 1 and self.CommunicationStatus == 0 then
-            self.Power.methods.UpdatePowerSupplyInfo()
-            self:update_firmware_info()
-            local config_value = self.system_power_instance:get_psu_fru_config()
-            self.Power.methods.GetFruData(config_value)
+            self:refresh_psu_info()
+        elseif self.last_comm_status == 0 and self.CommunicationStatus == 1 then
+            self:clear_psu_run_data()
         end
         self.last_comm_status = self.CommunicationStatus
     end)

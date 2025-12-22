@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.157] - 2025-12-22
+修复电源通讯丢失功率显示正常
+
 ## [1.70.156] - 2025-12-22
 bmc.kepler.PowerEquipment.PowerDistribution下UserLabel属性增加PowerMgmt写权限
 
