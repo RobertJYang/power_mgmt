@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.158] - 2025-12-22
+修复组件内存监控文件创建失败
+
 ## [1.70.157] - 2025-12-22
 修复电源通讯丢失功率显示正常
 
