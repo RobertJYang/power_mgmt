@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.160] - 2025-12-25
+修复组件启动超时
+
 ## [1.70.159] - 2025-12-24
 修复数据采集获取电源数量和redfish获取的数量不一致
 
