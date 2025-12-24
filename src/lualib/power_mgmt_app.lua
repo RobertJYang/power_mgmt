@@ -175,27 +175,6 @@ function cpower_mgmt:ctor()
     self.circuit_mgmt = circuit_mgmt.new()
     self.power_mgmt:set_obj(base_service:CreatePowerMgmt(1, function (object) object.ObjectName = 'PowerMgmt_0'
         object.IsManufacturerMismatch = false object.IsModelMismatch = false end))
-    self.object_manage:start()
-    -- 注册对象响应回调函数
-    -- 添加对象回调
-    object_manage.on_add_object(self.bus, function(class_name, object, position)
-        self:on_add_object(class_name, object, position)
-    end)
-    -- 删除对象回调
-    object_manage.on_delete_object(self.bus, function(class_name, object, position)
-        self:on_delete_object(class_name, object, position)
-    end)
-    -- 添加对象完成回调
-    object_manage.on_add_object_complete(self.bus, function(position)
-        log:notice('[power_mgmt] add object complete, position: %s', position)
-    end)
-    -- 删除对象完成回调
-    object_manage.on_delete_object_complete(self.bus, function(position)
-    end)
-    self.power_upgrade = power_upgrade.new()
-    self.external_interface = external_interface.get_instance(self.bus)
-    lock_chip.new()
-
 end
 
 function cpower_mgmt:check_dependencies()
@@ -206,36 +185,58 @@ end
 
 function cpower_mgmt:init()
     log:debug('===== power service init =======')
-    cpower_mgmt.super.init(self)
-    self:init_debug_service(self.bus)
-    self:check_dependencies()
-    signal.init(self.db)
-    self.psu_service:init()
-    self.log_service:init()
-    self:register_reboot_methods()
-    self:register_rpc_methods()
-    power_ipmi.register(function(ipmi_req, local_func)
-        self:register_ipmi_cmd(ipmi_req, local_func)
-    end)
-    intf_debug.on_dump(function (...)
-        self.log_service:dump_log(...)
-        self.capacitor_mgmt:dump_log()
-    end)
-    config_server.new(self.db, self.bus)
-    if starter_ok and debug_client_ok then
-        -- 拉起malloc_info采集工具，每个进程只能一个组件拉起一次
-        local starter_obj = starter.new(debug_client, debug_client.GetPerformanceObjects,
-            debug_client.OnPerformancePropertiesChanged)
-        pcall(starter_obj.start, starter_obj, 'energy')
-    end
+    skynet.fork(function ()
+        self.object_manage:start()
+        -- 注册对象响应回调函数
+        -- 添加对象回调
+        object_manage.on_add_object(self.bus, function(class_name, object, position)
+            self:on_add_object(class_name, object, position)
+        end)
+        -- 删除对象回调
+        object_manage.on_delete_object(self.bus, function(class_name, object, position)
+            self:on_delete_object(class_name, object, position)
+        end)
+        -- 添加对象完成回调
+        object_manage.on_add_object_complete(self.bus, function(position)
+            log:notice('[power_mgmt] add object complete, position: %s', position)
+        end)
+        -- 删除对象完成回调
+        object_manage.on_delete_object_complete(self.bus, function(position)
+        end)
+        self.power_upgrade = power_upgrade.new()
+        self.external_interface = external_interface.get_instance(self.bus)
+        lock_chip.new()
+        cpower_mgmt.super.init(self)
+        self:init_debug_service(self.bus)
+        self:check_dependencies()
+        signal.init(self.db)
+        self.psu_service:init()
+        self.log_service:init()
+        self:register_reboot_methods()
+        self:register_rpc_methods()
+        power_ipmi.register(function(ipmi_req, local_func)
+            self:register_ipmi_cmd(ipmi_req, local_func)
+        end)
+        intf_debug.on_dump(function (...)
+            self.log_service:dump_log(...)
+            self.capacitor_mgmt:dump_log()
+        end)
+        config_server.new(self.db, self.bus)
+        if starter_ok and debug_client_ok then
+            -- 拉起malloc_info采集工具，每个进程只能一个组件拉起一次
+            local starter_obj = starter.new(debug_client, debug_client.GetPerformanceObjects,
+                debug_client.OnPerformancePropertiesChanged)
+            pcall(starter_obj.start, starter_obj, 'energy')
+        end
 
-    if self.debug_service_enable then
-        self:register_debug_rpc_methods()
-    end
-    self:create_pdu_object()
-    -- 创建PowerSupplies资源树,当前用于psu风扇转速下发
-    self:CreatePowerSupplies(1)
-    self:main()
+        if self.debug_service_enable then
+            self:register_debug_rpc_methods()
+        end
+        self:create_pdu_object()
+        -- 创建PowerSupplies资源树,当前用于psu风扇转速下发
+        self:CreatePowerSupplies(1)
+        self:main()
+    end)
 end
 
 function cpower_mgmt:init_debug_service(bus)
