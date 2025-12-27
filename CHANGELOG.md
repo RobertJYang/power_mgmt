@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.161] - 2025-12-26
+修复DC4000W电源固件升级失败问题
+
 ## [1.70.160] - 2025-12-25
 修复组件启动超时
 
