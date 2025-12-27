@@ -154,6 +154,12 @@ pmbus.firmware = {
     QB_SOFT   = 0x20
 }
 
+local PS_STANDARD_READ = {
+    DC_VERSION_OFFSET  = 0xe4,
+    PFC_VERSION_OFFSET = 0xe7,
+    QB_VERSION_OFFSET = 0xf3
+}
+
 local function get_pbit(val)
     return 1 << val
 end
@@ -785,6 +791,30 @@ function pmbus:upgrade(upgrade_path, upgrade_process, para_tab)
         log:notice('upgrade ps%u successfully', self.ps_id)
     end
     return upgrade_ret
+end
+
+-- 查询软件版本
+function pmbus:inquiry_psu_version(soft_info)
+    local cmd = ({
+        [fw_def.FIRMWARE.DCDC_SOFT] = PS_STANDARD_READ.DC_VERSION_OFFSET,
+        [fw_def.FIRMWARE.PFC_SOFT] = PS_STANDARD_READ.PFC_VERSION_OFFSET,
+        [fw_def.FIRMWARE.QB_SOFT] = PS_STANDARD_READ.PFC_VERSION_OFFSET
+    })[soft_info.soft_id]
+    if not cmd then
+        log:error("inquiry_psu_version is error, soft_id %s", soft_info.soft_id)
+        return ''
+    end
+    for _ = 1, fw_def.GET_RESULT_RETRY do
+        local ok, rsp = pcall(function()
+            return self:chip_wordread(cmd)
+        end)
+        if ok then
+            log:notice("qurey softid:%s version ok, version is %s", soft_info.soft_id, rsp)
+            return nil
+        end
+        c_tasks.get_instance():sleep_ms(100)
+    end
+    return ''
 end
 
 function pmbus:time_service()
