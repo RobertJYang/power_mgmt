@@ -166,7 +166,6 @@ function cpower_mgmt:ctor()
     self.log_service = log_service.new(self.bus, self.db)
     self.metric_collect = metric_collect.new(self.bus)
     self.power_mgmt_bus = power_mgmt_bus.new(self.bus)
-    self.object_manage = c_object_manage.new(self.db, self.bus, true)
     self.power_mgmt = power_mgmt.new()
     self.power_supplies = power_supplies.new(self.db)
     self.power_mgmt_metric = power_mgmt_metric.new()
@@ -186,11 +185,13 @@ end
 function cpower_mgmt:init()
     log:debug('===== power service init =======')
     skynet.fork(function ()
+        self.object_manage = c_object_manage.new(self.db, self.bus, true)
         self.object_manage:start()
         -- 注册对象响应回调函数
         -- 添加对象回调
         object_manage.on_add_object(self.bus, function(class_name, object, position)
             self:on_add_object(class_name, object, position)
+            log:notice('[power_mgmt] add object, class_name: %s, position: %s', class_name, position)
         end)
         -- 删除对象回调
         object_manage.on_delete_object(self.bus, function(class_name, object, position)

@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.162] - 2025-12-29
+修复自发现对象概率性添加失败
+
 ## [1.70.161] - 2025-12-26
 修复DC4000W电源固件升级失败问题
 
