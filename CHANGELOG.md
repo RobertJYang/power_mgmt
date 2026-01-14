@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.163] - 2026-01-14
+修复pmbus获取电源风扇转速问题(issue203)
+
 ## [1.70.162] - 2025-12-29
 修复自发现对象概率性添加失败
 
