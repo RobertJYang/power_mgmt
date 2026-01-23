@@ -490,6 +490,32 @@ function psu_slot:time_service_task()
     end
 end
 
+function psu_slot:power_supply_channel_task()
+    local ret, err
+    while true do
+        ret, err = self:get_dynamic_data('power_supply_channel')
+        if ret ~= E_OK then
+            log:debug('PS%s failed to read PowerSupplyChannel, err: %s.', self.ps_id, err)
+        end
+        self:sleep_ms(1000)
+    end
+end
+
+function psu_slot:power_circuit_status_task()
+    local ret, err
+    while true do
+        ret, err = self:get_dynamic_data('main_circuit_vin_status')
+        if ret ~= E_OK then
+            log:debug('PS%s failed to read MainCircuitVINStatus, err: %s.', self.ps_id, err)
+        end
+        ret, err = self:get_dynamic_data('backup_circuit_vin_status')
+        if ret ~= E_OK then
+            log:debug('PS%s failed to read BackupCircuitVINStatus, err: %s.', self.ps_id, err)
+        end
+        self:sleep_ms(1000)
+    end
+end
+
 function psu_slot:power_monitor_entry()
     table.insert(self.monitor_tasks, self:next_tick(
         function()
@@ -510,6 +536,16 @@ function psu_slot:power_monitor_entry()
     table.insert(self.monitor_tasks, self:next_tick(
         function()
             self:time_service_task()
+        end
+    ))
+    table.insert(self.monitor_tasks, self:next_tick(
+        function()
+            self:power_supply_channel_task()
+        end
+    ))
+    table.insert(self.monitor_tasks, self:next_tick(
+        function()
+            self:power_circuit_status_task()
         end
     ))
 end
@@ -557,6 +593,10 @@ end
 
 function psu_slot:start()
     self:presence_detect()
+end
+
+function psu_slot:set_power_supply_circuit(circuit)
+    self.protocol:set_power_supply_circuit(circuit)
 end
 
 return psu_slot

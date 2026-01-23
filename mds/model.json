@@ -216,6 +216,11 @@
                         "usage": [
                             "CSR"
                         ]
+                    },
+                    "InputNum": {
+                        "usage": [
+                            "CSR"
+                        ]
                     }
                 },
                 "methods": {

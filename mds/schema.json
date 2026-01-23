@@ -335,6 +335,19 @@
                         }
                     ]
                 },
+                "InputNum": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "enum": [
+                                1,
+                                2
+                            ]
+                        }
+                    ]
+                },
                 "OutputPowerWatts": {
                     "allOf": [
                         {
@@ -729,6 +742,7 @@
                     "RelaySwitchedCount",
                     "WorkMode",
                     "DeepSleepStandbyPowerWatts",
+                    "InputNum",
                     "RedundancyGroupId",
                     "InputVoltageType"
                 ],
@@ -1315,7 +1329,8 @@
                     "SourceType",
                     "IsPartOfSysPower",
                     "RelaySwitchedCount",
-                    "DeepSleepStandbyPowerWatts"
+                    "DeepSleepStandbyPowerWatts",
+                    "InputNum"
                 ],
                 "bmc.kepler.Systems.PowerMgmt.OnePower.Metrics": [
                     "OutputPowerWatts",

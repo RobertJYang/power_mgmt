@@ -82,6 +82,10 @@ local VOUT_EXPONENT<const> = 5
 local TWO_BYTE<const> = 16
 local ONE_BYTE<const> = 8
 local POWER_OPERATION_RESET<const> = 0x00
+local SUPPLY_CIRCUIT_A <const> = 0
+local SUPPLY_CIRCUIT_B <const> = 1
+local SUPPLY_CIRCUIT_A_CMD <const> = 1
+local SUPPLY_CIRCUIT_B_CMD <const> = 2
 
 -- 电源寄存器地址
 pmbus.cmd = {
@@ -131,6 +135,7 @@ pmbus.cmd = {
     MFR_SPEC_02         = 0xF2,
     MFR_SPEC_03         = 0xF3,
     MFR_SPEC_04         = 0xF4,
+    SUPPLY_CIRCUIT      = 0xF8,
     TIME_SERVICE        = 0xFA,
     LOAD_INFO_INQUIRY   = 0xFB,
     LOAD_CTRL           = 0xFC,
@@ -1011,6 +1016,43 @@ function pmbus:time_service()
         self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60,
             'time service failed, psid: %d, error info: %s', self.ps_id, resp)
     end
+end
+
+function pmbus:set_power_supply_circuit(circuit)
+    if circuit ~= SUPPLY_CIRCUIT_A and circuit ~= SUPPLY_CIRCUIT_B then
+        log:error('Invalid supply circuit: %s.', circuit)
+        error('Invalid supply circuit')
+    end
+
+    local req_circuit = circuit == SUPPLY_CIRCUIT_A and SUPPLY_CIRCUIT_A_CMD or SUPPLY_CIRCUIT_B_CMD
+    local ok, recv_data = pcall(self.chip_bytewrite, self, self.cmd.SUPPLY_CIRCUIT, req_circuit)
+    if not ok then
+        log:error('PS%s failed to set supply circuit(%s), error: %s.', self.ps_id, circuit, recv_data)
+        error('Set supply circuit failed')
+    end
+    log:notice('PS%s set supply circuit(%s) successfully.', self.ps_id, circuit)
+end
+
+function pmbus:get_power_supply_channel()
+    return self:chip_byteread(self.cmd.SUPPLY_CIRCUIT) == SUPPLY_CIRCUIT_B_CMD and SUPPLY_CIRCUIT_B or SUPPLY_CIRCUIT_A
+end
+
+function pmbus:get_main_circuit_vin_status()
+    local fault_status = self.health_event.input_dual_voltage_fault
+    if fault_status ~= nil then
+        return fault_status & 0xFF
+    end
+    log:error('PS%s failed to get main circuit vin status.', self.ps_id)
+    error('Get main circuit vin status failed')
+end
+
+function pmbus:get_backup_circuit_vin_status()
+    local fault_status = self.health_event.input_dual_voltage_fault
+    if fault_status ~= nil then
+        return (fault_status >> 8) & 0xFF
+    end
+    log:error('PS%s failed to get backup circuit vin status.', self.ps_id)
+    error('Get backup circuit vin status failed')
 end
 
 return pmbus

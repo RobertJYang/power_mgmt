@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2026 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -104,6 +104,56 @@ function TRedundancyGroupId:unpack(_)
 end
 
 OnePower.RedundancyGroupId = TRedundancyGroupId
+
+---@class OnePower.InputNum
+---@field InputNum integer
+local TInputNum = {}
+TInputNum.__index = TInputNum
+TInputNum.group = {}
+
+local function TInputNum_from_obj(obj)
+    return setmetatable(obj, TInputNum)
+end
+
+function TInputNum.new(InputNum)
+    return TInputNum_from_obj({InputNum = InputNum or 1})
+end
+---@param obj OnePower.InputNum
+function TInputNum:init_from_obj(obj)
+    self.InputNum = obj.InputNum or 1
+end
+
+function TInputNum:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TInputNum.group)
+end
+
+TInputNum.from_obj = TInputNum_from_obj
+
+TInputNum.proto_property = {'InputNum'}
+
+TInputNum.default = {0}
+
+TInputNum.struct = {{name = 'InputNum', is_array = false, struct = nil}}
+
+function TInputNum:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'InputNum', self.InputNum, 'uint8', true, errs, need_convert)
+
+    if self.InputNum ~= nil then
+        validate.Enum(prefix .. 'InputNum', self.InputNum, '', {1, 2}, errs, need_convert)
+    end
+
+    TInputNum:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TInputNum.proto_property, errs, need_convert)
+    return self
+end
+
+function TInputNum:unpack(_)
+    return self.InputNum
+end
+
+OnePower.InputNum = TInputNum
 
 ---@class OnePower.DeepSleepStandbyPowerWatts
 ---@field DeepSleepStandbyPowerWatts integer
@@ -1384,7 +1434,8 @@ OnePower.interface = mdb.register_interface('bmc.kepler.Systems.PowerMgmt.OnePow
     SourceType = {'y', nil, true, nil},
     IsPartOfSysPower = {'b', {}, true, true},
     RelaySwitchedCount = {'q', {}, true, nil},
-    DeepSleepStandbyPowerWatts = {'q', {}, true, 65535}
+    DeepSleepStandbyPowerWatts = {'q', {}, true, 65535},
+    InputNum = {'y', nil, true, 1}
 }, {
     SetPowerWorkMode = {'a{ss}y', 'y', TSetPowerWorkModeReq, TSetPowerWorkModeRsp},
     Reset = {'a{ss}s', '', TResetReq, TResetRsp},

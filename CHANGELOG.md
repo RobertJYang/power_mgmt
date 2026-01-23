@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.164] - 2026-1-23
+支持PMBUS电源主备路查询与设置
+
 ## [1.70.163] - 2026-01-14
 修复pmbus获取电源风扇转速问题(issue203)
 
