@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2026 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -486,6 +486,14 @@ local OnePower = {
                 ['default'] = 65535,
                 ['usage'] = {'CSR'},
                 ['validator'] = one_power_intf_types.DeepSleepStandbyPowerWatts
+            },
+            ['InputNum'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['enum'] = {1, 2},
+                ['default'] = 1,
+                ['usage'] = {'CSR'},
+                ['validator'] = one_power_intf_types.InputNum
             },
             ['RedundancyGroupId'] = {
                 ['baseType'] = 'U8',
@@ -1089,6 +1097,7 @@ local OnePower = {
                 ['RelaySwitchedCount'] = one_power_intf_types.RelaySwitchedCount.default[1],
                 ['WorkMode'] = one_power_intf_types.WorkMode.default[1],
                 ['DeepSleepStandbyPowerWatts'] = 65535,
+                ['InputNum'] = 1,
                 ['RedundancyGroupId'] = one_power_intf_types.RedundancyGroupId.default[1],
                 ['InputVoltageType'] = one_power_intf_types.InputVoltageType.default[1]
             },
@@ -1444,6 +1453,13 @@ local PowerConverter = {
                 ['options'] = {['emitsChangedSignal'] = 'false'},
                 ['default'] = 65535,
                 ['validator'] = one_power_intf_types.DeepSleepStandbyPowerWatts
+            },
+            ['InputNum'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['enum'] = {1, 2},
+                ['default'] = 1,
+                ['validator'] = one_power_intf_types.InputNum
             }
         },
         ['bmc.kepler.Systems.PowerMgmt.OnePower.Metrics'] = {
@@ -1825,7 +1841,8 @@ local PowerConverter = {
                 ['SourceType'] = one_power_intf_types.SourceType.default[1],
                 ['IsPartOfSysPower'] = true,
                 ['RelaySwitchedCount'] = one_power_intf_types.RelaySwitchedCount.default[1],
-                ['DeepSleepStandbyPowerWatts'] = 65535
+                ['DeepSleepStandbyPowerWatts'] = 65535,
+                ['InputNum'] = 1
             },
             ['privileges'] = {['path'] = privilege.ReadOnly, ['methods'] = {['SetPowerWorkMode'] = privilege.PowerMgmt}},
             ['interface_types'] = one_power_intf_types
