@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+ ## [1.70.165] - 2026-2-4
+修复psu拔插后无法获取信息的问题
+
 ## [1.70.164] - 2026-1-23
 支持PMBUS电源主备路查询与设置
 

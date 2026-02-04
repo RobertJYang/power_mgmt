@@ -8,6 +8,7 @@
 -- See the Mulan PSL v2 for more details.
 
 local class = require 'mc.class'
+local class_mgnt = require 'mc.class_mgnt'
 local c_service = require 'power_mgmt.service'
 local psu_service = require 'psu_service'
 local power_upgrade = require 'power_upgrade'
@@ -151,6 +152,9 @@ end
 
 function cpower_mgmt:on_delete_object(class_name, object, position)
     (({
+        ['OnePower'] = function ()
+            self:delete_debug_service(class_name, object)
+        end,
         ['PsuSlot'] = function()
             self.psu_service:delete_psu_slot_object(class_name, object)
         end
@@ -160,6 +164,7 @@ end
 function cpower_mgmt:ctor()
     utils.new()
     self.debug_service_enable = false
+    self.debug_service_list = {}
     -- 类初始化
     self.system_power = system_power.new(self.local_db)
     self.psu_service = psu_service.get_instance(self.bus)
@@ -251,13 +256,36 @@ function cpower_mgmt:init_debug_service(bus)
     self.debug_service_enable = false
 end
 
+local function get_debug_object_name(psu_object_name)
+    local obj_name = split(psu_object_name, '_')
+    obj_name[1] = obj_name[1] .. 'Debug'
+    return table.concat(obj_name, '_')
+end
+
 function cpower_mgmt:create_debug_service(psu_object)
-    if self.debug_service_enable then
-        local obj_name = split(psu_object.ObjectName, '_')
-        obj_name[1] = obj_name[1] .. 'Debug'
-        self.power_mgmt_debug_service:CreateOnePowerDebug(1, table.concat(obj_name, '_'), function(object)
-            object.ObjectName = table.concat(obj_name, '_')
-        end)
+    if not self.debug_service_enable then
+        return
+    end
+
+    local name = get_debug_object_name(psu_object.ObjectName)
+    local obj = self.power_mgmt_debug_service:CreateOnePowerDebug(1, name, function(object)
+        object.ObjectName = name
+    end)
+    self.debug_service_list[name] = obj
+    log:notice('[power_mgmt] create debug service, debug_name: %s', name)
+end
+
+function cpower_mgmt:delete_debug_service(class_name, psu_object)
+    if not self.debug_service_enable then
+        return
+    end
+
+    local name = get_debug_object_name(psu_object.ObjectName)
+    local debug_obj = self.debug_service_list[name]
+    if debug_obj then
+        class_mgnt(class_name):remove(debug_obj)
+        self.debug_service_list[name] = nil
+        log:notice('[power_mgmt] delete debug service, debug_name: %s', name)
     end
 end
 
