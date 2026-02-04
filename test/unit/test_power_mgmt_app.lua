@@ -53,6 +53,7 @@ function TestPowerMgmtApp:test_create_debug_service()
     lu.assertEquals(power_mgmt_app ~= nil, true)
     local tmp = {
         debug_service_enable = true,
+        debug_service_list = {},
         power_mgmt_debug_service = {
             CreateOnePowerDebug = function ()
                 return
@@ -68,6 +69,101 @@ function TestPowerMgmtApp:test_create_debug_service()
     lu.assertEquals(ok, true)
 end
 
+function TestPowerMgmtApp:test_create_debug_service_disabled()
+    local power_mgmt_app = require 'power_mgmt_app'
+    lu.assertEquals(power_mgmt_app ~= nil, true)
+    local tmp = {
+        debug_service_enable = false,
+        debug_service_list = {}
+    }
+    local psu_object = {
+        ObjectName = 'OnePower_0_010109'
+    }
+    local ok = pcall(function ()
+        power_mgmt_app.create_debug_service(tmp, psu_object)
+    end)
+    lu.assertEquals(ok, true)
+    -- 验证 debug_service_list 没有被修改
+    lu.assertEquals(next(tmp.debug_service_list), nil)
+end
+
+function TestPowerMgmtApp:test_delete_debug_service()
+    local power_mgmt_app = require 'power_mgmt_app'
+    lu.assertEquals(power_mgmt_app ~= nil, true)
+
+    local mock_debug_obj = { ObjectName = 'OnePowerDebug_0_010109' }
+    local remove_called = false
+
+    -- Mock class_mgnt 模块
+    local package_loaded = package.loaded
+    local original_class_mgnt = package_loaded['mc.class_mgnt']
+    local mock_class_mgnt_instance = {
+        remove = function(self, obj)
+            remove_called = true
+            lu.assertEquals(obj, mock_debug_obj)
+        end
+    }
+    package_loaded['mc.class_mgnt'] = function(class_name)
+        lu.assertEquals(class_name, 'OnePower')
+        return mock_class_mgnt_instance
+    end
+
+    -- 重新加载 power_mgmt_app 以使用新的 mock
+    package_loaded['power_mgmt_app'] = nil
+    power_mgmt_app = require 'power_mgmt_app'
+
+    local tmp = {
+        debug_service_enable = true,
+        debug_service_list = {
+            ['OnePowerDebug_0_010109'] = mock_debug_obj
+        }
+    }
+    local psu_object = {
+        ObjectName = 'OnePower_0_010109'
+    }
+    local ok = pcall(function ()
+        power_mgmt_app.delete_debug_service(tmp, 'OnePower', psu_object)
+    end)
+    lu.assertEquals(ok, true)
+    lu.assertEquals(remove_called, true)
+    lu.assertEquals(tmp.debug_service_list['OnePowerDebug_0_010109'], nil)
+    
+    -- 恢复原始的 class_mgnt
+    package_loaded['mc.class_mgnt'] = original_class_mgnt
+    package_loaded['power_mgmt_app'] = nil
+end
+
+function TestPowerMgmtApp:test_delete_debug_service_disabled()
+    local power_mgmt_app = require 'power_mgmt_app'
+    lu.assertEquals(power_mgmt_app ~= nil, true)
+    local tmp = {
+        debug_service_enable = false,
+        debug_service_list = {}
+    }
+    local psu_object = {
+        ObjectName = 'OnePower_0_010109'
+    }
+    local ok = pcall(function ()
+        power_mgmt_app.delete_debug_service(tmp, 'OnePower', psu_object)
+    end)
+    lu.assertEquals(ok, true)
+end
+
+function TestPowerMgmtApp:test_delete_debug_service_not_found()
+    local power_mgmt_app = require 'power_mgmt_app'
+    lu.assertEquals(power_mgmt_app ~= nil, true)
+    local tmp = {
+        debug_service_enable = true,
+        debug_service_list = {}
+    }
+    local psu_object = {
+        ObjectName = 'OnePower_0_010109'
+    }
+    local ok = pcall(function ()
+        power_mgmt_app.delete_debug_service(tmp, 'OnePower', psu_object)
+    end)
+    lu.assertEquals(ok, true)
+end
 
 function TestPowerMgmtApp:test_register_debug_rpc_methods()
     local power_mgmt_app = require 'power_mgmt_app'
@@ -188,6 +284,35 @@ function TestPowerMgmtApp:test_on_delete_object()
         return power_mgmt_app.on_delete_object(mock_data, 'PsuSlot', '', '')
     end)
     lu.assertEquals(ok, true)
+end
+
+function TestPowerMgmtApp:test_on_delete_object_one_power()
+    local power_mgmt_app = require 'power_mgmt_app'
+    lu.assertEquals(power_mgmt_app ~= nil, true)
+
+    local delete_debug_service_called = false
+    local delete_debug_service_class_name = nil
+    local delete_debug_service_object = nil
+
+    local mock_data = {
+        debug_service_enable = true,
+        debug_service_list = {},
+        delete_debug_service = function(self, class_name, object)
+            delete_debug_service_called = true
+            delete_debug_service_class_name = class_name
+            delete_debug_service_object = object
+        end
+    }
+    local object = {
+        ObjectName = 'OnePower_0_010109'
+    }
+    local ok = pcall(function()
+        return power_mgmt_app.on_delete_object(mock_data, 'OnePower', object, '')
+    end)
+    lu.assertEquals(ok, true)
+    lu.assertEquals(delete_debug_service_called, true)
+    lu.assertEquals(delete_debug_service_class_name, 'OnePower')
+    lu.assertEquals(delete_debug_service_object, object)
 end
 
 function TestPowerMgmtApp:test_reset_power_distribution_metrics()
