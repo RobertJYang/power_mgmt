@@ -80,9 +80,13 @@ local MAX_MDU_NUM <const> = 2
 local VOUT_EXPONENT<const> = 5
 local TWO_BYTE<const> = 16
 local ONE_BYTE<const> = 8
+-- PAGE寄存器定义：0表示主路(A路)，1表示副路(B路)，monitor层会按A/B顺序切页并采集健康状态
+local PAGE_PRIMARY<const> = 0
+local PAGE_SECONDARY<const> = 1
 
 -- 电源寄存器地址
 pmbus.cmd = {
+    PAGE                = 0x00,--PMBUS标准切换输出页，支持读写
     VOUT_MODE           = 0x20,
     VOUT_COMMOND        = 0x21,
     PS_RATE             = 0x31,
@@ -171,6 +175,11 @@ function pmbus:ctor(psu_slot, protocol_name)
     self.fru_chip = psu_slot['FruChip']
     self.fru_i2c_addr = psu_slot['FruI2cAddr']
     self.health_event = {}
+    -- 按PAGE维度缓存两份健康状态：单路寄存器读取失败时，不清空该路历史值，便于monitor层做A/B合并和回退
+    self.health_event_cache = {
+        [PAGE_PRIMARY] = {},
+        [PAGE_SECONDARY] = {}
+    }
     self.utils = utils.get_instance()
     self.protocol_name = protocol_name
     self.bus = psu_slot.bus
@@ -305,6 +314,27 @@ function pmbus:get_linear_16(cmd, vout_mode)
     end
 
     return self:chip_wordread(cmd) << exponent
+end
+
+-- set_page 输出page
+function pmbus:set_page(page)
+    local ok = pcall(function()
+        return self:chip_bytewrite(self.cmd.PAGE, page)
+    end)
+    -- 写入报错和回读不符合预期均认为切page失败，统一返回布尔值，monitor层据此做重试和防抖
+    if ok and (page == self:get_page()) then
+        return true
+    end
+end
+
+-- get_page 输出page
+function pmbus:get_page()
+    local ok, page = pcall(function()
+        return self:chip_byteread(self.cmd.PAGE)
+    end)
+    if ok then
+        return page
+    end
 end
 
 -- get_input_current 输入电流
@@ -524,86 +554,151 @@ function pmbus:get_status_cml()
     return self:chip_byteread(self.cmd.STATUS_CML)
 end
 
+function pmbus:get_status_other()
+    return self:chip_byteread(self.cmd.STATUS_OTHER)
+end
+
 -- get_status_vin 输入电压状态
 function pmbus.get_status_vin()
     return pmbus:get_status_input()
 end
 
-function pmbus:update_status_input(event, failed_flag)
+function pmbus:get_page_health_event(page)
+    -- 兜底到主路，避免异常page导致nil索引
+    if page ~= PAGE_PRIMARY and page ~= PAGE_SECONDARY then
+        page = PAGE_PRIMARY
+    end
+    if not self.health_event_cache[page] then
+        self.health_event_cache[page] = {}
+    end
+    -- 返回对应路缓存表本体（非拷贝），后续字段更新是增量写入
+    -- 当单个寄存器读失败时，该字段保持上一次成功值，实现“同路回退”
+    return self.health_event_cache[page]
+end
+
+function pmbus:build_event_from_health_event(health_event)
+    -- event是从缓存字段重新计算出的聚合位图
+    local event = 0
+    if (health_event.input_voltage_fault or 0) & 0x90 > 0 then
+        event = event | get_pbit(4)
+    end
+    if (health_event.temper_fault or 0) & 0xf0 > 0 then
+        event = event | get_pbit(3)
+    end
+    if (health_event.output_voltage_fault or 0) & 0x90 > 0 then
+        event = event | get_pbit(1)
+    end
+    if (health_event.output_current_fault or 0) & 0x88 > 0 then
+        event = event | get_pbit(2)
+    end
+    return event
+end
+
+function pmbus:update_status_input(failed_flag, health_event)
+    -- 单项状态采集策略：读成功覆盖缓存字段；读失败仅标记failed_flag，不擦除旧值
     local ok, vin_status = pcall(function()
         return self:get_status_input()
     end)
     if not ok then
         failed_flag = true
     else
-        self.health_event.input_voltage_fault = vin_status
-        if vin_status & 0x90 > 0 then
-            event = event | get_pbit(4)
-        end
+        health_event.input_voltage_fault = vin_status
     end
-    return event, failed_flag
+    return failed_flag
 end
 
-function pmbus:update_temper_input(event, failed_flag)
+function pmbus:update_temper_input(failed_flag, health_event)
     local ok, temper_status = pcall(function()
         return self:get_status_temperature()
     end)
     if not ok then
         failed_flag = true
     else
-        self.health_event.temper_fault = temper_status
-        if temper_status & 0xf0 > 0 then
-            event = event | get_pbit(3)
-        end
+        health_event.temper_fault = temper_status
     end
-    return event, failed_flag
+    return failed_flag
 end
 
-function pmbus:update_status_vout(event, failed_flag)
+function pmbus:update_status_vout(failed_flag, health_event)
     local ok, vout_status = pcall(function()
         return self:get_status_vout()
     end)
     if not ok then
         failed_flag = true
     else
-        self.health_event.output_voltage_fault = vout_status
-        if vout_status & 0x90 > 0 then
-            event = event | get_pbit(1)
-        end
+        health_event.output_voltage_fault = vout_status
     end
-    return event, failed_flag
+    return failed_flag
 end
 
-function pmbus:update_status_iout(event, failed_flag)
+function pmbus:update_status_iout(failed_flag, health_event)
     local ok, iout_status = pcall(function()
         return self:get_status_iout()
     end)
     if not ok then
         failed_flag = true
     else
-        self.health_event.output_current_fault = iout_status
-        if iout_status & 0x88 > 0 then
-            event = event | get_pbit(2)
-        end
+        health_event.output_current_fault = iout_status
     end
-    return event, failed_flag
+    return failed_flag
+end
+
+function pmbus:update_status_cml(health_event)
+    local ok, cml_status = pcall(function()
+        return self:get_status_cml()
+    end)
+    if ok then
+        health_event.cml_fault = cml_status
+    end
+end
+ 
+function pmbus:update_status_other(health_event)
+    local ok, other_status = pcall(function()
+        return self:get_status_other()
+    end)
+    if ok then
+        health_event.other_fault = other_status
+    end
+end
+
+function pmbus:update_mfr_specific_status(health_event)
+    local ok, mfr_specific_status = pcall(function()
+        return self:get_specific()
+    end)
+    if ok then
+        health_event.mfr_specific_status = mfr_specific_status
+    end
 end
 
 -- get_health_event 获取健康状态
-function pmbus:get_health_event()
-    local event = 0
+function pmbus:get_health_event(page)
     local failed_flag = false
+    -- 未指定page时，按当前硬件PAGE读取
+    if page == nil then
+        page = self:get_page()
+    end
+    -- 获取该路缓存并执行增量更新
+    local health_event = self:get_page_health_event(page)
 
     -- 输入状态信息 7C
-    event, failed_flag = self:update_status_input(event, failed_flag)
+    failed_flag = self:update_status_input(failed_flag, health_event)
     -- 温度状态信息 7D
-    event, failed_flag = self:update_temper_input(event, failed_flag)
+    failed_flag = self:update_temper_input(failed_flag, health_event)
     -- 输出电压状态 7A
-    event, failed_flag = self:update_status_vout(event, failed_flag)
+    failed_flag = self:update_status_vout(failed_flag, health_event)
     -- 输出电流状态 7B
-    event, failed_flag = self:update_status_iout(event, failed_flag)
-    self.health_event.event = event
-    return self.health_event, failed_flag
+    failed_flag = self:update_status_iout(failed_flag, health_event)
+    -- 厂商自定义状态 80
+    self:update_mfr_specific_status(health_event)
+    -- 厂商通讯&内存状态 7E
+    self:update_status_cml(health_event)
+    -- 厂商维护状态 7F
+    self:update_status_other(health_event)
+    -- 基于缓存值重算聚合事件位，在build函数统一处理
+    health_event.event = self:build_event_from_health_event(health_event)
+    -- self.health_event指向最近一次读取页的缓存
+    self.health_event = health_event
+    return health_event, failed_flag
 end
 
 -- check_input_loss 检查输入状态

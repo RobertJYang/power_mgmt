@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.166] - 2026-2-7
+DC4000w电源适配两路输出告警检测
+
  ## [1.70.165] - 2026-2-4
 修复psu拔插后无法获取信息的问题
 

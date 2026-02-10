@@ -27,6 +27,7 @@ package.path = test_dir .. '/mock/?.lua;' .. package.path
 
 require 'test_pmbus'
 require 'test_pmbus_qb900'
+require 'test_pmbus_PDC4000D12_LC'
 require 'test_power_upgrade'
 require 'test_export_import'
 require 'test_psu'
@@ -51,5 +52,6 @@ require 'test_onepower'
 require 'test_circuit_mgmt'
 require 'test_psu_service'
 require 'test_power_distribution_mgmt'
+require 'test_add_event'
 
 os.exit(lu.LuaUnit.run())
