@@ -1981,6 +1981,18 @@ local PsuSlot = {
             ['default'] = true,
             ['baseType'] = 'Boolean',
             ['validator'] = psu_slot_class_types.IsSupportPowerOnUpgrade
+        },
+        ['ValidMode'] = {
+            ['usage'] = {'CSR'},
+            ['default'] = 0,
+            ['baseType'] = 'U8',
+            ['validator'] = psu_slot_class_types.ValidMode
+        },
+        ['ValidCondition'] = {
+            ['usage'] = {'CSR'},
+            ['default'] = 0,
+            ['baseType'] = 'U8',
+            ['validator'] = psu_slot_class_types.ValidCondition
         }
     },
     ['default_props'] = {
@@ -1994,7 +2006,9 @@ local PsuSlot = {
         ['FruChip'] = psu_slot_class_types.FruChip.default[1],
         ['OutputState'] = psu_slot_class_types.OutputState.default[1],
         ['FruSource'] = psu_slot_class_types.FruSource.default[1],
-        ['IsSupportPowerOnUpgrade'] = true
+        ['IsSupportPowerOnUpgrade'] = true,
+        ['ValidMode'] = 0,
+        ['ValidCondition'] = 0
     }
 }
 
@@ -2425,7 +2439,7 @@ local PowerDistribution = {
                 ['readOnly'] = true,
                 ['enum'] = {
                     'MainCircuit', 'BackupCircuit', 'HalfCrossRedundant', 'QuarterCrossRedundant',
-                    'ParityCrossRedundant'
+                    'ParityCrossRedundant', 'AutoBalance'
                 },
                 ['options'] = {['emitsChangedSignal'] = 'true'},
                 ['validator'] = transfer_configuration_intf_types.ExpectedPowerSupplyCircuit
@@ -2435,7 +2449,7 @@ local PowerDistribution = {
                 ['readOnly'] = true,
                 ['enum'] = {
                     'MainCircuit', 'BackupCircuit', 'HalfCrossRedundant', 'QuarterCrossRedundant',
-                    'ParityCrossRedundant'
+                    'ParityCrossRedundant', 'AutoBalance'
                 },
                 ['options'] = {['emitsChangedSignal'] = 'true'},
                 ['validator'] = transfer_configuration_intf_types.CurrentPowerSupplyCircuit
@@ -2474,7 +2488,7 @@ local PowerDistribution = {
                         ['baseType'] = 'String',
                         ['enum'] = {
                             'MainCircuit', 'BackupCircuit', 'HalfCrossRedundant', 'QuarterCrossRedundant',
-                            'ParityCrossRedundant'
+                            'ParityCrossRedundant', 'AutoBalance'
                         },
                         ['param'] = 'PowerSupplyCircuit'
                     }

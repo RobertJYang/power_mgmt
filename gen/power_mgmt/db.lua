@@ -137,6 +137,8 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field OutputState FieldBase
 ---@field FruSource FieldBase
 ---@field IsSupportPowerOnUpgrade FieldBase
+---@field ValidMode FieldBase
+---@field ValidCondition FieldBase
 
 ---@class AclostRecordTableTable: Table
 ---@field Id FieldBase
@@ -303,7 +305,9 @@ function Power_mgmtDBDatabase.new(path, datas)
         FruChip = Col.JsonField():cid(8):null(),
         OutputState = Col.IntegerField():cid(9):null():max_length(8),
         FruSource = Col.IntegerField():cid(10):null():max_length(8),
-        IsSupportPowerOnUpgrade = Col.BooleandField():cid(11):null():default(true)
+        IsSupportPowerOnUpgrade = Col.BooleandField():cid(11):null():default(true),
+        ValidMode = Col.IntegerField():cid(12):null():max_length(8):default(0),
+        ValidCondition = Col.IntegerField():cid(13):null():max_length(8):default(0)
     }):create_if_not_exist(datas and datas['t_psu_slot'])
     obj.AclostRecordTable = db:Table('t_aclost_record', {
         Id = Col.TextField():cid(1):primary_key():persistence_key('protect_power_off'),

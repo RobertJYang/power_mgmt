@@ -1485,6 +1485,20 @@
                             "$ref": "base.json#/Boolean"
                         }
                     ]
+                },
+                "ValidMode": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
+                },
+                "ValidCondition": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        }
+                    ]
                 }
             },
             "type": "object",

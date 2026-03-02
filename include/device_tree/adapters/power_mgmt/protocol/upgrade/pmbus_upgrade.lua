@@ -55,10 +55,12 @@ local PS_STANDARD_READ = {
 
 local pmbus_upgrade = class()
 
-function pmbus_upgrade:ctor(call_back, para_tab, is_single_upgrade)
+function pmbus_upgrade:ctor(call_back, para_tab, is_single_upgrade, para_valid)
     self.call_back = call_back
     self.para_tab = para_tab
     self.is_single_upgrade = is_single_upgrade
+    self.valid_mode = (para_valid and para_valid.ValidMode) or 0
+    self.valid_condition = (para_valid and para_valid.ValidCondition) or 0
 end
 
 --[[
@@ -278,6 +280,9 @@ local RESTART_CMD = {
 }
 
 function pmbus_upgrade:restart_app_check(soft_info)
+    if fw_def.VALID_CONDITION[self.valid_condition] == "PowerOff" then
+        return E_OK
+    end
     local single_cmd = RESTART_CMD[soft_info.soft_id]
     local ok, ret
     for retry_time = 1, fw_def.RESTART_APP_RETRY_TIMES do

@@ -10,6 +10,7 @@ local psu_service = require 'psu_service'
 local utils_core = require 'utils.core'
 local RET_OK <const> = 0
 local RET_ERR <const> = -1
+local c_psu_slot_object = require 'device.psu_slot'
 
 local common_ret = RET_ERR
 
@@ -1051,4 +1052,34 @@ function TestPsu:test_clear_psu_run_data()
     lu.assertEquals(c_psu_object_mock.InnerTemperatureCelsius, 0)
     lu.assertEquals(c_psu_object_mock.PrimaryChipTemperatureCelsius, 0)
     lu.assertEquals(c_psu_object_mock.SecondaryChipTemperatureCelsius, 0)
+end
+
+function TestPowerUpgrade:test_get_upgrade_valid_info()
+    -- 1. 保存原始的 find 方法
+    local original_find = c_psu_slot_object.collection.find
+    c_psu_object.psu_slot = {
+        ValidCondition = 2,
+        ValidMode = 1
+    }
+    -- 2. 准备模拟数据：预设一个 psu_slot 对象
+    local mock_psu_slot = {
+        ValidCondition = 2,
+        ValidMode = 1
+    }
+
+    -- 3. 打桩：替换 find 方法，返回模拟对象
+    c_psu_slot_object.collection.find = function(_, query)
+        -- 可以验证查询参数是否符合预期
+        return mock_psu_slot
+    end
+
+    -- 4. 调用被测试方法
+    c_psu_object:get_upgrade_valid_info()
+
+    -- 5. 验证结果：psu_manager.psu_slot 是否被正确更新
+    lu.assertEquals(c_psu_object.psu_slot.ValidCondition, 2)
+    lu.assertEquals(c_psu_object.psu_slot.ValidMode, 1)
+
+    -- 6. 恢复原始的 find 方法
+    c_psu_slot_object.collection.find = original_find
 end

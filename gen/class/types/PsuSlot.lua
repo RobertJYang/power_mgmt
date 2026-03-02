@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2026 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -11,6 +11,98 @@ local validate = require 'mc.validate'
 local utils = require 'mc.utils'
 
 local MPsuSlot = {}
+
+---@class MPsuSlot.ValidCondition
+---@field ValidCondition integer
+local TValidCondition = {}
+TValidCondition.__index = TValidCondition
+TValidCondition.group = {}
+
+local function TValidCondition_from_obj(obj)
+    return setmetatable(obj, TValidCondition)
+end
+
+function TValidCondition.new(ValidCondition)
+    return TValidCondition_from_obj({ValidCondition = ValidCondition or 0})
+end
+---@param obj MPsuSlot.ValidCondition
+function TValidCondition:init_from_obj(obj)
+    self.ValidCondition = obj.ValidCondition or 0
+end
+
+function TValidCondition:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TValidCondition.group)
+end
+
+TValidCondition.from_obj = TValidCondition_from_obj
+
+TValidCondition.proto_property = {'ValidCondition'}
+
+TValidCondition.default = {0}
+
+TValidCondition.struct = {{name = 'ValidCondition', is_array = false, struct = nil}}
+
+function TValidCondition:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'ValidCondition', self.ValidCondition, 'uint8', false, errs, need_convert)
+
+    TValidCondition:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TValidCondition.proto_property, errs, need_convert)
+    return self
+end
+
+function TValidCondition:unpack(_)
+    return self.ValidCondition
+end
+
+MPsuSlot.ValidCondition = TValidCondition
+
+---@class MPsuSlot.ValidMode
+---@field ValidMode integer
+local TValidMode = {}
+TValidMode.__index = TValidMode
+TValidMode.group = {}
+
+local function TValidMode_from_obj(obj)
+    return setmetatable(obj, TValidMode)
+end
+
+function TValidMode.new(ValidMode)
+    return TValidMode_from_obj({ValidMode = ValidMode or 0})
+end
+---@param obj MPsuSlot.ValidMode
+function TValidMode:init_from_obj(obj)
+    self.ValidMode = obj.ValidMode or 0
+end
+
+function TValidMode:remove_error_props(errs, obj)
+    utils.remove_obj_error_property(obj, errs, TValidMode.group)
+end
+
+TValidMode.from_obj = TValidMode_from_obj
+
+TValidMode.proto_property = {'ValidMode'}
+
+TValidMode.default = {0}
+
+TValidMode.struct = {{name = 'ValidMode', is_array = false, struct = nil}}
+
+function TValidMode:validate(prefix, errs, need_convert)
+    prefix = prefix or ''
+
+    validate.Optional(prefix .. 'ValidMode', self.ValidMode, 'uint8', false, errs, need_convert)
+
+    TValidMode:remove_error_props(errs, self)
+    validate.CheckUnknowProperty(self, TValidMode.proto_property, errs, need_convert)
+    return self
+end
+
+function TValidMode:unpack(_)
+    return self.ValidMode
+end
+
+MPsuSlot.ValidMode = TValidMode
 
 ---@class MPsuSlot.IsSupportPowerOnUpgrade
 ---@field IsSupportPowerOnUpgrade boolean

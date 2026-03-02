@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2026 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -33,6 +33,7 @@ local Chassis = require 'power_mgmt.json_types.Chassis'
 local SerialManagement = require 'power_mgmt.json_types.SerialManagement'
 local Uart = require 'power_mgmt.json_types.Uart'
 local File = require 'power_mgmt.json_types.File'
+local FirmwareActive = require 'power_mgmt.json_types.FirmwareActive'
 
 ---@class power_mgmt_client: BasicClient
 local power_mgmt_client = class(app_base.Client)
@@ -362,6 +363,23 @@ function power_mgmt_client:OnFileInterfacesRemoved(cb, path_params)
         cb, 'bmc.kepler.Managers.Security.File')
 end
 
+function power_mgmt_client:GetFirmwareActiveFirmwareActiveObject()
+    return mdb.try_get_object(self:get_bus(), '/bmc/kepler/UpdateService/FirmwareActive',
+        'bmc.kepler.UpdateService.FirmwareActive')
+end
+
+function power_mgmt_client:OnFirmwareActiveInterfacesAdded(cb)
+    local path_namespace = '/bmc/kepler/UpdateService/FirmwareActive'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), path_namespace, cb,
+        'bmc.kepler.UpdateService.FirmwareActive')
+end
+
+function power_mgmt_client:OnFirmwareActiveInterfacesRemoved(cb)
+    local path_namespace = '/bmc/kepler/UpdateService/FirmwareActive'
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
+        cb, 'bmc.kepler.UpdateService.FirmwareActive')
+end
+
 ---@param FilePath string
 ---@param AdditionalOptions UpdateService.Object
 ---@return UpdateService.StartUpgradeRsp
@@ -623,6 +641,42 @@ function power_mgmt_client:PUpdateServiceUpdateServiceParseFirmwarePackage(ctx, 
     end)
 end
 
+---@param FirmwareIds string[]
+---@return UpdateService.ActiveStagedFirmwaresRsp
+function power_mgmt_client:UpdateServiceUpdateServiceActiveStagedFirmwares(ctx, FirmwareIds)
+    local req = UpdateService.ActiveStagedFirmwaresReq.new(FirmwareIds):validate()
+    local obj = self:GetUpdateServiceUpdateServiceObject()
+
+    return UpdateService.ActiveStagedFirmwaresRsp.new(obj:ActiveStagedFirmwares(ctx, req:unpack(true)))
+end
+
+function power_mgmt_client:PUpdateServiceUpdateServiceActiveStagedFirmwares(ctx, FirmwareIds)
+    return pcall(function()
+        local req = UpdateService.ActiveStagedFirmwaresReq.new(FirmwareIds):validate()
+        local obj = self:GetUpdateServiceUpdateServiceObject()
+
+        return UpdateService.ActiveStagedFirmwaresRsp.new(obj:ActiveStagedFirmwares(ctx, req:unpack(true)))
+    end)
+end
+
+---@param FirmwareIds string[]
+---@return UpdateService.DiscardStagedFirmwaresRsp
+function power_mgmt_client:UpdateServiceUpdateServiceDiscardStagedFirmwares(ctx, FirmwareIds)
+    local req = UpdateService.DiscardStagedFirmwaresReq.new(FirmwareIds):validate()
+    local obj = self:GetUpdateServiceUpdateServiceObject()
+
+    return UpdateService.DiscardStagedFirmwaresRsp.new(obj:DiscardStagedFirmwares(ctx, req:unpack(true)))
+end
+
+function power_mgmt_client:PUpdateServiceUpdateServiceDiscardStagedFirmwares(ctx, FirmwareIds)
+    return pcall(function()
+        local req = UpdateService.DiscardStagedFirmwaresReq.new(FirmwareIds):validate()
+        local obj = self:GetUpdateServiceUpdateServiceObject()
+
+        return UpdateService.DiscardStagedFirmwaresRsp.new(obj:DiscardStagedFirmwares(ctx, req:unpack(true)))
+    end)
+end
+
 ---@param FirmwareInfoTable FirmwareInventory.Object
 ---@param Updateable boolean
 ---@param Capability integer
@@ -677,6 +731,24 @@ function power_mgmt_client:PFirmwareInventoryFirmwareInventoryGetAllFirmwareInfo
         local obj = self:GetFirmwareInventoryFirmwareInventoryObject()
 
         return FirmwareInventory.GetAllFirmwareInfoRsp.new(obj:GetAllFirmwareInfo(ctx))
+    end)
+end
+
+---@param Options FirmwareInventory.Object
+---@return FirmwareInventory.GetFirmwareListRsp
+function power_mgmt_client:FirmwareInventoryFirmwareInventoryGetFirmwareList(ctx, Options)
+    local req = FirmwareInventory.GetFirmwareListReq.new(Options):validate()
+    local obj = self:GetFirmwareInventoryFirmwareInventoryObject()
+
+    return FirmwareInventory.GetFirmwareListRsp.new(obj:GetFirmwareList(ctx, req:unpack(true)))
+end
+
+function power_mgmt_client:PFirmwareInventoryFirmwareInventoryGetFirmwareList(ctx, Options)
+    return pcall(function()
+        local req = FirmwareInventory.GetFirmwareListReq.new(Options):validate()
+        local obj = self:GetFirmwareInventoryFirmwareInventoryObject()
+
+        return FirmwareInventory.GetFirmwareListRsp.new(obj:GetFirmwareList(ctx, req:unpack(true)))
     end)
 end
 
@@ -1111,6 +1183,117 @@ function power_mgmt_client:PFileFileAccess(ctx, path_params, Path, Mode)
     end)
 end
 
+---@param SystemId integer
+---@return FirmwareActive.StartActiveRsp
+function power_mgmt_client:FirmwareActiveFirmwareActiveStartActive(ctx, SystemId)
+    local req = FirmwareActive.StartActiveReq.new(SystemId):validate()
+    local obj = self:GetFirmwareActiveFirmwareActiveObject()
+
+    return FirmwareActive.StartActiveRsp.new(obj:StartActive(ctx, req:unpack(true)))
+end
+
+function power_mgmt_client:PFirmwareActiveFirmwareActiveStartActive(ctx, SystemId)
+    return pcall(function()
+        local req = FirmwareActive.StartActiveReq.new(SystemId):validate()
+        local obj = self:GetFirmwareActiveFirmwareActiveObject()
+
+        return FirmwareActive.StartActiveRsp.new(obj:StartActive(ctx, req:unpack(true)))
+    end)
+end
+
+---@param SystemId integer
+---@param AdditionalOptions FirmwareActive.Object
+---@return FirmwareActive.StartActiveWithPolicyRsp
+function power_mgmt_client:FirmwareActiveFirmwareActiveStartActiveWithPolicy(ctx, SystemId, AdditionalOptions)
+    local req = FirmwareActive.StartActiveWithPolicyReq.new(SystemId, AdditionalOptions):validate()
+    local obj = self:GetFirmwareActiveFirmwareActiveObject()
+
+    return FirmwareActive.StartActiveWithPolicyRsp.new(obj:StartActiveWithPolicy(ctx, req:unpack(true)))
+end
+
+function power_mgmt_client:PFirmwareActiveFirmwareActiveStartActiveWithPolicy(ctx, SystemId, AdditionalOptions)
+    return pcall(function()
+        local req = FirmwareActive.StartActiveWithPolicyReq.new(SystemId, AdditionalOptions):validate()
+        local obj = self:GetFirmwareActiveFirmwareActiveObject()
+
+        return FirmwareActive.StartActiveWithPolicyRsp.new(obj:StartActiveWithPolicy(ctx, req:unpack(true)))
+    end)
+end
+
+---@param ActiveAction FirmwareActive.KeyValueTable[]
+---@return FirmwareActive.RegisterActiveActionRsp
+function power_mgmt_client:FirmwareActiveFirmwareActiveRegisterActiveAction(ctx, ActiveAction)
+    local req = FirmwareActive.RegisterActiveActionReq.new(ActiveAction):validate()
+    local obj = self:GetFirmwareActiveFirmwareActiveObject()
+
+    return FirmwareActive.RegisterActiveActionRsp.new(obj:RegisterActiveAction(ctx, req:unpack(true)))
+end
+
+function power_mgmt_client:PFirmwareActiveFirmwareActiveRegisterActiveAction(ctx, ActiveAction)
+    return pcall(function()
+        local req = FirmwareActive.RegisterActiveActionReq.new(ActiveAction):validate()
+        local obj = self:GetFirmwareActiveFirmwareActiveObject()
+
+        return FirmwareActive.RegisterActiveActionRsp.new(obj:RegisterActiveAction(ctx, req:unpack(true)))
+    end)
+end
+
+---@param ActiveStatus FirmwareActive.KeyValueTable[]
+---@return FirmwareActive.UpdateActiveStatusRsp
+function power_mgmt_client:FirmwareActiveFirmwareActiveUpdateActiveStatus(ctx, ActiveStatus)
+    local req = FirmwareActive.UpdateActiveStatusReq.new(ActiveStatus):validate()
+    local obj = self:GetFirmwareActiveFirmwareActiveObject()
+
+    return FirmwareActive.UpdateActiveStatusRsp.new(obj:UpdateActiveStatus(ctx, req:unpack(true)))
+end
+
+function power_mgmt_client:PFirmwareActiveFirmwareActiveUpdateActiveStatus(ctx, ActiveStatus)
+    return pcall(function()
+        local req = FirmwareActive.UpdateActiveStatusReq.new(ActiveStatus):validate()
+        local obj = self:GetFirmwareActiveFirmwareActiveObject()
+
+        return FirmwareActive.UpdateActiveStatusRsp.new(obj:UpdateActiveStatus(ctx, req:unpack(true)))
+    end)
+end
+
+---@param SystemId integer
+---@param FirmwareType string
+---@param ProcessResult integer
+---@return FirmwareActive.ActiveProcessReplyRsp
+function power_mgmt_client:FirmwareActiveFirmwareActiveActiveProcessReply(ctx, SystemId, FirmwareType, ProcessResult)
+    local req = FirmwareActive.ActiveProcessReplyReq.new(SystemId, FirmwareType, ProcessResult):validate()
+    local obj = self:GetFirmwareActiveFirmwareActiveObject()
+
+    return FirmwareActive.ActiveProcessReplyRsp.new(obj:ActiveProcessReply(ctx, req:unpack(true)))
+end
+
+function power_mgmt_client:PFirmwareActiveFirmwareActiveActiveProcessReply(ctx, SystemId, FirmwareType, ProcessResult)
+    return pcall(function()
+        local req = FirmwareActive.ActiveProcessReplyReq.new(SystemId, FirmwareType, ProcessResult):validate()
+        local obj = self:GetFirmwareActiveFirmwareActiveObject()
+
+        return FirmwareActive.ActiveProcessReplyRsp.new(obj:ActiveProcessReply(ctx, req:unpack(true)))
+    end)
+end
+
+---@param FirmwareIds string[]
+---@return FirmwareActive.DeleteActiveActionRsp
+function power_mgmt_client:FirmwareActiveFirmwareActiveDeleteActiveAction(ctx, FirmwareIds)
+    local req = FirmwareActive.DeleteActiveActionReq.new(FirmwareIds):validate()
+    local obj = self:GetFirmwareActiveFirmwareActiveObject()
+
+    return FirmwareActive.DeleteActiveActionRsp.new(obj:DeleteActiveAction(ctx, req:unpack(true)))
+end
+
+function power_mgmt_client:PFirmwareActiveFirmwareActiveDeleteActiveAction(ctx, FirmwareIds)
+    return pcall(function()
+        local req = FirmwareActive.DeleteActiveActionReq.new(FirmwareIds):validate()
+        local obj = self:GetFirmwareActiveFirmwareActiveObject()
+
+        return FirmwareActive.DeleteActiveActionRsp.new(obj:DeleteActiveAction(ctx, req:unpack(true)))
+    end)
+end
+
 function power_mgmt_client:SubscribeUpdateServiceUpdateServiceUpgradePrepareSignal(cb)
     local sig = match_rule.signal('UpgradePrepareSignal', 'bmc.kepler.UpdateService'):with_path(
         '/bmc/kepler/UpdateService')
@@ -1151,6 +1334,14 @@ end
 
 function power_mgmt_client:SubscribeFruCtrlBeforePowerOnSignal(cb)
     local sig = match_rule.signal('BeforePowerOnSignal', 'bmc.kepler.Systems.FruCtrl')
+    self.signal_slots[#self.signal_slots + 1] = self:get_bus():match(sig, function(msg)
+        cb(msg:read())
+    end)
+end
+
+function power_mgmt_client:SubscribeFirmwareActiveFirmwareActiveActiveProcessSignal(cb)
+    local sig = match_rule.signal('ActiveProcessSignal', 'bmc.kepler.UpdateService.FirmwareActive'):with_path(
+        '/bmc/kepler/UpdateService/FirmwareActive')
     self.signal_slots[#self.signal_slots + 1] = self:get_bus():match(sig, function(msg)
         cb(msg:read())
     end)

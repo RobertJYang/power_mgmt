@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.167] - 2026-3-2
+EB1000支持下电之后再AC生效
+
 ## [1.70.166] - 2026-2-7
 DC4000w电源适配两路输出告警检测
 

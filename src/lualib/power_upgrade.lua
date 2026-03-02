@@ -42,6 +42,8 @@ local COMPONENT_IDEX<const> = {
     ['canbus'] = 2
 }
 
+local need_upgrade_active_status = false
+
 -- upgrade_process 电源固件升级进度回调函数
 local upgrade_process = {
     step_progress = 0,
@@ -238,6 +240,57 @@ local function upgrade_recover_psu_channle(psu_obj, upgrade_channel)
     return nil -- 函数执行成功返回nil
 end
 
+local function get_upgrade_valid_mode(psu_obj)
+    return fw_def.VALID_MODE[psu_obj.psu_slot.ValidMode]
+end
+
+local function get_upgrade_valid_condition(psu_obj)
+    return fw_def.VALID_CONDITION[psu_obj.psu_slot.ValidCondition]
+end
+
+local function power_upgrade_active_status(status)
+    local param = {}
+    param[#param+1] = {Key = 'FirmwareId', Value = 'PSU'}
+    param[#param+1] = {Key = 'FirmwareType', Value = 'PSU'}
+    param[#param+1] = {Key = 'ActiveStatus', Value = status}
+    local ok, err = pcall(function()
+        fw_mgmt:FirmwareActiveFirmwareActiveUpdateActiveStatus(context.new(), param)
+    end)
+    if not ok then
+        log:error('PSU Active Status fail, err = %s', err)
+    end
+end
+
+-- 电源升级生效条件触发之后，监听到回传的Active信号，更新Status
+local function on_active_process()
+    if need_upgrade_active_status then
+        power_upgrade_active_status('Ready')
+        need_upgrade_active_status = false
+    end
+end
+
+local function send_register_active_action(active_action_configs)
+    for _, config in ipairs(active_action_configs) do
+        local active_mode = config.active_mode
+        local active_condition = config.active_condition
+        if active_mode == 'ResetAC' then
+            local param = {}
+            param[#param+1] = {Key = 'FirmwareId', Value = 'PSU'}
+            param[#param+1] = {Key = 'FirmwareType', Value = 'PSU'}
+            param[#param+1] = {Key = 'ActiveCondition', Value = active_condition}
+            param[#param+1] = {Key = 'ActiveMode', Value = active_mode}
+            param[#param+1] = {Key = 'ActiveStatus', Value = 'Idle'}
+            local ok, err = pcall(function()
+                fw_mgmt:FirmwareActiveFirmwareActiveRegisterActiveAction(context.new(), param)
+            end)
+            if not ok then
+                log:error('PSU Register Active Action fail, err = %s', err)
+            end
+            need_upgrade_active_status = true
+        end
+    end
+end
+
 -- 依次升级每个psu
 local function upgrade_each_psu(file_path, psu_objs, pro_percent, para_tab)
     local upgrade_result = fw_def.ERROR_CODE.CommonFinish
@@ -249,6 +302,7 @@ local function upgrade_each_psu(file_path, psu_objs, pro_percent, para_tab)
         return upgrade_result
     end
     local res, res1, ret
+    local active_action_configs = {}
     for _, psu_obj in ipairs(psu_objs) do
         res1 = upgrade_set_psu_channle(psu_obj)
         res, upgrade_result, ret = upgrade_one_psu(upgrade_path, psu_obj, pro_percent, para_tab, res1)
@@ -258,8 +312,26 @@ local function upgrade_each_psu(file_path, psu_objs, pro_percent, para_tab)
             utils.operation_log(nil, 'Upgrade psu(%s) failed', psu_obj.ps_id)
             break
         end
+        local ok, err = pcall(function()
+            return psu_obj:get_upgrade_valid_info()
+        end)
+        if not ok then
+            log:error('PSU get upgrade valid info fail, err = %s', err)
+        end
+        -- 有电源升级需要通过AC生效，通过资源树注册一个方法，下电触发AC
+        local active_condition = get_upgrade_valid_condition(psu_obj)
+        local active_mode = get_upgrade_valid_mode(psu_obj)
+        if active_mode == 'ResetAC' then
+            table.insert(active_action_configs, {
+                active_mode = active_mode,
+                active_condition = active_condition
+            })
+            log:notice("Ps%s need AC to valid", psu_obj.ps_id)
+        end
         result[psu_obj.ps_id] = ret
     end
+
+    send_register_active_action(active_action_configs)
 
     -- 根据每个电源的升级结果，对最终升级结果进行校验
     if upgrade_result == fw_def.ERROR_CODE.CommonFinish then
@@ -476,11 +548,20 @@ power_upgrade.upgrade_set_psu_channle = upgrade_set_psu_channle
 power_upgrade.upgrade_recover_psu_channle = upgrade_recover_psu_channle
 power_upgrade.upgrade_process = upgrade_process
 power_upgrade.upgrade_psu = upgrade_psu
+power_upgrade.on_active_process = on_active_process
+power_upgrade.get_upgrade_valid_condition = get_upgrade_valid_condition
+power_upgrade.get_upgrade_valid_mode = get_upgrade_valid_mode
+power_upgrade.power_upgrade_active_status = power_upgrade_active_status
+power_upgrade.on_active_process = on_active_process
+power_upgrade.send_register_active_action = send_register_active_action
 
 function power_upgrade:ctor()
     signal.register_callback('upgrade_prepare_callback', nil, prepare_upgrade)
     signal.register_callback('upgrade_process_callback', nil, process_upgrade)
     signal.register_callback('upgrade_finish_callback', nil, finish_upgrade)
+    client:SubscribeFirmwareActiveFirmwareActiveActiveProcessSignal(function (...)
+        self:on_active_process()
+    end)
 end
 
 return singleton(power_upgrade)
