@@ -2,7 +2,7 @@
     "name": "power_mgmt",
     "type": "application",
     "deployConfig": "hardware.service",
-    "version": "1.70.166",
+    "version": "1.70.167",
     "author": "Huawei",
     "license": "Mulan PSL v2",
     "codeGenPolicy": {
@@ -157,6 +157,11 @@
         {
             "path": "/bmc/kepler/Managers/${Id}/Security/File",
             "interface": "bmc.kepler.Managers.Security.File",
+            "properties": {}
+        },
+        {
+            "path": "/bmc/kepler/UpdateService/FirmwareActive",
+            "interface": "bmc.kepler.UpdateService.FirmwareActive",
             "properties": {}
         }
     ]

@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2026 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -98,7 +98,8 @@ function TCurrentPowerSupplyCircuit:validate(prefix, errs, need_convert)
 
     if self.CurrentPowerSupplyCircuit ~= nil then
         validate.Enum(prefix .. 'CurrentPowerSupplyCircuit', self.CurrentPowerSupplyCircuit, '', {
-            'MainCircuit', 'BackupCircuit', 'HalfCrossRedundant', 'QuarterCrossRedundant', 'ParityCrossRedundant'
+            'MainCircuit', 'BackupCircuit', 'HalfCrossRedundant', 'QuarterCrossRedundant', 'ParityCrossRedundant',
+            'AutoBalance'
         }, errs, need_convert)
     end
 
@@ -151,7 +152,8 @@ function TExpectedPowerSupplyCircuit:validate(prefix, errs, need_convert)
 
     if self.ExpectedPowerSupplyCircuit ~= nil then
         validate.Enum(prefix .. 'ExpectedPowerSupplyCircuit', self.ExpectedPowerSupplyCircuit, '', {
-            'MainCircuit', 'BackupCircuit', 'HalfCrossRedundant', 'QuarterCrossRedundant', 'ParityCrossRedundant'
+            'MainCircuit', 'BackupCircuit', 'HalfCrossRedundant', 'QuarterCrossRedundant', 'ParityCrossRedundant',
+            'AutoBalance'
         }, errs, need_convert)
     end
 
@@ -249,7 +251,8 @@ function TSetExpectedPowerSupplyCircuitReq:validate(prefix, errs, need_convert)
 
     if self.PowerSupplyCircuit ~= nil then
         validate.Enum(prefix .. 'PowerSupplyCircuit', self.PowerSupplyCircuit, '', {
-            'MainCircuit', 'BackupCircuit', 'HalfCrossRedundant', 'QuarterCrossRedundant', 'ParityCrossRedundant'
+            'MainCircuit', 'BackupCircuit', 'HalfCrossRedundant', 'QuarterCrossRedundant', 'ParityCrossRedundant',
+            'AutoBalance'
         }, errs, need_convert)
     end
 

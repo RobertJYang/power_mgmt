@@ -1182,6 +1182,22 @@
                 ],
                 "default": true,
                 "baseType": "Boolean"
+            },
+            "ValidMode": {
+                "usage": [
+                    "CSR"
+                ],
+                "default": 0,
+                "baseType": "U8",
+                "description": "电源升级生效之后的重启动作。0：不执行任何动作，1：AC重启"
+            },
+            "ValidCondition": {
+                "usage": [
+                    "CSR"
+                ],
+                "default": 0,
+                "baseType": "U8",
+                "description": "电源升级生效条件。0：没有条件，1：PowerOff"
             }
         }
     },

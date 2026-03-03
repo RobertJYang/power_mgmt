@@ -129,6 +129,8 @@ function pmbus.new(psu_slot)
         fru_chip = psu_slot['FruChip'],
         fru_i2c_addr = psu_slot['FruI2cAddr'],
         is_support_power_on_upgrade = psu_slot['IsSupportPowerOnUpgrade'],
+        valid_mode = psu_slot['ValidMode'],
+        valid_condition = psu_slot['ValidCondition'],
         utils = utils.get_instance()
     }, pmbus)
 end
@@ -542,7 +544,11 @@ function pmbus:time_service()
 end
 
 function pmbus:upgrade(upgrade_path, upgrade_process, para_tab)
-    local obj = upgrade(self).new(upgrade_process, para_tab)
+    local para_valid = {
+        ValidMode = self.valid_mode,
+        ValidCondition = self.valid_condition
+    }
+    local obj = upgrade(self).new(upgrade_process, para_tab, self.is_support_power_on_upgrade, para_valid)
     local upgrade_ret = obj:process(upgrade_path)
 
     if upgrade_ret ~= fw_def.SUPPLY_0 then

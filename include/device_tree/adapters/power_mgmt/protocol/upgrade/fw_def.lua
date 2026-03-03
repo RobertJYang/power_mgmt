@@ -53,5 +53,17 @@ return {
         FirmwarePackageVersionTooEarly = 33,
         FirmwareCannotUpgradeDuringPowerOn = 34,
         InsufficientPowerSupply = 205
+    },
+
+    -- 电源升级生效之后的重启动作。0：不执行任何动作，1：AC重启
+    VALID_MODE = {
+        [0] = "None", -- 默认值为0，不执行任何动作
+        [1] = "ResetAC"
+    },
+
+    -- 电源升级生效的条件。0：没有条件，1：PowerOff
+    VALID_CONDITION = {
+        [0] = "None", -- 默认值为0，不执行任何动作
+        [1] = "PowerOff"
     }
 }

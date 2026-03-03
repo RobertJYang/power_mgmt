@@ -706,6 +706,12 @@ function psu_manager:prop_listening_register()
      end)
 end
 
+function psu_manager:get_upgrade_valid_info()
+    local psu_slot = c_psu_slot_object.collection:find({SlotNumber = self.SlotNumber})
+    self.psu_slot.ValidCondition = psu_slot.ValidCondition
+    self.psu_slot.ValidMode = psu_slot.ValidMode
+end
+
 function psu_manager:init()
     self.ps_id = self.SlotNumber
     self.last_comm_status = self.CommunicationStatus
