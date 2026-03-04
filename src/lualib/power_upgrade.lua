@@ -552,7 +552,6 @@ power_upgrade.on_active_process = on_active_process
 power_upgrade.get_upgrade_valid_condition = get_upgrade_valid_condition
 power_upgrade.get_upgrade_valid_mode = get_upgrade_valid_mode
 power_upgrade.power_upgrade_active_status = power_upgrade_active_status
-power_upgrade.on_active_process = on_active_process
 power_upgrade.send_register_active_action = send_register_active_action
 
 function power_upgrade:ctor()

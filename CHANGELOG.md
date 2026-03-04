@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.168] - 2026-3-3
+新增电源升级UT覆盖场景
+
 ## [1.70.167] - 2026-3-2
 EB1000支持下电之后再AC生效
 

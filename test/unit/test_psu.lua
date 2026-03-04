@@ -1058,8 +1058,8 @@ function TestPowerUpgrade:test_get_upgrade_valid_info()
     -- 1. 保存原始的 find 方法
     local original_find = c_psu_slot_object.collection.find
     c_psu_object.psu_slot = {
-        ValidCondition = 2,
-        ValidMode = 1
+        ValidCondition = 1,
+        ValidMode = 2
     }
     -- 2. 准备模拟数据：预设一个 psu_slot 对象
     local mock_psu_slot = {
