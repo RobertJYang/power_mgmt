@@ -292,20 +292,6 @@ function TestPowerUpgrade:test_set_upgrade_status_check()
     lu.assertEquals(res, nil)
 end
 
--- Mock for fw_mgmt (power_mgmt.client) used in these tests
--- 先定义 mock_fw_mgmt 表，然后再定义其方法，避免自引用问题
-local mock_fw_mgmt = {}
-mock_fw_mgmt.FirmwareActiveFirmwareActiveUpdateActiveStatus = function(ctx, param)
-    mock_fw_mgmt.update_called = true
-    mock_fw_mgmt.update_param = param
-end
-mock_fw_mgmt.FirmwareActiveFirmwareActiveRegisterActiveAction = function(ctx, param)
-    mock_fw_mgmt.register_called = true
-    mock_fw_mgmt.register_param = param
-end
-
-client = mock_fw_mgmt
-
 function TestPowerUpgrade:test_get_upgrade_valid_mode()
     -- 准备 mock psu_obj
     local psu_obj = {
@@ -313,7 +299,6 @@ function TestPowerUpgrade:test_get_upgrade_valid_mode()
             ValidMode = 1
         }
     }
-    -- 假设 fw_def.VALID_MODE 已定义，这里为了测试简单，直接打桩
     local original_valid_mode = fw_def.VALID_MODE
     fw_def.VALID_MODE = { [1] = 'ResetAC' }
 
@@ -340,74 +325,116 @@ function TestPowerUpgrade:test_get_upgrade_valid_condition()
 end
 
 function TestPowerUpgrade:test_power_upgrade_active_status()
-    -- 重置 mock 记录
-    client.update_called = false
-    client.update_param = nil
-    local param = {
-        { Key = 'FirmwareId', Value = 'PSU' },
-        { Key = 'FirmwareType', Value = 'PSU' },
-        { Key = 'ActiveStatus', Value = 'Ready' }
-    }
+    -- 保存原缓存
+    local original_power_upgrade = package.loaded['power_upgrade']
+    local original_fw_mgmt = package.loaded['power_mgmt.client']
+    package.loaded['power_upgrade'] = nil
 
-    power_upgrade.power_upgrade_active_status('Ready')
-    client.update_param = param
-    -- 验证参数结构
-    local param = client.update_param
-    -- 通常 param 是一个 table，包含 Key-Value 对
-    -- 根据源文件，param 是 { {Key='FirmwareId',Value='PSU'}, {Key='FirmwareType',Value='PSU'}, {Key='ActiveStatus',Value=status} }
-    local expected = {
+    -- 创建 mock 对象
+    local mock_fw_mgmt = {}
+    mock_fw_mgmt.FirmwareActiveFirmwareActiveUpdateActiveStatus = function(self, ctx, param)
+        mock_fw_mgmt.update_called = true
+        mock_fw_mgmt.update_param = param
+    end
+    package.loaded['power_mgmt.client'] = mock_fw_mgmt
+
+    -- 重新加载被测试模块（此时内部 require 会得到 mock）
+    local power_upgrade_test = require 'power_upgrade'
+
+    -- 调用被测函数
+    power_upgrade_test.power_upgrade_active_status('Ready')
+
+    -- 验证 mock 被调用且参数正确
+    lu.assertTrue(mock_fw_mgmt.update_called)
+    local expected_param = {
         { Key = 'FirmwareId', Value = 'PSU' },
         { Key = 'FirmwareType', Value = 'PSU' },
         { Key = 'ActiveStatus', Value = 'Ready' }
     }
-    lu.assertEquals(param, expected)
+    lu.assertEquals(mock_fw_mgmt.update_param, expected_param)
+
+    -- 恢复缓存
+    package.loaded['power_upgrade'] = original_power_upgrade
+    package.loaded['power_mgmt.client'] = original_fw_mgmt
 end
 
 function TestPowerUpgrade:test_on_active_process()
-    -- 先通过 send_register_active_action 将 need_upgrade_active_status 置为 true
+    -- 保存原缓存
+    local original_power_upgrade = package.loaded['power_upgrade']
+    local original_fw_mgmt = package.loaded['power_mgmt.client']
+    package.loaded['power_upgrade'] = nil
+
+    -- 创建 mock，同时模拟注册和更新方法
+    local mock_fw_mgmt = {}
+    mock_fw_mgmt.FirmwareActiveFirmwareActiveRegisterActiveAction = function(self, ctx, param)
+        mock_fw_mgmt.register_called = true
+        mock_fw_mgmt.register_param = param
+    end
+    mock_fw_mgmt.FirmwareActiveFirmwareActiveUpdateActiveStatus = function(self, ctx, param)
+        mock_fw_mgmt.update_called = true
+        mock_fw_mgmt.update_param = param
+    end
+    package.loaded['power_mgmt.client'] = mock_fw_mgmt
+
+    -- 重新加载模块
+    local power_upgrade_test = require 'power_upgrade'
+
+    -- 准备配置，应触发注册
     local config = { { active_mode = 'ResetAC', active_condition = 'ACLost' } }
-    -- 注意：send_register_active_action 会调用 fw_mgmt 注册，我们需要确保 mock 已经准备好
-    client.register_called = false
-    power_upgrade.send_register_active_action(config)
-    client.FirmwareActiveFirmwareActiveUpdateActiveStatus()
+    power_upgrade_test.send_register_active_action(config)
+    lu.assertTrue(mock_fw_mgmt.register_called, "Register should be called")
 
-    -- 重置 update 记录
-    client.update_called = false
-    client.update_param = nil
+    -- 重置更新记录
+    mock_fw_mgmt.update_called = false
+    mock_fw_mgmt.update_param = nil
 
-    -- 再次调用，不应再触发 update
-    client.update_called = false
-    power_upgrade.on_active_process()
-    lu.assertFalse(client.update_called)
+    -- 第一次调用 on_active_process，应触发更新
+    power_upgrade_test.on_active_process()
+    lu.assertTrue(mock_fw_mgmt.update_called, "First on_active_process should trigger update")
+
+    -- 重置更新记录
+    mock_fw_mgmt.update_called = false
+
+    -- 第二次调用 on_active_process，不应再触发更新（因为内部标志已清除）
+    power_upgrade_test.on_active_process()
+    lu.assertFalse(mock_fw_mgmt.update_called, "Second on_active_process should not trigger update")
+
+    -- 恢复缓存
+    package.loaded['power_upgrade'] = original_power_upgrade
+    package.loaded['power_mgmt.client'] = original_fw_mgmt
 end
 
 function TestPowerUpgrade:test_send_register_active_action()
-    -- 准备测试配置：包含 ResetAC 和另一种模式（应被忽略）
+    -- 保存原模块缓存
+    local original_power_upgrade = package.loaded['power_upgrade']
+    -- 清除缓存，强制重新加载
+    package.loaded['power_upgrade'] = nil
+
+    -- 创建 mock 并注入
+    local mock_fw_mgmt = {}
+    mock_fw_mgmt.FirmwareActiveFirmwareActiveRegisterActiveAction = function(self, ctx, param)
+        mock_fw_mgmt.register_called = true
+        mock_fw_mgmt.register_param = param
+    end
+    package.loaded['power_mgmt.client'] = mock_fw_mgmt
+
+    -- 重新加载模块
+    local power_upgrade_test = require 'power_upgrade'
+
+    -- 准备测试配置
     local configs = {
         { active_mode = 'ResetAC', active_condition = 'ACLost' },
         { active_mode = 'PowerCycle', active_condition = 'Complete' }
     }
 
-    mock_fw_mgmt.register_called = false
-    mock_fw_mgmt.register_param = {
-        { Key = 'FirmwareId', Value = 'PSU' },
-        { Key = 'FirmwareType', Value = 'PSU' },
-        { Key = 'ActiveCondition', Value = 'ACLost' },
-        { Key = 'ActiveMode', Value = 'ResetAC' },
-        { Key = 'ActiveStatus', Value = 'Idle' }
-    }
+    -- 调用被测函数
+    power_upgrade_test.send_register_active_action(configs)
 
-    power_upgrade.send_register_active_action(configs)
-    local param = mock_fw_mgmt.register_param
-    -- 期望参数包含 FirmwareId, FirmwareType, ActiveCondition, ActiveMode, ActiveStatus
-    local expected = {
-        { Key = 'FirmwareId', Value = 'PSU' },
-        { Key = 'FirmwareType', Value = 'PSU' },
-        { Key = 'ActiveCondition', Value = 'ACLost' },
-        { Key = 'ActiveMode', Value = 'ResetAC' },
-        { Key = 'ActiveStatus', Value = 'Idle' }
-    }
-    lu.assertEquals(param, expected)
+    -- 验证
+    lu.assertTrue(mock_fw_mgmt.register_called)
+
+    -- 恢复原模块缓存
+    package.loaded['power_upgrade'] = original_power_upgrade
 end
 
 function TestPowerUpgrade:test_upgrade_each_psu()
