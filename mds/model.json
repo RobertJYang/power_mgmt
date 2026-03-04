@@ -1416,34 +1416,6 @@
             }
         }
     },
-    "PowerDistribution": {
-        "path": "/bmc/kepler/PowerEquipment/PowerDistribution",
-        "privilege": [
-            "ReadOnly"
-        ],
-        "interfaces": {
-            "bmc.kepler.PowerEquipment.PowerDistribution.TransferConfiguration": {
-                "properties": {
-                    "ExpectedPowerSupplyCircuit": {
-                        "usage": []
-                    },
-                    "CurrentPowerSupplyCircuit": {
-                        "usage": []
-                    },
-                    "RetransferDelaySeconds": {
-                        "usage": []
-                    }
-                },
-                "methods": {
-                    "SetExpectedPowerSupplyCircuit": {
-                    "privilege": [
-                        "PowerMgmt"
-                        ]
-                    }
-                }
-            }
-        }
-    },
     "PowerDistributionId": {
         "path": "/bmc/kepler/PowerEquipment/PowerDistribution/:Id",
         "privilege": [

@@ -1,4 +1,4 @@
--- Copyright (c) 2025 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2026 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -40,7 +40,6 @@ local CapacitorTypes = require 'power_mgmt.json_types.Capacitor'
 local CapacitorMetricsTypes = require 'power_mgmt.json_types.CapacitorMetrics'
 local BlackBoxTypes = require 'power_mgmt.json_types.BlackBox'
 local ManufactureTypes = require 'power_mgmt.json_types.Manufacture'
-local TransferConfigurationTypes = require 'power_mgmt.json_types.TransferConfiguration'
 local PowerDistributionTypes = require 'power_mgmt.json_types.PowerDistribution'
 local TransferConfigTypes = require 'power_mgmt.json_types.TransferConfig'
 local PowerDistributionMetricsTypes = require 'power_mgmt.json_types.PowerDistributionMetrics'
@@ -125,17 +124,6 @@ function DftCanChannel:ctor(Id)
     self.path = '/bmc/kepler/Manufacture/InteractTest/DftCanChannel/' .. Id
 end
 
-local PowerDistribution = mdb.register_object('/bmc/kepler/PowerEquipment/PowerDistribution', {
-    {
-        name = 'bmc.kepler.PowerEquipment.PowerDistribution.TransferConfiguration',
-        interface = TransferConfigurationTypes.interface
-    }, {name = 'bmc.kepler.Object.Properties', interface = PropertiesTypes.interface}
-})
-
-function PowerDistribution:ctor()
-    self.path = '/bmc/kepler/PowerEquipment/PowerDistribution'
-end
-
 local PowerDistributionId = mdb.register_object('/bmc/kepler/PowerEquipment/PowerDistribution/:Id', {
     {name = 'bmc.kepler.PowerEquipment.PowerDistribution', interface = PowerDistributionTypes.interface},
     {name = 'bmc.kepler.PowerEquipment.PowerDistribution.TransferConfig', interface = TransferConfigTypes.interface},
@@ -186,11 +174,6 @@ end
 function power_mgmt_service:CreateDftCanChannel(Id, prop_setting_cb)
     local path = '/bmc/kepler/Manufacture/InteractTest/DftCanChannel/' .. Id
     return object_manage.create_object('DftCanChannel', path, path, prop_setting_cb)
-end
-
-function power_mgmt_service:CreatePowerDistribution(prop_setting_cb)
-    return object_manage.create_object('PowerDistribution', 'PowerDistribution_0',
-        '/bmc/kepler/PowerEquipment/PowerDistribution', prop_setting_cb)
 end
 
 function power_mgmt_service:CreatePowerDistributionId(Id, prop_setting_cb)
@@ -320,10 +303,6 @@ end
 
 function power_mgmt_service:ImplDftCanChannelManufactureGetResult(cb)
     model.ImplDftCanChannelManufactureGetResult(cb)
-end
-
-function power_mgmt_service:ImplPowerDistributionTransferConfigurationSetExpectedPowerSupplyCircuit(cb)
-    model.ImplPowerDistributionTransferConfigurationSetExpectedPowerSupplyCircuit(cb)
 end
 
 function power_mgmt_service:ImplPowerDistributionIdTransferConfigTransferControl(cb)

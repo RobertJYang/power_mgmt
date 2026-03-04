@@ -37,7 +37,6 @@ local capacitor_intf_types = require 'power_mgmt.json_types.Capacitor'
 local capacitor_metrics_intf_types = require 'power_mgmt.json_types.CapacitorMetrics'
 local black_box_intf_types = require 'power_mgmt.json_types.BlackBox'
 local manufacture_intf_types = require 'power_mgmt.json_types.Manufacture'
-local transfer_configuration_intf_types = require 'power_mgmt.json_types.TransferConfiguration'
 local power_distribution_intf_types = require 'power_mgmt.json_types.PowerDistribution'
 local transfer_config_intf_types = require 'power_mgmt.json_types.TransferConfig'
 local power_distribution_metrics_intf_types = require 'power_mgmt.json_types.PowerDistributionMetrics'
@@ -2431,99 +2430,6 @@ local PowerOutputEfficiencyCurve = {
     }
 }
 
-local PowerDistribution = {
-    ['mdb_prop_configs'] = {
-        ['bmc.kepler.PowerEquipment.PowerDistribution.TransferConfiguration'] = {
-            ['ExpectedPowerSupplyCircuit'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['enum'] = {
-                    'MainCircuit', 'BackupCircuit', 'HalfCrossRedundant', 'QuarterCrossRedundant',
-                    'ParityCrossRedundant', 'AutoBalance'
-                },
-                ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['validator'] = transfer_configuration_intf_types.ExpectedPowerSupplyCircuit
-            },
-            ['CurrentPowerSupplyCircuit'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['enum'] = {
-                    'MainCircuit', 'BackupCircuit', 'HalfCrossRedundant', 'QuarterCrossRedundant',
-                    'ParityCrossRedundant', 'AutoBalance'
-                },
-                ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['validator'] = transfer_configuration_intf_types.CurrentPowerSupplyCircuit
-            },
-            ['RetransferDelaySeconds'] = {
-                ['baseType'] = 'U32',
-                ['readOnly'] = false,
-                ['options'] = {['emitsChangedSignal'] = 'false'},
-                ['validator'] = transfer_configuration_intf_types.RetransferDelaySeconds
-            }
-        },
-        ['bmc.kepler.Object.Properties'] = {
-            ['ClassName'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ClassName
-            },
-            ['ObjectName'] = {
-                ['baseType'] = 'String',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ObjectName
-            },
-            ['ObjectIdentifier'] = {
-                ['baseType'] = 'Struct',
-                ['$ref'] = '#/defs/StructIdentifier',
-                ['readOnly'] = true,
-                ['validator'] = properties_intf_types.ObjectIdentifier
-            }
-        }
-    },
-    ['mdb_method_configs'] = {
-        ['bmc.kepler.PowerEquipment.PowerDistribution.TransferConfiguration'] = {
-            ['SetExpectedPowerSupplyCircuit'] = {
-                ['req'] = {
-                    {
-                        ['baseType'] = 'String',
-                        ['enum'] = {
-                            'MainCircuit', 'BackupCircuit', 'HalfCrossRedundant', 'QuarterCrossRedundant',
-                            'ParityCrossRedundant', 'AutoBalance'
-                        },
-                        ['param'] = 'PowerSupplyCircuit'
-                    }
-                },
-                ['rsp'] = {{['baseType'] = 'U32', ['param'] = 'TaskId'}},
-                ['privilege'] = {'PowerMgmt'}
-            }
-        }
-    },
-    ['mdb_classes'] = mdb.get_class_obj('/bmc/kepler/PowerEquipment/PowerDistribution'),
-    ['new_mdb_objects'] = mdb.new_objects_builder({
-        ['bmc.kepler.PowerEquipment.PowerDistribution.TransferConfiguration'] = {
-            ['property_defaults'] = {
-                ['ExpectedPowerSupplyCircuit'] = transfer_configuration_intf_types.ExpectedPowerSupplyCircuit.default[1],
-                ['CurrentPowerSupplyCircuit'] = transfer_configuration_intf_types.CurrentPowerSupplyCircuit.default[1],
-                ['RetransferDelaySeconds'] = transfer_configuration_intf_types.RetransferDelaySeconds.default[1]
-            },
-            ['privileges'] = {
-                ['path'] = privilege.ReadOnly,
-                ['methods'] = {['SetExpectedPowerSupplyCircuit'] = privilege.PowerMgmt}
-            },
-            ['interface_types'] = transfer_configuration_intf_types
-        },
-        ['bmc.kepler.Object.Properties'] = {
-            ['property_defaults'] = {
-                ['ClassName'] = properties_intf_types.ClassName.default[1],
-                ['ObjectName'] = properties_intf_types.ObjectName.default[1],
-                ['ObjectIdentifier'] = properties_intf_types.ObjectIdentifier.default[1]
-            },
-            ['privileges'] = {['path'] = privilege.ReadOnly},
-            ['interface_types'] = properties_intf_types
-        }
-    })
-}
-
 local PowerDistributionId = {
     ['prop_configs'] = {},
     ['default_props'] = {},
@@ -3012,7 +2918,6 @@ function M.init(bus)
     class('SystemPower', SystemPower):set_bus(bus)
     class('DftCanChannel', DftCanChannel):set_bus(bus)
     class('PowerOutputEfficiencyCurve', PowerOutputEfficiencyCurve):set_bus(bus)
-    class('PowerDistribution', PowerDistribution):set_bus(bus)
     class('PowerDistributionId', PowerDistributionId):set_bus(bus)
 end
 
@@ -3293,17 +3198,6 @@ function M.ImplDftCanChannelManufactureGetResult(cb)
     class('DftCanChannel')['bmc.kepler.Manufacture'].GetResult = function(obj, ctx, ...)
         local req = manufacture_intf_types.GetResultReq.new(...):validate(nil, nil, true)
         local rsp = manufacture_intf_types.GetResultRsp.new(cb(obj, ctx, req:unpack())):validate()
-        return rsp:unpack(true)
-    end
-end
-
--- The callback needs to be registered during app initialization
-function M.ImplPowerDistributionTransferConfigurationSetExpectedPowerSupplyCircuit(cb)
-    class('PowerDistribution')['bmc.kepler.PowerEquipment.PowerDistribution.TransferConfiguration']
-        .SetExpectedPowerSupplyCircuit = function(obj, ctx, ...)
-        local req = transfer_configuration_intf_types.SetExpectedPowerSupplyCircuitReq.new(...):validate(nil, nil, true)
-        local rsp =
-            transfer_configuration_intf_types.SetExpectedPowerSupplyCircuitRsp.new(cb(obj, ctx, req:unpack())):validate()
         return rsp:unpack(true)
     end
 end

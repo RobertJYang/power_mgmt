@@ -398,12 +398,6 @@ function TestPowerMgmtApp:test_create_pdu_object()
     -- 模拟机柜软件类型
     local restore = mock_cabinet_software_type()
     
-    -- 模拟CreatePowerDistribution方法
-    local create_power_distribution_called = false
-    power_mgmt_app.CreatePowerDistribution = function(self)
-        create_power_distribution_called = true
-    end
-    
     -- 模拟power_distribution_mgmt和object_add_callback
     local object_add_callback_called = false
     local created_object
@@ -429,7 +423,6 @@ function TestPowerMgmtApp:test_create_pdu_object()
     power_mgmt_app:create_pdu_object()
     
     -- 验证结果
-    lu.assertEquals(create_power_distribution_called, true)
     lu.assertEquals(object_add_callback_called, true)
     lu.assertEquals(created_object ~= nil, true)
     lu.assertEquals(created_object.EquipmentType, "PowerShelf")
