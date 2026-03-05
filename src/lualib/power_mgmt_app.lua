@@ -119,7 +119,6 @@ end
 function cpower_mgmt:create_pdu_object()
     local software_type = utils.get_instance():get_chassis_type()
     if software_type == enums.SOFTWARE_TYPE.CABINET then
-        self:CreatePowerDistribution()
         self.power_distribution_mgmt:object_add_callback(base_service:CreatePowerDistributionId(1, function (object)
             object.EquipmentType = "PowerShelf"
             object.ObjectName = "PowerShelf1"
