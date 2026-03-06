@@ -1,4 +1,9 @@
 All notable changes to this project will be documented in this file.
+## [1.70.169] - 2026-3-6
+电源性能优化
+修复EB1000黑匣子日志打印缺失
+修复EB1000电源输出电压显示两位小数
+
 ## [1.70.168] - 2026-3-3
 新增电源升级UT覆盖场景
 

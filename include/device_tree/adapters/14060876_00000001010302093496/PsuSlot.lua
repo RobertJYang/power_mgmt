@@ -540,18 +540,23 @@ function psu_slot:psm_task_status()
         err, rsp = self:update_status_input()
         need_clear_fault = need_clear_fault or rsp
         failed_flag = failed_flag or err
+        self:sleep_ms(500)
         err, rsp = self:update_status_vout()
         need_clear_fault = need_clear_fault or rsp
         failed_flag = failed_flag or err
+        self:sleep_ms(500)
         err, rsp = self:update_status_iout()
         need_clear_fault = need_clear_fault or rsp
         failed_flag = failed_flag or err
+        self:sleep_ms(500)
         err, rsp = self:update_status_temperature()
         need_clear_fault = need_clear_fault or rsp
         failed_flag = failed_flag or err
+        self:sleep_ms(500)
         err, rsp = self:update_status_cml()
         need_clear_fault = need_clear_fault or rsp
         failed_flag = failed_flag or err
+        self:sleep_ms(500)
         err, rsp = self:update_status_word()
         need_clear_fault = need_clear_fault or rsp
         failed_flag = failed_flag or err
@@ -589,7 +594,7 @@ function psu_slot:psm_task_power()
     end
     while true do
         self:power_monitor()
-        self:sleep_ms(500)
+        self:sleep_ms(1500)
     end
 end
 
@@ -607,20 +612,28 @@ function psu_slot:psm_task_v_i()
     while true do
         rsp, _ = self:get_dynamic_data('output_power_watts')
         ret = ret or rsp
+        self:sleep_ms(500)
         rsp, _ = self:get_dynamic_data('input_current_amps')
         ret = ret or rsp
+        self:sleep_ms(500)
         rsp, _ = self:get_dynamic_data('output_current_amps')
         ret = ret or rsp
+        self:sleep_ms(500)
         rsp, _ = self:get_dynamic_data('input_voltage')
         ret = ret or rsp
+        self:sleep_ms(500)
         rsp, _ = self:get_output_voltage()
         ret = ret or rsp
+        self:sleep_ms(500)
         rsp, _ = self:get_dynamic_data('power_supply_type')
         ret = ret or rsp
+        self:sleep_ms(500)
         rsp, _ = self:get_dynamic_data('env_temperature_celsius')
         ret = ret or rsp
+        self:sleep_ms(500)
         rsp, _ = self:get_dynamic_data('primary_chip_temperature_celsius')
         ret = ret or rsp
+        self:sleep_ms(500)
         rsp, _ = self:get_dynamic_data('secondary_chip_temperature_celsius')
         ret = ret or rsp
 
@@ -637,31 +650,6 @@ function psu_slot:psm_task_v_i()
         self:dal_refresh_property('scan_status', self.scan_status)
         ret = nil
         self:sleep_ms(3000)
-    end
-end
-
-function psu_slot:psm_task_power_mode()
-    local ret, rsp, _
-    local read_fail_count = 0
-    while true do
-        rsp, _ = self:get_dynamic_data('work_mode')
-        ret = ret or rsp
-        rsp, _ = self:get_dynamic_data('sleep_mode')
-        ret = ret or rsp
-        rsp, _ = self:get_dynamic_data('normal_and_redundancy_supported')
-        ret = ret or rsp
-        if ret ~= E_OK then
-            if read_fail_count < READ_FAIL_DEBOUNCE_COUNT then
-                read_fail_count = read_fail_count + 1
-            else
-                self.scan_status = self.scan_status & ~get_pbit(3)
-            end
-        else
-            read_fail_count = 0
-            self.scan_status = self.scan_status | get_pbit(3)
-        end
-        self:dal_refresh_property('scan_status', self.scan_status)
-        self:sleep_ms(2000)
     end
 end
 
@@ -682,11 +670,6 @@ function psu_slot:power_monitor_entry()
     table.insert(self.monitor_tasks, self:next_tick(
         function()
             self:psm_task_v_i()
-        end
-    ))
-    table.insert(self.monitor_tasks, self:next_tick(
-        function()
-            self:psm_task_power_mode()
         end
     ))
     table.insert(self.monitor_tasks, self:next_tick(

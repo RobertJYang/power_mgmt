@@ -53,7 +53,7 @@ local INPUT_TYPE_AC <const> = 1
 local INPUT_TYPE_ACORDC <const> = 2
 local RETRY_TIMES <const> = 3
 local SOFT_INFO_SIZE <const> = 8
-local BLACK_BOX_MAX_LEN_POWERCONVERTER_PMBUS<const> = 12416
+local BLACK_BOX_MAX_LEN_POWERCONVERTER_PMBUS<const> = 24576
 
 -- 电源寄存器地址
 pmbus.cmd = {
@@ -504,7 +504,7 @@ function pmbus:get_output_voltage()
 
     -- 不支持获取vout_mode时，与原先逻辑保持一致
     if not ok then
-        return self:chip_wordread(self.cmd.READ_12VOUT) >> 10
+        return tonumber(string.format("%.2f", self:chip_wordread(self.cmd.READ_12VOUT) / 1024))
     end
 
     -- bit 7:5 为mode
@@ -512,7 +512,7 @@ function pmbus:get_output_voltage()
     -- 000 linear 001 VID 010 Direct
     if mode == 0 then
         -- 先转换为整数与原先保持一致
-        return tonumber(string.format("%d", self:get_linear_16(self.cmd.READ_12VOUT, vout_mode)))
+        return tonumber(string.format("%.2f", self:get_linear_16(self.cmd.READ_12VOUT, vout_mode)))
     end
     return nil
 end
