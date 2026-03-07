@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.170] - 2026-3-7
+修复下电状态下升级需要AC生效的电源砖没有自动触发AC
+
 ## [1.70.169] - 2026-3-6
 电源性能优化
 修复EB1000黑匣子日志打印缺失

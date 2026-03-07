@@ -26,6 +26,40 @@ local lock_chip = require 'lock_chip'
 local enums = require 'macros.power_mgmt_enums'
 local c_power_supplies = require 'device.power_supplies'
 
+-- 判断是否所有host状态都为OFF
+local function get_power_state()
+    local ok, obj_list = pcall(client.GetFruCtrlObjects, client)
+    if not ok then
+        log:error("get power state failed, ok %s obj_list %s", ok, obj_list)
+        return nil
+    end
+    if type(obj_list) ~= "table" then
+        log:error("get power state failed, obj_list is not a table, type: %s", type(obj_list))
+        return nil
+    end
+    if not next(obj_list) then
+        log:error("get power state failed, obj_list is nil")
+        return nil
+    end
+    for _, obj in pairs(obj_list) do
+        if obj.PowerState ~= 'OFF' then
+            return false
+        end
+    end
+    return true
+end
+
+-- 判断是否需要立即生效（下电状态且需要AC生效）
+local function is_immediately_active()
+    local power_state = get_power_state()
+    log:notice('[power_mgmt] power state: %s', power_state)
+    -- 所有host都是OFF状态时，可以立即设置ActiveStatus为Ready
+    if power_state then
+        return true
+    end
+    return false
+end
+
 local RET_ERR<const> = -1
 local RET_UPGRADE_EXIST<const> = 36
 local E_FAILED <const> = '' -- 空错误信息
@@ -270,6 +304,11 @@ local function on_active_process()
 end
 
 local function send_register_active_action(active_action_configs)
+    -- 参考CPLD的处理：如果当前是下电状态，则直接设置ActiveStatus为Ready
+    -- 这样下次AC上电时会自动触发生效；如果是上电状态，则保持Idle等待AC Cycle触发
+    local immediately_active = is_immediately_active()
+    local active_status = immediately_active and 'Ready' or 'Idle'
+
     for _, config in ipairs(active_action_configs) do
         local active_mode = config.active_mode
         local active_condition = config.active_condition
@@ -279,14 +318,19 @@ local function send_register_active_action(active_action_configs)
             param[#param+1] = {Key = 'FirmwareType', Value = 'PSU'}
             param[#param+1] = {Key = 'ActiveCondition', Value = active_condition}
             param[#param+1] = {Key = 'ActiveMode', Value = active_mode}
-            param[#param+1] = {Key = 'ActiveStatus', Value = 'Idle'}
+            param[#param+1] = {Key = 'ActiveStatus', Value = active_status}
             local ok, err = pcall(function()
                 fw_mgmt:FirmwareActiveFirmwareActiveRegisterActiveAction(context.new(), param)
             end)
             if not ok then
                 log:error('PSU Register Active Action fail, err = %s', err)
             end
-            need_upgrade_active_status = true
+            -- 下电状态时不需要等待Active信号，升级完成即生效
+            if immediately_active then
+                need_upgrade_active_status = false
+            else
+                need_upgrade_active_status = true
+            end
         end
     end
 end
@@ -553,6 +597,8 @@ power_upgrade.get_upgrade_valid_condition = get_upgrade_valid_condition
 power_upgrade.get_upgrade_valid_mode = get_upgrade_valid_mode
 power_upgrade.power_upgrade_active_status = power_upgrade_active_status
 power_upgrade.send_register_active_action = send_register_active_action
+power_upgrade._get_power_state = get_power_state
+power_upgrade._is_immediately_active = is_immediately_active
 
 function power_upgrade:ctor()
     signal.register_callback('upgrade_prepare_callback', nil, prepare_upgrade)

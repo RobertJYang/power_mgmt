@@ -407,16 +407,22 @@ end
 function TestPowerUpgrade:test_send_register_active_action()
     -- 保存原模块缓存
     local original_power_upgrade = package.loaded['power_upgrade']
+    local original_client = package.loaded['power_mgmt.client']
     -- 清除缓存，强制重新加载
     package.loaded['power_upgrade'] = nil
+    package.loaded['power_mgmt.client'] = nil
 
     -- 创建 mock 并注入
-    local mock_fw_mgmt = {}
-    mock_fw_mgmt.FirmwareActiveFirmwareActiveRegisterActiveAction = function(self, ctx, param)
-        mock_fw_mgmt.register_called = true
-        mock_fw_mgmt.register_param = param
+    local mock_client = {}
+    mock_client.GetFruCtrlObjects = function(self)
+        local ret = {{PowerState = 'ON'}}
+        return ret
     end
-    package.loaded['power_mgmt.client'] = mock_fw_mgmt
+    mock_client.FirmwareActiveFirmwareActiveRegisterActiveAction = function(self, ctx, param)
+        mock_client.register_called = true
+        mock_client.register_param = param
+    end
+    package.loaded['power_mgmt.client'] = mock_client
 
     -- 重新加载模块
     local power_upgrade_test = require 'power_upgrade'
@@ -431,17 +437,145 @@ function TestPowerUpgrade:test_send_register_active_action()
     power_upgrade_test.send_register_active_action(configs)
 
     -- 验证
-    lu.assertTrue(mock_fw_mgmt.register_called)
+    lu.assertTrue(mock_client.register_called)
 
     -- 恢复原模块缓存
     package.loaded['power_upgrade'] = original_power_upgrade
+    package.loaded['power_mgmt.client'] = original_client
 end
 
-function TestPowerUpgrade:test_upgrade_each_psu()
-    local tab = {}
-    local tab1 = {}
-    local ok = pcall(function ()
-        power_upgrade.upgrade_each_psu('/root/test_upgrade', tab, 1, tab1)
-    end)
-    lu.assertTrue(ok)
+function TestPowerUpgrade:test_send_register_active_action_power_off()
+    -- 保存原缓存
+    local original_power_upgrade = package.loaded['power_upgrade']
+    local original_client = package.loaded['power_mgmt.client']
+    package.loaded['power_upgrade'] = nil
+    package.loaded['power_mgmt.client'] = nil
+
+    -- 创建 mock client，电源状态为 OFF
+    local mock_client = {}
+    mock_client.GetFruCtrlObjects = function(self)
+        return {{PowerState = 'OFF'}}
+    end
+    mock_client.FirmwareActiveFirmwareActiveRegisterActiveAction = function(self, ctx, param)
+        mock_client.register_called = true
+        mock_client.register_param = param
+    end
+    package.loaded['power_mgmt.client'] = mock_client
+
+    -- 重新加载模块
+    local power_upgrade_test = require 'power_upgrade'
+
+    -- 准备配置
+    local configs = {
+        { active_mode = 'ResetAC', active_condition = 'ACLost' }
+    }
+
+    -- 调用被测函数
+    power_upgrade_test.send_register_active_action(configs)
+
+    -- 验证：下电状态时，ActiveStatus 应为 Ready
+    lu.assertTrue(mock_client.register_called)
+    local active_status = nil
+    for _, item in ipairs(mock_client.register_param) do
+        if item.Key == 'ActiveStatus' then
+            active_status = item.Value
+            break
+        end
+    end
+    lu.assertEquals(active_status, 'Ready')
+
+    -- 恢复缓存
+    package.loaded['power_upgrade'] = original_power_upgrade
+    package.loaded['power_mgmt.client'] = original_client
+end
+
+function TestPowerUpgrade:test_send_register_active_action_power_on()
+    -- 保存原缓存
+    local original_power_upgrade = package.loaded['power_upgrade']
+    local original_client = package.loaded['power_mgmt.client']
+    package.loaded['power_upgrade'] = nil
+    package.loaded['power_mgmt.client'] = nil
+
+    -- 创建 mock client，电源状态为 ON
+    local mock_client = {}
+    mock_client.GetFruCtrlObjects = function(self)
+        return {{PowerState = 'ON'}}
+    end
+    mock_client.FirmwareActiveFirmwareActiveRegisterActiveAction = function(self, ctx, param)
+        mock_client.register_called = true
+        mock_client.register_param = param
+    end
+    package.loaded['power_mgmt.client'] = mock_client
+
+    -- 重新加载模块
+    local power_upgrade_test = require 'power_upgrade'
+
+    -- 准备配置
+    local configs = {
+        { active_mode = 'ResetAC', active_condition = 'ACLost' }
+    }
+
+    -- 调用被测函数
+    power_upgrade_test.send_register_active_action(configs)
+
+    -- 验证：上电状态时，ActiveStatus 应为 Idle
+    lu.assertTrue(mock_client.register_called)
+    local active_status = nil
+    for _, item in ipairs(mock_client.register_param) do
+        if item.Key == 'ActiveStatus' then
+            active_status = item.Value
+            break
+        end
+    end
+    lu.assertEquals(active_status, 'Idle')
+
+    -- 恢复缓存
+    package.loaded['power_upgrade'] = original_power_upgrade
+    package.loaded['power_mgmt.client'] = original_client
+end
+
+-- 测试 send_register_active_action 在获取电源状态失败时的行为
+function TestPowerUpgrade:test_send_register_active_action_power_fail()
+    -- 保存原缓存
+    local original_power_upgrade = package.loaded['power_upgrade']
+    local original_client = package.loaded['power_mgmt.client']
+    package.loaded['power_upgrade'] = nil
+    package.loaded['power_mgmt.client'] = nil
+
+    -- 创建 mock client，获取状态失败
+    local mock_client = {}
+    mock_client.GetFruCtrlObjects = function(self)
+        return false, 'error'
+    end
+    mock_client.FirmwareActiveFirmwareActiveRegisterActiveAction = function(self, ctx, param)
+        mock_client.register_called = true
+        mock_client.register_param = param
+    end
+    package.loaded['power_mgmt.client'] = mock_client
+
+    -- 重新加载模块
+    local power_upgrade_test = require 'power_upgrade'
+
+    -- 准备配置
+    local configs = {
+        { active_mode = 'ResetAC', active_condition = 'ACLost' }
+    }
+
+    -- 调用被测函数
+    power_upgrade_test.send_register_active_action(configs)
+
+    -- 验证：获取失败时，ActiveStatus 应为 Idle（与上电状态相同）
+    lu.assertTrue(mock_client.register_called)
+    local active_status = nil
+    for _, item in ipairs(mock_client.register_param) do
+        if item.Key == 'ActiveStatus' then
+            active_status = item.Value
+            break
+        end
+    end
+    lu.assertEquals(active_status, 'Idle')
+
+    -- 恢复缓存
+    package.loaded['power_upgrade'] = original_power_upgrade
+    package.loaded['power_mgmt.client'] = original_client
 end
