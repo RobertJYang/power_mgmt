@@ -130,3 +130,12 @@ function TestPmbusQb900:test_get_power_supply_type()
     end
     lu.assertEquals(pmbus:get_power_supply_type(), 1)
 end
+
+function TestPmbusQb900:test_get_part_number()
+    local pmbus = require 'device_tree.adapters.power_mgmt.protocol.pmbus_qb900'.new(psu_slot)
+    -- 打桩
+    pmbus.get_serial_number = function()
+        return "1234567891011"
+    end
+    lu.assertEquals(pmbus:get_part_number(), "1234567891")
+end

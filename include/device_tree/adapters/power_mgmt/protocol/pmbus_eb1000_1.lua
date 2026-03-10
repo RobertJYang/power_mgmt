@@ -386,6 +386,79 @@ function pmbus:get_primary_chip_temperature_celsius()
     return self:get_linear_11(self.cmd.READ_TEMPERATURE_2)
 end
 
+-- get_part_number 电源部件号
+function pmbus:get_part_number()
+    local serialNumber = self:get_serial_number()
+    if serialNumber then
+        --对于pmbus电源，取SN的1-10位作为part_number，已经和电源部对齐
+        return serialNumber:sub(1, 10)
+    end
+    return ""
+end
+
+-- get_input_power_watts 单电源输入功率
+function pmbus:get_input_power_watts()
+    return self:get_linear_11(self.cmd.READ_PIN)
+end
+
+-- get_health_event 获取健康状态
+function pmbus:get_health_event()
+    local event = 0
+    local failed_flag = false
+    local health_event = {
+        output_current_fault = 0,
+        output_voltage_fault = 0
+    }
+
+    -- 输入状态信息 7C
+    local ok, vin_status = pcall(function()
+        return self:get_status_input()
+    end)
+    if not ok then
+        failed_flag = true
+    else
+        health_event.input_voltage_fault = vin_status
+        if vin_status & 0x90 > 0 then
+            event = event | get_pbit(4)
+        end
+    end
+    -- 温度状态信息 7D
+    local ok, temper_status = pcall(function()
+        return self:get_status_temperature()
+    end)
+    if not ok then
+        failed_flag = true
+    else
+        health_event.temper_fault = temper_status
+        if temper_status & 0xf0 > 0 then
+            event = event | get_pbit(3)
+        end
+    end
+    -- 无风扇
+    local ok, vout_status = pcall(function()
+        return self:get_status_vout()
+    end)
+    if not ok then
+        failed_flag = true
+    else
+        health_event.output_voltage_fault = vout_status
+    end
+    local ok, iout_status = pcall(function()
+        return self:get_status_iout()
+    end)
+    if not ok then
+        failed_flag = true
+    else
+        health_event.output_current_fault = iout_status
+    end
+    health_event.event = event
+    --读取告警后需要清除锁存寄存器，等告警重新刷
+    if event ~= 0 or health_event.output_current_fault > 0 or health_event.output_voltage_fault > 0 then
+        self:send_clear_fault()
+    end
+    return health_event, failed_flag
+end
+
 -- get_soft_load_info 获取固件参数
 function pmbus:get_soft_load_info()
     local soft_load_info =  bs.new([[<<
@@ -446,7 +519,6 @@ end
 
 function pmbus:get_fru_data(fru_config)
     local version_func
-    
     if fru_config == 1 then
         version_func = self:get_firmware_version()
     else
@@ -457,6 +529,8 @@ function pmbus:get_fru_data(fru_config)
         ProductName = self:get_model(),
         ProductVersion = version_func,
         ProductSerialNumber = self:get_serial_number(),
+        ProductDate = self:get_production_date(),
+        ProductPartNumber = self:get_part_number()
     }
 end
 
@@ -520,7 +594,7 @@ end
 function pmbus:get_event_log()
     local chip = self.psu_chip
     local args = skynet.packstring(self.slot_i2c_addr, self.ps_id)
-    local ok, data = skynet.unpack(chip:PluginRequest(ctx.new(), 'power_mgmt', "start_powerconverter_blackbox", args))
+    local ok, data = skynet.unpack(chip:PluginRequest(ctx.new(), 'power_mgmt', "start_powerconverter_blackbox_eb1000", args))
     if ok == E_FAILED then
         return BLACK_BOX_MAX_LEN_POWERCONVERTER_PMBUS, ''
     else

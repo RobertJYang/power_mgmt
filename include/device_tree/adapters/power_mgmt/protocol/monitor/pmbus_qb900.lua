@@ -101,6 +101,10 @@ return function (obj)
     end
 
     function psu_slot:psm_task_power()
+        --eb1000等告警为锁存寄存器，启动前需要清除历史告警状态
+        if self.protocol.send_clear_fault then
+            self.protocol:send_clear_fault()
+        end
         while true do
             self:power_monitor()
             self:sleep_ms(500)
@@ -112,6 +116,8 @@ return function (obj)
         local ret, rsp, _
         local read_fail_count = 0
         while true do
+            rsp, _ = self:get_dynamic_data('input_power_watts')
+            ret = ret or rsp
             rsp, _ = self:get_dynamic_data('output_power_watts')
             ret = ret or rsp
             rsp, _ = self:get_dynamic_data('input_current_amps')

@@ -695,6 +695,7 @@ end
 
 function psu:handle_part_number(value)
     if self.SerialNumber ~= '' then
+        --在编码不是20情况下，使用协议自己获取的part_number
         self.PartNumber = #self.SerialNumber == 20 and self.SerialNumber:sub(3, 10) or value
     else
         local ret, resp = self.psu_slot:get_dynamic_data('serial_number', 3)

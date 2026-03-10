@@ -27,6 +27,10 @@ local protocol = {
     pmbus_eb1000_1 = {
         'pmbus', require (base_content .. 'pmbus_eb1000_1')
     },
+    --1A5 POD刀片的pmbus协议,巡检函数不一致
+    pmbus_eb1000 = {
+        'pmbus', require (base_content .. 'pmbus_eb1000_1'), base_content .. 'monitor.pmbus_qb900'
+    },
     -- 电源pmbus协议，电源型号PDC3KD5412_LC，电源功率不计入总功率
     pmbus_PDC3KD5412_LC = { 'pmbus', require (base_content .. 'pmbus_PDC3KD5412_LC'),
                             base_content .. 'monitor.pmbus' },
