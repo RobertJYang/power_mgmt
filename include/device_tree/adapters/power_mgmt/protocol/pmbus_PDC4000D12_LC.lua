@@ -174,6 +174,9 @@ function pmbus:ctor(psu_slot, protocol_name)
     self.slot_i2c_addr = psu_slot['SlotI2cAddr']
     self.fru_chip = psu_slot['FruChip']
     self.fru_i2c_addr = psu_slot['FruI2cAddr']
+    self.is_support_power_on_upgrade = psu_slot['IsSupportPowerOnUpgrade']
+    self.valid_mode = psu_slot['ValidMode']
+    self.valid_condition = psu_slot['ValidCondition']
     self.health_event = {}
     -- 按PAGE维度缓存两份健康状态：单路寄存器读取失败时，不清空该路历史值，便于monitor层做A/B合并和回退
     self.health_event_cache = {
@@ -877,7 +880,11 @@ function pmbus:get_event_log()
 end
 
 function pmbus:upgrade(upgrade_path, upgrade_process, para_tab)
-    local obj = upgrade(self).new(upgrade_process, para_tab)
+    local para_valid = {
+        ValidMode = self.valid_mode,
+        ValidCondition = self.valid_condition
+    }
+    local obj = upgrade(self).new(upgrade_process, para_tab, self.is_support_power_on_upgrade, para_valid)
     local upgrade_ret = obj:process(upgrade_path)
 
     if upgrade_ret ~= fw_def.SUPPLY_0 then
