@@ -578,6 +578,16 @@ function pmbus:upgrade(upgrade_path, upgrade_process, para_tab)
     return  upgrade_ret
 end
 
+-- get_part_number 电源部件号
+function pmbus:get_part_number()
+    local serialNumber = self:get_serial_number()
+    if serialNumber then
+        --对于pmbus电源，取SN的1-10位作为part_number，已经和电源部对齐
+        return serialNumber:sub(1, 10)
+    end
+    return ""
+end
+
 -- 查询软件版本
 function pmbus:inquiry_psu_version(soft_info)
     -- QB900等电源砖，soft id是0x80，但是查询固件版本需要使用命令字0xf3

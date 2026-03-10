@@ -598,4 +598,32 @@ function cmds.start_powerconverter_blackbox(chip, slot_i2c_addr, ps_id)
     return E_OK, black_box_data
 end
 
+--EB1000的黑匣子收集协议不需要读完日志延时30MS，已经和电源对齐
+function cmds.start_powerconverter_blackbox_eb1000(chip, slot_i2c_addr, ps_id)
+    local ok, data, cnt
+    local black_box_data = ""
+    ok, cnt = pcall(get_powerconverter_blackbox_frame_cnt, chip, slot_i2c_addr)
+    if not ok then
+        log:error('get blackbox frame cnt failed, ok %s, cnt %s', ok, cnt)
+        return E_FAILED, ""
+    end
+    log:error('blackbox total frame cnt %s, ps_id %s', cnt, ps_id)
+    for i = 0, cnt - 1 do
+        ok, data = pcall(write_powerconverter_blackbox_frame_id, chip, i, slot_i2c_addr)
+        if not ok then
+            log:error('write %x block failed, ok %s, data %s', i, ok, data)
+            return E_FAILED, ""
+        end
+        -- 帧时间间隔30ms
+        skynet.sleep(3)
+        ok, data = pcall(get_powerconverter_blackbox_frame_data, chip, slot_i2c_addr)
+        if not ok then
+            log:error('get %x frame data failed, ok %s, data %s', i, ok, data)
+            return E_FAILED, ""
+        end
+        black_box_data = black_box_data .. data
+    end
+    return E_OK, black_box_data
+end
+
 return power_mgmt_plugins
