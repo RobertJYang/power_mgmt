@@ -520,6 +520,7 @@ function psu:init_debounce()
     end
     health_event_debounce[PS_HEALTH_EVENT.VOUT_STATUS] = debounce['Cont'].new(DEBOUNCE.DBD_CONT.CONT_NUM, 255)
     health_event_debounce[PS_HEALTH_EVENT.MFR_STATUS] = debounce['Cont'].new(13, 255)
+    health_event_debounce[PS_HEALTH_EVENT.CML_STATUS] = debounce['Cont'].new(5, 255)
     health_event_debounce[PS_HEALTH_EVENT.VIN_STATUS] =
                 debounce['Cont'].new(DEBOUNCE.DBD_CONT.CONT_NUM, 32768)
     self.debounce = {
@@ -669,6 +670,10 @@ function psu:check_internal_fault(health_event)
         self.OverTemperature = temper_fault
     end
     if health_event.cml_fault ~= nil then
+        if self.CMLStatus ~= 255 and health_event.cml_fault ~= self.CMLStatus then
+            self.debounce.health_event[PS_HEALTH_EVENT.CML_STATUS]:clear_debounced_val()
+            self.CMLStatus = 255
+        end
         local cml_fault = self.debounce.health_event[PS_HEALTH_EVENT.CML_STATUS]:get_debounced_val(
             health_event.cml_fault)
         self.CMLStatus = cml_fault
@@ -679,6 +684,10 @@ function psu:check_internal_fault(health_event)
         self.OtherStatus = other_fault
     end
     if health_event.mfr_specific_status ~= nil then
+        if self.MfrSpecificStatus ~= 255 and health_event.mfr_specific_status ~= self.MfrSpecificStatus then
+            self.debounce.health_event[PS_HEALTH_EVENT.MFR_STATUS]:clear_debounced_val()
+            self.MfrSpecificStatus = 255
+        end
         local mfr_specific_status = self.debounce.health_event[PS_HEALTH_EVENT.MFR_STATUS]:get_debounced_val(
             health_event.mfr_specific_status)
         self.MfrSpecificStatus = mfr_specific_status

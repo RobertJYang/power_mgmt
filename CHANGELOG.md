@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.173] - 2026-3-11
+修复拔插电源线出现电源误告警
+
 ## [1.70.172] - 2026-3-10
 解决1D刀片获取partNumber失败问题
 解决1D电源黑匣子日志收集时长过长问题
