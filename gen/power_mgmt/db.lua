@@ -103,11 +103,11 @@ local EfficiencyCurve = require 'power_mgmt.json_types.EfficiencyCurve'
 ---@field TPSUStatusLow FieldBase
 ---@field MainCircuitVINStatus FieldBase
 ---@field BackupCircuitVINStatus FieldBase
+---@field MfrSpecificStatus FieldBase
+---@field CMLStatus FieldBase
 ---@field Health FieldBase
 ---@field IsUpgrading FieldBase
 ---@field NormalAndRedundancySupported FieldBase
----@field MfrSpecificStatus FieldBase
----@field CMLStatus FieldBase
 ---@field OtherStatus FieldBase
 ---@field EfficiencyCurve FieldBase
 ---@field PowerLevel FieldBase
@@ -272,11 +272,11 @@ function Power_mgmtDBDatabase.new(path, datas)
         TPSUStatusLow = Col.IntegerField():cid(74):null():max_length(32),
         MainCircuitVINStatus = Col.IntegerField():cid(75):null():max_length(8):default(255),
         BackupCircuitVINStatus = Col.IntegerField():cid(76):null():max_length(8):default(255),
-        Health = Col.IntegerField():cid(77):null():max_length(8):default(255),
-        IsUpgrading = Col.BooleandField():cid(78):null(),
-        NormalAndRedundancySupported = Col.BooleandField():cid(79):null(),
-        MfrSpecificStatus = Col.IntegerField():cid(80):null():max_length(8):default(255),
-        CMLStatus = Col.IntegerField():cid(81):null():max_length(8),
+        MfrSpecificStatus = Col.IntegerField():cid(77):null():max_length(8):default(255),
+        CMLStatus = Col.IntegerField():cid(78):null():max_length(8):default(255),
+        Health = Col.IntegerField():cid(79):null():max_length(8):default(255),
+        IsUpgrading = Col.BooleandField():cid(80):null(),
+        NormalAndRedundancySupported = Col.BooleandField():cid(81):null(),
         OtherStatus = Col.IntegerField():cid(82):null():max_length(8),
         EfficiencyCurve = Col.JsonField():cid(83):null(),
         PowerLevel = Col.TextField():cid(84):null():default('\'N/A\''),

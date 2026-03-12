@@ -673,6 +673,32 @@
                         }
                     ]
                 },
+                "MfrSpecificStatus": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "true"
+                            },
+                            "constraint": "\u53d6\u503c\u5b9a\u4e49\u4e0ePMBUS\u89c4\u8303\u4e2d0x80\u5bc4\u5b58\u5668\u7684\u503c\u4fdd\u6301\u4e00\u81f4"
+                        }
+                    ]
+                },
+                "CMLStatus": {
+                    "allOf": [
+                        {
+                            "$ref": "base.json#/U8"
+                        },
+                        {
+                            "options": {
+                                "emitsChangedSignal": "true"
+                            },
+                            "example": 0
+                        }
+                    ]
+                },
                 "PhysicalInterface": {
                     "allOf": [
                         {
@@ -807,11 +833,11 @@
                     "TPSUStatusLow",
                     "MainCircuitVINStatus",
                     "BackupCircuitVINStatus",
+                    "MfrSpecificStatus",
+                    "CMLStatus",
                     "Health",
                     "IsUpgrading",
                     "NormalAndRedundancySupported",
-                    "MfrSpecificStatus",
-                    "CMLStatus",
                     "OtherStatus"
                 ],
                 "bmc.kepler.Systems.PowerMgmt.OnePower.EfficiencyCurve": [

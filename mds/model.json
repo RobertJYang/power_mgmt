@@ -579,6 +579,18 @@
                             "CSR"
                         ],
                         "default": 255
+                    },
+                    "MfrSpecificStatus": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "default": 255
+                    },
+                    "CMLStatus": {
+                        "usage": [
+                            "CSR"
+                        ],
+                        "default": 255
                     }
                 },
                 "methods": {

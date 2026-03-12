@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.174] - 2026-3-12
+CMLStatus、MfrSpecificStatus增加默认值配置
+
 ## [1.70.173] - 2026-3-11
 修复拔插电源线出现电源误告警
 
