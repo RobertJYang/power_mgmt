@@ -846,6 +846,22 @@ local OnePower = {
                 ['default'] = 255,
                 ['validator'] = status_intf_types.BackupCircuitVINStatus
             },
+            ['MfrSpecificStatus'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['default'] = 255,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['usage'] = {'CSR'},
+                ['validator'] = status_intf_types.MfrSpecificStatus
+            },
+            ['CMLStatus'] = {
+                ['baseType'] = 'U8',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['usage'] = {'CSR'},
+                ['default'] = 255,
+                ['validator'] = status_intf_types.CMLStatus
+            },
             ['Health'] = {
                 ['baseType'] = 'U8',
                 ['readOnly'] = true,
@@ -861,19 +877,6 @@ local OnePower = {
                 ['baseType'] = 'Boolean',
                 ['readOnly'] = true,
                 ['validator'] = status_intf_types.NormalAndRedundancySupported
-            },
-            ['MfrSpecificStatus'] = {
-                ['baseType'] = 'U8',
-                ['readOnly'] = true,
-                ['default'] = 255,
-                ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['validator'] = status_intf_types.MfrSpecificStatus
-            },
-            ['CMLStatus'] = {
-                ['baseType'] = 'U8',
-                ['readOnly'] = true,
-                ['options'] = {['emitsChangedSignal'] = 'true'},
-                ['validator'] = status_intf_types.CMLStatus
             },
             ['OtherStatus'] = {
                 ['baseType'] = 'U8',
@@ -1193,11 +1196,11 @@ local OnePower = {
                 ['TPSUStatusLow'] = status_intf_types.TPSUStatusLow.default[1],
                 ['MainCircuitVINStatus'] = 255,
                 ['BackupCircuitVINStatus'] = 255,
+                ['MfrSpecificStatus'] = 255,
+                ['CMLStatus'] = 255,
                 ['Health'] = 255,
                 ['IsUpgrading'] = status_intf_types.IsUpgrading.default[1],
                 ['NormalAndRedundancySupported'] = status_intf_types.NormalAndRedundancySupported.default[1],
-                ['MfrSpecificStatus'] = 255,
-                ['CMLStatus'] = status_intf_types.CMLStatus.default[1],
                 ['OtherStatus'] = status_intf_types.OtherStatus.default[1]
             },
             ['privileges'] = {
