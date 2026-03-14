@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.175] - 2026-3-14
+修复电源插拔和时间不一致
+
 ## [1.70.174] - 2026-3-12
 CMLStatus、MfrSpecificStatus增加默认值配置
 
