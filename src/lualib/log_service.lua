@@ -224,6 +224,8 @@ function log_service:aclost_int_task(aclost_record)
         aclost_record.CurTime = os.time()
         aclost_record.Flag = log_def.PS_POWER_DROP_FLAG
         aclost_record.CurTimeSource = GPIO
+        self.event_time = aclost_record.CurTime
+        self.event_time_source = GPIO
         client:ForeachFruCtrlObjects(function (obj)
             pcall(obj.SetACLost_PACKED, obj, context, 1)
         end)
