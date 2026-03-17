@@ -29,7 +29,7 @@ local mc_admin = require 'mc.mc_admin'
 local power_mgmt_bus = require 'power_mgmt_bus'
 local utils_core = require 'utils.core'
 local external_interface = require 'external_interface.handler'
-local intf_debug = require'mc.mdb.micro_component.debug'
+local intf_debug = require 'mc.mdb.micro_component.debug'
 local skynet = require 'skynet'
 local utils = require 'power_mgmt_utils'
 local mc_utils = require 'mc.utils'
@@ -51,7 +51,7 @@ local power_distribution_mgmt = require 'power_distribution_mgmt'
 local circuit = require 'device.circuit'
 local starter_ok, starter = pcall(require, 'mc.mem_collect.starter')
 
-local E_OK <const> = nil -- 函数执行成功返回nil
+local E_OK <const> = nil    -- 函数执行成功返回nil
 local E_FAILED <const> = '' -- 空错误信息
 
 function cpower_mgmt:register_rpc_methods()
@@ -67,7 +67,7 @@ function cpower_mgmt:register_rpc_methods()
     self:ImplOnePowerMetricGetItems(function(obj, ctx, ...)
         return self.metric_collect:get_psu_data_collection_items(obj, ...)
     end)
-    self:ImplPowerSuppliesPowerSuppliesSetPsusFanMinPWM(function (obj, ctx, ...)
+    self:ImplPowerSuppliesPowerSuppliesSetPsusFanMinPWM(function(obj, ctx, ...)
         return self.psu_service:set_psus_fan_min_pwm(...)
     end)
     self:ImplOnePowerCollectorGetFanSpeed(function(obj, ctx, ...)
@@ -104,12 +104,12 @@ function cpower_mgmt:register_rpc_methods()
         return self:reset_power_distribution_metrics(ctx, obj, ...)
     end)
     self:ImplOnePowerPowerSupplyMetricsReset(function(obj, ctx, ...)
-        return self.metric_collect:reset_psu_metrics(ctx,obj, ...)
+        return self.metric_collect:reset_psu_metrics(ctx, obj, ...)
     end)
 end
 
 function cpower_mgmt:create_circuit_object(class_name, csr_obj, position)
-    self.circuit_mgmt:object_add_callback(class_name, base_service:CreateCircuit(1, csr_obj.Id, function (object)
+    self.circuit_mgmt:object_add_callback(class_name, base_service:CreateCircuit(1, csr_obj.Id, function(object)
         object.Id = csr_obj.Id
         object.CircuitType = csr_obj.CircuitType
         object.ObjectName = csr_obj.ObjectName
@@ -119,7 +119,7 @@ end
 function cpower_mgmt:create_pdu_object()
     local software_type = utils.get_instance():get_chassis_type()
     if software_type == enums.SOFTWARE_TYPE.CABINET then
-        self.power_distribution_mgmt:object_add_callback(base_service:CreatePowerDistributionId(1, function (object)
+        self.power_distribution_mgmt:object_add_callback(base_service:CreatePowerDistributionId(1, function(object)
             object.EquipmentType = "PowerShelf"
             object.ObjectName = "PowerShelf1"
         end))
@@ -128,22 +128,22 @@ end
 
 function cpower_mgmt:on_add_object(class_name, object, position)
     (({
-        ['OnePower'] = function ()
+        ['OnePower'] = function()
             self.psu_service:add_psu_object(class_name, object)
             self:create_debug_service(object)
         end,
-        ['PsuSlot'] = function ()
+        ['PsuSlot'] = function()
             self.psu_service:add_psu_object(class_name, object)
         end,
-        ['DftPowerSupply'] = function ()
+        ['DftPowerSupply'] = function()
             object.Slot = tonumber(string.sub(position, -2)) -- 截取position后两位做为slot
         end,
-        ['DftCanChannel'] = function ()
+        ['DftCanChannel'] = function()
         end,
-        ['PowerConfiguration'] = function ()
+        ['PowerConfiguration'] = function()
             self.psu_service:add_psu_object(class_name, object)
         end,
-        ['Circuit'] = function ()
+        ['Circuit'] = function()
             self:create_circuit_object(class_name, object, position)
         end
     })[class_name] or function() end)()
@@ -151,7 +151,7 @@ end
 
 function cpower_mgmt:on_delete_object(class_name, object, position)
     (({
-        ['OnePower'] = function ()
+        ['OnePower'] = function()
             self:delete_debug_service(class_name, object)
         end,
         ['PsuSlot'] = function()
@@ -165,6 +165,12 @@ function cpower_mgmt:ctor()
     self.debug_service_enable = false
     self.debug_service_list = {}
     -- 类初始化
+    local ok, err = pcall(function()
+        self.local_db:exec('PRAGMA journal_mode=WAL; PRAGMA journal_size_limit=1048576;')
+    end)
+    if not ok then
+        log:warn('[power_mgmt] change poweroff db journal_mode failed, err is %s', err)
+    end
     self.system_power = system_power.new(self.local_db)
     self.psu_service = psu_service.get_instance(self.bus)
     self.log_service = log_service.new(self.bus, self.db)
@@ -176,8 +182,11 @@ function cpower_mgmt:ctor()
     self.capacitor_mgmt = capacitor_mgmt.new()
     self.power_distribution_mgmt = power_distribution_mgmt.new()
     self.circuit_mgmt = circuit_mgmt.new()
-    self.power_mgmt:set_obj(base_service:CreatePowerMgmt(1, function (object) object.ObjectName = 'PowerMgmt_0'
-        object.IsManufacturerMismatch = false object.IsModelMismatch = false end))
+    self.power_mgmt:set_obj(base_service:CreatePowerMgmt(1, function(object)
+        object.ObjectName = 'PowerMgmt_0'
+        object.IsManufacturerMismatch = false
+        object.IsModelMismatch = false
+    end))
 end
 
 function cpower_mgmt:check_dependencies()
@@ -188,7 +197,7 @@ end
 
 function cpower_mgmt:init()
     log:debug('===== power service init =======')
-    skynet.fork(function ()
+    skynet.fork(function()
         self.object_manage = c_object_manage.new(self.db, self.bus, true)
         self.object_manage:start()
         -- 注册对象响应回调函数
@@ -222,7 +231,7 @@ function cpower_mgmt:init()
         power_ipmi.register(function(ipmi_req, local_func)
             self:register_ipmi_cmd(ipmi_req, local_func)
         end)
-        intf_debug.on_dump(function (...)
+        intf_debug.on_dump(function(...)
             self.log_service:dump_log(...)
             self.capacitor_mgmt:dump_log()
         end)
@@ -290,16 +299,17 @@ end
 
 function cpower_mgmt:register_debug_rpc_methods(bus)
     function self.power_debug_service_class:implement_methods()
-        self:ImplOnePowerDebugBlackBoxDumpPsuBlackbox(function (obj, ctx, ...)
+        self:ImplOnePowerDebugBlackBoxDumpPsuBlackbox(function(obj, ctx, ...)
             return utils.get_instance():dump_psu_blackbox(c_psu_object, obj, power_mgmt_mock)
         end)
     end
+
     self.power_mgmt_debug_service:implement_methods()
 end
 
 function cpower_mgmt:main()
     skynet.fork(
-        function ()
+        function()
             -- 如果组件异常重启，启动后直接置位未初始化完成
             if self:get_bmc_reset_type() == 3 then
                 self.external_interface:set_init_ok_flag(true)
@@ -314,7 +324,7 @@ function cpower_mgmt:main()
 end
 
 -- 获取组件重启的原因
-function  cpower_mgmt:get_bmc_reset_type()
+function cpower_mgmt:get_bmc_reset_type()
     return 0
 end
 
@@ -371,7 +381,7 @@ function cpower_mgmt:set_power_work_mode(ctx, obj, work_mode)
         psu_obj.ps_id, work_mode == 0 and 'active' or 'standby')
     if self.psu_service:set_power_work_mode(psu_obj.ps_id, work_mode) == E_OK then
         log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK, 'set ps%d mode %s success',
-        psu_obj.ps_id, work_mode == 0 and 'active' or 'standby')
+            psu_obj.ps_id, work_mode == 0 and 'active' or 'standby')
         return 0 -- 成功，返回0
     end
     log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK, 'set ps%d mode %s failed',
@@ -402,7 +412,7 @@ function cpower_mgmt:set_power_sleep_mode(ctx, obj, sleep_mode)
 end
 
 function cpower_mgmt:set_power_reset_type(ctx, obj, reset_type)
-    if reset_type ~= "On" and  reset_type ~= "ForceOff" and reset_type ~= "ForceRestart" then
+    if reset_type ~= "On" and reset_type ~= "ForceOff" and reset_type ~= "ForceRestart" then
         error(base_msg.PropertyValueNotInList(reset_type, "%ResetType"))
     end
     local err_info = self.psu_service:set_power_reset_type(obj.SlotNumber, reset_type)
@@ -424,7 +434,7 @@ function cpower_mgmt:set_psu_alarm_latch(ctx, obj, switch_status)
         error(err_info)
     end
     log_operation(ctx, '%s power supply %s alarm latch successfully', switch_status == 1 and 'Enable' or
-            'Disable', psu_obj.SlotNumber)
+        'Disable', psu_obj.SlotNumber)
 end
 
 function cpower_mgmt:set_power_supply_circuit(ctx, obj, circuit)
@@ -441,11 +451,11 @@ function cpower_mgmt:set_power_capacitor_enable(ctx, obj, enable)
     local err_info = self.psu_service:set_power_capacitor_enable(psu_obj.SlotNumber, enable)
     if err_info then
         log_operation(ctx, 'Set power supply %s capacitor state to %s failed',
-                                                        psu_obj.SlotNumber, enable)
+            psu_obj.SlotNumber, enable)
         error(err_info)
     end
     log_operation(ctx, 'Set power supply %s capacitor state to %s successfully',
-                                                            psu_obj.SlotNumber, enable)
+        psu_obj.SlotNumber, enable)
 end
 
 function cpower_mgmt:set_vout_debounce_milliseconds(ctx, obj, debounce_milliseconds)
@@ -496,7 +506,7 @@ function cpower_mgmt:set_power_distribution_transfer_control(ctx, obj)
         return
     end
     local ActiveMainsId = 1 - tonumber(obj.ActiveMainsId)
-    c_psu_object.collection:fold(function (_, psu_obj)
+    c_psu_object.collection:fold(function(_, psu_obj)
         if psu_obj and psu_obj.set_power_supply_circuit then
             local err_info = psu_obj:set_power_supply_circuit(ActiveMainsId)
             if err_info then
@@ -512,7 +522,7 @@ function cpower_mgmt:reset_power_distribution_metrics(ctx, obj)
     if obj then
         obj.EnergykWh = 0
         local current_time = mc_utils.time()
-        local time = mc_utils.date_format(current_time.tv_sec, '%Y-%m-%dT%H:%M:%SZ', false)  -- 提取 tv_sec
+        local time = mc_utils.date_format(current_time.tv_sec, '%Y-%m-%dT%H:%M:%SZ', false) -- 提取 tv_sec
         obj.EnergySensorResetTime = time
     end
 end
