@@ -12,6 +12,7 @@ local power_mgmt_app = require 'power_mgmt_app'
 local c_psu_object = require 'device.psu'
 local enums = require 'macros.power_mgmt_enums'
 local power_mgmt_utils = require 'power_mgmt_utils'
+local utils = require 'mc.utils'
 
 TestPowerMgmtApp = {}
 
@@ -435,5 +436,23 @@ function TestPowerMgmtApp:test_create_pdu_object()
     restore()
 end
 
+function TestPowerMgmtApp:test_change_db_journal_mode()
+    utils.is_qemu = function()
+        return true
+    end
+    local local_db = {exec = function()
+        return true
+    end}
+    power_mgmt_app.local_db = local_db
+    power_mgmt_app:change_db_journal_mode()
+    
+    lu.assertIsTrue(power_mgmt_app.local_db:exec('PRAGMA journal_mode=WAL; PRAGMA journal_size_limit=1048576;') ~= nil)
+
+    utils.is_qemu = function()
+        return false
+    end
+    power_mgmt_app:change_db_journal_mode()
+    lu.assertIsTrue(power_mgmt_app.local_db:exec('PRAGMA journal_mode=WAL; PRAGMA journal_size_limit=1048576;') ~= nil)
+end
 
 

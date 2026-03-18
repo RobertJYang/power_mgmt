@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.177] - 2026-3-18
+解决qemu虚拟文件系统下sqlite无法切换wal模式问题
+
 ## [1.70.176] - 2026-3-17
 数据库journal_mode切换为wal
 
