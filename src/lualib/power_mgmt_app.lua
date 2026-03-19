@@ -160,17 +160,26 @@ function cpower_mgmt:on_delete_object(class_name, object, position)
     })[class_name] or function() end)()
 end
 
+function cpower_mgmt:change_db_journal_mode()
+    local ok, err = pcall(function()
+        -- qemu 虚拟文件系统无法应用wal模式
+        if not mc_utils.is_qemu or mc_utils.is_qemu() then
+            return
+        end
+        -- 切换数据库工作模式, 1048576： 单位字节, 设置为1MB
+        self.local_db:exec('PRAGMA journal_mode=WAL; PRAGMA journal_size_limit=1048576;')
+    end)
+    if not ok then
+        log:warn('change db journal mode failed, err: %s', err)
+    end
+end
+
 function cpower_mgmt:ctor()
     utils.new()
     self.debug_service_enable = false
     self.debug_service_list = {}
     -- 类初始化
-    local ok, err = pcall(function()
-        self.local_db:exec('PRAGMA journal_mode=WAL; PRAGMA journal_size_limit=1048576;')
-    end)
-    if not ok then
-        log:warn('[power_mgmt] change poweroff db journal_mode failed, err is %s', err)
-    end
+    self:change_db_journal_mode()
     self.system_power = system_power.new(self.local_db)
     self.psu_service = psu_service.get_instance(self.bus)
     self.log_service = log_service.new(self.bus, self.db)
