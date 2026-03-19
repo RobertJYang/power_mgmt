@@ -179,7 +179,6 @@ function cpower_mgmt:ctor()
     self.debug_service_enable = false
     self.debug_service_list = {}
     -- 类初始化
-    self:change_db_journal_mode()
     self.system_power = system_power.new(self.local_db)
     self.psu_service = psu_service.get_instance(self.bus)
     self.log_service = log_service.new(self.bus, self.db)
@@ -206,6 +205,7 @@ end
 
 function cpower_mgmt:init()
     log:debug('===== power service init =======')
+    self:change_db_journal_mode()
     skynet.fork(function()
         self.object_manage = c_object_manage.new(self.db, self.bus, true)
         self.object_manage:start()
