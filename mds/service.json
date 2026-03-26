@@ -2,7 +2,7 @@
     "name": "power_mgmt",
     "type": "application",
     "deployConfig": "hardware.service",
-    "version": "1.70.178",
+    "version": "1.70.179",
     "author": "Huawei",
     "license": "Mulan PSL v2",
     "codeGenPolicy": {
@@ -43,7 +43,7 @@
                 "conan": "ipmi_core/[>=1.60.3]"
             },
             {
-                "conan": "mdb_interface/[>=1.60.57]"
+                "conan": "mdb_interface/[>=1.90.240]"
             },
             {
                 "conan": "persistence/[>=1.0.0]"
@@ -162,6 +162,11 @@
         {
             "path": "/bmc/kepler/UpdateService/FirmwareActive",
             "interface": "bmc.kepler.UpdateService.FirmwareActive",
+            "properties": {}
+        },
+        {
+            "path": "*",
+            "interface": "bmc.kepler.Managers.SOC.GPIO",
             "properties": {}
         }
     ]

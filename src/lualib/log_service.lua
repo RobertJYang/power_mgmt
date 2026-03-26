@@ -209,40 +209,6 @@ function log_service:cal_ac_timestamps()
     return ac_time
 end
 
-function log_service:aclost_int_task(aclost_record)
-    skynet.register_protocol {
-        name = "gpio",
-        id = 98,
-        pack = skynet.pack,
-        unpack = skynet.unpack
-    }
-    skynet.dispatch('gpio', function(_, _)
-        if g_test_mode ~= TEST_MODE.NONE then
-            return
-        end
-        log:notice('Get AC lost signal')
-        aclost_record.CurTime = os.time()
-        aclost_record.Flag = log_def.PS_POWER_DROP_FLAG
-        aclost_record.CurTimeSource = GPIO
-        self.event_time = aclost_record.CurTime
-        self.event_time_source = GPIO
-        client:ForeachFruCtrlObjects(function (obj)
-            pcall(obj.SetACLost_PACKED, obj, context, 1)
-        end)
-        log:notice('Process AC lost complete')
-    end)
-
-    skynet.register_protocol {
-        name = "test_mode",
-        id = 99,
-        pack = skynet.pack,
-        unpack = skynet.unpack
-    }
-    skynet.dispatch('test_mode', function(a, test_mode)
-        g_test_mode = test_mode
-    end)
-end
-
 function log_service:aclost_check_task(bus, aclost_record)
     local collect_time = 0
     local aclost_flag = false
@@ -287,13 +253,7 @@ function log_service:aclost_check_task(bus, aclost_record)
 end
 
 function log_service.new(bus, db)
-    local gpio_work = worker.new(0)
-    return setmetatable({ bus = bus, db = db, gpio_work = gpio_work }, log_service)
-end
-
-function log_service:__gc()
-    self.gpio_work:stop()
-    self.gpio_work:join()
+    return setmetatable({ bus = bus, db = db}, log_service)
 end
 
 -- 从寄存器获取BMC复位原因
@@ -342,6 +302,21 @@ function log_service:record_timestamps_period(ac_table)
     end
 end
 
+function log_service:subscribe_aclost_signal()
+    client:SubscribeGPIOACLost(function(ctx, event_value)
+        log:notice('Get AC lost signal: %s', event_value)
+        self.aclost_record.CurTime = os.time()
+        self.aclost_record.Flag = log_def.PS_POWER_DROP_FLAG
+        self.aclost_record.CurTimeSource = GPIO
+        self.event_time = self.aclost_record.CurTime
+        self.event_time_source = GPIO
+        client:ForeachFruCtrlObjects(function (obj)
+            pcall(obj.SetACLost_PACKED, obj, context, 1)
+        end)
+        log:notice('Process AC lost complete: %s', event_value)
+    end)
+end
+
 function log_service:init()
     -- 获取db数据
     self.aclost_record = self.db.AclostRecordTable({Id = 'AclostRecord'})
@@ -351,8 +326,7 @@ function log_service:init()
     if self.aclost_record then
         self.event_time = self.aclost_record.CurTime
         self.event_time_source = self.aclost_record.CurTimeSource
-        self:aclost_int_task(self.aclost_record)
-        self.gpio_work:start_module("gpio_drived")
+        self:subscribe_aclost_signal()
         skynet.fork(
             function()
                 skynet.sleep(10000)

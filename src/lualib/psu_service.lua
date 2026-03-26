@@ -131,6 +131,8 @@ function psu_service:check_ps_num_exclude_ps(psu_objs)
     c_psu_object.collection:fold(function (_, obj)
         -- not psu_objs[obj.ps_id]代表非正在升级的电源，obj.IsPartOfSysPower代表参与整机功耗计算的电源
         -- 健康非备用的电源（休眠的电源显示备用）
+        log:notice('check_ps_num_exclude_ps, ps_id: %s, healthy: %s, WorkMode: %s, IsPartOfSysPower: %s',
+            obj.ps_id, obj:is_healthy(), obj.WorkMode, obj.IsPartOfSysPower)
         if not psu_objs[obj.ps_id] and obj:is_healthy() and obj.WorkMode ~= 'StandbySpare'
             and obj.IsPartOfSysPower then
             ps_num = ps_num + 1

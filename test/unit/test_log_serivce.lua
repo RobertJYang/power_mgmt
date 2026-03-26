@@ -13,9 +13,7 @@ local file_sec = require 'utils.file'
 local utils = require 'mc.utils'
 local skynet = require 'skynet'
 
-local log_def = {
-    PS_POWER_DROP_FLAG = 0
-}
+local log_def_macros = require 'macros.log_def'
 
 TestLogService = {}
 
@@ -28,28 +26,57 @@ function TestLogService:test_log_dump()
 end
 
 function TestLogService:test_init()
+    local original_client = package.loaded['power_mgmt.client']
+    local original_log_service = package.loaded['log_service']
 
-    local tmp = {
-        db = {
-            AclostRecordTable = function()
-                return{
-                    Id = "AclostRecord",
-                    ResetFlag = 1,
-                    Flag = 0,
-                    CurTime = 0
-                }
+    local captured_cb
+    local set_ac_lost_arg
+    local mock_client = {}
+    function mock_client:SubscribeGPIOACLost(cb)
+        captured_cb = cb
+    end
+    function mock_client:ForeachFruCtrlObjects(fn)
+        fn({
+            SetACLost_PACKED = function(_, _, v)
+                set_ac_lost_arg = v
             end
-        },
-        gpio_work = {
-            start_module = function(module)
-            end
-        },
-        get_ac_lost_flag = function()end,
-        aclost_int_task = function(aclost_record)end
-    }
+        })
+    end
 
-    local tmp2= {
-        g_test_mode = 0,
+    package.loaded['power_mgmt.client'] = mock_client
+    package.loaded['log_service'] = nil
+    local log_service_under_test = require 'log_service'
+
+    local tmp = log_service_under_test.new(nil, {
+        AclostRecordTable = function()
+            return {
+                Id = "AclostRecord",
+                ResetFlag = 1,
+                Flag = 0,
+                CurTime = 0,
+                CurTimeSource = "",
+                save = function() end
+            }
+        end
+    })
+    tmp.get_ac_lost_flag = function() end
+
+    local ok = pcall(function()
+        log_service_under_test.init(tmp)
+    end)
+    lu.assertTrue(ok)
+    lu.assertNotNil(captured_cb)
+    captured_cb(nil, 'ac_lost_evt')
+    lu.assertEquals(tmp.aclost_record.Flag, log_def_macros.PS_POWER_DROP_FLAG)
+    lu.assertEquals(tmp.aclost_record.CurTimeSource, 'gpio')
+    lu.assertEquals(tmp.event_time_source, 'gpio')
+    lu.assertEquals(tmp.event_time, tmp.aclost_record.CurTime)
+    lu.assertEquals(set_ac_lost_arg, 1)
+
+    package.loaded['log_service'] = original_log_service
+    package.loaded['power_mgmt.client'] = original_client
+
+    local tmp2 = {
         aclost_record = {
             ResetFlag = 0,
             ShieldAclostEventRecord = 1
@@ -57,12 +84,6 @@ function TestLogService:test_init()
         sync_reset_type = function() return 0 end
     }
 
-    local ok = pcall(function ()
-        log_service.init(tmp)
-    end)
-    lu.assertTrue(ok)
-    log_service.g_test_mode = 0
-    log_service.aclost_int_task({})
     log_service.get_ac_lost_flag(tmp2)
 end
 
