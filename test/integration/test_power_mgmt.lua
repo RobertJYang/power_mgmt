@@ -314,13 +314,6 @@ local function test_power_mgmt()
     log:notice('================ test complete ================')
 end
 
-skynet.register_protocol {
-    name = "test_mode",
-    id = 99,
-    pack = skynet.pack,
-    unpack = skynet.unpack
-}
-
 skynet.start(function()
     clear_test_data()
     prepare_test_data()

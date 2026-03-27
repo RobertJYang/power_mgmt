@@ -13,8 +13,6 @@ return {
         EXT_WDT_KEY = 1,
         IN_WDT_UP   = 2
     },
-    GPIO_AC_LOST_ACT_NUM = 64,
-    GPIO_AC_LOST_INT_NUM = 0,
 
     PS_POWER_DROP_FLAG = 0x55,
     BLACK_BOX_LINE_LEN = 16,

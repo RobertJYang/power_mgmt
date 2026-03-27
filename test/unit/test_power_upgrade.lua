@@ -263,12 +263,8 @@ function TestPowerUpgrade:test_signal()
                 }
             end
         },
-        gpio_work = {
-            start_module = function(module)
-            end
-        },
-        get_ac_lost_flag = function()end,
-        aclost_int_task = function(aclost_record)end
+        get_ac_lost_flag = function() end,
+        subscribe_aclost_signal = function() end
     }
     local system_id= 1
     COMP_CPLD_TYPE = 'Cpld'

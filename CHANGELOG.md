@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.179] - 2026-3-26
+修复组件启动打印error日志，升级增加可定位性日志
+
 ## [1.70.178] - 2026-3-19
 调整wal模式切换位置
 

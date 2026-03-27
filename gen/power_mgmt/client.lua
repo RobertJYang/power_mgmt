@@ -34,6 +34,7 @@ local SerialManagement = require 'power_mgmt.json_types.SerialManagement'
 local Uart = require 'power_mgmt.json_types.Uart'
 local File = require 'power_mgmt.json_types.File'
 local FirmwareActive = require 'power_mgmt.json_types.FirmwareActive'
+local GPIO = require 'power_mgmt.json_types.GPIO'
 
 ---@class power_mgmt_client: BasicClient
 local power_mgmt_client = class(app_base.Client)
@@ -124,6 +125,14 @@ end
 
 function power_mgmt_client:ForeachUartObjects(cb)
     return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.Uart', cb, true)
+end
+
+function power_mgmt_client:GetGPIOObjects()
+    return get_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.SOC.GPIO', true)
+end
+
+function power_mgmt_client:ForeachGPIOObjects(cb)
+    return foreach_non_virtual_interface_objects(self:get_bus(), 'bmc.kepler.Managers.SOC.GPIO', cb, true)
 end
 
 function power_mgmt_client:GetUpdateServiceUpdateServiceObject()
@@ -378,6 +387,16 @@ function power_mgmt_client:OnFirmwareActiveInterfacesRemoved(cb)
     local path_namespace = '/bmc/kepler/UpdateService/FirmwareActive'
     self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), path_namespace,
         cb, 'bmc.kepler.UpdateService.FirmwareActive')
+end
+
+function power_mgmt_client:OnGPIOInterfacesAdded(cb)
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_added(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Managers.SOC.GPIO')
+end
+
+function power_mgmt_client:OnGPIOInterfacesRemoved(cb)
+    self.signal_slots[#self.signal_slots + 1] = subscribe_signal.on_interfaces_removed(self:get_bus(), '/bmc', cb,
+        'bmc.kepler.Managers.SOC.GPIO')
 end
 
 ---@param FilePath string
@@ -674,6 +693,24 @@ function power_mgmt_client:PUpdateServiceUpdateServiceDiscardStagedFirmwares(ctx
         local obj = self:GetUpdateServiceUpdateServiceObject()
 
         return UpdateService.DiscardStagedFirmwaresRsp.new(obj:DiscardStagedFirmwares(ctx, req:unpack(true)))
+    end)
+end
+
+---@param FilePath string
+---@return UpdateService.FullImageUnpackRsp
+function power_mgmt_client:UpdateServiceUpdateServiceFullImageUnpack(ctx, FilePath)
+    local req = UpdateService.FullImageUnpackReq.new(FilePath):validate()
+    local obj = self:GetUpdateServiceUpdateServiceObject()
+
+    return UpdateService.FullImageUnpackRsp.new(obj:FullImageUnpack(ctx, req:unpack(true)))
+end
+
+function power_mgmt_client:PUpdateServiceUpdateServiceFullImageUnpack(ctx, FilePath)
+    return pcall(function()
+        local req = UpdateService.FullImageUnpackReq.new(FilePath):validate()
+        local obj = self:GetUpdateServiceUpdateServiceObject()
+
+        return UpdateService.FullImageUnpackRsp.new(obj:FullImageUnpack(ctx, req:unpack(true)))
     end)
 end
 
@@ -1183,6 +1220,50 @@ function power_mgmt_client:PFileFileAccess(ctx, path_params, Path, Mode)
     end)
 end
 
+---@param DstDir string
+---@param DirMode integer
+---@param Uid integer
+---@param Gid integer
+---@param Parents boolean
+---@return File.MkdirRsp
+function power_mgmt_client:FileFileMkdir(ctx, path_params, DstDir, DirMode, Uid, Gid, Parents)
+    local req = File.MkdirReq.new(DstDir, DirMode, Uid, Gid, Parents):validate()
+    local obj = self:GetFileFileObject(path_params)
+
+    return File.MkdirRsp.new(obj:Mkdir(ctx, req:unpack(true)))
+end
+
+function power_mgmt_client:PFileFileMkdir(ctx, path_params, DstDir, DirMode, Uid, Gid, Parents)
+    return pcall(function()
+        local req = File.MkdirReq.new(DstDir, DirMode, Uid, Gid, Parents):validate()
+        local obj = self:GetFileFileObject(path_params)
+
+        return File.MkdirRsp.new(obj:Mkdir(ctx, req:unpack(true)))
+    end)
+end
+
+---@param Mode string
+---@param Options string
+---@param Archive string
+---@param WorkDir string
+---@param Files string[]
+---@return File.TarRsp
+function power_mgmt_client:FileFileTar(ctx, path_params, Mode, Options, Archive, WorkDir, Files)
+    local req = File.TarReq.new(Mode, Options, Archive, WorkDir, Files):validate()
+    local obj = self:GetFileFileObject(path_params)
+
+    return File.TarRsp.new(obj:Tar(ctx, req:unpack(true)))
+end
+
+function power_mgmt_client:PFileFileTar(ctx, path_params, Mode, Options, Archive, WorkDir, Files)
+    return pcall(function()
+        local req = File.TarReq.new(Mode, Options, Archive, WorkDir, Files):validate()
+        local obj = self:GetFileFileObject(path_params)
+
+        return File.TarRsp.new(obj:Tar(ctx, req:unpack(true)))
+    end)
+end
+
 ---@param SystemId integer
 ---@return FirmwareActive.StartActiveRsp
 function power_mgmt_client:FirmwareActiveFirmwareActiveStartActive(ctx, SystemId)
@@ -1342,6 +1423,13 @@ end
 function power_mgmt_client:SubscribeFirmwareActiveFirmwareActiveActiveProcessSignal(cb)
     local sig = match_rule.signal('ActiveProcessSignal', 'bmc.kepler.UpdateService.FirmwareActive'):with_path(
         '/bmc/kepler/UpdateService/FirmwareActive')
+    self.signal_slots[#self.signal_slots + 1] = self:get_bus():match(sig, function(msg)
+        cb(msg:read())
+    end)
+end
+
+function power_mgmt_client:SubscribeGPIOACLost(cb)
+    local sig = match_rule.signal('ACLost', 'bmc.kepler.Managers.SOC.GPIO')
     self.signal_slots[#self.signal_slots + 1] = self:get_bus():match(sig, function(msg)
         cb(msg:read())
     end)

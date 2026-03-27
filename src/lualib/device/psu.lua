@@ -448,6 +448,8 @@ function psu_manager:get(prop, ...)
 end
 
 function psu_manager:is_healthy()
+    log:notice('ps%s health check, Health: %s, OutputState: %s, AlarmStatus: %s', self.ps_id, self.Health,
+        self.OutputState, self.AlarmStatus)
     return self.Health == psu_def.IS_HEALTH and self.OutputState ~= 0 and self.AlarmStatus & INPUT_ERROR_BIT == 0
 end
 
