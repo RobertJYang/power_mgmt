@@ -25,8 +25,6 @@ local c_psu_slot_object = require 'device.psu_slot'
 
 local E_OK <const> = nil -- 函数执行成功返回nil
 local E_FAILED <const> = '' -- 空错误信息
-
-local MAX_PSU_FAN_SPEED_RPM<const> = 30000 -- 默认psu风扇最大转速为30000
 local MAX_PSU_FAN_LEVEL_PERCENT<const> = 100
 
 local psu_service = class()
@@ -59,7 +57,7 @@ end
 function psu_service:set_psus_fan_min_pwm(speed_percent)
     speed_percent = speed_percent > MAX_PSU_FAN_LEVEL_PERCENT and MAX_PSU_FAN_LEVEL_PERCENT or speed_percent
     local write_ret = nil
-    local exp_speed_rpm = speed_percent * MAX_PSU_FAN_SPEED_RPM // 100
+    local exp_speed_rpm = speed_percent
     local retry_times = 3
     local func = function (psu_obj)
         if self.upgrade_flag == 1 then

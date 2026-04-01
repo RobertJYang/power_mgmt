@@ -1,4 +1,9 @@
 All notable changes to this project will be documented in this file.
+## [1.70.180] - 2026-3-31
+修复QB9000电源通信异常恢复后无法刷新1的功率
+修复TPSU电源输出电压精度不足
+修复TPSU电源单槽位单通道电源故障无记录
+
 ## [1.70.179] - 2026-3-26
 修复组件启动打印error日志，升级增加可定位性日志
 

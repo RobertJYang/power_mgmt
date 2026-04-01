@@ -925,9 +925,11 @@ function pmbus:get_fru_data(fru_config)
     }
 end
 
+local MAX_PSU_FAN_SPEED_RPM<const> = 30000 -- 默认psu风扇最大转速为30000
 -- 写psu风扇转速，单位r/min
 function pmbus:set_psu_fan_speed_rpm(speed_rpm)
-    self:chip_wordwrite(self.cmd.FAN_COMMAND, speed_rpm)
+    local exp_speed_rpm = speed_rpm * MAX_PSU_FAN_SPEED_RPM // 100
+    self:chip_wordwrite(self.cmd.FAN_COMMAND, exp_speed_rpm)
 end
 
 function pmbus:get_psu_fan_speed_rpm()

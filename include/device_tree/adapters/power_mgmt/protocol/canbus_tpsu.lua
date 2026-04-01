@@ -142,7 +142,8 @@ function canbus:canbus_ms_channel_switch(flag)
     end
     self.canbus_chip.current_channel = (self.canbus_chip.main_channel == CANBUS_CAN0_CHANNEL) and
                                                             CANBUS_CAN1_CHANNEL or CANBUS_CAN0_CHANNEL
-    log:notice('psid: %s change channel to %s', self.ps_id, self.canbus_chip.current_channel)
+    log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK, 'psid: %s change channel to %s',
+                                                        self.ps_id, self.canbus_chip.current_channel)
     return
 end
 
@@ -185,7 +186,8 @@ function canbus:canbus_recover_to_main_channel()
     if self:canbus_check_ms_cahnnel(self.canbus_chip.main_channel) == E_OK then
         self.canbus_chip.current_channel = self.canbus_chip.main_channel
         self.canbus_chip.main_channle_fail_nums = 0
-        log:notice('psid: %s recover to main channel %s', self.ps_id, self.canbus_chip.current_channel)
+        log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK, 'psid: %s recover to main channel %s',
+                                                        self.ps_id, self.canbus_chip.current_channel)
     end
     return
 end
@@ -285,11 +287,15 @@ function canbus:canbus_set_firmware_version(query_data)
     --canbus协议电源turbo采样芯片的版本号位于0x51d命令字的byte2~byte3
     version = query_data[10].data:sub(1, 2)
     local ver_turbo_chip = self:can_data_swap_16(string.unpack('H', version))
+    --内部记录全量版本号
     local version_format = string.format('DC:%02x PFC:%02x TURBO_MODEL:%02x CAN:%02x TURBO_CHIP:%02x',
                                                 ver_dc, ver_pfc, ver_turbo_model, ver_can, ver_turbo_chip)
-    self.canbusinfo['FirmwareVersion'] = version_format
-    log:info('refresh_canbus_device_version_systime successed, psid: %s, FirmwareVersion %s',
-                                                                self.ps_id, self.canbusinfo['FirmwareVersion'])
+    --对外展示版本号
+    local can_format = string.format('PSU:%02x',ver_can)
+    self.canbusinfo['FirmwareVersion'] = can_format
+    --电源要求全量版本号记录运维日志
+    log:maintenance(log.MLOG_INFO, log.FC__PUBLIC_OK, 'Psu psid: %s, version_format %s',
+                                                                self.ps_id, version_format)
 end
 
 function canbus:canbus_get_property_info()
@@ -321,7 +327,7 @@ function canbus:canbus_get_property_info()
         [0x0171] = {'InputFrequencyHz',        'double', 1024},
         [0x0172] = {'InputCurrentAmps',        'double', 1024},
         [0x0173] = {'OutputPowerWatts',        'int',    1024},
-        [0x0175] = {'OutputVoltage',           'int',    1024},
+        [0x0175] = {'OutputVoltage',           'double', 1024},
         [0x0176] = {'OutputThrottling',        'double', 1024},
         [0x0178] = {'InputVoltage',            'int',    1024},
         [0x017F] = {'InnerTemperatureCelsius','double',  1024},
@@ -336,9 +342,11 @@ function canbus:canbus_get_property_info()
     return property_tpsu_info
 end
 
+local MAX_PSU_FAN_SPEED_RPM<const> = 32000 -- 默认psu风扇最大转速为32000
 -- 写psu风扇转速，单位r/min
 function canbus:set_psu_fan_speed_rpm(speed_rpm)
-    local speed = self:can_data_swap_16(speed_rpm)
+    local exp_speed_rpm = speed_rpm * MAX_PSU_FAN_SPEED_RPM // 100
+    local speed = self:can_data_swap_16(exp_speed_rpm)
     local canbus_req_data = string.pack('H', speed) .. string.rep(string.char(0), 4)
     local ok, recv_data = pcall(self.set_signal_data, self, self.cmd.CANBUS_CMD_PSU_SET_FAN_SPEED, canbus_req_data)
     if not ok or recv_data == nil then
@@ -420,6 +428,12 @@ function canbus:set_sleep_mode(sleep_mode)
         log:error('set_sleep_mode failed, psid: %s, error info: %s', self.ps_id, recv_data)
         error('set sleep mode failed')
     end
+end
+
+-- get_work_mode 获取单个电源主备工作模式
+function canbus:get_work_mode()
+    --TPSU没有主备模式的说法，根据是否休眠返回,没有这个值可能会导致异常
+    return self.canbusinfo['SleepMode'] == 'DeepSleep' and 'StandbySpare' or 'Enabled'
 end
 
 function canbus:get_sleep_mode()
