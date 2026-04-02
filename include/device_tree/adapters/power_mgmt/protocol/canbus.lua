@@ -434,6 +434,11 @@ function canbus:refresh_batch_query_info()
             self.canbusinfo[ps_property_info[sigid][1]] = update_ps_property_info_by_canbus(ps_property_info[sigid], batch_query_data[i].data)
         end
     end
+    --如果输出电压为浮点数类型，精确到小数点后1位，第二位采用四舍五入方式
+    if type(self.canbusinfo['OutputVoltage']) == "number" and
+       math.floor(self.canbusinfo['OutputVoltage']) ~= self.canbusinfo['OutputVoltage'] then
+       self.canbusinfo['OutputVoltage'] = math.floor(self.canbusinfo['OutputVoltage'] * 10 + 0.5) / 10
+    end
     self:canbus_get_powerSupplyChannel()
     log:info('refresh canbus info, psid %d, TotalRunningHours %s PowerSupplyType %s InputPowerWatts %s ' ..
         'InputFrequencyHz %s InputCurrentAmps %s OutputPowerWatts %s OutputVoltage %s InputVoltage %s ' ..
@@ -600,19 +605,13 @@ function canbus:get_canbus_basic_info()
 end
 
 function canbus:refresh_basic_info()
-    local cur_presence = 0
     log:info('refresh_basic_info start, psid %d', self.ps_id)
     local recv_data = self:get_canbus_basic_info()
     if recv_data == nil then
         log:info('refresh_basic_info failed, recv_data is nil, psid %d', self.ps_id)
         error('refresh_basic_info failed, recv_data is nil')
-    else
-        cur_presence = self:parse_canbus_basic_info(recv_data)
     end
-
-    if cur_presence == 1 then
-        self:refresh_canbus_device_version_systime()
-    end
+    self:parse_canbus_basic_info(recv_data)
     log:info('refresh_basic_info successed, psid %s', self.ps_id)
     return self.canbusinfo['FirmwareVersion']
 end
@@ -632,17 +631,16 @@ function canbus:canbus_set_firmware_version(query_data)
 end
 
 function canbus:parse_canbus_basic_info(recv_data)
-    local presence = 0
     local query_data = {}
     if recv_data.canbus_data == nil then
         self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60,
             'parse_canbus_basic_info basic info data is nil, psid %s', self.ps_id)
-        return presence
+        error('parse_canbus_basic_info basic info data is nil')
     end
     if #(recv_data.canbus_data) < (self.protocol.CANBUS_BASIC_INFO_SIZE * self.protocol.CANBUS_FRAME_DATA_SIZE) then
         self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60,
             'parse_canbus_basic_info basic info len(%s) is wrong, psid %s', #(recv_data.canbus_data), self.ps_id)
-        return presence
+        error('parse_canbus_basic_info basic info len is wrong')
     end
     for i = 1, self.protocol.CANBUS_BASIC_INFO_SIZE do
         -- canbus数据段为8字节
@@ -655,7 +653,7 @@ function canbus:parse_canbus_basic_info(recv_data)
     if not query_data[self.protocol.CANBUS_BASIC_INFO_SIZE] then
         self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60,
             'parse_canbus_basic_info basic info query_data is nil, psid %s', self.ps_id)
-        return presence
+        error('parse_canbus_basic_info  basic info len is wrong')
     end
     local canbus_error = ((query_data[1].sigid_and_error) & 0xf000) >> 12
     local sigid = ((query_data[1].sigid_and_error) & 0x0fff)
@@ -663,14 +661,13 @@ function canbus:parse_canbus_basic_info(recv_data)
     -- 只有响应OK或者处于加载中才认为在位，其余情况均不在位
     if canbus_error ~= canbus_response_error_code.CAN_RESP_CODE_OK and
        canbus_error ~= canbus_response_error_code.CAN_RESP_CODE_MODULE_LOAD_INTERRUPTED then
-        presence = 0
         self.utils:frequency_limit_log(enums.LOG_LEVEL.ERROR, 60,
             'parse_canbus_basic_info canbus_error: %s, psid %s', canbus_error, self.ps_id)
-        return presence
+        error('parse_canbus_basic_info canbus_error')
     end
-    presence = 1
     self:canbus_set_firmware_version(query_data)
-    return presence
+    self:refresh_canbus_device_version_systime()
+    return
 end
 
 function canbus:can_data_swap_16(data)

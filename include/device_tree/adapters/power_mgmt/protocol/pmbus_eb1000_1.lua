@@ -368,6 +368,10 @@ function pmbus:check_input_loss(event)
         return 0
     end
 end
+-- get_rate 额定功率
+function pmbus:get_rate()
+    return self:get_linear_11(self.cmd.PS_RATE)
+end
 
 -- get_specific 厂商自定义状态
 function pmbus:get_specific()

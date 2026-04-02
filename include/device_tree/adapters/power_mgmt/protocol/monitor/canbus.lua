@@ -92,6 +92,8 @@ return function (obj)
                 end
             end)
         end
+        --电源部要求，升级后要延时3秒再读取版本号，不然可能会获取版本号有误。BMC正确启动不用延时
+        self:sleep_time(3000, 0)
         resp = self:get_firmware_version()
         if resp ~= E_OK then
             log:warn('ps%d refresh_basic_info failed, response = %s', self.ps_id, resp)

@@ -110,9 +110,10 @@ return function (obj)
             over_temper_fault = over_temper_fault | get_pbit(7)
             event = event | get_pbit(3)
         end
+
         -- 过温预告警
-        if (pre_Alarm_Status & get_pbit(16)) > 0 then
-            -- 根据canbus协议pre_Alarm_Status属性bit16为1，代表过温。但是根据电源告警，若过温，OverTemperature bit6需要置为1
+        if (pre_Alarm_Status & get_pbit(16)) > 0 or  (pre_Alarm_Status & get_pbit(32)) > 0 then
+            -- 根据canbus协议pre_Alarm_Status属性bit16、32为1，代表过温。但是根据电源告警，若过温，OverTemperature bit6需要置为1
             over_temper_fault = over_temper_fault | get_pbit(6)
         end
 
@@ -126,11 +127,15 @@ return function (obj)
             -- 根据canbus协议alarm_status属性bit8为1，代表输出过流。但是根据电源告警，若输出过流，OutputCurrentFault bit5需要置为1
             output_over_current = output_over_current | get_pbit(5)
         end
-
         local canbus_fan_fault = 0
         if (alarm_status & get_pbit(17)) > 0 then
             -- 根据canbus协议AlarmStatus属性bit17为1，代表风扇错误。但是根据电源告警，若风扇错误，FanFault bit7需要置为1
             canbus_fan_fault = get_pbit(7)
+        end
+        --风扇预告警，
+        if (pre_Alarm_Status & get_pbit(21)) > 0 then
+            -- 根据canbus协议pre_Alarm_Status属性bit21为1，代表风扇超速预告警。但是根据电源告警，若风扇错误，FanFault bit5需要置为1
+            canbus_fan_fault = get_pbit(5)
         end
         if self.protocol:get_power_state() == 'Off' then
             alarm_status = alarm_status & 0xffff7fff7dffffff --turbo关机后屏蔽bit47 bit31 bit25告警
@@ -420,6 +425,7 @@ return function (obj)
                 self:dal_refresh_property('scan_status', self.scan_status)
                 self.refresh_info_nums = self.refresh_info_nums + 1
                 self:update_communication_status()
+                self:get_dynamic_data('work_mode', 1)
                 self:sleep_time(1000, 1000)
             end
         end)
