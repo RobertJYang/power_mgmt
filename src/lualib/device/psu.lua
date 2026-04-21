@@ -34,6 +34,12 @@ local E_FAILED <const> = '' -- 空错误信息
 local INPUT_ERROR_BIT <const> = 6
 local DEFAULT <const> = -1
 
+-- 黑匣子：同一循环内多次请求在合并为一次后，按下列时间间隔 skynet.sleep 等待；单位为 10ms
+-- TPSUStatusHigh / TPSUStatusLow：60 * 100 * 10ms =60s
+local PS_BLACK_BOX_TPSU_INTERVAL_TICKS <const> = 6000
+-- OutputCurrentFault / MfrSpecificStatus：60 * 60 * 100 * 10ms = 60min
+local PS_BLACK_BOX_PMBUS_FAULT_INTERVAL_TICKS <const> = 360000
+
 local psu_manager = c_object('OnePower')
 
 function psu_manager:ctor()
@@ -46,9 +52,12 @@ function psu_manager:ctor()
     self.last_firmware_version = ''
     self.last_rate             = DEFAULT
     self.last_input_voltage    = DEFAULT
-    self.last_collect_time = 0
+    self.black_box_pending = false
+    self.black_box_loop_running = false
     self.last_tspu_status_high = 0
     self.last_tspu_status_low = 0
+    self.last_output_current_fault = 0
+    self.last_mfr_specific_status = 0
 end
 
 function psu_manager:dtor()
@@ -601,49 +610,68 @@ function psu_manager:update_rate()
     self.last_input_voltage = self.InputVoltage
 end
 
-function psu_manager:collect_black_box_data()
-    local ok, uptime = pcall(utils_core.get_bmc_uptime)
-    if not ok then
-        log:error('Get bmc uptime failed')
+function psu_manager:collect_black_box_data(wait_interval_ticks)
+    if wait_interval_ticks == nil then
+        log:error('collect_black_box_data: wait interval ticks is not specified, PSU%s', self.ps_id)
         return
     end
-    if self.last_collect_time ~= 0 and uptime - self.last_collect_time < 60 then
-        log:error('Insuffcient time since the last collection, uptime: %s, last collect time: %s', uptime,
-            self.last_collect_time)
+    self.black_box_pending = true
+    if self.black_box_loop_running then
         return
     end
-    local bmc_time
-    client:ForeachTimeObjects(function (obj)
-        bmc_time = obj['DateTime']
+    self.black_box_loop_running = true
+    self:next_tick(function()
+        self:_collect_black_box_loop(wait_interval_ticks)
     end)
-    if not bmc_time then
-        log:error('Get bmc time failed')
-        return
+end
+
+-- 黑匣子日志收集循环：在只有第一次请求启动循环
+-- 循环逻辑：执行一次写入 -> 等待固定时长，期间如果有新的写入请求（会设置pending -> 若期间有新请求则继续新一轮写入，否则退出循环
+function psu_manager:_collect_black_box_loop(wait_interval_ticks)
+    while true do
+        self.black_box_pending = false
+        -- 执行写入黑匣子日志操作
+        local bmc_time
+        client:ForeachTimeObjects(function (obj)
+            bmc_time = obj['DateTime']
+        end)
+        if not bmc_time then
+            log:error('Get bmc time failed')
+            break
+        else
+            self:psm_monitor_stop()
+            local ret, black_box_max_length, black_box_data = self:get_black_box_data()
+            if ret ~= E_FAILED and black_box_data then
+                log:ps_black_box_print('PSU%s black box info:', self.ps_id)
+                log:ps_black_box_print('BMC Time:%s    Power SN:%s', bmc_time, self.SerialNumber)
+                for i = 1, black_box_max_length // log_def.BLACK_BOX_LINE_LEN do
+                    local str_tmp = black_box_data:sub(
+                        (i - 1) * log_def.BLACK_BOX_LINE_LEN + 1, i * log_def.BLACK_BOX_LINE_LEN)
+                    local str_len = #str_tmp
+                    log:ps_black_box_print(string.format('0x%03x: ' .. string.rep('0x%02x ', str_len), i - 1,
+                        string.unpack(string.rep('B', str_len), str_tmp)) ..
+                        string.rep('0x00 ', log_def.BLACK_BOX_LINE_LEN - str_len))
+                end
+                log:notice('Write PSU%s black box log finish, Power SN=%s', self.ps_id, self.SerialNumber)
+            end
+            self:psm_monitor_start()
+        end
+
+        -- 等待固定时间间隔，期间如有新的收集请求会置 pending，则继续循环
+        skynet.sleep(wait_interval_ticks)
+        if not self.black_box_pending then
+            break
+        end
     end
-    local ret, black_box_max_length, black_box_data = self:get_black_box_data()
-    if ret == E_FAILED then
-        return
-    end
-    log:ps_black_box_print('PSU%s black box info:', self.ps_id)
-    log:ps_black_box_print('BMC Time:%s    Power SN:%s', bmc_time, self.SerialNumber)
-    for i = 1, black_box_max_length // log_def.BLACK_BOX_LINE_LEN do
-        local str_tmp = black_box_data:sub(
-            (i - 1) * log_def.BLACK_BOX_LINE_LEN + 1, i * log_def.BLACK_BOX_LINE_LEN)
-        local str_len = #str_tmp
-        log:ps_black_box_print(string.format('0x%03x: ' .. string.rep('0x%02x ', str_len), i - 1,
-            string.unpack(string.rep('B', str_len), str_tmp)) ..
-            string.rep('0x00 ', log_def.BLACK_BOX_LINE_LEN - str_len))
-    end
-    self.last_collect_time = uptime
+
+    self.black_box_loop_running = false
 end
 
 function psu_manager:tpsu_status_high_changed_callback()
     -- 当电源故障状态存在bit位从0变1时，重新进行黑匣子收集
     local new_ps_status = self.TPSUStatusHigh ~ self.last_tspu_status_high
     if (self.TPSUStatusHigh & new_ps_status) ~= 0 then
-        self:next_tick(function()
-            self:collect_black_box_data()
-        end)
+        self:collect_black_box_data(PS_BLACK_BOX_TPSU_INTERVAL_TICKS)
     end
     log:notice('The tpsu status high of psu%s changes from %s to %s', self.ps_id,
         self.last_tspu_status_high, self.TPSUStatusHigh)
@@ -654,13 +682,33 @@ function psu_manager:tpsu_status_low_changed_callback()
     -- 当电源故障状态存在bit位从0变1时，重新进行黑匣子收集
     local new_ps_status = self.TPSUStatusLow ~ self.last_tspu_status_low
     if (self.TPSUStatusLow & new_ps_status) ~= 0 then
-        self:next_tick(function()
-            self:collect_black_box_data()
-        end)
+        self:collect_black_box_data(PS_BLACK_BOX_TPSU_INTERVAL_TICKS)
     end
     log:notice('The tpsu status low of psu%s changes from %s to %s', self.ps_id,
         self.last_tspu_status_low, self.TPSUStatusLow)
     self.last_tspu_status_low = self.TPSUStatusLow
+end
+
+function psu_manager:output_current_fault_changed_callback()
+    -- 当电源故障状态OutputCurrentFault的CURRENT_SHARE_FAULT bit位从0变1时，重新进行黑匣子收集
+    local change_bit_mask = self.OutputCurrentFault ~ self.last_output_current_fault
+    if self.OutputCurrentFault & change_bit_mask & 8 ~= 0 then
+        self:collect_black_box_data(PS_BLACK_BOX_PMBUS_FAULT_INTERVAL_TICKS)
+    end
+    log:notice('The output current fault of psu%s changes from %s to %s', self.ps_id,
+        self.last_output_current_fault, self.OutputCurrentFault)
+    self.last_output_current_fault = self.OutputCurrentFault
+end
+
+function psu_manager:mfr_specific_status_changed_callback()
+    -- 当电源故障状态MfrSpecificStatus的opok bit位从0变1时，重新进行黑匣子收集
+    local change_bit_mask = self.MfrSpecificStatus ~ self.last_mfr_specific_status
+    if self.last_mfr_specific_status & change_bit_mask & 16 ~= 0 then
+        self:collect_black_box_data(PS_BLACK_BOX_PMBUS_FAULT_INTERVAL_TICKS)
+    end
+    log:notice('The mfr specific status of psu%s changes from %s to %s', self.ps_id,
+        self.last_mfr_specific_status, self.MfrSpecificStatus)
+    self.last_mfr_specific_status = self.MfrSpecificStatus
 end
 
 function psu_manager:clear_psu_run_data()
@@ -705,7 +753,13 @@ function psu_manager:prop_listening_register()
     end)
     self:listen('TPSUStatusLow', function()
         self:tpsu_status_low_changed_callback()
-     end)
+    end)
+    self:listen('OutputCurrentFault', function()
+        self:output_current_fault_changed_callback()
+    end)
+    self:listen('MfrSpecificStatus', function()
+        self:mfr_specific_status_changed_callback()
+    end)
 end
 
 function psu_manager:get_upgrade_valid_info()
@@ -719,6 +773,8 @@ function psu_manager:init()
     self.last_comm_status = self.CommunicationStatus
     self.last_tspu_status_high = self.TPSUStatusHigh
     self.last_tspu_status_low = self.TPSUStatusLow
+    self.last_mfr_specific_status = self.MfrSpecificStatus
+    self.last_output_current_fault = self.OutputCurrentFault
     self:connect_signal(self.on_add_object_complete, function()
         self:next_tick(function()
             self:register_fw_info()

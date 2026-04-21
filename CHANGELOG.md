@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.181] - 2026-4-24
+支持电源故障时收集黑匣子日志
+
 ## [1.70.180] - 2026-3-31
 修复QB9000电源通信异常恢复后无法刷新1的功率
 修复TPSU电源输出电压精度不足
