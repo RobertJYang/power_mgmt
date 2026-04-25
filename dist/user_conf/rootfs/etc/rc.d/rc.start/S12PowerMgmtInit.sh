@@ -14,3 +14,4 @@
 touch /var/log/mem_info_energy.csv
 chown secbox:secbox /var/log/mem_info_energy.csv
 chmod 644 /var/log/mem_info_energy.csv
+chown secbox:secbox /data/opt/bmc/persistence.local/power_mgmt.db

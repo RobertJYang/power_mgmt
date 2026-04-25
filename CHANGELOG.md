@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.182] - 2026-4-25
+支持加固power_mgmt.db沙箱权限
+
 ## [1.70.181] - 2026-4-24
 支持电源故障时收集黑匣子日志
 
