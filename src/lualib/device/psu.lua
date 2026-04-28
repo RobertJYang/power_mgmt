@@ -718,7 +718,6 @@ function psu_manager:clear_psu_run_data()
     self.OutputCurrentAmps = 0
     self.InputVoltage = 0
     self.OutputVoltage = 0
-    self.Rate = 0
     self.EnvTemperatureCelsius = 0
     self.InletTemperatureCelsius = 0
     self.InnerTemperatureCelsius = 0

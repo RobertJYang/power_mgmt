@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.183] - 2026-4-28
+修复部分场景CommunicationStatus从异常恢复后电源额定功率仍为0的问题
+
 ## [1.70.182] - 2026-4-25
 支持加固power_mgmt.db沙箱权限
 
