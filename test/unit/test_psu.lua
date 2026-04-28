@@ -17,7 +17,10 @@ TestPsu = {}
 
 function TestPsu:test_psu_firmware_register()
     function client:PFirmwareInventoryFirmwareInventoryAdd(ctx, FirmwareInfoTable, ...)
-        if FirmwareInfoTable.Id == 'EXU_PSU1' then
+        if FirmwareInfoTable.Id == 'EXU_PSU1'
+            and FirmwareInfoTable.Version == '1.0.0'
+            and FirmwareInfoTable.ActiveCondition == 'PowerOff'
+            and FirmwareInfoTable.RelatedItem == '/redfish/v1/Chassis/1/Power#/PowerSupplies/0' then
             common_ret = RET_OK
         end
     end
@@ -26,6 +29,11 @@ function TestPsu:test_psu_firmware_register()
     c_psu_object.Position = 'EXU'
     c_psu_object.Model = 'qb900'
     c_psu_object.Manufacturer = 'huawei'
+    c_psu_object.FirmwareVersion = '1.0.0'
+    c_psu_object.ps_id = 1
+    c_psu_object.psu_slot = {
+        ValidCondition = 1
+    }
     c_psu_object:register_fw_info()
     lu.assertEquals(common_ret, RET_OK)
 end

@@ -303,7 +303,7 @@ local function on_active_process()
     end
 end
 
-local function send_register_active_action(active_action_configs)
+local function send_register_active_action(active_action_configs, para_tab)
     -- 参考CPLD的处理：如果当前是下电状态，则直接设置ActiveStatus为Ready
     -- 这样下次AC上电时会自动触发生效；如果是上电状态，则保持Idle等待AC Cycle触发
     local immediately_active = is_immediately_active()
@@ -313,12 +313,23 @@ local function send_register_active_action(active_action_configs)
         local active_mode = config.active_mode
         local active_condition = config.active_condition
         if active_mode == 'ResetAC' then
+            local component_id, component_id_ex = tostring(fw_def.PSU_COMPONENT_ID),
+                tostring(fw_def.PSU_COMPONENT_IDEX)
+            local hpm_version = para_tab.Version or ''
+            local related_item_list = config.related_item or ''
+            log:notice('PSU Register Active Action, TargetVersion: %s, ComponentID: %s, ' ..
+                'SubComponentID: %s, Targets: %s', hpm_version, component_id, component_id_ex, related_item_list)
             local param = {}
             param[#param+1] = {Key = 'FirmwareId', Value = 'PSU'}
             param[#param+1] = {Key = 'FirmwareType', Value = 'PSU'}
             param[#param+1] = {Key = 'ActiveCondition', Value = active_condition}
             param[#param+1] = {Key = 'ActiveMode', Value = active_mode}
             param[#param+1] = {Key = 'ActiveStatus', Value = active_status}
+            param[#param+1] = {Key = 'ComponentID', Value = component_id}
+            param[#param+1] = {Key = 'SubComponentID', Value = component_id_ex}
+            param[#param+1] = {Key = 'TargetUIDs', Value = ''}
+            param[#param+1] = {Key = 'TargetVersion', Value = hpm_version}
+            param[#param+1] = {Key = 'Targets', Value = related_item_list}
             local ok, err = pcall(function()
                 fw_mgmt:FirmwareActiveFirmwareActiveRegisterActiveAction(context.new(), param)
             end)
@@ -368,14 +379,15 @@ local function upgrade_each_psu(file_path, psu_objs, pro_percent, para_tab)
         if active_mode == 'ResetAC' then
             table.insert(active_action_configs, {
                 active_mode = active_mode,
-                active_condition = active_condition
+                active_condition = active_condition,
+                related_item = psu_obj:get_related_item()
             })
             log:notice("Ps%s need AC to valid", psu_obj.ps_id)
         end
         result[psu_obj.ps_id] = ret
     end
 
-    send_register_active_action(active_action_configs)
+    send_register_active_action(active_action_configs, para_tab)
 
     -- 根据每个电源的升级结果，对最终升级结果进行校验
     if upgrade_result == fw_def.ERROR_CODE.CommonFinish then

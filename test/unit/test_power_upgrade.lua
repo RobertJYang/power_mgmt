@@ -377,7 +377,7 @@ function TestPowerUpgrade:test_on_active_process()
 
     -- 准备配置，应触发注册
     local config = { { active_mode = 'ResetAC', active_condition = 'ACLost' } }
-    power_upgrade_test.send_register_active_action(config)
+    power_upgrade_test.send_register_active_action(config, { Version = '1.0.0' })
     lu.assertTrue(mock_fw_mgmt.register_called, "Register should be called")
 
     -- 重置更新记录
@@ -430,7 +430,7 @@ function TestPowerUpgrade:test_send_register_active_action()
     }
 
     -- 调用被测函数
-    power_upgrade_test.send_register_active_action(configs)
+    power_upgrade_test.send_register_active_action(configs, { Version = '1.0.0' })
 
     -- 验证
     lu.assertTrue(mock_client.register_called)
@@ -467,7 +467,7 @@ function TestPowerUpgrade:test_send_register_active_action_power_off()
     }
 
     -- 调用被测函数
-    power_upgrade_test.send_register_active_action(configs)
+    power_upgrade_test.send_register_active_action(configs, { Version = '1.0.0' })
 
     -- 验证：下电状态时，ActiveStatus 应为 Ready
     lu.assertTrue(mock_client.register_called)
@@ -512,7 +512,7 @@ function TestPowerUpgrade:test_send_register_active_action_power_on()
     }
 
     -- 调用被测函数
-    power_upgrade_test.send_register_active_action(configs)
+    power_upgrade_test.send_register_active_action(configs, { Version = '1.0.0' })
 
     -- 验证：上电状态时，ActiveStatus 应为 Idle
     lu.assertTrue(mock_client.register_called)
@@ -558,7 +558,7 @@ function TestPowerUpgrade:test_send_register_active_action_power_fail()
     }
 
     -- 调用被测函数
-    power_upgrade_test.send_register_active_action(configs)
+    power_upgrade_test.send_register_active_action(configs, { Version = '1.0.0' })
 
     -- 验证：获取失败时，ActiveStatus 应为 Idle（与上电状态相同）
     lu.assertTrue(mock_client.register_called)

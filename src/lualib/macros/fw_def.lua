@@ -74,5 +74,8 @@ return {
     VALID_CONDITION = {
         [0] = "None", -- 默认值为0，不执行任何动作
         [1] = "PowerOff"
-    }
+    },
+
+    PSU_COMPONENT_ID = 23,        -- 电源固件ComponentID
+    PSU_COMPONENT_IDEX = 0xffffffff -- 电源固件ComponentIDEx
 }
