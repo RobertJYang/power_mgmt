@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.184] - 2026-04-28
+支持固件注册携带生效条件及注册固件生效任务时携带固件信息
+
 ## [1.70.183] - 2026-4-28
 修复部分场景CommunicationStatus从异常恢复后电源额定功率仍为0的问题
 

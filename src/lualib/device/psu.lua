@@ -40,6 +40,8 @@ local PS_BLACK_BOX_TPSU_INTERVAL_TICKS <const> = 6000
 -- OutputCurrentFault / MfrSpecificStatus：60 * 60 * 100 * 10ms = 60min
 local PS_BLACK_BOX_PMBUS_FAULT_INTERVAL_TICKS <const> = 360000
 
+local RELATED_ITEM_URI_PREFIX <const> = '/redfish/v1/Chassis/1/Power#/PowerSupplies/'
+
 local psu_manager = c_object('OnePower')
 
 function psu_manager:ctor()
@@ -77,10 +79,23 @@ function psu_manager:unmount_fw_info()
     end
 end
 
+function psu_manager:get_active_condition()
+    if not self.psu_slot then
+        return "None"
+    end
+    return self.psu_slot.ValidCondition == 1 and 'PowerOff' or 'None'
+end
+
+function psu_manager:get_related_item()
+    return RELATED_ITEM_URI_PREFIX .. self.ps_id - 1
+end
+
 function psu_manager:register_fw_info()
     -- 前向兼容，电源砖固件资源路径与普通电源保持一致
     local device_locator = string.gsub(self.DeviceLocator, "PowerConverter", "PSU")
     self.firmware_id = string.format('%s_%s', self.Position, device_locator)
+    local active_condition = self:get_active_condition()
+    local related_item = self:get_related_item()
     local ok, err = client:PFirmwareInventoryFirmwareInventoryAdd(
         ctx.new(),
         {
@@ -88,14 +103,17 @@ function psu_manager:register_fw_info()
             Name = self.DeviceLocator, Version = self.FirmwareVersion or '',
             BuildNum = '', ReleaseDate = '', LowestSupportedVersion = '',
             SoftwareId = 'PSU-' .. self.Model, Manufacturer = self.Manufacturer,
-            Location = self.Position, State = 'Enabled', Severity = 'Informational'
+            Location = self.Position, State = 'Enabled', Severity = 'Informational',
+            ComponentID = tostring(fw_def.PSU_COMPONENT_ID), SubComponentID = tostring(fw_def.PSU_COMPONENT_IDEX),
+            TargetUIDs = '', ActiveCondition = active_condition, RelatedItem = related_item
         },
         true, 1, 10 -- 电源固件包当前最大10MB
     )
     if not ok then
         log:error('register PSU%s firmware failed, err = %s', self.ps_id, err)
     else
-        log:notice('register PSU%s firmware successfully', self.ps_id)
+        log:notice('register PSU%s firmware successfully, active condition: %s, related item: %s', self.ps_id,
+            active_condition, related_item)
     end
 end
 

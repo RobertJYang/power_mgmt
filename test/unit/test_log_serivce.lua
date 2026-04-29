@@ -120,7 +120,7 @@ function TestLogService:test_cal_ac_timestamps()
         return log_service:cal_ac_timestamps()
     end)
     lu.assertTrue(ok)
-    lu.assertEquals(time, "1971-01-01 08:11:06 UTC")
+    lu.assertEquals(time, os.date("%Y-%m-%d %H:%M:%S UTC", 31536666))
 
     log_service.event_time = 31536666
     log_service.event_time_source = ""
@@ -128,7 +128,7 @@ function TestLogService:test_cal_ac_timestamps()
         return log_service:cal_ac_timestamps()
     end)
     lu.assertTrue(ok)
-    lu.assertEquals(time, "1971-01-01 08:16:06 UTC")
+    lu.assertEquals(time, os.date("%Y-%m-%d %H:%M:%S UTC", 31536966))
 
     log_service.event_time = 0
     local ok, time = pcall(function ()
