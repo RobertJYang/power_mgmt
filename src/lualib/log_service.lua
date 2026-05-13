@@ -303,18 +303,25 @@ function log_service:record_timestamps_period(ac_table)
 end
 
 function log_service:subscribe_aclost_signal()
-    client:SubscribeGPIOACLost(function(ctx, event_value)
-        log:notice('Get AC lost signal: %s', event_value)
-        self.aclost_record.CurTime = os.time()
-        self.aclost_record.Flag = log_def.PS_POWER_DROP_FLAG
-        self.aclost_record.CurTimeSource = GPIO
-        self.event_time = self.aclost_record.CurTime
-        self.event_time_source = GPIO
-        client:ForeachFruCtrlObjects(function (obj)
-            pcall(obj.SetACLost_PACKED, obj, context, 1)
+    local ok, err = pcall(function()
+        return client:SubscribeGPIOACLost(function(ctx, event_value)
+            log:notice('Get AC lost signal: %s', event_value)
+            self.aclost_record.CurTime = os.time()
+            self.aclost_record.Flag = log_def.PS_POWER_DROP_FLAG
+            self.aclost_record.CurTimeSource = GPIO
+            self.event_time = self.aclost_record.CurTime
+            self.event_time_source = GPIO
+            client:ForeachFruCtrlObjects(function (obj)
+                pcall(obj.SetACLost_PACKED, obj, context, 1)
+            end)
+            log:notice('Process AC lost complete: %s', event_value)
         end)
-        log:notice('Process AC lost complete: %s', event_value)
     end)
+    if ok then
+        log:notice('subscribe ac lost success')
+    else
+        log:notice('subscribe ac lost failed: %s', err)
+    end
 end
 
 function log_service:init()
