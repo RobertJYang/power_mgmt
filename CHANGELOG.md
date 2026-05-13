@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.185] - 2026-05-13
+订阅AC Lost信号流程增加日志
+
 ## [1.70.184] - 2026-04-28
 支持固件注册携带生效条件及注册固件生效任务时携带固件信息
 
