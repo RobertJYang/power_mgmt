@@ -201,6 +201,14 @@ function power_mgmt_service:ImplOnePowerOutputControlSetOutputPowerLimitWatts(cb
     model.ImplOnePowerOutputControlSetOutputPowerLimitWatts(cb)
 end
 
+function power_mgmt_service:ImplOnePowerOutputControlSetOutputVoltageAdjustmentEnabled(cb)
+    model.ImplOnePowerOutputControlSetOutputVoltageAdjustmentEnabled(cb)
+end
+
+function power_mgmt_service:ImplOnePowerOutputControlSetTargetOutputVoltage(cb)
+    model.ImplOnePowerOutputControlSetTargetOutputVoltage(cb)
+end
+
 function power_mgmt_service:ImplOnePowerPowerSupplyMetricsReset(cb)
     model.ImplOnePowerPowerSupplyMetricsReset(cb)
 end

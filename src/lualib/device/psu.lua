@@ -729,6 +729,30 @@ function psu_manager:mfr_specific_status_changed_callback()
     self.last_mfr_specific_status = self.MfrSpecificStatus
 end
 
+function psu_manager:set_output_voltage_adjustment_enabled(output_voltage_adjustment_enabled)
+    local ok_set, err_info = pcall(function ()
+        return self.Power.methods.SetOutputVoltageAdjustmentEnabled(output_voltage_adjustment_enabled)
+    end)
+    if not ok_set or err_info then
+        log:error('set ps%s voltage adjustment enabled to %s failed, error: %s', self.ps_id, output_voltage_adjustment_enabled, err_info)
+        return err_info or base_msg.InternalError()
+    end
+    log:notice('set ps%s voltage adjustment enabled to %s successfully', self.ps_id, output_voltage_adjustment_enabled)
+    return E_OK
+end
+
+function psu_manager:set_target_output_voltage(target_output_voltage)
+    local ok_set, err_info = pcall(function ()
+        return self.Power.methods.SetTargetOutputVoltage(target_output_voltage)
+    end)
+    if not ok_set or err_info then
+        log:error('set ps%s target output voltage to %s failed, error: %s', self.ps_id, target_output_voltage, err_info)
+        return err_info or base_msg.InternalError()
+    end
+    log:notice('set ps%s target output voltage to %s successfully', self.ps_id, target_output_voltage)
+    return E_OK
+end
+
 function psu_manager:clear_psu_run_data()
     self.InputPowerWatts = 0
     self.OutputPowerWatts = 0

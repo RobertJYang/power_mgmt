@@ -574,6 +574,18 @@ local OnePower = {
                 ['readOnly'] = true,
                 ['options'] = {['emitsChangedSignal'] = 'false'},
                 ['validator'] = output_control_intf_types.OutputPowerLimitWatts
+            },
+            ['OutputVoltageAdjustmentEnabled'] = {
+                ['baseType'] = 'Boolean',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['validator'] = output_control_intf_types.OutputVoltageAdjustmentEnabled
+            },
+            ['TargetOutputVoltage'] = {
+                ['baseType'] = 'Double',
+                ['readOnly'] = true,
+                ['options'] = {['emitsChangedSignal'] = 'true'},
+                ['validator'] = output_control_intf_types.TargetOutputVoltage
             }
         },
         ['bmc.kepler.Chassis.PowerSubsystem.PowerSupply.Metrics'] = {
@@ -995,6 +1007,16 @@ local OnePower = {
                 ['req'] = {{['baseType'] = 'U32', ['param'] = 'OutputPowerLimitWatts'}},
                 ['rsp'] = {},
                 ['privilege'] = {'PowerMgmt'}
+            },
+            ['SetOutputVoltageAdjustmentEnabled'] = {
+                ['req'] = {{['baseType'] = 'Boolean', ['param'] = 'OutputVoltageAdjustmentEnabled'}},
+                ['rsp'] = {},
+                ['privilege'] = {'PowerMgmt'}
+            },
+            ['SetTargetOutputVoltage'] = {
+                ['req'] = {{['baseType'] = 'Double', ['param'] = 'TargetOutputVoltage'}},
+                ['rsp'] = {},
+                ['privilege'] = {'PowerMgmt'}
             }
         },
         ['bmc.kepler.Chassis.PowerSubsystem.PowerSupply.Metrics'] = {
@@ -1130,11 +1152,17 @@ local OnePower = {
         },
         ['bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl'] = {
             ['property_defaults'] = {
-                ['OutputPowerLimitWatts'] = output_control_intf_types.OutputPowerLimitWatts.default[1]
+                ['OutputPowerLimitWatts'] = output_control_intf_types.OutputPowerLimitWatts.default[1],
+                ['OutputVoltageAdjustmentEnabled'] = output_control_intf_types.OutputVoltageAdjustmentEnabled.default[1],
+                ['TargetOutputVoltage'] = output_control_intf_types.TargetOutputVoltage.default[1]
             },
             ['privileges'] = {
                 ['path'] = privilege.ReadOnly,
-                ['methods'] = {['SetOutputPowerLimitWatts'] = privilege.PowerMgmt}
+                ['methods'] = {
+                    ['SetOutputPowerLimitWatts'] = privilege.PowerMgmt,
+                    ['SetOutputVoltageAdjustmentEnabled'] = privilege.PowerMgmt,
+                    ['SetTargetOutputVoltage'] = privilege.PowerMgmt
+                }
             },
             ['interface_types'] = output_control_intf_types
         },
@@ -2968,6 +2996,27 @@ function M.ImplOnePowerOutputControlSetOutputPowerLimitWatts(cb)
             local rsp = output_control_intf_types.SetOutputPowerLimitWattsRsp.new(cb(obj, ctx, req:unpack())):validate()
             return rsp:unpack(true)
         end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplOnePowerOutputControlSetOutputVoltageAdjustmentEnabled(cb)
+    class('OnePower')['bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl'].SetOutputVoltageAdjustmentEnabled =
+        function(obj, ctx, ...)
+            local req = output_control_intf_types.SetOutputVoltageAdjustmentEnabledReq.new(...):validate(nil, nil, true)
+            local rsp =
+                output_control_intf_types.SetOutputVoltageAdjustmentEnabledRsp.new(cb(obj, ctx, req:unpack())):validate()
+            return rsp:unpack(true)
+        end
+end
+
+-- The callback needs to be registered during app initialization
+function M.ImplOnePowerOutputControlSetTargetOutputVoltage(cb)
+    class('OnePower')['bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl'].SetTargetOutputVoltage = function(
+        obj, ctx, ...)
+        local req = output_control_intf_types.SetTargetOutputVoltageReq.new(...):validate(nil, nil, true)
+        local rsp = output_control_intf_types.SetTargetOutputVoltageRsp.new(cb(obj, ctx, req:unpack())):validate()
+        return rsp:unpack(true)
+    end
 end
 
 -- The callback needs to be registered during app initialization
