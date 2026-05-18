@@ -1,4 +1,4 @@
--- Copyright (c) 2024 Huawei Technologies Co., Ltd.
+-- Copyright (c) 2026 Huawei Technologies Co., Ltd.
 -- openUBMC is licensed under Mulan PSL v2.
 -- You can use this software according to the terms and conditions of the Mulan PSL v2.
 -- You may obtain a copy of Mulan PSL v2 at:
@@ -427,6 +427,7 @@ FruCtrl.interface = mdb.register_interface('bmc.kepler.Systems.FruCtrl', {
     RestartCount = {'y', {['emitsChangedSignal'] = 'false'}, true, nil},
     PowerOnStrategy = {'s', nil, false, nil},
     PowerOnStrategyExceptions = {'u', nil, false, nil},
+    LastResetTime = {'t', {['emitsChangedSignal'] = 'false'}, true, nil},
     PanelPowerButtonEnabled = {'b', nil, false, nil},
     GracefulShutdownTimeoutEnabled = {'u', nil, false, nil},
     GracefulShutdownTimeoutSeconds = {'u', nil, false, nil},

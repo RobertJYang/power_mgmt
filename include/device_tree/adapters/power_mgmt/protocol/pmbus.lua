@@ -754,7 +754,8 @@ function pmbus:get_ps_control_data()
     return {
         work_mode = (control & 0x80 > 0 or control & 0x800 > 0) and POWER_STANDBY_MODE_STR or POWER_ACTIVE_MODE_STR,
         sleep_mode = control & 0x800 > 0 and POWER_DEEP_SLEEP_MODE or POWER_NORMAL_MODE,
-        normal_and_redundancy_supported = control & 0x4000 > 0 and POWER_SUPPORT_NAR or POWER_NOT_SUPPORT_NAR
+        normal_and_redundancy_supported = control & 0x4000 > 0 and POWER_SUPPORT_NAR or POWER_NOT_SUPPORT_NAR,
+        output_voltage_adjustment_enabled = (control & 0x80) ~= 0
     }
 end
 
@@ -820,6 +821,61 @@ function pmbus:set_sleep_mode(sleep_mode)
         control = control & 0xf7ff
     end
     self:chip_wordwrite(self.cmd.CONTROL_CMD, control)
+end
+
+function pmbus:set_output_voltage_adjustment_enabled(enable)
+    local control = self:chip_wordread(self.cmd.CONTROL_CMD)
+    if not control then
+        log:error('set output voltage adjustment enabled failed, ps_control_data is nil')
+        return
+    end
+
+    if enable then
+        control = control | 0x80
+    else
+        control = control & 0xFF7F
+    end
+
+    self:chip_wordwrite(self.cmd.CONTROL_CMD, control)
+end
+
+function pmbus:get_output_voltage_adjustment_enabled()
+    local control = self:chip_wordread(self.cmd.CONTROL_CMD)
+    if not control then
+        log:error('get output voltage adjustment enabled failed, ps_control_data is nil')
+        return nil
+    end
+
+    return (control & 0x80) ~= 0
+end
+
+function pmbus:set_target_output_voltage(voltage)
+    if voltage == PMBUS_MODE_STANDBY_VOUT then
+        log:error('set target output voltage to standby voltage %.2f is not allowed', voltage)
+        error(custom_msg.OperationFailed())
+    end
+    local ok, vout_mode = pcall(function ()
+        return self:chip_byteread(self.cmd.VOUT_MODE)
+    end)
+    if not ok then
+        self:chip_wordwrite(self.cmd.VOUT_COMMOND, math.ceil(voltage * 4096) & 0xFFFF)
+        return
+    end
+    self:chip_wordwrite(self.cmd.VOUT_COMMOND, self.val_to_linear16(vout_mode, voltage))
+end
+
+function pmbus:get_target_output_voltage()
+    local ok, vout_mode = pcall(function ()
+        return self:chip_byteread(self.cmd.VOUT_MODE)
+    end)
+    if not ok then
+        return tonumber(string.format("%.2f", self:chip_wordread(self.cmd.VOUT_COMMOND) / 4096))
+    end
+    local mode = ((vout_mode >> VOUT_EXPONENT) & 0x07)
+    if mode == 0 then
+        return tonumber(string.format("%.2f", self:get_linear_16(self.cmd.VOUT_COMMOND, vout_mode)))
+    end
+    return nil
 end
 
 -- get_soft_load_info 获取固件参数

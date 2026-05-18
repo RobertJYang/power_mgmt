@@ -53,5 +53,6 @@ require 'test_circuit_mgmt'
 require 'test_psu_service'
 require 'test_power_distribution_mgmt'
 require 'test_add_event'
+require 'test_voltage_adjustment'
 
 os.exit(lu.LuaUnit.run())

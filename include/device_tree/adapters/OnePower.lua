@@ -14,6 +14,7 @@ local utils_core = require 'utils.core'
 local ctx = require 'mc.context'
 local debounce = require 'mc.debounce.debounce'
 local base_msg = require 'messages.base'
+local custom_msg = require 'messages.custom'
 
 local E_OK = nil -- 函数执行成功返回nil
 local E_FAILED = '' -- 空错误信息
@@ -113,7 +114,8 @@ local onepower_properties = {
     "TPSUStatusLow",
     "RelaySwitchedCount",    --双输入继电器切换次数
     'Position',
-    'OutputPowerLimitWatts'
+    'OutputPowerLimitWatts',
+    'TargetOutputVoltage'
 }
 
 function psu:dtor()
@@ -191,10 +193,10 @@ function psu:register_methods()
         return self.psu_slot:set_retransfer_delay_seconds(...)
     end)
     self:declare_method('PowerMode', 'bmc.dev.psu.power_mode', 'SetSleepMode', function (...)
-        return self.psu_slot:set_sleep_mode(...)
+        return self:set_sleep_mode(...)
     end)
     self:declare_method('PowerMode', 'bmc.dev.psu.power_mode', 'SetWorkMode', function (...)
-        return self.psu_slot:set_work_mode(...)
+        return self:set_work_mode(...)
     end)
     self:declare_method('Power', 'bmc.dev.psu', 'GetFruData', function (...)
         return self:update_fru_data(...)
@@ -216,6 +218,18 @@ function psu:register_methods()
     end)
     self:declare_method('Power', 'bmc.dev.psu', 'SetOutputVoltage', function (...)
         return self:set_output_voltage(...)
+    end)
+    self:declare_method('Power', 'bmc.dev.psu', 'SetOutputVoltageAdjustmentEnabled', function (...)
+        return self:set_output_voltage_adjustment_enabled(...)
+    end)
+    self:declare_method('Power', 'bmc.dev.psu', 'GetOutputVoltageAdjustmentEnabled', function (...)
+        return self:get_output_voltage_adjustment_enabled(...)
+    end)
+    self:declare_method('Power', 'bmc.dev.psu', 'SetTargetOutputVoltage', function (...)
+        return self:set_target_output_voltage(...)
+    end)
+    self:declare_method('Power', 'bmc.dev.psu', 'GetTargetOutputVoltage', function (...)
+        return self:get_target_output_voltage(...)
     end)
     self:declare_method('Power', 'bmc.dev.psu', 'SetPowerSupplyCircuit', function (...)
         return self:set_power_supply_circuit(...)
@@ -349,6 +363,72 @@ function psu:set_output_voltage(voltage)
     return self.psu_slot:set_output_voltage(voltage)
 end
 
+function psu:set_work_mode(mode)
+    if self.OutputVoltageAdjustmentEnabled then
+        log:error('set work mode failed, voltage adjustment is enabled, not allowed')
+        return custom_msg.OperationFailed()
+    end
+    if not self.psu_slot or not self.psu_slot.set_work_mode then
+        return base_msg.ActionNotSupported('work mode')
+    end
+    return self.psu_slot:set_work_mode(mode)
+end
+
+function psu:set_sleep_mode(sleep_mode)
+    if sleep_mode == 'DeepSleep' and self.OutputVoltageAdjustmentEnabled then
+        log:error('set sleep mode to deep sleep failed, voltage adjustment is enabled, not allowed')
+        return custom_msg.OperationFailed()
+    end
+    if not self.psu_slot or not self.psu_slot.set_sleep_mode then
+        return base_msg.ActionNotSupported('sleep mode')
+    end
+    return self.psu_slot:set_sleep_mode(sleep_mode)
+end
+
+function psu:set_output_voltage_adjustment_enabled(enable)
+    if self.WorkMode ~= 'Enabled' then
+        log:error('set output voltage adjustment enabled failed, work mode is %s, not allowed', self.WorkMode)
+        return custom_msg.OperationFailed()
+    end
+    if not self.psu_slot or not self.psu_slot.set_output_voltage_adjustment_enabled then
+        return base_msg.ActionNotSupported('voltage adjustment enabled')
+    end
+    local ret = self.psu_slot:set_output_voltage_adjustment_enabled(enable)
+    if ret == E_OK then
+        self:set_resource('OutputVoltageAdjustmentEnabled', enable)
+    end
+    return ret
+end
+
+function psu:get_output_voltage_adjustment_enabled()
+    if not self.psu_slot or not self.psu_slot.get_output_voltage_adjustment_enabled then
+        return base_msg.ActionNotSupported('voltage adjustment enabled')
+    end
+    return self.psu_slot:get_output_voltage_adjustment_enabled()
+end
+
+function psu:set_target_output_voltage(voltage)
+    if not self.OutputVoltageAdjustmentEnabled then
+        log:error('set target output voltage failed, voltage adjustment is not enabled')
+        return custom_msg.OperationFailed()
+    end
+    if self.WorkMode ~= 'Enabled' then
+        log:error('set target output voltage failed, work mode is %s, not allowed', self.WorkMode)
+        return custom_msg.OperationFailed()
+    end
+    if not self.psu_slot or not self.psu_slot.set_target_output_voltage then
+        return base_msg.ActionNotSupported('target output voltage')
+    end
+    return self.psu_slot:set_target_output_voltage(voltage)
+end
+
+function psu:get_target_output_voltage()
+    if not self.psu_slot or not self.psu_slot.get_target_output_voltage then
+        return base_msg.ActionNotSupported('target output voltage')
+    end
+    return self.psu_slot:get_target_output_voltage()
+end
+
 function psu:set_power_supply_circuit(circuit)
     if not self.psu_slot or not self.psu_slot.set_power_supply_circuit then
         return base_msg.ActionNotSupported('%PowerSupplyChannel')
@@ -465,8 +545,15 @@ function psu:fetch_property()
         if value.sleep_mode then
             self:set_resource('SleepMode', value.sleep_mode)
         end
+        if value.output_voltage_adjustment_enabled ~= nil then
+            local is_voltage_adjustment_enabled = value.output_voltage_adjustment_enabled
+                and self.WorkMode == 'Enabled'
+            self:set_resource('OutputVoltageAdjustmentEnabled', is_voltage_adjustment_enabled)
+        end
         if value.work_mode then
-            self:set_resource('WorkMode', value.work_mode)
+            if not self.OutputVoltageAdjustmentEnabled then
+                self:set_resource('WorkMode', value.work_mode)
+            end
         end
         if value.normal_and_redundancy_supported ~= nil then
             self:set_resource('NormalAndRedundancySupported', value.normal_and_redundancy_supported)
@@ -475,7 +562,9 @@ function psu:fetch_property()
     self.psu_slot:fetch_property('sleep_mode', function (value)
         self.SleepMode = value
         if value == 'DeepSleep' then
-            self.WorkMode = 'StandbySpare'
+            if not self.OutputVoltageAdjustmentEnabled then
+                self.WorkMode = 'StandbySpare'
+            end
             self:set_resource('DeepSleepEnabled', 1)
         else
             self:set_resource('DeepSleepEnabled', 0)

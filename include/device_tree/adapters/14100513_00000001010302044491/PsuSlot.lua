@@ -21,7 +21,6 @@ local match_rule = org_freedesktop_dbus.MatchRule
 local debounce = require 'mc.debounce.debounce'
 local enums = require 'macros.power_mgmt_enums'
 local base_msg = require 'messages.base'
-local custom_msg = require 'messages.custom'
 
 local TIME_SERVICE_INTERVAL<const> = 1000 * 60 * 5
 local REMOTE_POWER_MONITOR_SIG_PATH<const> = '/bmc/kepler/power_mgmt/psu'
@@ -121,6 +120,64 @@ function psu_slot:reset(reset_type)
         return base_msg.InternalError()
     end
     return E_OK
+end
+
+function psu_slot:set_output_voltage_adjustment_enabled(enable)
+    if not self.protocol or not self.protocol.set_output_voltage_adjustment_enabled then
+        return base_msg.ActionNotSupported('voltage adjustment enabled')
+    end
+    local ok, _ = pcall(function ()
+        self.protocol:set_output_voltage_adjustment_enabled(enable)
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    self:next_tick(function ()
+        self:get_dynamic_data('ps_control_data')
+    end)
+    return E_OK
+end
+
+function psu_slot:get_output_voltage_adjustment_enabled()
+    if not self.protocol or not self.protocol.get_output_voltage_adjustment_enabled then
+        return base_msg.ActionNotSupported('voltage adjustment enabled')
+    end
+    local ok, rsp = pcall(function ()
+        return self.protocol:get_output_voltage_adjustment_enabled()
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK, rsp
+end
+
+function psu_slot:set_target_output_voltage(voltage)
+    if not self.protocol or not self.protocol.set_target_output_voltage then
+        return base_msg.ActionNotSupported('target output voltage')
+    end
+    local ok, _ = pcall(function ()
+        self.protocol:set_target_output_voltage(voltage)
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    self:next_tick(function ()
+        self:get_dynamic_data('target_output_voltage')
+    end)
+    return E_OK
+end
+
+function psu_slot:get_target_output_voltage()
+    if not self.protocol or not self.protocol.get_target_output_voltage then
+        return base_msg.ActionNotSupported('target output voltage')
+    end
+    local ok, rsp = pcall(function ()
+        return self.protocol:get_target_output_voltage()
+    end)
+    if not ok then
+        return base_msg.InternalError()
+    end
+    return E_OK, rsp
 end
 
 function psu_slot:set_sleep_mode(sleep_mode)
@@ -438,6 +495,8 @@ function psu_slot:psm_task_v_i()
         rsp, _ = self:get_dynamic_data('primary_chip_temperature_celsius')
         ret = ret or rsp
         rsp, _ = self:get_dynamic_data('secondary_chip_temperature_celsius')
+        ret = ret or rsp
+        rsp, _ = self:get_dynamic_data('target_output_voltage')
         ret = ret or rsp
 
         if ret ~= E_OK then

@@ -97,6 +97,12 @@ function cpower_mgmt:register_rpc_methods()
     self:ImplOnePowerOutputControlSetOutputPowerLimitWatts(function(obj, ctx, ...)
         return self:set_output_limit_point_watts(ctx, obj, ...)
     end)
+    self:ImplOnePowerOutputControlSetOutputVoltageAdjustmentEnabled(function(obj, ctx, ...)
+        return self:set_output_voltage_adjustment_enabled(ctx, obj, ...)
+    end)
+    self:ImplOnePowerOutputControlSetTargetOutputVoltage(function(obj, ctx, ...)
+        return self:set_target_output_voltage(ctx, obj, ...)
+    end)
     self:ImplPowerDistributionIdTransferConfigTransferControl(function(obj, ctx, ...)
         return self:set_power_distribution_transfer_control(ctx, obj, ...)
     end)
@@ -493,6 +499,34 @@ function cpower_mgmt:set_output_limit_point_watts(ctx, obj, output_power_limit_w
     end
     log_operation(ctx, 'Set power supply %s output limit watts to %s successfully',
         psu_obj.SlotNumber, output_power_limit_watts)
+end
+
+function cpower_mgmt:set_output_voltage_adjustment_enabled(ctx, obj, output_voltage_adjustment_enabled)
+    local psu_obj = c_psu_object.collection:find(function(object)
+        return object.path == obj.path
+    end)
+    local err_info = self.psu_service:set_output_voltage_adjustment_enabled(psu_obj.SlotNumber, output_voltage_adjustment_enabled)
+    if err_info then
+        log_operation(ctx, 'Set power supply %s voltage adjustment enabled to %s failed',
+            psu_obj.SlotNumber, output_voltage_adjustment_enabled)
+        error(err_info)
+    end
+    log_operation(ctx, 'Set power supply %s voltage adjustment enabled to %s successfully',
+        psu_obj.SlotNumber, output_voltage_adjustment_enabled)
+end
+
+function cpower_mgmt:set_target_output_voltage(ctx, obj, target_output_voltage)
+    local psu_obj = c_psu_object.collection:find(function(object)
+        return object.path == obj.path
+    end)
+    local err_info = self.psu_service:set_target_output_voltage(psu_obj.SlotNumber, target_output_voltage)
+    if err_info then
+        log_operation(ctx, 'Set power supply %s target output voltage to %s failed',
+            psu_obj.SlotNumber, target_output_voltage)
+        error(err_info)
+    end
+    log_operation(ctx, 'Set power supply %s target output voltage to %s successfully',
+        psu_obj.SlotNumber, target_output_voltage)
 end
 
 function cpower_mgmt:set_depth_of_discharge_volts(ctx, obj, depth_of_discharge_volts)

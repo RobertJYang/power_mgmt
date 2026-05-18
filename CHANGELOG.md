@@ -1,4 +1,7 @@
 All notable changes to this project will be documented in this file.
+## [1.70.186] - 2026-05-14
+支持电源输出电压调节能力
+
 ## [1.70.185] - 2026-05-13
 订阅AC Lost信号流程增加日志
 

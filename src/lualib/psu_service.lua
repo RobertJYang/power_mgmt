@@ -293,6 +293,22 @@ function psu_service:set_output_limit_point_watts(slot_id, output_power_limit_wa
     return base_msg.InternalError()
 end
 
+function psu_service:set_output_voltage_adjustment_enabled(slot_id, output_voltage_adjustment_enabled)
+    local psu_obj = c_psu_object.collection:find({SlotNumber = slot_id})
+    if psu_obj then
+        return psu_obj:set_output_voltage_adjustment_enabled(output_voltage_adjustment_enabled)
+    end
+    return base_msg.InternalError()
+end
+
+function psu_service:set_target_output_voltage(slot_id, target_output_voltage)
+    local psu_obj = c_psu_object.collection:find({SlotNumber = slot_id})
+    if psu_obj then
+        return psu_obj:set_target_output_voltage(target_output_voltage)
+    end
+    return base_msg.InternalError()
+end
+
 function psu_service:set_vout_debounce_milliseconds(slot_id, debounce_milliseconds)
     local psu_obj = c_psu_object.collection:find({SlotNumber = slot_id})
     if psu_obj then

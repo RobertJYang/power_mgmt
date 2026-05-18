@@ -316,10 +316,28 @@
                     "OutputPowerLimitWatts": {
                         "baseType": "U32",
                         "default": 0
+                    },
+                    "OutputVoltageAdjustmentEnabled": {
+                        "baseType": "Boolean",
+                        "default": false
+                    },
+                    "TargetOutputVoltage": {
+                        "baseType": "Double",
+                        "default": 0
                     }
                 },
                 "methods": {
                     "SetOutputPowerLimitWatts": {
+                        "privilege": [
+                            "PowerMgmt"
+                        ]
+                    },
+                    "SetOutputVoltageAdjustmentEnabled": {
+                        "privilege": [
+                            "PowerMgmt"
+                        ]
+                    },
+                    "SetTargetOutputVoltage": {
                         "privilege": [
                             "PowerMgmt"
                         ]

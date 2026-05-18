@@ -784,7 +784,9 @@
                     "InputFrequencyHz"
                 ],
                 "bmc.kepler.Chassis.PowerSubsystem.PowerSupply.OutputControl": [
-                    "OutputPowerLimitWatts"
+                    "OutputPowerLimitWatts",
+                    "OutputVoltageAdjustmentEnabled",
+                    "TargetOutputVoltage"
                 ],
                 "bmc.kepler.Chassis.PowerSubsystem.PowerSupply.Metrics": [
                     "EnergykWh",
